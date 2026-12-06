@@ -307,6 +307,10 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 - **Backlog status in consumer docs** — the `collision`, `input`, `motion-3d`,
   `noise`, `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
   entries and their status, which `AGENTS.md` forbids in Manual pages.
+- **`AGENTS.md` above the size bar** — 250 lines, above the ~200 the Claude
+  Code docs give for reliable adherence, and every request loads it whole: move
+  how parts behave into the docs it points to, keeping where things are,
+  commands, conventions and invariants.
 
 ## Examples
 
