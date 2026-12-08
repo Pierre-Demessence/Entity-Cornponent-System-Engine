@@ -608,12 +608,12 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`DomRendererOptions`** _(interface)_ — DomRenderer options: a `reconcile` hook to apply per-entity attributes or content the renderer does not manage itself.
 - **`entityAtPoint`** _(fn)_ `(x: number, y: number, root?: Element): EntityId | null` — The entity whose node DomRenderer rendered at client coordinates `(x, y)`, or `null` when nothing there belongs to an entity. Asks the br...
 
-### `@pierre/ecs/modules/render-scene3d`
-- **`Scene3DEntry`** _(type)_ `<TRow extends unknown[]>[ EntityId, ...TRow ]` — One selected entity: its id followed by the component values `select` yields.
-- **`Scene3DRenderContext`** _(interface)_ — The context a Scene3DRenderer pass reconciles into: the scene `graph` and the `world`.
-- **`Scene3DRenderer`** _(class)_ `new <TObject, TRow extends unknown[] = unknown[]>(options: Scene3DRendererOptions<TObject, TRow>):…` — A `Renderer` that keeps one scene-graph object per selected entity: created on first selection, synced every frame, and removed from the ...
-- **`Scene3DRendererOptions`** _(interface)_ — Scene3DRenderer options: which entities to draw, how to build an object for one, and how to update it.
+### `@pierre/ecs/modules/render-scene-graph`
 - **`SceneGraph`** _(interface)_ — The minimal surface of a scene graph: attach and detach one object. A three.js `Scene` (or any `Object3D` parent) satisfies `SceneGraph<O...
+- **`SceneGraphEntry`** _(type)_ `<TRow extends unknown[]>[ EntityId, ...TRow ]` — One selected entity: its id followed by the component values `select` yields.
+- **`SceneGraphRenderContext`** _(interface)_ — The context a SceneGraphRenderer pass reconciles into: the scene `graph` and the `world`.
+- **`SceneGraphRenderer`** _(class)_ `new <TObject, TRow extends unknown[] = unknown[]>(options: SceneGraphRendererOptions<TObject, TRow>):…` — A `Renderer` that keeps one scene-graph object per selected entity: created on first selection, synced every frame, and removed from the ...
+- **`SceneGraphRendererOptions`** _(interface)_ — SceneGraphRenderer options: which entities to draw, how to build an object for one, and how to update it.
 
 ### `@pierre/ecs/modules/rng`
 - **`makeSeededRng`** _(fn)_ `(seed: number): SeededRng` — Deterministic `[0, 1)` generator (mulberry32). The same `seed` always yields the same sequence, so games can record a seed for replays an...

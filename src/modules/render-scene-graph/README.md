@@ -1,4 +1,4 @@
-# `@pierre/ecs/modules/render-scene3d`
+# `@pierre/ecs/modules/render-scene-graph`
 
 Keeps a scene graph in step with the world: one scene object per selected
 entity, created the first frame the entity is selected, updated every frame,
@@ -17,24 +17,24 @@ interface SceneGraph<TObject> {
   remove: (object: TObject) => void;
 }
 
-interface Scene3DRenderContext<TObject> {
+interface SceneGraphRenderContext<TObject> {
   graph: SceneGraph<TObject>;
   world: EcsWorld;
 }
 
-type Scene3DEntry<TRow extends unknown[]> = [EntityId, ...TRow];
+type SceneGraphEntry<TRow extends unknown[]> = [EntityId, ...TRow];
 
-interface Scene3DRendererOptions<TObject, TRow extends unknown[]> {
-  select: (world: EcsWorld) => Iterable<Scene3DEntry<TRow>>;
-  create: (entry: Scene3DEntry<TRow>, world: EcsWorld) => TObject;
-  sync?: (object: TObject, entry: Scene3DEntry<TRow>, world: EcsWorld) => void;
+interface SceneGraphRendererOptions<TObject, TRow extends unknown[]> {
+  select: (world: EcsWorld) => Iterable<SceneGraphEntry<TRow>>;
+  create: (entry: SceneGraphEntry<TRow>, world: EcsWorld) => TObject;
+  sync?: (object: TObject, entry: SceneGraphEntry<TRow>, world: EcsWorld) => void;
   remove?: (object: TObject, entityId: EntityId, world: EcsWorld) => void;
 }
 
-class Scene3DRenderer<TObject, TRow extends unknown[] = unknown[]>
-  implements Renderer<Scene3DRenderContext<TObject>> {
-  constructor(options: Scene3DRendererOptions<TObject, TRow>);
-  render(ctx: Scene3DRenderContext<TObject>): void;
+class SceneGraphRenderer<TObject, TRow extends unknown[] = unknown[]>
+  implements Renderer<SceneGraphRenderContext<TObject>> {
+  constructor(options: SceneGraphRendererOptions<TObject, TRow>);
+  render(ctx: SceneGraphRenderContext<TObject>): void;
   get(entityId: EntityId): TObject | undefined;
   dispose(graph: SceneGraph<TObject>): void;
 }
@@ -68,7 +68,7 @@ With three.js, the graph is the `Scene`:
 ```ts
 import type { EcsWorld } from '@pierre/ecs';
 
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import { Position3DDef } from '@pierre/ecs/modules/transform-3d';
 
 // Stand-ins for `THREE.Mesh` and `THREE.Scene`.
@@ -77,7 +77,7 @@ declare const scene: { add: (m: Mesh) => void; remove: (m: Mesh) => void };
 declare function makeCrateMesh(): Mesh;
 declare const world: EcsWorld;
 
-const crates = new Scene3DRenderer({
+const crates = new SceneGraphRenderer({
   select: w => w.query(Position3DDef).withTag(w.getTag({ name: 'crate' })),
   create: () => makeCrateMesh(),
   sync: (mesh, [, p]) => mesh.position.set(p.x, p.y, p.z),
@@ -93,7 +93,7 @@ When an entity carries two tags that each have a pass, both passes draw it.
 Exclude the more specific tags from the general pass so it gets one object:
 
 ```ts
-const statics = new Scene3DRenderer({
+const statics = new SceneGraphRenderer({
   select: w => w.query(Position3DDef)
     .withTag(w.getTag(StaticBodyTag))
     .without(w.getTag(DoorTag)),

@@ -4,7 +4,7 @@ import type { GameState } from './game';
 
 import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
 import { radToDeg, vec3RandomUnit } from '@pierre/ecs/modules/math';
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import * as THREE from 'three';
 
 import { BulletTag, Position3DDef, Rotation3DDef, ShapeSphere3Def, TargetTag } from './components';
@@ -124,7 +124,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   const bodiesTagged = (tag: TagDef) => (world: EcsWorld) =>
     world.query(Position3DDef, ShapeSphere3Def).withTag(world.getTag(tag));
   const passes = [
-    new Scene3DRenderer({
+    new SceneGraphRenderer({
       select: bodiesTagged(BulletTag),
       create: () => new THREE.Mesh(unitSphere, bulletMat),
       sync: (mesh, [, p, r]) => {
@@ -132,7 +132,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
         mesh.scale.setScalar(r.radius);
       },
     }),
-    new Scene3DRenderer({
+    new SceneGraphRenderer({
       select: bodiesTagged(TargetTag),
       create: () => new THREE.Mesh(targetGeo, targetMat),
       sync: (mesh, [, p, r]) => {

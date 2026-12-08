@@ -1,12 +1,12 @@
 import type { EcsWorld, Query } from '@pierre/ecs';
-import type { Scene3DEntry } from '@pierre/ecs/modules/render-scene3d';
+import type { SceneGraphEntry } from '@pierre/ecs/modules/render-scene-graph';
 
 import type { Position3D, ShapeAabb3D } from './components';
 import type { GameState, Portal } from './game';
 
 import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
 import { radToDeg } from '@pierre/ecs/modules/math';
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -523,12 +523,12 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   cubeClone.frustumCulled = false;
   scene.add(cubeClone);
 
-  const syncBox = (mesh: THREE.Mesh, [, p, a]: Scene3DEntry<[Position3D, ShapeAabb3D]>): void => {
+  const syncBox = (mesh: THREE.Mesh, [, p, a]: SceneGraphEntry<[Position3D, ShapeAabb3D]>): void => {
     mesh.position.set(p.x, p.y, p.z);
     mesh.scale.set(a.w, a.h, a.d);
   };
   const boxPass = (material: THREE.Material, select: (world: EcsWorld) => Query<[Position3D, ShapeAabb3D]>) =>
-    new Scene3DRenderer({ select, sync: syncBox, create: () => new THREE.Mesh(unitBox, material) });
+    new SceneGraphRenderer({ select, sync: syncBox, create: () => new THREE.Mesh(unitBox, material) });
   const bodies = (world: EcsWorld) => world.query(Position3DDef, ShapeAabb3DDef);
   const doors = boxPass(doorMat, w => bodies(w).withTag(w.getTag(DoorTag)));
   const plates = boxPass(plateMat, w => bodies(w).withTag(w.getTag(PlateTag)));

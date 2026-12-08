@@ -2,7 +2,7 @@ import type { GameState } from './game';
 
 import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
 import { radToDeg } from '@pierre/ecs/modules/math';
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -79,7 +79,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
 
   // Materials are picked in `sync`, not `create`, so an object never keeps the
   // look of an earlier entity whose id a reset (`clearAll`) handed out again.
-  const statics = new Scene3DRenderer({
+  const statics = new SceneGraphRenderer({
     create: () => new THREE.Mesh(unitBox, materialFor(DEFAULT_COLOR)),
     select: world => world.query(Position3DDef, ShapeAabb3DDef).withTag(world.getTag(StaticBodyTag)),
     sync: (mesh, [id, p, a], world) => {
@@ -103,7 +103,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     map,
     transparent: true,
   }));
-  const enemies = new Scene3DRenderer({
+  const enemies = new SceneGraphRenderer({
     create: () => new THREE.Sprite(enemyMats[0]),
     select: world => world.query(Position3DDef, ShapeAabb3DDef).withTag(world.getTag(EnemyTag)),
     sync: (spr, [id, p, a], world) => {
@@ -116,7 +116,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   // Projectiles: small glowing spheres.
   const projGeo = new THREE.SphereGeometry(PROJECTILE_SIZE * 0.7, 8, 8);
   const projMat = new THREE.MeshStandardMaterial({ color: 0xFFD24A, emissive: 0xFFA000, emissiveIntensity: 1.3 });
-  const projectiles = new Scene3DRenderer({
+  const projectiles = new SceneGraphRenderer({
     create: () => new THREE.Mesh(projGeo, projMat),
     select: world => world.query(Position3DDef).withTag(world.getTag(ProjectileTag)),
     sync: (mesh, [, p]) => {
@@ -132,7 +132,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     new THREE.MeshStandardMaterial({ color: 0xD1722A, emissive: 0x3A1D08 }), // 2 rocket ammo
   ];
   let pickupTime = 0;
-  const pickups = new Scene3DRenderer({
+  const pickups = new SceneGraphRenderer({
     create: () => new THREE.Mesh(pickupGeo, pickupMats[0]),
     select: world => world.query(Position3DDef).withTag(world.getTag(PickupTag)),
     sync: (mesh, [id, p], world) => {

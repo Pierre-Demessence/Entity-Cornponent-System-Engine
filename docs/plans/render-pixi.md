@@ -132,7 +132,7 @@ for what the data cannot express.
 
 ## Checklist
 
-- [ ] **Rename** as in Design. Verify AC1, AC12.
+- [x] **Rename** as in Design. Verify AC1, AC12.
   - Visible after: nothing: names only.
   - Needs you: nothing.
 - [ ] **Dependency and core.** Add `pixi.js`; `PixiRenderer`, layers, `view`,

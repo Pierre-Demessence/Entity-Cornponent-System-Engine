@@ -79,7 +79,7 @@ unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
   display object per entity, bringing GPU batching, tint, filters, masks,
   `NineSliceSprite`, `BitmapText` and pointer hit-testing (Phaser's WebGL
   renderer, Godot `CanvasItem`). Gate: build slot.
-  - Reuse the reconciler `render-scene3d` ships (its `SceneGraph` is only
+  - Reuse the reconciler `render-scene-graph` ships (its `SceneGraph` is only
     `add` / `remove`; a Pixi `Container` needs a wrapper), renaming the module
     `render-scene-graph` repo-wide in that commit. `pixi.js` is an optional peer.
 - **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
@@ -130,7 +130,7 @@ unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
 - **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene3d` (an `Object3D` is already a `SceneGraph`) — a copy of
+  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
   `Camera3D` + `CameraPose` onto a three.js camera, and applying
   `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
   an optional peer. doom, portal, platformer-3d and starfighter repeat the same

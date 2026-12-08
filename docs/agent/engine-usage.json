@@ -250,7 +250,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/component-store.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/query.test.ts",
@@ -511,7 +511,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
@@ -701,7 +701,7 @@
               "src/modules/camera/camera.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/world.test.ts"
             ],
@@ -745,7 +745,7 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -819,7 +819,7 @@
         "query.ts",
         "render-canvas2d",
         "render-dom",
-        "render-scene3d",
+        "render-scene-graph",
         "scene-transition",
         "spatial",
         "spatial-structure.ts",
@@ -991,7 +991,7 @@
               "query.ts",
               "render-canvas2d",
               "render-dom",
-              "render-scene3d",
+              "render-scene-graph",
               "scene-transition",
               "spatial",
               "spatial-structure.ts",
@@ -1020,7 +1020,7 @@
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/pile/pile.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
               "src/world.test.ts"
@@ -1153,7 +1153,7 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/pile/pile.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/spatial-structure.test.ts",
@@ -11859,12 +11859,33 @@
         "portal",
         "starfighter"
       ],
-      "importPath": "@pierre/ecs/modules/render-scene3d",
+      "importPath": "@pierre/ecs/modules/render-scene-graph",
       "isModule": true,
       "other": [],
       "symbols": [
         {
-          "name": "Scene3DEntry",
+          "name": "SceneGraph",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneGraphEntry",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -11882,13 +11903,13 @@
           },
           "test": {
             "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
             ],
             "typeOnly": true
           }
         },
         {
-          "name": "Scene3DRenderContext",
+          "name": "SceneGraphRenderContext",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -11907,7 +11928,7 @@
           }
         },
         {
-          "name": "Scene3DRenderer",
+          "name": "SceneGraphRenderer",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -11928,13 +11949,13 @@
           },
           "test": {
             "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
             ],
             "typeOnly": false
           }
         },
         {
-          "name": "Scene3DRendererOptions",
+          "name": "SceneGraphRendererOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -11951,31 +11972,10 @@
             "consumers": [],
             "typeOnly": false
           }
-        },
-        {
-          "name": "SceneGraph",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "interface",
-          "noExternalConsumer": false,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
-            ],
-            "typeOnly": true
-          }
         }
       ],
       "tests": [
-        "src/modules/render-scene3d/render-scene3d.test.ts"
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
       ],
       "typeTotal": 4,
       "typeUsedByExample": 1,
@@ -15960,7 +15960,7 @@
       "other": [
         "render-canvas2d",
         "render-dom",
-        "render-scene3d"
+        "render-scene-graph"
       ],
       "symbols": [
         {
@@ -15979,7 +15979,7 @@
             "consumers": [
               "render-canvas2d",
               "render-dom",
-              "render-scene3d"
+              "render-scene-graph"
             ],
             "typeOnly": true
           },
@@ -16381,7 +16381,7 @@
               "src/column-store.test.ts",
               "src/component-store.test.ts",
               "src/modules/attach/attach.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/continuous-hash-grid-2d.test.ts",
               "src/modules/spatial/hash-grid-2d.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
@@ -16461,7 +16461,7 @@
         "src/column-store.test.ts",
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/hash-grid-2d.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
@@ -16939,7 +16939,7 @@
         "plugin.ts",
         "render-canvas2d",
         "render-dom",
-        "render-scene3d",
+        "render-scene-graph",
         "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
@@ -17009,7 +17009,7 @@
               "plugin.ts",
               "render-canvas2d",
               "render-dom",
-              "render-scene3d",
+              "render-scene-graph",
               "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
@@ -17040,7 +17040,7 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -17092,7 +17092,7 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",

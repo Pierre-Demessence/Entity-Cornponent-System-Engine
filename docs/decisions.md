@@ -56,7 +56,7 @@ signature the entity only passed through. Flecs defers table moves the same way.
 ### 3D is a set of sibling modules, not a `z` on the 2D stack
 
 3D ships as parallel modules (`transform-3d`, `motion-3d`, `collision-3d`,
-`kinematics-3d`, `camera-3d`, `render-scene3d`) beside the 2D ones.
+`kinematics-3d`, `camera-3d`) beside the 2D ones.
 
 - `PositionDef` gets no `z`: it would break `HashGrid2D`, every 2D query and
   the 2D contract.

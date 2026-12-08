@@ -154,7 +154,7 @@ value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, do
 
 - **`AnyComponentDef`** _(type)_ — examples: — · tests: — · other: world.ts
 - **`ColumnField`** _(interface)_ — examples: — · tests: src/column-store.test.ts · other: column-store.ts
-- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +10 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts, src/test-utils.test.ts +1 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +12 more
+- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +10 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts, src/test-utils.test.ts +1 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +12 more
 - **`ComponentMigration`** _(type)_ — no external consumer
 - **`ComponentStore`** _(class)_ — examples: — · tests: src/column-store.test.ts, src/component-store.test.ts, src/query.test.ts · other: particles, render-dom, world.ts
 - **`ComponentStoreLike`** _(interface)_ — examples: — · tests: src/modules/render-dom/dom-renderer.test.ts, src/query.test.ts · other: column-store.ts, pile, query.ts, render-canvas2d, world.ts
@@ -164,14 +164,14 @@ value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, do
 - **`RegistryComponentOptions`** _(interface)_ — no external consumer
 - **`RegistryComponentValue`** _(type)_ — no external consumer
 - **`RegistryIdKind`** _(type)_ — no external consumer
-- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +13 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +5 more
+- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +13 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +5 more
 - **`SimpleComponentOptions`** _(interface)_ — no external consumer
 - **`SimpleFieldKind`** _(type)_ — no external consumer
 - **`SimpleSchema`** _(type)_ — examples: — · tests: — · other: timer
 - **`StoreDeleteHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreSetHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreValidateHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
-- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +17 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/world.test.ts · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
+- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +17 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/world.test.ts · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
 - **`TagStore`** _(class)_ — examples: — · tests: src/component-store.test.ts, src/query.test.ts · other: query.ts, turn-based, world.ts
 
 ### `@pierre/ecs/entity-id`
@@ -216,9 +216,9 @@ value 0/1 · type 0/0 · examples: game-of-life, portal · tests: 1 · other: wo
 
 ### `@pierre/ecs/renderer`
 
-value 0/0 · type 1/1 · examples: card-battler · tests: — · other: render-canvas2d, render-dom, render-scene3d
+value 0/0 · type 1/1 · examples: card-battler · tests: — · other: render-canvas2d, render-dom, render-scene-graph
 
-- **`Renderer`** _(interface)_ — examples: card-battler · tests: — · other: render-canvas2d, render-dom, render-scene3d
+- **`Renderer`** _(interface)_ — examples: card-battler · tests: — · other: render-canvas2d, render-dom, render-scene-graph
 
 ### `@pierre/ecs/scheduler`
 
@@ -247,7 +247,7 @@ value 1/1 · type 1/1 · examples: game-of-life, roguelike · tests: 2 · other:
 value 0/5 · type 0/0 · examples: — · tests: 15 · other: —
 
 - **`createTestWorld`** _(fn)_ — examples: — · tests: src/modules/tilemap/spawn.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/test-utils.test.ts, src/tick-runner.test.ts · other: —
-- **`eid`** _(fn)_ — examples: — · tests: src/archetype-index.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/attach/attach.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/spatial/continuous-hash-grid-2d.test.ts, src/modules/spatial/hash-grid-2d.test.ts, src/modules/spatial/hash-grid-3d.test.ts +4 more · other: —
+- **`eid`** _(fn)_ — examples: — · tests: src/archetype-index.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/attach/attach.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/spatial/continuous-hash-grid-2d.test.ts, src/modules/spatial/hash-grid-2d.test.ts, src/modules/spatial/hash-grid-3d.test.ts +4 more · other: —
 - **`entity`** _(fn)_ — examples: — · tests: src/test-utils.test.ts · other: —
 - **`GenericEntityBuilder`** _(class)_ — examples: — · tests: src/modules/turn-based/turn-cycler.test.ts, src/test-utils.test.ts · other: —
 - **`TestWorld`** _(class)_ — no external consumer
@@ -861,15 +861,15 @@ value 3/3 · type 0/3 · examples: card-battler · tests: 3 · other: —
 - **`DomRendererOptions`** _(interface)_ — no external consumer
 - **`entityAtPoint`** _(fn)_ — examples: card-battler · tests: src/modules/render-dom/entity-at-point.test.ts · other: —
 
-### `@pierre/ecs/modules/render-scene3d`
+### `@pierre/ecs/modules/render-scene-graph`
 
 value 1/1 · type 1/4 · examples: doom, minecraft, platformer-3d, portal, starfighter · tests: 1 · other: —
 
-- **`Scene3DEntry`** _(type)_ — examples: platformer-3d, portal · tests: src/modules/render-scene3d/render-scene3d.test.ts · other: —
-- **`Scene3DRenderContext`** _(interface)_ — no external consumer
-- **`Scene3DRenderer`** _(class)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/render-scene3d/render-scene3d.test.ts · other: —
-- **`Scene3DRendererOptions`** _(interface)_ — no external consumer
-- **`SceneGraph`** _(interface)_ — examples: — · tests: src/modules/render-scene3d/render-scene3d.test.ts · other: —
+- **`SceneGraph`** _(interface)_ — examples: — · tests: src/modules/render-scene-graph/scene-graph-renderer.test.ts · other: —
+- **`SceneGraphEntry`** _(type)_ — examples: platformer-3d, portal · tests: src/modules/render-scene-graph/scene-graph-renderer.test.ts · other: —
+- **`SceneGraphRenderContext`** _(interface)_ — no external consumer
+- **`SceneGraphRenderer`** _(class)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/render-scene-graph/scene-graph-renderer.test.ts · other: —
+- **`SceneGraphRendererOptions`** _(interface)_ — no external consumer
 
 ### `@pierre/ecs/modules/rng`
 

@@ -3,26 +3,26 @@ import type { Renderer } from '#renderer';
 import type { EcsWorld } from '#world';
 import type { SceneGraph } from './scene-graph';
 
-/** The context a {@link Scene3DRenderer} pass reconciles into: the scene `graph` and the `world`. */
-export interface Scene3DRenderContext<TObject> {
+/** The context a {@link SceneGraphRenderer} pass reconciles into: the scene `graph` and the `world`. */
+export interface SceneGraphRenderContext<TObject> {
   graph: SceneGraph<TObject>;
   world: EcsWorld;
 }
 
 /** One selected entity: its id followed by the component values `select` yields. */
-export type Scene3DEntry<TRow extends unknown[]> = [EntityId, ...TRow];
+export type SceneGraphEntry<TRow extends unknown[]> = [EntityId, ...TRow];
 
-/** {@link Scene3DRenderer} options: which entities to draw, how to build an object for one, and how to update it. */
-export interface Scene3DRendererOptions<TObject, TRow extends unknown[]> {
+/** {@link SceneGraphRenderer} options: which entities to draw, how to build an object for one, and how to update it. */
+export interface SceneGraphRendererOptions<TObject, TRow extends unknown[]> {
   /**
    * Builds the object for an entity on the first frame it is selected. Owned
    * geometry and materials stay the caller's to dispose.
    */
-  create: (entry: Scene3DEntry<TRow>, world: EcsWorld) => TObject;
+  create: (entry: SceneGraphEntry<TRow>, world: EcsWorld) => TObject;
   /**
    * Called once per object right after it is removed from the graph — when
    * its entity leaves the selection, and for every held object on
-   * {@link Scene3DRenderer.dispose}. Release or recycle what `create` built
+   * {@link SceneGraphRenderer.dispose}. Release or recycle what `create` built
    * (geometries, materials, pooled meshes) here. `world` is the one passed to
    * the most recent `render`.
    */
@@ -34,9 +34,9 @@ export interface Scene3DRendererOptions<TObject, TRow extends unknown[]> {
    * the world's current state on each iteration, as a query does. An entity
    * absent from an iteration has its object removed from the graph.
    */
-  select: (world: EcsWorld) => Iterable<Scene3DEntry<TRow>>;
+  select: (world: EcsWorld) => Iterable<SceneGraphEntry<TRow>>;
   /** Updates an entity's object every frame it is selected, including the frame it was created. */
-  sync?: (object: TObject, entry: Scene3DEntry<TRow>, world: EcsWorld) => void;
+  sync?: (object: TObject, entry: SceneGraphEntry<TRow>, world: EcsWorld) => void;
 }
 
 /**
@@ -50,15 +50,15 @@ export interface Scene3DRendererOptions<TObject, TRow extends unknown[]> {
  * `world.clearAll()` or `world.loadJSON(...)`; call {@link dispose} then, so
  * a reused id is not matched to the previous entity's object.
  */
-export class Scene3DRenderer<TObject, TRow extends unknown[] = unknown[]>
-implements Renderer<Scene3DRenderContext<TObject>> {
+export class SceneGraphRenderer<TObject, TRow extends unknown[] = unknown[]>
+implements Renderer<SceneGraphRenderContext<TObject>> {
   private readonly objects = new Map<EntityId, TObject>();
-  private readonly options: Scene3DRendererOptions<TObject, TRow>;
+  private readonly options: SceneGraphRendererOptions<TObject, TRow>;
   private readonly seen = new Set<EntityId>();
-  private selection: Iterable<Scene3DEntry<TRow>> | undefined;
+  private selection: Iterable<SceneGraphEntry<TRow>> | undefined;
   private world: EcsWorld | undefined;
 
-  constructor(options: Scene3DRendererOptions<TObject, TRow>) {
+  constructor(options: SceneGraphRendererOptions<TObject, TRow>) {
     this.options = options;
   }
 
@@ -84,7 +84,7 @@ implements Renderer<Scene3DRenderContext<TObject>> {
     return this.objects.get(entityId);
   }
 
-  render({ graph, world }: Scene3DRenderContext<TObject>): void {
+  render({ graph, world }: SceneGraphRenderContext<TObject>): void {
     const { create, remove, select, sync } = this.options;
     if (this.selection === undefined || this.world !== world)
       this.selection = select(world);
