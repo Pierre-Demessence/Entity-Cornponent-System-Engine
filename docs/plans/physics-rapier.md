@@ -5,6 +5,9 @@ Delivers the 2D half of the Ready backlog entry `modules/physics-rapier` /
 [decisions.md](../decisions.md#standard-libraries-are-wrapped-by-adapter-modules-not-rebuilt).
 The 3D sibling stays in the backlog.
 
+Status: every item is done and committed. Next: the user reviews the logged
+decisions and plays with the sandbox; the final commit then deletes this plan.
+
 ## Goal
 
 A 2D game gets real rigid-body physics (stacks that rest, joints, bounce,
@@ -194,11 +197,15 @@ components every renderer already reads.
   change any of them, edit `queries.ts` and `RapierPhysics.queryFilter`.
 - [x] **Physics sandbox.** As in Design, with manifest entry (modules exactly
   those imported), `loaders.ts`, hub dependency. Verify AC13, AC14.
-- [ ] **Finish.** Narrow the backlog entry to the 3D sibling and rewrite its
+- [x] **Finish.** Narrow the backlog entry to the 3D sibling and rewrite its
   peer line to `-compat` and structural types; update "Order by value"; add the
   out-of-scope entries; add `JointDef.a` / `.b` and `ColliderDef.parent` to core
   4.8; add the decision "Adapter modules type their library structurally";
-  regenerate docs; delete this plan.
+  regenerate docs. Done except the last step: delete this plan in the final
+  commit, once the user has reviewed the decisions logged above.
+  Decided during the run: the plan stays until the user says "finish", because
+  a run never deletes its plan. To change it, delete the file and commit.
+  Also added to the backlog: multibody joint limits and motors (Deferred).
 
 For the user, whole checklist:
 

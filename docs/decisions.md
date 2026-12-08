@@ -154,6 +154,29 @@ and a game installs only the libraries it uses.
   adapters for Phaser or Construct, which own the loop, scenes and physics and
   would run a second world beside the ECS.
 
+### Adapter modules type their library structurally
+
+`modules/physics-rapier` declares `RapierApi2D`, a type of only the Rapier
+members it calls, and imports nothing from `@dimforge/*`. A game passes in its
+own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
+that namespace's type, so `world`, `body(id)` and the other escape hatches carry
+the full Rapier API of the build the game chose. A compile test pins
+`typeof import('@dimforge/rapier2d-compat')` to the structural type.
+
+- **Why:** a type import written in the engine's source resolves from the
+  engine's folder, so a game that links the engine by `file:` and does not
+  install the library there fails to type-check (tried). The plain and
+  `-compat` packages also ship classes that are not assignable to each other,
+  so one imported type would fit only one of them; a structural type fits any
+  build (`-compat`, `-simd`, `-deterministic`). Only plain `@dimforge/rapier2d`
+  was checked outside the repo, once, by hand.
+- **Cost:** the structural type is written by hand and grows with each Rapier
+  member the module starts to call; the compile test catches a drift against
+  `-compat`, and an architecture rule keeps `@dimforge` strings out of the
+  module's shipped code.
+- **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
+  `file:` consumer, and ties the module to one build).
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined

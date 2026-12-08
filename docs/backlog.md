@@ -61,14 +61,15 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
   that stores an `EntityId` in a component.
   - Id-valued fields are found through an `'entity'` field type in
     `simpleComponent` schemas or a per-def `remapRefs(value, map)` hook;
-    `PileDef.items`, `InPileDef.pile` and `AttachDef.parent` need it. A
+    `PileDef.items`, `InPileDef.pile`, `AttachDef.parent`, `JointDef.a` /
+    `JointDef.b` and `ColliderDef.parent` need it. A
     reference to an entity absent from the payload maps to a dead id.
     `EntityAllocator.claim` serves an explicit mapping.
 
 ## Modules
 
 Order by value: `modules/render-pixi`; `modules/viewport` with the audio
-unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
+unlock; canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
@@ -141,15 +142,34 @@ unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
 
 ### Rigid-body physics
 
-- **`modules/physics-rapier` / `modules/physics-rapier-3d`** — **Ready**: rigid
-  bodies, colliders, joints and collision events over Rapier: body and collider
-  components, a step system, pose sync with the transform components, contact
-  events on the bus (`bevy_rapier` and `avian` for Bevy, Unity `Rigidbody2D` +
-  `Collider2D`, Godot `RigidBody2D` + `CollisionShape2D`). Rapier's own API
-  settles the solver surface. Gate: build slot.
+- **`modules/physics-rapier-3d`** — **Ready**: the 3D sibling of the shipped
+  `modules/physics-rapier`: rigid bodies, colliders, joints, collision events
+  and spatial queries over Rapier 3D, with the same component and system shape
+  (`bevy_rapier` and `avian` for Bevy, Unity `Rigidbody` + `Collider`, Godot
+  `RigidBody3D` + `CollisionShape3D`). Gate: build slot.
   - The consumer passes its initialized Rapier namespace in, so any build works
     (`-compat`, `-simd`, `-deterministic` for lockstep or replays); the module
-    imports types only, with `@dimforge/rapier2d` / `rapier3d` as optional peers.
+    types it structurally and imports nothing from `@dimforge/*`, with
+    `@dimforge/rapier3d-compat` as its optional peer.
+- **`modules/physics-rapier` — character controller** — **Ready**: Rapier's
+  `KinematicCharacterController` (slopes, steps, snap to ground) as a component
+  and system; Godot `CharacterBody2D`, Unity `CharacterController`. Gate: build
+  slot, proven by a platformer on Rapier.
+- **`modules/physics-rapier` — render interpolation** — **Deferred**: blending a
+  drawn pose between two fixed steps needs a previous-pose primitive the engine
+  lacks. Gate: a previous-pose primitive, and a consumer whose fixed step
+  visibly stutters against its frame rate.
+- **`modules/physics-rapier` — physics hooks, one-way platforms** — **Deferred**:
+  Rapier's contact-filtering and contact-modification hooks run per pair across
+  the wasm boundary, so the shape of a component form is open. Gate: a consumer
+  needing one-way platforms or per-pair filtering.
+- **`modules/physics-rapier` — joint break limits** — **Deferred**: Rapier has
+  none built in, so the module would watch joint forces itself. Gate: a consumer
+  with breakable joints.
+- **`modules/physics-rapier` — multibody joint limits and motors** — **Deferred**:
+  Rapier's multibody joints expose no `setLimits` or `configureMotor`, so a
+  revolute multibody joint ignores `limits` and `motor` (with a warning). Gate: a
+  consumer needing a limited or motorized multibody joint.
 
 ### Standard engine modules
 
@@ -239,7 +259,9 @@ unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
   needing one.
 - **`modules/debug`** — **Ready**: gizmos, a diagnose-only entity inspector,
   frame and system timing graphs, dev builds only (Unity `Gizmos`, Godot
-  debugger, Unreal `DrawDebugHelpers`). Gate: build slot.
+  debugger, Unreal `DrawDebugHelpers`), and a physics debug draw (Rapier's
+  `debugRender` buffers: collider outlines, joints, contacts) for
+  `modules/physics-rapier`. Gate: build slot.
 - **`modules/steering` — `SteeringAgentDef` component** — **Deferred**: the
   pure-function surface is the proven shape. Gate: a consumer wanting the
   component form (see the steering-integration gap below).
