@@ -134,7 +134,9 @@ them without a plan and a peer review.
 - **Modules are tree-shakeable subpath exports.** Every module under
   `src/modules/<name>/` ships as `@pierre/ecs/modules/<name>` via the
   `exports` map in `package.json`; `sideEffects: false` keeps unused modules
-  out of consumer bundles. Modules depend on core primitives only.
+  out of consumer bundles. Modules depend on core primitives only; an adapter
+  module also imports the one external library it wraps, as an optional peer
+  dependency ([decisions](docs/decisions.md)).
   **No module imports from `@pierre/ecs` itself**, and no module
   imports from another module unless that dependency is documented in
   the module's own README. That documentation rule covers shipped module

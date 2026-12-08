@@ -67,8 +67,26 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
+Order by value: `modules/render-pixi`; `modules/viewport` with the audio
+unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
+`modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
+`modules/scene` V2; the atlas formats and `modules/ldtk`;
+`modules/render-three`. Other Ready entries are unranked.
+
 ### 2D module extensions
 
+- **`modules/render-pixi`** — **Ready**: a `Renderer` keeping one PixiJS
+  display object per entity, bringing GPU batching, tint, filters, masks,
+  `NineSliceSprite`, `BitmapText` and pointer hit-testing (Phaser's WebGL
+  renderer, Godot `CanvasItem`). Gate: build slot.
+  - Reuse the reconciler `render-scene3d` ships (its `SceneGraph` is only
+    `add` / `remove`; a Pixi `Container` needs a wrapper), renaming the module
+    `render-scene-graph` repo-wide in that commit. `pixi.js` is an optional peer.
+- **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
+  a full-view colour overlay with its own duration and easing (Phaser
+  `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the
+  model choice the `camera-3d` shake entry names, made once for both. Gate:
+  build slot; for shake, that choice.
 - **`RenderableDef` composite renderables** — **Ready**: one entity drawing
   several primitives, as a drawable list rather than a bigger union (Unity
   several `Renderer`s, Godot `CanvasItem` children, Phaser `Container`). Gate:
@@ -106,31 +124,32 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
   callback, not a dependency on `collision-3d`. Gate: build slot.
 - **`modules/camera-3d` — camera shake** — **Deferred**: engines split between
   a trauma model and an impulse model (Cinemachine); no example shakes. Gate: a
-  consumer that shakes, choosing a model.
+  consumer that shakes, choosing a model for this and the 2D `modules/camera`
+  shake at once.
 - **`modules/camera-3d` — blending + active-camera priority** — **Deferred**:
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
-- **`modules/camera-3d` — backend camera copy helper** — **Deferred**: doom,
-  portal, platformer-3d and starfighter repeat the same eight lines, but the
-  target is three.js-shaped and the engine does not depend on `three`. Gate: a
-  second backend or a vendor-neutral target shape.
+- **`modules/render-three`** — **Ready**: the three.js side of
+  `render-scene3d` (an `Object3D` is already a `SceneGraph`) — a copy of
+  `Camera3D` + `CameraPose` onto a three.js camera, and applying
+  `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
+  an optional peer. doom, portal, platformer-3d and starfighter repeat the same
+  eight-line camera copy. Gate: build slot.
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
-- **`modules/render-webgl` / `modules/render-webgpu`** — **Deferred**: the 3D
-  examples render through three.js, which covers the need. WebGPU also needs
-  the `[0, 1]` depth range `mat4Perspective` / `mat4Orthographic` do not
-  produce. Gate: a consumer wanting the engine's `Renderer` interface for 3D.
 
 ### Rigid-body physics
 
-- **Rigid-body physics** — **Deferred**: canon as a capability (PhysX, Godot,
-  Chaos, Box2D, Rapier) but no two engines share an API. Gate: a prototype
-  arcade physics cannot handle (stacking, ropes, ragdolls, vehicles) plus a
-  backend choice.
-  - Roll our own (AABB-only) or adapt `planck.js` / `rapier`; its BVH /
-    sweep-and-prune backend is the `modules/spatial` entry below. A large
-    ongoing commitment (tooling, debug views, determinism).
+- **`modules/physics-rapier` / `modules/physics-rapier-3d`** — **Ready**: rigid
+  bodies, colliders, joints and collision events over Rapier: body and collider
+  components, a step system, pose sync with the transform components, contact
+  events on the bus (`bevy_rapier` and `avian` for Bevy, Unity `Rigidbody2D` +
+  `Collider2D`, Godot `RigidBody2D` + `CollisionShape2D`). Rapier's own API
+  settles the solver surface. Gate: build slot.
+  - The consumer passes its initialized Rapier namespace in, so any build works
+    (`-compat`, `-simd`, `-deterministic` for lockstep or replays); the module
+    imports types only, with `@dimforge/rapier2d` / `rapier3d` as optional peers.
 
 ### Standard engine modules
 
@@ -187,6 +206,16 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
+- **`modules/viewport`** — **Ready**: create and size the game canvas — scale
+  modes (fit with letterbox, fill, fixed), a high-DPI backing store, resize
+  tracking, and a letterbox-aware `projectPointer` (Phaser `ScaleManager`, Pixi
+  `Application` `resizeTo` + `autoDensity`, Godot stretch modes). It owns size
+  and pixel ratio; renderer adapters apply them. No 2D example reads the pixel
+  ratio, so their canvases blur on high-DPI screens. Gate: build slot.
+- **`modules/ldtk`** — **Ready**: an LDtk project importer beside
+  `modules/tmx` — levels, layers, IntGrid and entities with their fields
+  (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
+  shape, as Tiled's does for `tmx`. Gate: build slot.
 - **`modules/save` V2** — **Deferred**: slot policy and metadata schemas; no two
   engines agree. Gate: a second consumer needing a shared convention.
 - **`modules/asset-loader` V2** — **Deferred**: manifest grouping, per-byte
@@ -273,6 +302,27 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
   and conflict detection are settled canon (Godot `InputMap`, Unity Input
   System); the modifier-chord model is not, and no example remaps. Gate: a
   remapping consumer plus a chord model.
+- **`modules/audio` — unlock on first input** — **Ready**: resume a suspended
+  `AudioContext` on the first user gesture, as Phaser and Howler do; browsers
+  start it suspended. pacman, rhythm, solitaire, spacewar and top-down-shooter
+  each hand-roll the `resume()`. Gate: build slot.
+- **`modules/render-canvas2d` — pointer hit-testing** — **Ready**: the entity
+  under a canvas point — camera-aware, topmost by `RenderOrderDef`, tested
+  against each `Renderable`'s shape — plus enter/leave tracking for hover
+  (Phaser `setInteractive`, Pixi `eventMode`, Godot
+  `CollisionObject2D.input_event`). `render-dom` ships the DOM version
+  (`entityAtPoint`). Gate: build slot.
+- **`modules/texture-atlas` — JSON, Aseprite and grid sheets** — **Ready**:
+  TexturePacker JSON (hash and array), Aseprite JSON with frame tags as
+  `SpriteClip`s, and slicing any sheet by frame size, as `buildTilemapAtlas`
+  does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
+  `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
+  Gate: build slot.
+- **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
+  the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
+  Godot `Tween`). A sequence chains tweens one after another; placing clips on
+  parallel tracks is `modules/timeline`. The component form stays in the
+  `modules/animation` V2 entry. Gate: build slot.
 - **`modules/render-canvas2d` — stroke width in the cull bound** — **Ready**:
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
@@ -291,6 +341,9 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 - **Runnable example inside module guides** ("see it in use") — the manifest
   records the modules each example exercises, so it could drive an embedded
   stage on a module's Manual page.
+- **HUD and menus guide** — a Manual page drawing a HUD and menus as DOM over
+  the game canvas with `modules/render-dom`, the interim UI path the
+  `modules/ui` entry names.
 - **Duplicate `/api/readme/` page** — TypeDoc emits the repo `README.md` even
   with `readme: 'none'`; nothing links to it.
 
@@ -304,10 +357,10 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 - **Stale orientation claim in `collision-3d`** — its README says the engine has
   no orientation component for a `ShapeObb3Def` to pair with, but
   `modules/transform-3d` ships `Rotation3DDef`.
-- **Backlog status in consumer docs** — the `collision`, `input`, `motion-3d`,
-  `noise`, `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
+- **Backlog status in consumer docs** — the `input`, `motion-3d`, `noise`,
+  `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
   entries and their status, which `AGENTS.md` forbids in Manual pages.
-- **`AGENTS.md` above the size bar** — 250 lines, above the ~200 the Claude
+- **`AGENTS.md` above the size bar** — 252 lines, above the ~200 the Claude
   Code docs give for reliable adherence, and every request loads it whole: move
   how parts behave into the docs it points to, keeping where things are,
   commands, conventions and invariants.

@@ -137,6 +137,23 @@ the model: `Timer` is a plain struct that `modules/cooldown` and
 - **Rejected:** world-only logic modules, which force world serialization into
   undo and saves; immutable helpers that return fresh values.
 
+### Standard libraries are wrapped by adapter modules, not rebuilt
+
+GPU 2D drawing comes from PixiJS (`modules/render-pixi`), rigid-body physics
+from Rapier (`modules/physics-rapier`, `-3d`) and 3D drawing from three.js
+(`modules/render-three`). Each adapter module wraps one library, declared as an
+optional peer dependency, so core and every other module stay dependency-free
+and a game installs only the libraries it uses.
+
+- **Why:** a GPU 2D renderer (batching, filters, text) and a rigid-body solver
+  (stability, joints, determinism) are large ongoing commitments these
+  libraries already meet; the engine's value is the ECS and the modules around
+  it.
+- **Rejected:** an own WebGL / WebGPU renderer, 2D or 3D; an own solver, or
+  `planck.js` (2D only); Babylon.js or PlayCanvas as a second 3D backend;
+  adapters for Phaser or Construct, which own the loop, scenes and physics and
+  would run a second world beside the ECS.
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined
