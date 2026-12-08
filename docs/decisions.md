@@ -56,7 +56,7 @@ signature the entity only passed through. Flecs defers table moves the same way.
 ### 3D is a set of sibling modules, not a `z` on the 2D stack
 
 3D ships as parallel modules (`transform-3d`, `motion-3d`, `collision-3d`,
-`kinematics-3d`, `camera-3d`, `render-scene3d`) beside the 2D ones.
+`kinematics-3d`, `camera-3d`) beside the 2D ones.
 
 - `PositionDef` gets no `z`: it would break `HashGrid2D`, every 2D query and
   the 2D contract.
@@ -176,6 +176,25 @@ the full Rapier API of the build the game chose. A compile test pins
   module's shipped code.
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
+
+### Pixi-only effects are code, not components
+
+`modules/render-pixi` draws `PositionDef + RenderableDef` unchanged, so one
+scene runs on either renderer. Filters, masks, `NineSliceSprite` and
+`BitmapText` are not components: they come from a custom pass's `create`
+(`PixiRenderer.addPass`), which gets the same transform, alpha, order, layer and
+tint sync as the built-in pass. Only `TintDef` is data.
+
+- **Why:** a filter or a mask holds GPU objects and a nine-slice or bitmap font
+  needs setup that a serializable component cannot carry; saving a world must
+  not need a renderer. Tint is one validated colour string, as in Unity, Godot,
+  Phaser and Bevy, and Canvas 2D ignores it.
+- **Rejected:** `FilterDef` / `MaskDef` / `NineSliceDef` components (they would
+  tie saved data to one renderer and a Pixi version); a Pixi-specific field on
+  `RenderableDef` (core data would name a library).
+- **Known differences from Canvas 2D:** a newline in `text` breaks the line in
+  Pixi only, and a text with both fill and stroke draws the stroke under the
+  fill (Canvas 2D draws it over). Both are in the module README.
 
 ## Engine scope
 

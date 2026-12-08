@@ -152,7 +152,30 @@ function siblingTarget(owner: string, specifier: string): string | undefined {
 }
 
 /**
- * Rule 4 — an adapter module types its library structurally, so only its own
+ * Rule 4 — an adapter's external library is imported only inside its own
+ * module. `pixi.js` is the render-pixi adapter's library, so core and every
+ * other module stay free of it and a game that never uses the adapter never
+ * loads it.
+ */
+function externalLibraryOffenders(
+  files: readonly SourceFile[],
+  library: string,
+  ownerDir: string,
+): string[] {
+  const offenders: string[] = [];
+  for (const { rel, specifiers } of files) {
+    if (rel.startsWith(`${ownerDir}/`))
+      continue;
+    for (const specifier of specifiers) {
+      if (specifier === library || specifier.startsWith(`${library}/`))
+        offenders.push(`${rel} → ${specifier}`);
+    }
+  }
+  return offenders;
+}
+
+/**
+ * Rule 5 — an adapter module types its library structurally, so only its own
  * tests import the real package.
  *
  * A type import from `src/` resolves from the engine's folder, so a game that
@@ -204,6 +227,34 @@ describe('architecture boundaries', () => {
     expect(siblingImportOffenders(sourceFiles(), readReadme)).toEqual([]);
   });
 
+  // Like rules 1-3, this reads static single-quoted `from` / `import` specifiers: a dynamic `import('pixi.js')` is not seen.
+  it('pixi.js is imported only under src/modules/render-pixi/', () => {
+    expect(externalLibraryOffenders(sourceFiles(), 'pixi.js', 'modules/render-pixi')).toEqual([]);
+    expect(sourceFiles().some(file => file.specifiers.includes('pixi.js'))).toBe(true);
+  });
+
+  it('pixi.js is an optional peer dependency, not a runtime dependency', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    };
+    expect(pkg.peerDependencies).toHaveProperty('pixi.js');
+    expect(pkg.peerDependenciesMeta?.['pixi.js']?.optional).toBe(true);
+    expect(pkg.dependencies ?? {}).not.toHaveProperty('pixi.js');
+  });
+
+  it('rule 4 catches an import of the library outside its module', () => {
+    expect(externalLibraryOffenders([
+      { rel: 'modules/render-pixi/pixi-renderer.ts', specifiers: ['pixi.js'] },
+      { rel: 'modules/render-canvas2d/canvas2d-renderer.ts', specifiers: ['pixi.js'] },
+      { rel: 'world.ts', specifiers: ['pixi.js/extras', '#entity-id'] },
+    ], 'pixi.js', 'modules/render-pixi')).toEqual([
+      'modules/render-canvas2d/canvas2d-renderer.ts → pixi.js',
+      'world.ts → pixi.js/extras',
+    ]);
+  });
+
   it('only the physics-rapier tests import @dimforge packages', () => {
     expect(libraryImportOffenders(sourceTexts())).toEqual([]);
   });
@@ -219,7 +270,7 @@ describe('architecture boundaries', () => {
     expect(pkg.devDependencies?.['@dimforge/rapier2d-compat']).toBeDefined();
   });
 
-  it('rule 4 allows the physics-rapier tests and catches every other file', () => {
+  it('rule 5 allows the physics-rapier tests and catches every other file', () => {
     expect(libraryImportOffenders([
       { rel: 'modules/physics-rapier/rapier-api.test.ts', text: 'import type * as R from \'@dimforge/rapier2d-compat\';' },
       { rel: 'modules/physics-rapier/rapier-physics.ts', text: 'import R from \'@dimforge/rapier2d-compat\';' },

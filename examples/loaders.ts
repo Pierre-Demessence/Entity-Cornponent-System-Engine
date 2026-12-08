@@ -31,6 +31,7 @@ export const LOADERS: Record<ExampleId, () => Promise<ExampleModule>> = {
   'platformer': () => import('@pierre/ecs-example-platformer/src/main.ts'),
   'platformer-3d': () => import('@pierre/ecs-example-platformer-3d/src/main.ts'),
   'portal': () => import('@pierre/ecs-example-portal/src/main.ts'),
+  'render-pixi': () => import('@pierre/ecs-example-render-pixi/src/main.ts'),
   'rhythm': () => import('@pierre/ecs-example-rhythm/src/main.ts'),
   'river-raid': () => import('@pierre/ecs-example-river-raid/src/main.ts'),
   'roguelike': () => import('@pierre/ecs-example-roguelike/src/main.ts'),

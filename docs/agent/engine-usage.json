@@ -108,6 +108,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -141,6 +142,7 @@
         "query.ts",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "test-utils.ts",
         "timer",
         "transform",
@@ -166,8 +168,11 @@
             "typeOnly": true
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -242,6 +247,7 @@
               "pile",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "test-utils.ts",
               "transform",
               "transform-3d",
@@ -254,7 +260,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/component-store.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/query.test.ts",
@@ -327,6 +333,7 @@
               "pile",
               "query.ts",
               "render-canvas2d",
+              "render-pixi",
               "world.ts"
             ],
             "typeOnly": true
@@ -518,7 +525,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
@@ -673,6 +680,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "river-raid",
               "roguelike",
               "rpg",
@@ -709,7 +717,7 @@
               "src/modules/camera/camera.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/world.test.ts"
             ],
@@ -753,7 +761,9 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -792,6 +802,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -829,7 +840,8 @@
         "query.ts",
         "render-canvas2d",
         "render-dom",
-        "render-scene3d",
+        "render-pixi",
+        "render-scene-graph",
         "scene-transition",
         "spatial",
         "spatial-structure.ts",
@@ -962,6 +974,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "rhythm",
               "river-raid",
               "roguelike",
@@ -1003,7 +1016,8 @@
               "query.ts",
               "render-canvas2d",
               "render-dom",
-              "render-scene3d",
+              "render-pixi",
+              "render-scene-graph",
               "scene-transition",
               "spatial",
               "spatial-structure.ts",
@@ -1035,7 +1049,9 @@
               "src/modules/physics-rapier/rapier-queries-edges.test.ts",
               "src/modules/physics-rapier/rapier-queries.test.ts",
               "src/modules/pile/pile.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
               "src/world.test.ts"
@@ -1172,7 +1188,9 @@
         "src/modules/physics-rapier/rapier-queries-edges.test.ts",
         "src/modules/physics-rapier/rapier-queries.test.ts",
         "src/modules/pile/pile.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/spatial-structure.test.ts",
@@ -12253,6 +12271,7 @@
         "pacman",
         "physics-sandbox",
         "platformer",
+        "render-pixi",
         "roguelike",
         "rpg",
         "solitaire",
@@ -12266,6 +12285,7 @@
       "other": [
         "particles",
         "render-dom",
+        "render-pixi",
         "tilemap"
       ],
       "symbols": [
@@ -12318,6 +12338,7 @@
               "pacman",
               "physics-sandbox",
               "platformer",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -12391,6 +12412,7 @@
               "jetpack",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "roguelike",
               "space-invaders",
               "spacewar",
@@ -12403,14 +12425,17 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "particles"
+              "particles",
+              "render-pixi"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
               "src/modules/particles/particles.test.ts",
-              "src/modules/render-canvas2d/render-canvas2d.test.ts"
+              "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts"
             ],
             "typeOnly": false
           }
@@ -12424,10 +12449,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -12458,7 +12485,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "game-of-life"
+              "game-of-life",
+              "render-pixi"
             ],
             "typeOnly": true
           },
@@ -12466,8 +12494,10 @@
           "kind": "type",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
@@ -12475,6 +12505,7 @@
               "src/modules/animation/sprite-clip.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts"
             ],
             "typeOnly": true
@@ -12496,6 +12527,7 @@
               "pacman",
               "physics-sandbox",
               "platformer",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -12512,6 +12544,7 @@
           "other": {
             "consumers": [
               "particles",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -12522,6 +12555,8 @@
               "src/modules/animation/sprite-clip.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts"
             ],
             "typeOnly": false
@@ -12561,6 +12596,7 @@
               "jetpack",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -12578,6 +12614,7 @@
             "consumers": [
               "particles",
               "render-dom",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -12588,6 +12625,8 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts"
             ],
             "typeOnly": false
@@ -12602,10 +12641,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -12657,6 +12698,7 @@
             "consumers": [
               "game-of-life",
               "pacman",
+              "render-pixi",
               "roguelike"
             ],
             "typeOnly": false
@@ -12665,12 +12707,16 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/render-canvas2d/render-canvas2d.test.ts"
+              "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts"
             ],
             "typeOnly": false
           }
@@ -12686,12 +12732,15 @@
           "kind": "interface",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
-              "src/modules/render-canvas2d/render-canvas2d.test.ts"
+              "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/texture-source.test.ts"
             ],
             "typeOnly": true
           }
@@ -12704,6 +12753,9 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
+        "src/modules/render-pixi/texture-source.test.ts",
         "src/modules/tilemap/spawn.test.ts"
       ],
       "typeTotal": 11,
@@ -12865,18 +12917,254 @@
     {
       "coveredByExample": true,
       "examples": [
+        "render-pixi"
+      ],
+      "importPath": "@pierre/ecs/modules/render-pixi",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "PixiHitTester",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "PixiRenderContext",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiRenderer",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiRendererOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiTextureSource",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/renderable-pass.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "pixiTextureSource",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/texture-source.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiTextureSourceOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Tint",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TintDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
+              "src/modules/render-pixi/tint.test.ts"
+            ],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
+        "src/modules/render-pixi/texture-source.test.ts",
+        "src/modules/render-pixi/tint.test.ts"
+      ],
+      "typeTotal": 6,
+      "typeUsedByExample": 0,
+      "valueTotal": 3,
+      "valueUsedByExample": 3
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
         "doom",
         "minecraft",
         "platformer-3d",
         "portal",
         "starfighter"
       ],
-      "importPath": "@pierre/ecs/modules/render-scene3d",
+      "importPath": "@pierre/ecs/modules/render-scene-graph",
       "isModule": true,
-      "other": [],
+      "other": [
+        "render-pixi"
+      ],
       "symbols": [
         {
-          "name": "Scene3DEntry",
+          "name": "SceneGraph",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneGraphEntry",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -12894,13 +13182,13 @@
           },
           "test": {
             "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
             ],
             "typeOnly": true
           }
         },
         {
-          "name": "Scene3DRenderContext",
+          "name": "SceneGraphRenderContext",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -12908,10 +13196,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -12919,7 +13209,7 @@
           }
         },
         {
-          "name": "Scene3DRenderer",
+          "name": "SceneGraphRenderer",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -12935,37 +13225,20 @@
           "kind": "class",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
             ],
             "typeOnly": false
           }
         },
         {
-          "name": "Scene3DRendererOptions",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "interface",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
-            "typeOnly": false
-          }
-        },
-        {
-          "name": "SceneGraph",
+          "name": "SceneGraphRendererOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -12975,19 +13248,19 @@
           "kind": "interface",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
             "consumers": [
-              "src/modules/render-scene3d/render-scene3d.test.ts"
+              "render-pixi"
             ],
             "typeOnly": true
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
           }
         }
       ],
       "tests": [
-        "src/modules/render-scene3d/render-scene3d.test.ts"
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts"
       ],
       "typeTotal": 4,
       "typeUsedByExample": 1,
@@ -14627,6 +14900,7 @@
       "coveredByExample": true,
       "examples": [
         "pacman",
+        "render-pixi",
         "roguelike",
         "rpg",
         "solitaire",
@@ -14724,6 +14998,7 @@
           "example": {
             "consumers": [
               "pacman",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -14742,6 +15017,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/render-pixi/texture-source.test.ts",
               "src/modules/texture-atlas/texture-atlas.test.ts"
             ],
             "typeOnly": false
@@ -14749,6 +15025,7 @@
         }
       ],
       "tests": [
+        "src/modules/render-pixi/texture-source.test.ts",
         "src/modules/texture-atlas/texture-atlas.test.ts"
       ],
       "typeTotal": 3,
@@ -15884,6 +16161,7 @@
         "parallel-kernel",
         "physics-sandbox",
         "platformer",
+        "render-pixi",
         "river-raid",
         "roguelike",
         "rpg",
@@ -15907,6 +16185,7 @@
         "physics-rapier",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "tilemap"
       ],
       "symbols": [
@@ -15925,7 +16204,8 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "motion"
+              "motion",
+              "render-pixi"
             ],
             "typeOnly": true
           },
@@ -15955,6 +16235,7 @@
               "parallel-kernel",
               "physics-sandbox",
               "platformer",
+              "render-pixi",
               "river-raid",
               "roguelike",
               "rpg",
@@ -15982,6 +16263,7 @@
               "physics-rapier",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -16002,6 +16284,8 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -16035,6 +16319,7 @@
               "asteroids",
               "pacman",
               "physics-sandbox",
+              "render-pixi",
               "rpg",
               "spacewar",
               "top-down-shooter"
@@ -16049,7 +16334,8 @@
               "attach",
               "particles",
               "physics-rapier",
-              "render-canvas2d"
+              "render-canvas2d",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -16061,6 +16347,8 @@
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -16094,6 +16382,7 @@
               "asteroids",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "rpg",
               "spacewar"
             ],
@@ -16105,7 +16394,8 @@
           "other": {
             "consumers": [
               "particles",
-              "render-canvas2d"
+              "render-canvas2d",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -16113,6 +16403,8 @@
             "consumers": [
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -16203,6 +16495,8 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/tilemap/spawn.test.ts",
         "src/modules/transform/transform.test.ts"
       ],
@@ -16996,7 +17290,8 @@
       "other": [
         "render-canvas2d",
         "render-dom",
-        "render-scene3d"
+        "render-pixi",
+        "render-scene-graph"
       ],
       "symbols": [
         {
@@ -17015,7 +17310,8 @@
             "consumers": [
               "render-canvas2d",
               "render-dom",
-              "render-scene3d"
+              "render-pixi",
+              "render-scene-graph"
             ],
             "typeOnly": true
           },
@@ -17424,7 +17720,7 @@
               "src/modules/attach/attach.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/continuous-hash-grid-2d.test.ts",
               "src/modules/spatial/hash-grid-2d.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
@@ -17506,7 +17802,7 @@
         "src/modules/attach/attach.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/hash-grid-2d.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
@@ -17757,6 +18053,7 @@
         "pile",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "world.ts"
       ],
       "symbols": [
@@ -17889,6 +18186,7 @@
               "pile",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "world.ts"
             ],
             "typeOnly": false
@@ -17917,7 +18215,8 @@
               "component-store.ts",
               "physics-rapier",
               "render-canvas2d",
-              "render-dom"
+              "render-dom",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -17960,6 +18259,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -17995,7 +18295,8 @@
         "plugin.ts",
         "render-canvas2d",
         "render-dom",
-        "render-scene3d",
+        "render-pixi",
+        "render-scene-graph",
         "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
@@ -18028,6 +18329,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "rhythm",
               "river-raid",
               "roguelike",
@@ -18067,7 +18369,8 @@
               "plugin.ts",
               "render-canvas2d",
               "render-dom",
-              "render-scene3d",
+              "render-pixi",
+              "render-scene-graph",
               "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
@@ -18099,7 +18402,9 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
-              "src/modules/render-scene3d/render-scene3d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/renderable-pass.test.ts",
+              "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -18152,7 +18457,9 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
-        "src/modules/render-scene3d/render-scene3d.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/renderable-pass.test.ts",
+        "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -18354,6 +18661,12 @@
       "value": 11
     },
     {
+      "name": "render-pixi",
+      "entries": 7,
+      "type": 3,
+      "value": 13
+    },
+    {
       "name": "rhythm",
       "entries": 10,
       "type": 4,
@@ -18512,14 +18825,14 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 64,
-    "entriesWithExample": 56,
+    "entries": 65,
+    "entriesWithExample": 57,
     "entriesWithoutExample": 8,
-    "modules": 48,
+    "modules": 49,
     "noExternalConsumer": 205,
-    "symbols": 690,
-    "typeSymbols": 302,
-    "valueSymbols": 388,
+    "symbols": 699,
+    "typeSymbols": 308,
+    "valueSymbols": 391,
     "valueWithNoConsumer": 5,
     "valueWithoutExample": 152
   }

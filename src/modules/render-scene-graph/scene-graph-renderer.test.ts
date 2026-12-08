@@ -1,7 +1,7 @@
 import type { EntityId } from '#entity-id';
 import type { ComponentDef, TagDef } from '#index';
-import type { Scene3DEntry } from './render-scene3d';
 import type { SceneGraph } from './scene-graph';
+import type { SceneGraphEntry } from './scene-graph-renderer';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,7 @@ import { simpleComponent } from '#index';
 import { eid } from '#test-utils';
 import { EcsWorld } from '#world';
 
-import { Scene3DRenderer } from './render-scene3d';
+import { SceneGraphRenderer } from './scene-graph-renderer';
 
 interface Pos { x: number; y: number; z: number }
 interface Size { s: number }
@@ -48,8 +48,8 @@ function spawnBody(world: EcsWorld, pos: Pos, size = 1): EntityId {
   return id;
 }
 
-function bodyRenderer(): Scene3DRenderer<FakeObject, [Pos, Size]> {
-  return new Scene3DRenderer({
+function bodyRenderer(): SceneGraphRenderer<FakeObject, [Pos, Size]> {
+  return new SceneGraphRenderer({
     create: ([id]) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: 0 }),
     select: w => w.query(PosDef, SizeDef).withTag(w.getTag(BodyTag)).without(w.getTag(DoorTag)),
     sync: (object, [, p, size]) => {
@@ -59,15 +59,15 @@ function bodyRenderer(): Scene3DRenderer<FakeObject, [Pos, Size]> {
   });
 }
 
-describe('@pierre/ecs/modules/render-scene3d', () => {
+describe('@pierre/ecs/modules/render-scene-graph', () => {
   it('creates one object per entity once and syncs it every frame with the typed row', () => {
     const world = makeWorld();
     const graph = new FakeGraph();
-    const create = vi.fn(([id]: Scene3DEntry<[Pos]>) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: 1 }));
-    const sync = vi.fn((object: FakeObject, [, p]: Scene3DEntry<[Pos]>) => {
+    const create = vi.fn(([id]: SceneGraphEntry<[Pos]>) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: 1 }));
+    const sync = vi.fn((object: FakeObject, [, p]: SceneGraphEntry<[Pos]>) => {
       object.position = { ...p };
     });
-    const renderer = new Scene3DRenderer({ create, sync, select: w => w.query(PosDef) });
+    const renderer = new SceneGraphRenderer({ create, sync, select: w => w.query(PosDef) });
     const id = spawnBody(world, { x: 1, y: 2, z: 3 });
 
     renderer.render({ graph, world });
@@ -139,8 +139,8 @@ describe('@pierre/ecs/modules/render-scene3d', () => {
   it('dispose removes every object, and a reused id after clearAll is built anew', () => {
     const world = makeWorld();
     const graph = new FakeGraph();
-    const create = vi.fn(([id, , size]: Scene3DEntry<[Pos, Size]>) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: size.s }));
-    const renderer = new Scene3DRenderer({ create, select: w => w.query(PosDef, SizeDef) });
+    const create = vi.fn(([id, , size]: SceneGraphEntry<[Pos, Size]>) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: size.s }));
+    const renderer = new SceneGraphRenderer({ create, select: w => w.query(PosDef, SizeDef) });
     const before = spawnBody(world, { x: 0, y: 0, z: 0 }, 1);
     spawnBody(world, { x: 1, y: 0, z: 0 }, 1);
     renderer.render({ graph, world });
@@ -159,7 +159,7 @@ describe('@pierre/ecs/modules/render-scene3d', () => {
 
   describe('remove option', () => {
     function removingRenderer(remove: (object: FakeObject, id: EntityId, world: EcsWorld) => void) {
-      return new Scene3DRenderer<FakeObject, [Pos]>({
+      return new SceneGraphRenderer<FakeObject, [Pos]>({
         remove,
         create: ([id]) => ({ id, position: { x: 0, y: 0, z: 0 }, scale: 1 }),
         select: w => w.query(PosDef).withTag(w.getTag(BodyTag)),
@@ -219,8 +219,8 @@ describe('@pierre/ecs/modules/render-scene3d', () => {
   it('accepts any iterable of entries, not only a query', () => {
     const world = makeWorld();
     const graph = new FakeGraph();
-    const entries: Array<Scene3DEntry<[number]>> = [[eid(10), 1], [eid(11), 2]];
-    const renderer = new Scene3DRenderer<FakeObject, [number]>({
+    const entries: Array<SceneGraphEntry<[number]>> = [[eid(10), 1], [eid(11), 2]];
+    const renderer = new SceneGraphRenderer<FakeObject, [number]>({
       create: ([id, scale]) => ({ id, position: { x: 0, y: 0, z: 0 }, scale }),
       select: () => entries,
     });
@@ -234,7 +234,7 @@ describe('@pierre/ecs/modules/render-scene3d', () => {
     const world = makeWorld();
     const graph = new FakeGraph();
     const select = vi.fn((w: EcsWorld) => w.query(PosDef));
-    const renderer = new Scene3DRenderer<FakeObject, [Pos]>({
+    const renderer = new SceneGraphRenderer<FakeObject, [Pos]>({
       select,
       create: ([id, position]) => ({ id, position, scale: 1 }),
     });

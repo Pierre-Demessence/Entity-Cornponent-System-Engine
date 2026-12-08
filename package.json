@@ -50,10 +50,14 @@
     "examples/*"
   ],
   "peerDependencies": {
-    "@dimforge/rapier2d-compat": "^0.21.0"
+    "@dimforge/rapier2d-compat": "^0.21.0",
+    "pixi.js": "^8.23.0"
   },
   "peerDependenciesMeta": {
     "@dimforge/rapier2d-compat": {
+      "optional": true
+    },
+    "pixi.js": {
       "optional": true
     }
   },
@@ -71,6 +75,7 @@
     "jiti": "^2.6.1",
     "jsdom": "^29.0.1",
     "lint-staged": "^16.4.0",
+    "pixi.js": "^8.23.0",
     "starlight-typedoc": "^0.23.1",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.13.1",

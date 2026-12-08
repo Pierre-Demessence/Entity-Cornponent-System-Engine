@@ -2,7 +2,7 @@ import type { GameState } from './game';
 
 import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
 import { radToDeg } from '@pierre/ecs/modules/math';
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import * as THREE from 'three';
 
 import { ChunkDef, ChunkTag } from './components';
@@ -36,7 +36,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });
   const meshVersion = new WeakMap<THREE.Mesh, number>();
 
-  const chunks = new Scene3DRenderer({
+  const chunks = new SceneGraphRenderer({
     create: () => new THREE.Mesh(new THREE.BufferGeometry(), material),
     select: world => world.query(ChunkDef).withTag(world.getTag(ChunkTag)),
     remove: (mesh) => {

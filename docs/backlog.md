@@ -68,21 +68,14 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: `modules/render-pixi`; `modules/viewport` with the audio
-unlock; canvas hit-testing; `modules/debug`;
+Order by value: `modules/viewport` with the audio unlock; canvas
+hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
 
 ### 2D module extensions
 
-- **`modules/render-pixi`** — **Ready**: a `Renderer` keeping one PixiJS
-  display object per entity, bringing GPU batching, tint, filters, masks,
-  `NineSliceSprite`, `BitmapText` and pointer hit-testing (Phaser's WebGL
-  renderer, Godot `CanvasItem`). Gate: build slot.
-  - Reuse the reconciler `render-scene3d` ships (its `SceneGraph` is only
-    `add` / `remove`; a Pixi `Container` needs a wrapper), renaming the module
-    `render-scene-graph` repo-wide in that commit. `pixi.js` is an optional peer.
 - **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
   a full-view colour overlay with its own duration and easing (Phaser
   `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the
@@ -131,7 +124,7 @@ unlock; canvas hit-testing; `modules/debug`;
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
 - **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene3d` (an `Object3D` is already a `SceneGraph`) — a copy of
+  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
   `Camera3D` + `CameraPose` onto a three.js camera, and applying
   `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
   an optional peer. doom, portal, platformer-3d and starfighter repeat the same

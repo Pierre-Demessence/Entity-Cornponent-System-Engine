@@ -1,12 +1,12 @@
 import type { EcsWorld, TagDef } from '@pierre/ecs';
-import type { Scene3DEntry } from '@pierre/ecs/modules/render-scene3d';
+import type { SceneGraphEntry } from '@pierre/ecs/modules/render-scene-graph';
 
 import type { Position3D, ShapeAabb3D } from './components';
 import type { GameState } from './game';
 
 import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
 import { radToDeg } from '@pierre/ecs/modules/math';
-import { Scene3DRenderer } from '@pierre/ecs/modules/render-scene3d';
+import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
 import * as THREE from 'three';
 
 import {
@@ -61,7 +61,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   const coinMat = new THREE.MeshStandardMaterial({ color: 0xF4C542, emissive: 0x664A00, roughness: 0.3 });
 
   const boxOf = (material: THREE.Material) => (): THREE.Mesh => new THREE.Mesh(unitBox, material);
-  const syncBox = (mesh: THREE.Mesh, [, p, a]: Scene3DEntry<[Position3D, ShapeAabb3D]>): void => {
+  const syncBox = (mesh: THREE.Mesh, [, p, a]: SceneGraphEntry<[Position3D, ShapeAabb3D]>): void => {
     mesh.position.set(p.x, p.y, p.z);
     mesh.scale.set(a.w, a.h, a.d);
   };
@@ -69,9 +69,9 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     world.query(Position3DDef, ShapeAabb3DDef).withTag(world.getTag(tag));
 
   const passes = [
-    new Scene3DRenderer({ create: boxOf(playerMat), select: bodiesTagged(PlayerTag), sync: syncBox }),
-    new Scene3DRenderer({ create: boxOf(staticMat), select: bodiesTagged(StaticBodyTag), sync: syncBox }),
-    new Scene3DRenderer({
+    new SceneGraphRenderer({ create: boxOf(playerMat), select: bodiesTagged(PlayerTag), sync: syncBox }),
+    new SceneGraphRenderer({ create: boxOf(staticMat), select: bodiesTagged(StaticBodyTag), sync: syncBox }),
+    new SceneGraphRenderer({
       select: bodiesTagged(CoinTag),
       create: () => new THREE.Mesh(unitSphere, coinMat),
       sync: (mesh, [, p, a]) => {
