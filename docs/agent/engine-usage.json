@@ -107,6 +107,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -671,6 +672,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "river-raid",
               "roguelike",
               "rpg",
@@ -791,6 +793,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -960,6 +963,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "rhythm",
               "river-raid",
               "roguelike",
@@ -11257,6 +11261,7 @@
         "lunar-lander",
         "pacman",
         "platformer",
+        "render-pixi",
         "roguelike",
         "rpg",
         "solitaire",
@@ -11322,6 +11327,7 @@
               "lunar-lander",
               "pacman",
               "platformer",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -11395,6 +11401,7 @@
               "jetpack",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "roguelike",
               "space-invaders",
               "spacewar",
@@ -11467,7 +11474,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "game-of-life"
+              "game-of-life",
+              "render-pixi"
             ],
             "typeOnly": true
           },
@@ -11507,6 +11515,7 @@
               "lunar-lander",
               "pacman",
               "platformer",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -11575,6 +11584,7 @@
               "jetpack",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -11676,6 +11686,7 @@
             "consumers": [
               "game-of-life",
               "pacman",
+              "render-pixi",
               "roguelike"
             ],
             "typeOnly": false
@@ -11892,8 +11903,10 @@
       "valueUsedByExample": 3
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "render-pixi"
+      ],
       "importPath": "@pierre/ecs/modules/render-pixi",
       "isModule": true,
       "other": [],
@@ -11940,9 +11953,11 @@
         },
         {
           "name": "PixiRenderer",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12002,9 +12017,11 @@
         },
         {
           "name": "pixiTextureSource",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12061,9 +12078,11 @@
         },
         {
           "name": "TintDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12092,7 +12111,7 @@
       "typeTotal": 6,
       "typeUsedByExample": 0,
       "valueTotal": 3,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 3
     },
     {
       "coveredByExample": true,
@@ -13867,6 +13886,7 @@
       "coveredByExample": true,
       "examples": [
         "pacman",
+        "render-pixi",
         "roguelike",
         "rpg",
         "solitaire",
@@ -13964,6 +13984,7 @@
           "example": {
             "consumers": [
               "pacman",
+              "render-pixi",
               "roguelike",
               "rpg",
               "solitaire",
@@ -15122,6 +15143,7 @@
         "pacman",
         "parallel-kernel",
         "platformer",
+        "render-pixi",
         "river-raid",
         "roguelike",
         "rpg",
@@ -15193,6 +15215,7 @@
               "pacman",
               "parallel-kernel",
               "platformer",
+              "render-pixi",
               "river-raid",
               "roguelike",
               "rpg",
@@ -15269,6 +15292,7 @@
             "consumers": [
               "asteroids",
               "pacman",
+              "render-pixi",
               "rpg",
               "spacewar",
               "top-down-shooter"
@@ -15327,6 +15351,7 @@
               "asteroids",
               "lunar-lander",
               "pacman",
+              "render-pixi",
               "rpg",
               "spacewar"
             ],
@@ -17179,6 +17204,7 @@
         "platformer",
         "platformer-3d",
         "portal",
+        "render-pixi",
         "rhythm",
         "river-raid",
         "roguelike",
@@ -17246,6 +17272,7 @@
               "platformer",
               "platformer-3d",
               "portal",
+              "render-pixi",
               "rhythm",
               "river-raid",
               "roguelike",
@@ -17568,6 +17595,12 @@
       "value": 11
     },
     {
+      "name": "render-pixi",
+      "entries": 7,
+      "type": 3,
+      "value": 13
+    },
+    {
       "name": "rhythm",
       "entries": 10,
       "type": 4,
@@ -17649,11 +17682,6 @@
       "total": 3
     },
     {
-      "importPath": "@pierre/ecs/modules/render-pixi",
-      "missing": 3,
-      "total": 3
-    },
-    {
       "importPath": "@pierre/ecs/modules/input",
       "missing": 2,
       "total": 10
@@ -17727,14 +17755,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 64,
-    "entriesWithExample": 55,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 56,
+    "entriesWithoutExample": 8,
     "modules": 48,
     "noExternalConsumer": 173,
     "symbols": 652,
     "typeSymbols": 268,
     "valueSymbols": 384,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 152
+    "valueWithoutExample": 149
   }
 }

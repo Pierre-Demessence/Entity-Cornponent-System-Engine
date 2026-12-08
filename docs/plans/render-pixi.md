@@ -104,7 +104,8 @@ for what the data cannot express.
   change-filtered query runs, and which miss edits through `get`. Cost: one
   field compare per entity per frame.
 - **Mapping.** Text `align` maps to Pixi `anchor.x`; `baseline` to `anchor.y`,
-  with `alphabetic` (Canvas's default) placed from the font's measured ascent.
+  with `alphabetic` (Canvas's default) placed from the font's measured ascent
+  and the other baselines from the em square, as Canvas places them.
   `font` accepts `[italic] [bold|<weight>] <n>px <family>`, which covers every
   font in the repo; anything else draws nothing and warns once in development.
   `blendMode` covers `source-over`, `lighter`, `multiply`, `screen`.
@@ -145,13 +146,14 @@ for what the data cannot express.
   and font mapping. Verify AC2–AC4, AC12, AC13.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **Playground.** `examples/render-pixi` (group `subsystem`) with a Canvas 2D /
+- [x] **Playground.** `examples/render-pixi` (group `subsystem`) with a Canvas 2D /
   Pixi switch, 10,000 sprites with per-renderer ms per frame, tint, a filter, a
   mask, a nine-slice panel, bitmap text and a hover highlight. Its manifest
   `modules` list exactly the modules it imports; it also needs a `loaders.ts`
   entry, the hub dependency, and `pixi.js` in its package. Verify AC11, AC12.
   - Visible after: the "Pixi renderer" example in the hub.
   - Needs you: look at it once (at the end).
+  - Decided during the run: the browser check found two real defects in the module, fixed in this item. (1) `baseline` `top` / `middle` / `bottom` / `hanging` / `ideographic` sat 2 to 3 px below Canvas 2D; they now use the browser's em-square metrics (test in `font.test.ts`). (2) The README mask recipe put a mask child on a `Sprite`, which PixiJS 8 deprecates (console warning); it is now a `Container` holding the sprite and the mask. A `\n` in text breaks the line in Pixi but draws as a space in Canvas 2D: documented in the README, not changed (the alternative, replacing `\n` with a space, removes a Pixi capability; change it in `buildText`). The shared scene's "Outline" sample is stroke-only: Pixi draws a stroke under the fill and Canvas 2D over it (documented in the README), so a fill-and-stroke sample would differ by design; stroke-only agrees in both.
 - [ ] **Finish.** Delete the backlog entry and fix its "Order by value" line, add
   the "Pixi-only effects are code, not components" decision, regenerate docs,
   delete this plan.

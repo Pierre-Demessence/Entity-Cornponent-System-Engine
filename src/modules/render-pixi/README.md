@@ -181,16 +181,20 @@ wrapper, so it also applies to a drawable the pass replaces.
 `100` to `900`. Any other form (`'12px/1.6 monospace'`, `'1.5em serif'`, an empty
 string) draws nothing and, in development, logs a warning once; it never throws.
 Text with neither `fill` nor `stroke` draws nothing; with only `stroke` it draws
-the outline.
+the outline. A `\n` in `text` starts a new line in PixiJS, where Canvas 2D's
+`fillText` draws it as a space.
 
 `align` maps to the text's `anchor.x` (`left` / `start` 0, `center` 0.5,
-`right` / `end` 1) and `baseline` to `anchor.y`: `top` and `hanging` 0, `middle`
-0.5, `bottom` and `ideographic` 1, and `alphabetic` (the default) at the font's
-measured ascent. The text and its measurement are the browser's: PixiJS
-rasterizes it, so it can differ from `fillText` by a pixel or two, and the
-ascent is measured once per font, so load a web font before the first frame that
-uses it. In PixiJS the stroke is drawn under the fill, where Canvas 2D draws it
-on top.
+`right` / `end` 1). `baseline` places the text from the font's metrics through
+the same 2D canvas the browser measures with, so `top`, `middle`, `bottom`,
+`hanging` and `ideographic` sit where `fillText` puts them, and `alphabetic`
+(the default) at the font's measured ascent. With no 2D canvas to ask
+(a test environment), `top` and `hanging` fall back to the top of the text box,
+`middle` to its middle and `bottom` and `ideographic` to its bottom. The text
+and its measurement are the browser's: PixiJS rasterizes it, so it can differ
+from `fillText` by a pixel or two, and PixiJS measures the ascent once per font, so
+load a web font before the first frame that uses it. In PixiJS the stroke is
+drawn under the fill, where Canvas 2D draws it on top.
 
 #### Sprites
 
@@ -268,7 +272,7 @@ import type { EcsWorld } from '@pierre/ecs';
 
 import { PixiRenderer } from '@pierre/ecs/modules/render-pixi';
 import { PositionDef } from '@pierre/ecs/modules/transform';
-import { BitmapText, BlurFilter, Graphics, NineSliceSprite, Sprite, Texture } from 'pixi.js';
+import { BitmapText, BlurFilter, Container, Graphics, NineSliceSprite, Sprite, Texture } from 'pixi.js';
 
 declare const world: EcsWorld;
 declare const renderer: PixiRenderer;
@@ -314,13 +318,16 @@ renderer.addPass({
   },
 });
 
-// Mask: the mask is a child of the object, so it moves and is destroyed with it.
+// Mask: a Container holds the content and the mask, so the mask moves and is
+// destroyed with it. (PixiJS 8 deprecates adding children to a Sprite.)
 renderer.addPass({
   select: w => w.query(PositionDef).withTag(w.getTag(FogTag)),
   create: () => {
-    const fog = new Sprite(Texture.WHITE);
-    const hole = new Graphics().circle(0, 0, 40).fill(0xFFFFFF);
-    fog.addChild(hole);
+    const fog = new Container();
+    const content = new Sprite(Texture.WHITE);
+    content.setSize(120, 80);
+    const hole = new Graphics().circle(60, 40, 40).fill(0xFFFFFF);
+    fog.addChild(content, hole);
     fog.mask = hole;
     return fog;
   },

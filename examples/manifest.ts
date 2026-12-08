@@ -418,6 +418,14 @@ export const EXAMPLES = [
     ],
   },
   {
+    id: 'render-pixi',
+    controls: 'Canvas 2D / Pixi buttons, hover an object (Pixi), 10,000 sprites and Compare for ms per frame, Pause',
+    group: 'subsystem',
+    modules: ['render-canvas2d', 'render-pixi', 'texture-atlas', 'transform'],
+    summary: 'One scene of PositionDef + RenderableDef entities drawn by either Canvas 2D or PixiJS: switch to compare shapes, anchors, text, order, blend and sprites. Pixi adds tint, a filter, a mask, a nine-slice panel, bitmap text and hover picking, and 10,000 sprites time each renderer.',
+    title: 'Pixi renderer',
+  },
+  {
     id: 'stress-storage',
     controls: 'Slider = entity count, checkbox = SoA storage',
     group: 'harness',
