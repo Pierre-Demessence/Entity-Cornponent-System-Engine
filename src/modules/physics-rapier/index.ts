@@ -1,8 +1,17 @@
+export type {
+  CollisionEnded,
+  CollisionStarted,
+  ContactForce,
+  PhysicsEvent,
+  PhysicsEventSink,
+} from './events';
 export type { PhysicsPoint } from './point';
 export type {
   RapierApi2D,
   RapierCollider,
   RapierColliderDesc,
+  RapierContactForceEvent,
+  RapierEventQueue,
   RapierJoint,
   RapierJointData,
   RapierRigidBody,

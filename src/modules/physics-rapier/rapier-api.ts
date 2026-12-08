@@ -53,11 +53,17 @@ export interface RapierColliderDesc {
 /** Rapier's `RigidBody`, limited to the calls the module makes. */
 export interface RapierRigidBody {
   readonly handle: number;
+  addForce(force: RapierVector, wakeUp: boolean): void;
+  addTorque(torque: number, wakeUp: boolean): void;
   angvel(): number;
+  applyImpulse(impulse: RapierVector, wakeUp: boolean): void;
+  applyTorqueImpulse(torque: number, wakeUp: boolean): void;
   enableCcd(enabled: boolean): void;
   isSleeping(): boolean;
   linvel(): RapierVector;
   lockRotations(locked: boolean, wakeUp: boolean): void;
+  resetForces(wakeUp: boolean): void;
+  resetTorques(wakeUp: boolean): void;
   rotation(): number;
   setAngularDamping(damping: number): void;
   setAngvel(velocity: number, wakeUp: boolean): void;
@@ -102,6 +108,23 @@ export interface RapierJoint {
   setLimits?(min: number, max: number): void;
 }
 
+/** Rapier's contact-force event, as read while draining the event queue. */
+export interface RapierContactForceEvent {
+  collider1(): number;
+  collider2(): number;
+  maxForceDirection(): RapierVector;
+  maxForceMagnitude(): number;
+  totalForce(): RapierVector;
+  totalForceMagnitude(): number;
+}
+
+/** Rapier's `EventQueue`, limited to the calls the module makes. */
+export interface RapierEventQueue {
+  drainCollisionEvents(visit: (collider1: number, collider2: number, started: boolean) => void): void;
+  drainContactForceEvents(visit: (event: RapierContactForceEvent) => void): void;
+  free(): void;
+}
+
 /** Rapier's `World`, limited to the calls the module makes. */
 export interface RapierWorld {
   /** Game units per metre. */
@@ -120,7 +143,7 @@ export interface RapierWorld {
   removeImpulseJoint(joint: RapierJoint, wakeUp: boolean): void;
   removeMultibodyJoint(joint: RapierJoint, wakeUp: boolean): void;
   removeRigidBody(body: RapierRigidBody): void;
-  step(): void;
+  step(eventQueue?: RapierEventQueue): void;
 }
 
 /**
@@ -130,6 +153,9 @@ export interface RapierWorld {
  * caller's own Rapier types.
  */
 export interface RapierApi2D {
+  /** The flags of `ColliderDesc.setActiveEvents`. */
+  ActiveEvents: { COLLISION_EVENTS: number; CONTACT_FORCE_EVENTS: number };
+  EventQueue: new (autoDrain: boolean) => RapierEventQueue;
   World: new (gravity: RapierVector) => RapierWorld;
   ColliderDesc: {
     ball(radius: number): RapierColliderDesc;

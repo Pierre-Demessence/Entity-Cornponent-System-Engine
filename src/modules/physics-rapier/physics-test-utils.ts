@@ -6,7 +6,7 @@ import type { RapierPhysicsOptions } from './rapier-physics';
 import { EcsWorld } from '#world';
 
 import { PositionDef, RotationDef } from '../transform';
-import { BodyVelocityDef, ColliderDef, JointDef, RigidBodyDef } from './index';
+import { BodyVelocityDef, ColliderDef, ExternalForceDef, ExternalImpulseDef, JointDef, RigidBodyDef } from './index';
 import { RapierPhysics } from './rapier-physics';
 
 /** Test helpers shared by the module's tests; they take the Rapier namespace, so only test files import `@dimforge`. */
@@ -28,12 +28,16 @@ export function setup<R extends RapierApi2D>(rapier: R, options?: RapierPhysicsO
   ecs.registerComponent(ColliderDef);
   ecs.registerComponent(BodyVelocityDef);
   ecs.registerComponent(JointDef);
+  ecs.registerComponent(ExternalForceDef);
+  ecs.registerComponent(ExternalImpulseDef);
   return { ecs, physics: new RapierPhysics(rapier, options) };
 }
 
 export interface Spawn {
   body?: RigidBody;
   collider?: Collider;
+  force?: { torque?: number; x?: number; y?: number };
+  impulse?: { torque?: number; x?: number; y?: number };
   rotation?: number;
   velocity?: { angular?: number; vx?: number; vy?: number };
   x?: number;
@@ -48,6 +52,10 @@ export function spawn(ecs: EcsWorld, spec: Spawn): EntityId {
     ecs.getStore(RigidBodyDef).set(id, spec.body);
   if (spec.collider)
     ecs.getStore(ColliderDef).set(id, spec.collider);
+  if (spec.force)
+    ecs.getStore(ExternalForceDef).set(id, { torque: spec.force.torque ?? 0, x: spec.force.x ?? 0, y: spec.force.y ?? 0 });
+  if (spec.impulse)
+    ecs.getStore(ExternalImpulseDef).set(id, { torque: spec.impulse.torque ?? 0, x: spec.impulse.x ?? 0, y: spec.impulse.y ?? 0 });
   if (spec.rotation !== undefined)
     ecs.getStore(RotationDef).set(id, { angle: spec.rotation });
   if (spec.velocity)

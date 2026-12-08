@@ -568,8 +568,11 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`ColliderGroups`** _(interface)_ — Collision filtering, as two 16-bit masks: what the collider is, and what it collides with.
 - **`ColliderOffset`** _(interface)_ — Where a collider sits relative to its body, or to the entity's position when it has no body.
 - **`ColliderShape`** _(type)_ `SimpleShape | CompoundShape` — Every shape a collider can have.
+- **`CollisionEnded`** _(interface)_ — Two colliders stopped touching (or, for a sensor, overlapping).
+- **`CollisionStarted`** _(interface)_ — Two colliders started touching (or, for a sensor, overlapping). `a` and `b` are the colliders' entities.
 - **`CompoundPart`** _(interface)_ — One shape of a CompoundShape, placed relative to the entity's position.
 - **`CompoundShape`** _(interface)_ — Several shapes acting as one collider. Parts cannot be compounds themselves.
+- **`ContactForce`** _(interface)_ — The force between two colliders passed a collider's `contactForceThreshold` in one step.
 - **`ExternalForceDef`** _(const)_ — Component def for a force applied to the body on every step while the component is present: a constant push, not a one-off.
 - **`ExternalImpulseDef`** _(const)_ — Component def for an impulse applied to the body once, at the next step; the step then removes the component.
 - **`ExternalLoad`** _(interface)_ — A force `x` / `y` and a `torque`, as applied by ExternalForceDef and ExternalImpulseDef.
@@ -578,10 +581,14 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`JointDef`** _(const)_ — Component def for Joint.
 - **`JointLimits`** _(type)_ `readonly [ min: number, max: number ]` — The lower and upper bound of a joint's travel: `[min, max]`.
 - **`JointMotor`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
+- **`PhysicsEvent`** _(type)_ `CollisionEnded | CollisionStarted | ContactForce` — Everything `RapierPhysics` can emit.
+- **`PhysicsEventSink`** _(interface)_ — Where `RapierPhysics` sends its events: anything with an `emit`, such as an `EventBus<PhysicsEvent>` the game flushes itself.
 - **`PhysicsPoint`** _(interface)_ — A 2D point or vector: `x` / `y`.
 - **`RapierApi2D`** _(interface)_ — The Rapier 2D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier2d-compat'` gives once `await RAPIER.init()` has...
 - **`RapierCollider`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
 - **`RapierColliderDesc`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
+- **`RapierContactForceEvent`** _(interface)_ — Rapier's contact-force event, as read while draining the event queue.
+- **`RapierEventQueue`** _(interface)_ — Rapier's `EventQueue`, limited to the calls the module makes.
 - **`RapierJoint`** _(interface)_ — Rapier's impulse and multibody joints, limited to the calls the module makes. The limit and motor members exist only on revolute and pris...
 - **`RapierJointData`** _(interface)_ — Rapier's `JointData`: the description of a joint, built by its static factories.
 - **`RapierPhysics`** _(class)_ `new <R extends RapierApi2D>(rapier: R, options?: RapierPhysicsOptions): RapierPhysics<R>` — Runs Rapier's 2D physics over the entities of an EcsWorld: bodies, colliders and joints are described by components, and the step writes ...

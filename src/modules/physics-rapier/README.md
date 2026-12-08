@@ -33,6 +33,7 @@ still.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
+| `events` | none | Where collision and contact-force events go; see [Events](#events). |
 | `gravity` | `{ x: 0, y: 9.81 * lengthUnit }` | Units per second squared; +y is down. |
 | `lengthUnit` | `1` | Game units per metre. Rapier's default tolerances follow it, so set it to roughly the size of one metre in your game. |
 | `positionIndexed` | `false` | Write positions through `world.move(PositionDef, …)`, so a spatial index enabled on `PositionDef` stays correct. |
@@ -43,7 +44,8 @@ What the step does for each entity:
   its pose, with `RotationDef` as its angle and `BodyVelocityDef` as its
   velocity. `ColliderDef` adds a collider to that body. A collider without
   `RigidBodyDef` is a fixed collider at the entity's pose, shifted by its
-  `offset`. A body may have no collider.
+  `offset`. A body may have no collider. `ExternalForceDef` and
+  `ExternalImpulseDef` push the body, see [Forces and impulses](#forces-and-impulses).
 - **Written back.** After the step, every awake `dynamic` or `kinematic` body
   writes its position into `PositionDef`, its angle into `RotationDef` and its
   velocity into `BodyVelocityDef`, for the components the entity has. Add
@@ -146,6 +148,67 @@ spreads its `heights` evenly over `width` and scales them by `height`.
 Parts of a `compound` do not nest. For several shapes with different
 materials, or a sensor riding on a body, give each its own entity and set
 `parent` on its `ColliderDef`.
+
+### Colliders on another entity
+
+```ts
+const sensor = world.createEntity();
+world.getStore(PositionDef).set(sensor, { x: 0, y: 0 });
+world.getStore(ColliderDef).set(sensor, {
+  collisionEvents: true,
+  offset: { angle: 0, x: 0, y: -24 },
+  parent: crate,
+  sensor: true,
+  shape: { h: 8, kind: 'box', w: 32 },
+});
+```
+
+A `ColliderDef` with `parent`, on an entity with no `RigidBodyDef`, rides the
+parent entity's body at its `offset`, with its own shape, material and events.
+Its events carry its own entity id. Its entity's `PositionDef`, and `RotationDef`
+when it has one, are an output: each step writes where the collider is, and an
+edit is undone. While the parent has no body the collider waits, with nothing
+in Rapier; it attaches the step the parent gets one and waits again when the
+parent loses it. An entity with its own `RigidBodyDef` ignores `parent`, with
+one console warning.
+
+### Forces and impulses
+
+`ExternalForceDef` pushes its body on every step while it is present, in units
+per second squared times the body's mass; change or remove the component to
+change or stop the push. A body with a non-zero force never falls asleep, so
+it is written back on every step. The step resets the forces of a body that
+has `ExternalForceDef`, so a force added through `physics.body(id)` on it is
+lost. `ExternalImpulseDef` pushes once, at the next step, and the step then
+removes the component. An impulse for an entity that has no body yet waits for
+it, and one for a `fixed` or kinematic body is removed with no effect. Both
+take `x`, `y` and `torque`; a non-zero impulse wakes a sleeping body.
+
+### Events
+
+```ts
+import { EventBus } from '@pierre/ecs';
+import type { PhysicsEvent } from '@pierre/ecs/modules/physics-rapier';
+
+const events = new EventBus<PhysicsEvent>();
+const physics = new RapierPhysics(RAPIER, { events });
+events.on('CollisionStarted', e => console.log(e.a, e.b, e.sensor));
+// after the physics step, in your own system:
+events.flush();
+```
+
+With an `events` sink, colliders with `collisionEvents` send `CollisionStarted`
+and `CollisionEnded` when a pair starts and stops touching; for a sensor, when
+it starts and stops overlapping. A collider with `contactForceThreshold` sends
+`ContactForce` on each step the force on it passes that value. `a` and `b` are
+the entities of the two colliders, and `sensor` is true when either is a
+sensor. An event for a collider that was removed that step is dropped: editing
+a `ColliderDef` rebuilds the collider, so the old pair never sends its
+`CollisionEnded` and the new collider sends a new `CollisionStarted`. `events`
+is any object with an `emit`, so a game's `EventBus` fits; the module emits at
+the end of the step and never flushes. If `emit` throws, the step still sends
+the rest of its events, then rethrows the first error. With no sink, nothing is
+built and the two collider settings do nothing.
 
 ### Joints
 

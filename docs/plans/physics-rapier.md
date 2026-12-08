@@ -183,7 +183,7 @@ components every renderer already reads.
   route (rebuild the body, keeping its colliders and joints). Verify AC1–AC5,
   AC11, AC14.
 - [x] **Joints.** Verify AC6, AC14.
-- [ ] **Events, parent colliders, forces.** Verify AC7–AC9, AC14.
+- [x] **Events, parent colliders, forces.** Verify AC7–AC9, AC14.
 - [ ] **Queries.** Verify AC10, AC14.
 - [ ] **Physics sandbox.** As in Design, with manifest entry (modules exactly
   those imported), `loaders.ts`, hub dependency. Verify AC13, AC14.
