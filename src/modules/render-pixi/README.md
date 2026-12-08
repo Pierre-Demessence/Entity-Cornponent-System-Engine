@@ -45,6 +45,15 @@ interface PixiTextureSource {
   getTexture: (atlas: string, frame: string) => Texture | undefined;
 }
 
+interface PixiTextureSourceOptions {
+  scaleMode?: 'linear' | 'nearest';
+}
+
+function pixiTextureSource(
+  frames: SpriteFrameSource,
+  options?: PixiTextureSourceOptions,
+): PixiTextureSource;
+
 class PixiRenderer implements Renderer<PixiRenderContext> {
   readonly worldLayer: Container;
   readonly screenLayer: Container;
@@ -135,9 +144,113 @@ deserialized, not while drawing. Canvas 2D ignores it.
 
 ### Drawing `RenderableDef`
 
-The built-in pass draws every entity with `PositionDef + RenderableDef`.
-`renderer.get(id)` returns its object, a `Container` holding one drawable. An
+The built-in pass draws every entity with `PositionDef + RenderableDef`, with the
+same anchors, `lineWidth`, `flipH` / `flipV` and `dw` / `dh` as `Canvas2DRenderer`.
+`renderer.get(id)` returns its object, a `Container` that holds one drawable
+(`Graphics`, `Text` or `Sprite`; none while the renderable draws nothing). The
 object leaves the layer and is destroyed when its entity stops matching.
+
+The drawable follows the renderable: set it with `set`, or edit the object
+`get` returns in place (a polygon's points too), and the next `render` shows
+it. A renderable that has not changed is not redrawn. Changing between `rect`,
+`circle` and `polygon` redraws the same `Graphics`; changing to or from `text` or
+`sprite` replaces the drawable.
+
+| `kind` | Drawn as | Notes |
+| --- | --- | --- |
+| `rect` | `Graphics` | `anchor` is `'top-left'` (default) or `'center'`. |
+| `circle` | `Graphics` | `anchor` is `'center'` (default) or `'top-left'` of the bounding box. |
+| `polygon` | `Graphics` | `points` are relative to the position; `closed: false` strokes an open line. |
+| `text` | `Text` | See below. |
+| `sprite` | `Sprite` | See below. |
+
+A shape with neither `fill` nor `stroke` draws nothing, and `stroke` is
+`lineWidth` (default 1) wide, centred on the outline. `fill` and `stroke` are
+CSS colour strings; one PixiJS cannot read draws nothing and, in development,
+logs a warning once.
+
+`blendMode` is a canvas `globalCompositeOperation`; `'source-over'`,
+`'lighter'`, `'multiply'` and `'screen'` map to PixiJS's `normal`, `add`,
+`multiply` and `screen`, and any other value draws normally. It is set on the
+wrapper, so it also applies to a drawable the pass replaces.
+
+#### Text
+
+`font` takes the form `[italic] [bold|<weight>] <n>px <family>` (`'16px sans'`,
+`'italic bold 20px Georgia, serif'`, `'600 13px system-ui'`), with a weight of
+`100` to `900`. Any other form (`'12px/1.6 monospace'`, `'1.5em serif'`, an empty
+string) draws nothing and, in development, logs a warning once; it never throws.
+Text with neither `fill` nor `stroke` draws nothing; with only `stroke` it draws
+the outline.
+
+`align` maps to the text's `anchor.x` (`left` / `start` 0, `center` 0.5,
+`right` / `end` 1) and `baseline` to `anchor.y`: `top` and `hanging` 0, `middle`
+0.5, `bottom` and `ideographic` 1, and `alphabetic` (the default) at the font's
+measured ascent. The text and its measurement are the browser's: PixiJS
+rasterizes it, so it can differ from `fillText` by a pixel or two, and the
+ascent is measured once per font, so load a web font before the first frame that
+uses it. In PixiJS the stroke is drawn under the fill, where Canvas 2D draws it
+on top.
+
+#### Sprites
+
+A `sprite` resolves its `atlas` + `frame` through the `textures` option, a
+`PixiTextureSource` with `getTexture(atlas, frame)`. `pixiTextureSource` adapts
+a `SpriteFrameSource` to one, so the registry that feeds `Canvas2DRenderer`
+feeds `PixiRenderer` too:
+
+```ts
+import type { EcsWorld } from '@pierre/ecs';
+
+import { PixiRenderer, pixiTextureSource } from '@pierre/ecs/modules/render-pixi';
+import { TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
+import { Container } from 'pixi.js';
+
+declare const world: EcsWorld;
+declare const stage: Container;
+declare const image: HTMLImageElement; // the loaded atlas image
+
+const atlases = new TextureAtlasRegistry().add('sheet', image, {
+  hero: { x: 0, y: 0, w: 32, h: 32 },
+});
+const renderer = new PixiRenderer({ stage, textures: pixiTextureSource(atlases) });
+
+// An entity with RenderableDef { kind: 'sprite', atlas: 'sheet', frame: 'hero' } is drawn.
+renderer.render({ world });
+```
+
+All the frames of one atlas image share one PixiJS texture source, which lets
+PixiJS batch their sprites, and asking for a frame twice returns the same
+`Texture`. The sprite is drawn at the frame's size, or at `dw` x `dh`, centred on
+the position (`anchor: 'top-left'` puts its corner there). `flipH` / `flipV`
+mirror its content: a centred sprite around its centre, and a top-left one inside
+the rectangle it fills unflipped, as `Canvas2DRenderer` does.
+
+A frame that does not resolve, or no `textures` option, draws nothing and never
+throws; the pass asks again each frame until the frame resolves, so an atlas can
+load after the first `render`. Once resolved, the texture is kept until the
+renderable changes, so replacing an atlas that live sprites already use shows on
+the next change to each sprite's renderable, not on the next frame.
+
+`pixiTextureSource(frames, { scaleMode: 'nearest' })` samples the textures
+without smoothing, which keeps pixel art sharp as `imageSmoothingEnabled = false`
+does on a canvas; leave it out for PixiJS's default (`'linear'`).
+
+Textures from PixiJS `Assets` can be handed over directly with your own
+`getTexture`:
+
+```ts
+import type { PixiTextureSource } from '@pierre/ecs/modules/render-pixi';
+import type { Texture } from 'pixi.js';
+
+declare const loaded: Record<string, Texture>;
+
+const textures: PixiTextureSource = {
+  getTexture: (atlas, frame) => loaded[`${atlas}/${frame}`],
+};
+```
+
+The pass never destroys a texture; the sprite's `Texture` outlives it.
 
 ## Custom passes
 

@@ -141,7 +141,7 @@ for what the data cannot express.
   Verify AC5–AC10, AC12.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **Renderable pass.** Built-in `RenderableDef` pass, texture helper, blend
+- [x] **Renderable pass.** Built-in `RenderableDef` pass, texture helper, blend
   and font mapping. Verify AC2–AC4, AC12, AC13.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
