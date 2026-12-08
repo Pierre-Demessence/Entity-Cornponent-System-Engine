@@ -135,7 +135,7 @@ for what the data cannot express.
 - [x] **Rename** as in Design. Verify AC1, AC12.
   - Visible after: nothing: names only.
   - Needs you: nothing.
-- [ ] **Dependency and core.** Add `pixi.js`; `PixiRenderer`, layers, `view`,
+- [x] **Dependency and core.** Add `pixi.js`; `PixiRenderer`, layers, `view`,
   passes, shared sync, `TintDef`, `entityAt`, `dispose`; the architecture test;
   README, `MODULE_CATEGORIES` in `scripts/manual.ts`, regenerated API docs.
   Verify AC5–AC10, AC12.

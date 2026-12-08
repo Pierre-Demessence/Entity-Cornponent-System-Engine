@@ -151,6 +151,29 @@ function siblingTarget(owner: string, specifier: string): string | undefined {
   return other === undefined || other === owner ? undefined : other;
 }
 
+/**
+ * Rule 4 — an adapter's external library is imported only inside its own
+ * module. `pixi.js` is the render-pixi adapter's library, so core and every
+ * other module stay free of it and a game that never uses the adapter never
+ * loads it.
+ */
+function externalLibraryOffenders(
+  files: readonly SourceFile[],
+  library: string,
+  ownerDir: string,
+): string[] {
+  const offenders: string[] = [];
+  for (const { rel, specifiers } of files) {
+    if (rel.startsWith(`${ownerDir}/`))
+      continue;
+    for (const specifier of specifiers) {
+      if (specifier === library || specifier.startsWith(`${library}/`))
+        offenders.push(`${rel} → ${specifier}`);
+    }
+  }
+  return offenders;
+}
+
 function readReadme(owner: string): string {
   const file = join(modulesDir, owner, 'README.md');
   return existsSync(file) ? readFileSync(file, 'utf8') : '';
@@ -167,6 +190,34 @@ describe('architecture boundaries', () => {
 
   it('module sibling imports use the module barrel and are documented in its README', () => {
     expect(siblingImportOffenders(sourceFiles(), readReadme)).toEqual([]);
+  });
+
+  // Like rules 1-3, this reads static single-quoted `from` / `import` specifiers: a dynamic `import('pixi.js')` is not seen.
+  it('pixi.js is imported only under src/modules/render-pixi/', () => {
+    expect(externalLibraryOffenders(sourceFiles(), 'pixi.js', 'modules/render-pixi')).toEqual([]);
+    expect(sourceFiles().some(file => file.specifiers.includes('pixi.js'))).toBe(true);
+  });
+
+  it('pixi.js is an optional peer dependency, not a runtime dependency', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    };
+    expect(pkg.peerDependencies).toHaveProperty('pixi.js');
+    expect(pkg.peerDependenciesMeta?.['pixi.js']?.optional).toBe(true);
+    expect(pkg.dependencies ?? {}).not.toHaveProperty('pixi.js');
+  });
+
+  it('rule 4 catches an import of the library outside its module', () => {
+    expect(externalLibraryOffenders([
+      { rel: 'modules/render-pixi/pixi-renderer.ts', specifiers: ['pixi.js'] },
+      { rel: 'modules/render-canvas2d/canvas2d-renderer.ts', specifiers: ['pixi.js'] },
+      { rel: 'world.ts', specifiers: ['pixi.js/extras', '#entity-id'] },
+    ], 'pixi.js', 'modules/render-pixi')).toEqual([
+      'modules/render-canvas2d/canvas2d-renderer.ts → pixi.js',
+      'world.ts → pixi.js/extras',
+    ]);
   });
 
   it('rule 1 catches the shape it replaced', () => {

@@ -139,6 +139,7 @@
         "query.ts",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "test-utils.ts",
         "timer",
         "transform",
@@ -164,8 +165,10 @@
             "typeOnly": true
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -238,6 +241,7 @@
               "pile",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "test-utils.ts",
               "transform",
               "transform-3d",
@@ -322,6 +326,7 @@
               "pile",
               "query.ts",
               "render-canvas2d",
+              "render-pixi",
               "world.ts"
             ],
             "typeOnly": true
@@ -745,6 +750,7 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
@@ -819,6 +825,7 @@
         "query.ts",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "render-scene-graph",
         "scene-transition",
         "spatial",
@@ -991,6 +998,7 @@
               "query.ts",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "render-scene-graph",
               "scene-transition",
               "spatial",
@@ -1020,6 +1028,7 @@
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/pile/pile.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
@@ -1153,6 +1162,7 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/pile/pile.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -11256,6 +11266,7 @@
       "other": [
         "particles",
         "render-dom",
+        "render-pixi",
         "tilemap"
       ],
       "symbols": [
@@ -11392,14 +11403,16 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "particles"
+              "particles",
+              "render-pixi"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
               "src/modules/particles/particles.test.ts",
-              "src/modules/render-canvas2d/render-canvas2d.test.ts"
+              "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts"
             ],
             "typeOnly": false
           }
@@ -11455,8 +11468,10 @@
           "kind": "type",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
@@ -11500,6 +11515,7 @@
           "other": {
             "consumers": [
               "particles",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -11510,6 +11526,7 @@
               "src/modules/animation/sprite-clip.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/tilemap/spawn.test.ts"
             ],
             "typeOnly": false
@@ -11566,6 +11583,7 @@
             "consumers": [
               "particles",
               "render-dom",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -11576,6 +11594,7 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/tilemap/spawn.test.ts"
             ],
             "typeOnly": false
@@ -11590,10 +11609,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -11653,12 +11674,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/render-canvas2d/render-canvas2d.test.ts"
+              "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts"
             ],
             "typeOnly": false
           }
@@ -11692,6 +11716,7 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/tilemap/spawn.test.ts"
       ],
       "typeTotal": 11,
@@ -11851,6 +11876,163 @@
       "valueUsedByExample": 3
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/render-pixi",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "PixiHitTester",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "PixiRenderContext",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiRenderer",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiRendererOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PixiTextureSource",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Tint",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TintDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-pixi/pixi-renderer.test.ts",
+              "src/modules/render-pixi/tint.test.ts"
+            ],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/render-pixi/pixi-renderer.test.ts",
+        "src/modules/render-pixi/tint.test.ts"
+      ],
+      "typeTotal": 5,
+      "typeUsedByExample": 0,
+      "valueTotal": 2,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "doom",
@@ -11861,7 +12043,9 @@
       ],
       "importPath": "@pierre/ecs/modules/render-scene-graph",
       "isModule": true,
-      "other": [],
+      "other": [
+        "render-pixi"
+      ],
       "symbols": [
         {
           "name": "SceneGraph",
@@ -11874,8 +12058,10 @@
           "kind": "interface",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
@@ -11917,10 +12103,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -11944,7 +12132,9 @@
           "kind": "class",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-pixi"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -11963,10 +12153,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-pixi"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -14888,6 +15080,7 @@
         "particles",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "tilemap"
       ],
       "symbols": [
@@ -14906,7 +15099,8 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "motion"
+              "motion",
+              "render-pixi"
             ],
             "typeOnly": true
           },
@@ -14961,6 +15155,7 @@
               "particles",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "tilemap"
             ],
             "typeOnly": false
@@ -14976,6 +15171,7 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -15021,7 +15217,8 @@
             "consumers": [
               "attach",
               "particles",
-              "render-canvas2d"
+              "render-canvas2d",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -15030,6 +15227,7 @@
               "src/modules/attach/attach.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -15074,7 +15272,8 @@
           "other": {
             "consumers": [
               "particles",
-              "render-canvas2d"
+              "render-canvas2d",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -15082,6 +15281,7 @@
             "consumers": [
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
             ],
@@ -15167,6 +15367,7 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/tilemap/spawn.test.ts",
         "src/modules/transform/transform.test.ts"
       ],
@@ -15960,6 +16161,7 @@
       "other": [
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "render-scene-graph"
       ],
       "symbols": [
@@ -15979,6 +16181,7 @@
             "consumers": [
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "render-scene-graph"
             ],
             "typeOnly": true
@@ -16709,6 +16912,7 @@
         "pile",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "world.ts"
       ],
       "symbols": [
@@ -16836,6 +17040,7 @@
               "pile",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "world.ts"
             ],
             "typeOnly": false
@@ -16863,7 +17068,8 @@
               "audio",
               "component-store.ts",
               "render-canvas2d",
-              "render-dom"
+              "render-dom",
+              "render-pixi"
             ],
             "typeOnly": false
           },
@@ -16939,6 +17145,7 @@
         "plugin.ts",
         "render-canvas2d",
         "render-dom",
+        "render-pixi",
         "render-scene-graph",
         "scene-transition",
         "test-utils.ts",
@@ -17009,6 +17216,7 @@
               "plugin.ts",
               "render-canvas2d",
               "render-dom",
+              "render-pixi",
               "render-scene-graph",
               "scene-transition",
               "test-utils.ts",
@@ -17040,6 +17248,7 @@
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
+              "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
@@ -17092,6 +17301,7 @@
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
+        "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
@@ -17384,6 +17594,11 @@
       "total": 6
     },
     {
+      "importPath": "@pierre/ecs/modules/render-pixi",
+      "missing": 2,
+      "total": 2
+    },
+    {
       "importPath": "@pierre/ecs/modules/save",
       "missing": 2,
       "total": 7
@@ -17441,15 +17656,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 63,
+    "entries": 64,
     "entriesWithExample": 55,
-    "entriesWithoutExample": 8,
-    "modules": 47,
-    "noExternalConsumer": 173,
-    "symbols": 643,
-    "typeSymbols": 262,
-    "valueSymbols": 381,
+    "entriesWithoutExample": 9,
+    "modules": 48,
+    "noExternalConsumer": 174,
+    "symbols": 650,
+    "typeSymbols": 267,
+    "valueSymbols": 383,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 149
+    "valueWithoutExample": 151
   }
 }
