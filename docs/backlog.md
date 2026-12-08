@@ -67,21 +67,14 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: `modules/render-pixi`; `modules/viewport` with the audio
-unlock; canvas hit-testing; `modules/physics-rapier`; `modules/debug`;
+Order by value: `modules/viewport` with the audio unlock; canvas
+hit-testing; `modules/physics-rapier`; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
 
 ### 2D module extensions
 
-- **`modules/render-pixi`** — **Ready**: a `Renderer` keeping one PixiJS
-  display object per entity, bringing GPU batching, tint, filters, masks,
-  `NineSliceSprite`, `BitmapText` and pointer hit-testing (Phaser's WebGL
-  renderer, Godot `CanvasItem`). Gate: build slot.
-  - Reuse the reconciler `render-scene-graph` ships (its `SceneGraph` is only
-    `add` / `remove`; a Pixi `Container` needs a wrapper), renaming the module
-    `render-scene-graph` repo-wide in that commit. `pixi.js` is an optional peer.
 - **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
   a full-view colour overlay with its own duration and easing (Phaser
   `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the

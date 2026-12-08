@@ -154,6 +154,25 @@ and a game installs only the libraries it uses.
   adapters for Phaser or Construct, which own the loop, scenes and physics and
   would run a second world beside the ECS.
 
+### Pixi-only effects are code, not components
+
+`modules/render-pixi` draws `PositionDef + RenderableDef` unchanged, so one
+scene runs on either renderer. Filters, masks, `NineSliceSprite` and
+`BitmapText` are not components: they come from a custom pass's `create`
+(`PixiRenderer.addPass`), which gets the same transform, alpha, order, layer and
+tint sync as the built-in pass. Only `TintDef` is data.
+
+- **Why:** a filter or a mask holds GPU objects and a nine-slice or bitmap font
+  needs setup that a serializable component cannot carry; saving a world must
+  not need a renderer. Tint is one validated colour string, as in Unity, Godot,
+  Phaser and Bevy, and Canvas 2D ignores it.
+- **Rejected:** `FilterDef` / `MaskDef` / `NineSliceDef` components (they would
+  tie saved data to one renderer and a Pixi version); a Pixi-specific field on
+  `RenderableDef` (core data would name a library).
+- **Known differences from Canvas 2D:** a newline in `text` breaks the line in
+  Pixi only, and a text with both fill and stroke draws the stroke under the
+  fill (Canvas 2D draws it over). Both are in the module README.
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined
