@@ -388,6 +388,14 @@ export const EXAMPLES = [
     title: 'Critters (behaviour tree)',
   },
   {
+    id: 'physics-sandbox',
+    controls: 'Drag a crate, plank or the wrecking ball · click empty space to drop a crate · R reset',
+    group: 'subsystem',
+    modules: ['input', 'physics-rapier', 'render-canvas2d', 'tick', 'transform'],
+    summary: 'Rapier physics playground: a crate tower, a plank bridge on revolute joints, a wrecking ball on a rope, a sensor basket that counts what it holds, crates that flash on hard hits, and a spring-joint mouse drag — rotation, resting contact and joints that the arcade kinematics module does not have.',
+    title: 'Physics sandbox (Rapier)',
+  },
+  {
     id: 'woodcutter',
     controls: 'Watch — no input',
     group: 'subsystem',

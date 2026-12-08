@@ -25,6 +25,7 @@
     "@pierre/ecs-example-minecraft": "*",
     "@pierre/ecs-example-pacman": "*",
     "@pierre/ecs-example-parallel-kernel": "*",
+    "@pierre/ecs-example-physics-sandbox": "*",
     "@pierre/ecs-example-platformer": "*",
     "@pierre/ecs-example-platformer-3d": "*",
     "@pierre/ecs-example-portal": "*",

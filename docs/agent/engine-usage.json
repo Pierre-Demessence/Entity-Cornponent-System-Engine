@@ -104,6 +104,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -209,6 +210,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "river-raid",
@@ -477,6 +479,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "rhythm",
@@ -666,6 +669,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -784,6 +788,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -953,6 +958,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -1194,6 +1200,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -1229,6 +1236,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -6977,6 +6985,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -7039,6 +7048,7 @@
               "local-pong",
               "lunar-lander",
               "minecraft",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7305,6 +7315,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7390,6 +7401,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -10782,8 +10794,10 @@
       "valueUsedByExample": 1
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox"
+      ],
       "importPath": "@pierre/ecs/modules/physics-rapier",
       "isModule": true,
       "other": [],
@@ -10832,10 +10846,12 @@
         },
         {
           "name": "Collider",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -10853,9 +10869,11 @@
         },
         {
           "name": "ColliderDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -11139,9 +11157,11 @@
         },
         {
           "name": "JointDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -11199,10 +11219,12 @@
         },
         {
           "name": "PhysicsEvent",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "type",
@@ -11334,10 +11356,12 @@
         },
         {
           "name": "RapierApi2D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -11469,9 +11493,11 @@
         },
         {
           "name": "RapierPhysics",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -11649,10 +11675,12 @@
         },
         {
           "name": "RigidBody",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -11670,9 +11698,11 @@
         },
         {
           "name": "RigidBodyDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -11743,9 +11773,9 @@
         "src/modules/physics-rapier/rapier-queries.test.ts"
       ],
       "typeTotal": 40,
-      "typeUsedByExample": 0,
+      "typeUsedByExample": 4,
       "valueTotal": 7,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 4
     },
     {
       "coveredByExample": true,
@@ -12221,6 +12251,7 @@
         "local-pong",
         "lunar-lander",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "roguelike",
         "rpg",
@@ -12285,6 +12316,7 @@
               "local-pong",
               "lunar-lander",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "roguelike",
               "rpg",
@@ -12462,6 +12494,7 @@
               "local-pong",
               "lunar-lander",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "roguelike",
               "rpg",
@@ -14741,6 +14774,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -14779,6 +14813,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -14886,6 +14921,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -15846,6 +15882,7 @@
         "lunar-lander",
         "pacman",
         "parallel-kernel",
+        "physics-sandbox",
         "platformer",
         "river-raid",
         "roguelike",
@@ -15916,6 +15953,7 @@
               "lunar-lander",
               "pacman",
               "parallel-kernel",
+              "physics-sandbox",
               "platformer",
               "river-raid",
               "roguelike",
@@ -15996,6 +16034,7 @@
             "consumers": [
               "asteroids",
               "pacman",
+              "physics-sandbox",
               "rpg",
               "spacewar",
               "top-down-shooter"
@@ -17010,6 +17049,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -17083,6 +17123,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17148,6 +17189,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17499,6 +17541,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -17556,6 +17599,7 @@
               "lunar-lander",
               "minecraft",
               "pacman",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17912,6 +17956,7 @@
         "minecraft",
         "pacman",
         "parallel-kernel",
+        "physics-sandbox",
         "platformer",
         "platformer-3d",
         "portal",
@@ -17979,6 +18024,7 @@
               "minecraft",
               "pacman",
               "parallel-kernel",
+              "physics-sandbox",
               "platformer",
               "platformer-3d",
               "portal",
@@ -18272,6 +18318,12 @@
       "value": 21
     },
     {
+      "name": "physics-sandbox",
+      "entries": 11,
+      "type": 8,
+      "value": 18
+    },
+    {
       "name": "critters",
       "entries": 12,
       "type": 7,
@@ -18353,11 +18405,6 @@
       "total": 9
     },
     {
-      "importPath": "@pierre/ecs/modules/physics-rapier",
-      "missing": 7,
-      "total": 7
-    },
-    {
       "importPath": "@pierre/ecs/modules/pile",
       "missing": 7,
       "total": 17
@@ -18386,6 +18433,11 @@
       "importPath": "@pierre/ecs/modules/game-search",
       "missing": 3,
       "total": 3
+    },
+    {
+      "importPath": "@pierre/ecs/modules/physics-rapier",
+      "missing": 3,
+      "total": 7
     },
     {
       "importPath": "@pierre/ecs/modules/input",
@@ -18461,14 +18513,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 64,
-    "entriesWithExample": 55,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 56,
+    "entriesWithoutExample": 8,
     "modules": 48,
     "noExternalConsumer": 205,
     "symbols": 690,
     "typeSymbols": 302,
     "valueSymbols": 388,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 156
+    "valueWithoutExample": 152
   }
 }

@@ -42,8 +42,8 @@ references it.
 ## Headline
 
 - 64 public entries (16 core, 48 modules) · 690 symbols (388 value, 302 type)
-- 55 entries referenced by at least one example · 9 with none
-- 156 value symbols referenced by no example (5 of them with no external consumer at all)
+- 56 entries referenced by at least one example · 8 with none
+- 152 value symbols referenced by no example (5 of them with no external consumer at all)
 - 205 symbols with no external consumer
 
 ## Entries with no example reference
@@ -56,7 +56,6 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
-- `@pierre/ecs/modules/physics-rapier` — tests: 8 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -73,13 +72,13 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/camera-3d` — 17 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 11 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
-- `@pierre/ecs/modules/physics-rapier` — 7 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/game-search` — 3 of 3 value exports unreferenced by any example
+- `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/input` — 2 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
@@ -128,6 +127,7 @@ symbols.
 | stealth-guard | 12 | 22 | 7 |
 | boids | 11 | 20 | 7 |
 | platformer | 13 | 21 | 6 |
+| physics-sandbox | 11 | 18 | 8 |
 | critters | 12 | 17 | 7 |
 | local-pong | 13 | 18 | 5 |
 | tilemap | 9 | 16 | 2 |
@@ -152,11 +152,11 @@ value 0/0 · type 0/3 · examples: — · tests: 1 · other: audio
 
 ### `@pierre/ecs/component-store`
 
-value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +18 more · tests: 20 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +18 more
+value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +19 more · tests: 20 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +18 more
 
 - **`AnyComponentDef`** _(type)_ — examples: — · tests: — · other: world.ts
 - **`ColumnField`** _(interface)_ — examples: — · tests: src/column-store.test.ts · other: column-store.ts
-- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +10 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts, src/test-utils.test.ts +1 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +13 more
+- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +11 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts, src/test-utils.test.ts +1 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +13 more
 - **`ComponentMigration`** _(type)_ — no external consumer
 - **`ComponentStore`** _(class)_ — examples: — · tests: src/column-store.test.ts, src/component-store.test.ts, src/query.test.ts · other: particles, render-dom, world.ts
 - **`ComponentStoreLike`** _(interface)_ — examples: — · tests: src/modules/render-dom/dom-renderer.test.ts, src/query.test.ts · other: column-store.ts, physics-rapier, pile, query.ts, render-canvas2d, world.ts
@@ -166,25 +166,25 @@ value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, do
 - **`RegistryComponentOptions`** _(interface)_ — no external consumer
 - **`RegistryComponentValue`** _(type)_ — no external consumer
 - **`RegistryIdKind`** _(type)_ — no external consumer
-- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +13 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +6 more
+- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +14 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +6 more
 - **`SimpleComponentOptions`** _(interface)_ — no external consumer
 - **`SimpleFieldKind`** _(type)_ — no external consumer
 - **`SimpleSchema`** _(type)_ — examples: — · tests: — · other: timer
 - **`StoreDeleteHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreSetHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreValidateHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
-- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +17 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/world.test.ts · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
+- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +18 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene3d/render-scene3d.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/world.test.ts · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
 - **`TagStore`** _(class)_ — examples: — · tests: src/component-store.test.ts, src/query.test.ts · other: query.ts, turn-based, world.ts
 
 ### `@pierre/ecs/entity-id`
 
-value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +22 more · tests: 25 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +22 more
+value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +23 more · tests: 25 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +22 more
 
 - **`ENTITY_GENERATION_MAX`** _(const)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: entity-allocator.ts
 - **`ENTITY_INDEX_BITS`** _(const)_ — examples: — · tests: src/entity-id.test.ts · other: —
 - **`ENTITY_INDEX_MAX`** _(const)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts · other: entity-allocator.ts
 - **`entityGeneration`** _(fn)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/test-utils.test.ts, src/world.test.ts · other: entity-allocator.ts
-- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +22 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts +14 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +22 more
+- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +23 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts +14 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +22 more
 - **`entityIndex`** _(fn)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/modules/spatial/recycled-ids.test.ts, src/test-utils.test.ts, src/world.test.ts · other: column-store.ts, entity-allocator.ts
 - **`formatEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: column-store.ts, physics-rapier, world.ts
 - **`isEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: render-dom, validation.ts
@@ -192,9 +192,9 @@ value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, cri
 
 ### `@pierre/ecs/event-bus`
 
-value 1/1 · type 0/1 · examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +15 more · tests: 2 · other: world.ts
+value 1/1 · type 0/1 · examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +16 more · tests: 2 · other: world.ts
 
-- **`EventBus`** _(class)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +15 more · tests: src/event-bus.test.ts, src/tick-runner.test.ts · other: world.ts
+- **`EventBus`** _(class)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +16 more · tests: src/event-bus.test.ts, src/tick-runner.test.ts · other: world.ts
 - **`EventContext`** _(interface)_ — examples: — · tests: src/event-bus.test.ts · other: —
 
 ### `@pierre/ecs/input-source`
@@ -224,11 +224,11 @@ value 0/0 · type 1/1 · examples: card-battler · tests: — · other: render-c
 
 ### `@pierre/ecs/scheduler`
 
-value 1/1 · type 1/3 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: 2 · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +7 more
+value 1/1 · type 1/3 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 2 · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +7 more
 
 - **`ComponentRef`** _(interface)_ — no external consumer
-- **`SchedulableSystem`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: src/scheduler.test.ts · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +6 more
-- **`Scheduler`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: src/scheduler.test.ts, src/tick-runner.test.ts · other: tick-runner.ts (type only)
+- **`SchedulableSystem`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/scheduler.test.ts · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +6 more
+- **`Scheduler`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/scheduler.test.ts, src/tick-runner.test.ts · other: tick-runner.ts (type only)
 - **`SchedulerOptions`** _(interface)_ — no external consumer
 
 ### `@pierre/ecs/spatial-structure`
@@ -256,10 +256,10 @@ value 0/5 · type 0/0 · examples: — · tests: 17 · other: —
 
 ### `@pierre/ecs/tick-runner`
 
-value 1/1 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: 1 · other: —
+value 1/1 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 1 · other: —
 
 - **`TickFlushableEvents`** _(interface)_ — no external consumer
-- **`TickRunner`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: src/tick-runner.test.ts · other: —
+- **`TickRunner`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/tick-runner.test.ts · other: —
 - **`TickRunnerOptions`** _(interface)_ — no external consumer
 
 ### `@pierre/ecs/tick-source`
@@ -282,9 +282,9 @@ value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, c
 
 ### `@pierre/ecs/world`
 
-value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +25 more · tests: 28 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +15 more
+value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +26 more · tests: 28 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +15 more
 
-- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +25 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +20 more · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +15 more
+- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +26 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +20 more · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +15 more
 - **`SpatialOptions`** _(interface)_ — no external consumer
 
 ---
@@ -609,10 +609,10 @@ value 3/3 · type 2/2 · examples: game-of-life, roguelike · tests: 1 · other:
 
 ### `@pierre/ecs/modules/input`
 
-value 8/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 5 · other: —
+value 8/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +22 more · tests: 5 · other: —
 
 - **`createEventInput`** _(fn)_ — examples: pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
-- **`createInput`** _(fn)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +14 more · tests: src/modules/input/gamepad-provider.test.ts, src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
+- **`createInput`** _(fn)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +15 more · tests: src/modules/input/gamepad-provider.test.ts, src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`EventInput`** _(interface)_ — no external consumer
 - **`Gamepad`** _(const)_ — examples: — · tests: src/modules/input/gamepad-provider.test.ts · other: —
 - **`GamepadCode`** _(type)_ — no external consumer
@@ -623,10 +623,10 @@ value 8/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, c
 - **`InputEvent`** _(type)_ — examples: — · tests: src/modules/input/event-input.test.ts · other: —
 - **`InputMap`** _(type)_ — no external consumer
 - **`InputState`** _(interface)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, indy-500, jetpack +13 more · tests: — · other: —
-- **`Key`** _(const)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +17 more · tests: src/modules/input/pointer-provider.test.ts · other: —
+- **`Key`** _(const)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +18 more · tests: src/modules/input/pointer-provider.test.ts · other: —
 - **`KeyboardCode`** _(type)_ — no external consumer
 - **`KeyboardEmitSource`** _(type)_ — no external consumer
-- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +17 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
+- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +18 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`KeyboardProviderOptions`** _(interface)_ — examples: — · tests: src/modules/input/input.test.ts · other: —
 - **`LockSource`** _(interface)_ — examples: — · tests: src/modules/input/mouse-look.test.ts · other: —
 - **`LookDelta`** _(interface)_ — no external consumer
@@ -808,12 +808,12 @@ value 1/1 · type 1/2 · examples: pacman, roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/physics-rapier`
 
-value 0/7 · type 0/40 · examples: — · tests: 8 · other: —
+value 4/7 · type 4/40 · examples: physics-sandbox · tests: 8 · other: —
 
 - **`BodyVelocity`** _(interface)_ — no external consumer
 - **`BodyVelocityDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts · other: —
-- **`Collider`** _(interface)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts · other: —
-- **`ColliderDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/physics-rapier/rapier-queries-edges.test.ts · other: —
+- **`Collider`** _(interface)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/physics-rapier.test.ts · other: —
+- **`ColliderDef`** _(const)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/physics-rapier/rapier-queries-edges.test.ts · other: —
 - **`ColliderGroups`** _(interface)_ — no external consumer
 - **`ColliderOffset`** _(interface)_ — no external consumer
 - **`ColliderShape`** _(type)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts · other: —
@@ -827,24 +827,24 @@ value 0/7 · type 0/40 · examples: — · tests: 8 · other: —
 - **`ExternalLoad`** _(interface)_ — no external consumer
 - **`Joint`** _(type)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts · other: —
 - **`JointBase`** _(interface)_ — no external consumer
-- **`JointDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-joints.test.ts · other: —
+- **`JointDef`** _(const)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-joints.test.ts · other: —
 - **`JointLimits`** _(type)_ — no external consumer
 - **`JointMotor`** _(interface)_ — no external consumer
-- **`PhysicsEvent`** _(type)_ — examples: — · tests: src/modules/physics-rapier/rapier-interaction.test.ts · other: —
+- **`PhysicsEvent`** _(type)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/rapier-interaction.test.ts · other: —
 - **`PhysicsEventSink`** _(interface)_ — no external consumer
 - **`PhysicsPoint`** _(interface)_ — no external consumer
 - **`PhysicsQueryOptions`** _(interface)_ — no external consumer
 - **`PhysicsRayHit`** _(interface)_ — no external consumer
 - **`PhysicsShapeHit`** _(interface)_ — no external consumer
 - **`PhysicsShapePose`** _(interface)_ — no external consumer
-- **`RapierApi2D`** _(interface)_ — examples: — · tests: src/modules/physics-rapier/rapier-api.test.ts · other: —
+- **`RapierApi2D`** _(interface)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/rapier-api.test.ts · other: —
 - **`RapierCollider`** _(interface)_ — no external consumer
 - **`RapierColliderDesc`** _(interface)_ — no external consumer
 - **`RapierContactForceEvent`** _(interface)_ — no external consumer
 - **`RapierEventQueue`** _(interface)_ — no external consumer
 - **`RapierJoint`** _(interface)_ — no external consumer
 - **`RapierJointData`** _(interface)_ — no external consumer
-- **`RapierPhysics`** _(class)_ — examples: — · tests: src/modules/physics-rapier/rapier-physics.test.ts · other: —
+- **`RapierPhysics`** _(class)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/rapier-physics.test.ts · other: —
 - **`RapierPhysicsOptions`** _(interface)_ — examples: — · tests: src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-joints.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/physics-rapier/rapier-queries-edges.test.ts, src/modules/physics-rapier/rapier-queries.test.ts · other: —
 - **`RapierPhysicsSystemOptions`** _(interface)_ — no external consumer
 - **`RapierPhysicsTickCtx`** _(interface)_ — no external consumer
@@ -853,8 +853,8 @@ value 0/7 · type 0/40 · examples: — · tests: 8 · other: —
 - **`RapierShape`** _(type)_ — no external consumer
 - **`RapierVector`** _(interface)_ — no external consumer
 - **`RapierWorld`** _(interface)_ — no external consumer
-- **`RigidBody`** _(interface)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts · other: —
-- **`RigidBodyDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-joints.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts · other: —
+- **`RigidBody`** _(interface)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/physics-rapier.test.ts · other: —
+- **`RigidBodyDef`** _(const)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-joints.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts · other: —
 - **`RigidBodyType`** _(type)_ — no external consumer
 - **`SimpleShape`** _(type)_ — no external consumer
 
@@ -885,17 +885,17 @@ value 10/17 · type 0/3 · examples: card-battler, solitaire · tests: 2 · othe
 
 ### `@pierre/ecs/modules/render-canvas2d`
 
-value 5/5 · type 2/11 · examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +9 more · tests: 7 · other: particles, render-dom, tilemap
+value 5/5 · type 2/11 · examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +10 more · tests: 7 · other: particles, render-dom, tilemap
 
 - **`Canvas2DRenderContext`** _(interface)_ — examples: asteroids, breakout, flappy, frogger, jetpack, lunar-lander, platformer, roguelike +5 more · tests: — · other: —
-- **`Canvas2DRenderer`** _(class)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +9 more · tests: src/modules/render-canvas2d/render-canvas2d.test.ts · other: —
+- **`Canvas2DRenderer`** _(class)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +10 more · tests: src/modules/render-canvas2d/render-canvas2d.test.ts · other: —
 - **`CircleAnchor`** _(type)_ — no external consumer
 - **`Opacity`** _(interface)_ — no external consumer
 - **`OpacityDef`** _(const)_ — examples: asteroids, frogger, game-of-life, jetpack, lunar-lander, pacman, roguelike, space-invaders +2 more · tests: src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts · other: particles
 - **`PolygonPoint`** _(interface)_ — no external consumer
 - **`RectAnchor`** _(type)_ — no external consumer
 - **`Renderable`** _(type)_ — examples: game-of-life · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts · other: —
-- **`RenderableDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +9 more · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts · other: particles, tilemap
+- **`RenderableDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +10 more · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts · other: particles, tilemap
 - **`RenderOrder`** _(interface)_ — examples: — · tests: src/modules/render-dom/dom-renderer.test.ts · other: —
 - **`RenderOrderDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, lunar-lander, pacman +7 more · tests: src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-dom/dom-renderer.test.ts, src/modules/render-dom/entity-at-point.test.ts, src/modules/tilemap/spawn.test.ts · other: particles, render-dom, tilemap
 - **`RenderView`** _(interface)_ — no external consumer
@@ -1035,13 +1035,13 @@ value 2/2 · type 0/3 · examples: pacman, roguelike, rpg, solitaire, tilemap ·
 
 ### `@pierre/ecs/modules/tick`
 
-value 3/4 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: 4 · other: —
+value 3/4 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 4 · other: —
 
-- **`AnimationFrameTickSource`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +20 more · tests: src/modules/tick/animation-frame-tick-source.test.ts · other: —
+- **`AnimationFrameTickSource`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/modules/tick/animation-frame-tick-source.test.ts · other: —
 - **`AnimationFrameTickSourceOptions`** _(interface)_ — no external consumer
 - **`FixedAccumulatorTickSource`** _(class)_ — examples: — · tests: src/modules/tick/fixed-accumulator-tick-source.test.ts · other: —
 - **`FixedAccumulatorTickSourceOptions`** _(interface)_ — no external consumer
-- **`FixedIntervalTickSource`** _(class)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, indy-500 +16 more · tests: src/modules/tick/fixed-interval-tick-source.test.ts · other: —
+- **`FixedIntervalTickSource`** _(class)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, indy-500 +17 more · tests: src/modules/tick/fixed-interval-tick-source.test.ts · other: —
 - **`ManualTickSource`** _(class)_ — examples: card-battler, game-of-life, indy-500, lunar-lander, pacman · tests: src/modules/tick/manual-tick-source.test.ts · other: —
 
 ### `@pierre/ecs/modules/tilemap`
@@ -1096,12 +1096,12 @@ value 1/6 · type 1/11 · examples: rpg, tilemap · tests: 5 · other: tilemap
 
 ### `@pierre/ecs/modules/transform`
 
-value 4/4 · type 1/4 · examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +19 more · tests: 16 · other: attach, kinematics, motion, particles, physics-rapier, render-canvas2d, render-dom, tilemap
+value 4/4 · type 1/4 · examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +20 more · tests: 16 · other: attach, kinematics, motion, particles, physics-rapier, render-canvas2d, render-dom, tilemap
 
 - **`Position`** _(interface)_ — examples: game-of-life, indy-500 · tests: — · other: motion
-- **`PositionDef`** _(const)_ — examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +19 more · tests: src/modules/attach/attach.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts, src/modules/kinematics/kinematics-system.test.ts, src/modules/motion/motion.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-joints.test.ts +8 more · other: attach, kinematics, motion, particles, physics-rapier, render-canvas2d, render-dom, tilemap
+- **`PositionDef`** _(const)_ — examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +20 more · tests: src/modules/attach/attach.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts, src/modules/kinematics/kinematics-system.test.ts, src/modules/motion/motion.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-joints.test.ts +8 more · other: attach, kinematics, motion, particles, physics-rapier, render-canvas2d, render-dom, tilemap
 - **`Rotation`** _(interface)_ — no external consumer
-- **`RotationDef`** _(const)_ — examples: asteroids, pacman, rpg, spacewar, top-down-shooter · tests: src/modules/attach/attach.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts, src/modules/transform/transform.test.ts · other: attach, particles, physics-rapier, render-canvas2d
+- **`RotationDef`** _(const)_ — examples: asteroids, pacman, physics-sandbox, rpg, spacewar, top-down-shooter · tests: src/modules/attach/attach.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts, src/modules/transform/transform.test.ts · other: attach, particles, physics-rapier, render-canvas2d
 - **`Scale`** _(interface)_ — no external consumer
 - **`ScaleDef`** _(const)_ — examples: asteroids, lunar-lander, pacman, rpg, spacewar · tests: src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/tilemap/spawn.test.ts, src/modules/transform/transform.test.ts · other: particles, render-canvas2d
 - **`Velocity`** _(interface)_ — no external consumer

@@ -192,7 +192,7 @@ components every renderer already reads.
   collision types so a kinematic body is seen inside a fixed sensor; the public
   names carry a `Physics` prefix because core already exports a `RayHit`. To
   change any of them, edit `queries.ts` and `RapierPhysics.queryFilter`.
-- [ ] **Physics sandbox.** As in Design, with manifest entry (modules exactly
+- [x] **Physics sandbox.** As in Design, with manifest entry (modules exactly
   those imported), `loaders.ts`, hub dependency. Verify AC13, AC14.
 - [ ] **Finish.** Narrow the backlog entry to the 3D sibling and rewrite its
   peer line to `-compat` and structural types; update "Order by value"; add the

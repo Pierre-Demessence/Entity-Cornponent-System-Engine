@@ -27,6 +27,7 @@ export const LOADERS: Record<ExampleId, () => Promise<ExampleModule>> = {
   'minecraft': () => import('@pierre/ecs-example-minecraft/src/main.ts'),
   'pacman': () => import('@pierre/ecs-example-pacman/src/main.ts'),
   'parallel-kernel': () => import('@pierre/ecs-example-parallel-kernel/src/main.ts'),
+  'physics-sandbox': () => import('@pierre/ecs-example-physics-sandbox/src/main.ts'),
   'platformer': () => import('@pierre/ecs-example-platformer/src/main.ts'),
   'platformer-3d': () => import('@pierre/ecs-example-platformer-3d/src/main.ts'),
   'portal': () => import('@pierre/ecs-example-portal/src/main.ts'),
