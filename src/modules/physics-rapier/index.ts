@@ -3,6 +3,8 @@ export type {
   RapierApi2D,
   RapierCollider,
   RapierColliderDesc,
+  RapierJoint,
+  RapierJointData,
   RapierRigidBody,
   RapierRigidBodyDesc,
   RapierShape,
@@ -36,6 +38,12 @@ export {
   type JointLimits,
   type JointMotor,
 } from './joint';
+export {
+  RapierPhysics,
+  type RapierPhysicsOptions,
+  type RapierPhysicsSystemOptions,
+  type RapierPhysicsTickCtx,
+} from './rapier-physics';
 export {
   type RigidBody,
   RigidBodyDef,

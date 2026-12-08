@@ -13,6 +13,67 @@ colliders, joints and forces as plain components on your entities.
 - **`@pierre/ecs/modules/transform`.** `PositionDef` is the pose of every
   body and collider, and `RotationDef`, when present, its angle.
 
+## Running the simulation
+
+```ts
+import * as RAPIER from '@dimforge/rapier2d-compat';
+import { RapierPhysics } from '@pierre/ecs/modules/physics-rapier';
+
+await RAPIER.init();
+const physics = new RapierPhysics(RAPIER, { lengthUnit: 32 });
+scheduler.add(physics.system({ phase: 'physics' }));
+```
+
+`RapierPhysics` owns one Rapier world. Each `step(world, dtMs)` builds Rapier
+bodies and colliders from the components, pushes what game code changed,
+steps Rapier, then writes poses and velocities back. `system()` does the same
+from a scheduler's tick context (`dtMs`, `world`). Run it under a fixed tick,
+and keep the step short: a step of half a second or more makes Rapier stand
+still.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `gravity` | `{ x: 0, y: 9.81 * lengthUnit }` | Units per second squared; +y is down. |
+| `lengthUnit` | `1` | Game units per metre. Rapier's default tolerances follow it, so set it to roughly the size of one metre in your game. |
+| `positionIndexed` | `false` | Write positions through `world.move(PositionDef, …)`, so a spatial index enabled on `PositionDef` stays correct. |
+
+What the step does for each entity:
+
+- **Created.** An entity with `PositionDef` and `RigidBodyDef` gets a body at
+  its pose, with `RotationDef` as its angle and `BodyVelocityDef` as its
+  velocity. `ColliderDef` adds a collider to that body. A collider without
+  `RigidBodyDef` is a fixed collider at the entity's pose, shifted by its
+  `offset`. A body may have no collider.
+- **Written back.** After the step, every awake `dynamic` or `kinematic` body
+  writes its position into `PositionDef`, its angle into `RotationDef` and its
+  velocity into `BodyVelocityDef`, for the components the entity has. Add
+  `RotationDef` to see a body turn. Fixed and sleeping bodies are not written,
+  so a stack at rest changes nothing.
+- **Edited.** Set `PositionDef`, `RotationDef` or `BodyVelocityDef` between
+  steps, with `set` or in place through `get`, and the body takes the new
+  value: a teleport for dynamic and fixed bodies, a pushing move for
+  `kinematic-position`, the driving velocity for `kinematic-velocity`. Values
+  the step wrote itself count as unedited, and so does a `RotationDef` or
+  `BodyVelocityDef` added to a body that already moves: it starts from the
+  body's state instead of snapping the body to its first value.
+- **Changed.** Editing a `RigidBodyDef` updates the body in place, with its
+  colliders; changing `canSleep` rebuilds the body, keeping its motion.
+  Editing a `ColliderDef` rebuilds the collider. Removing `RigidBodyDef`
+  leaves its collider as a fixed one. Removing a component or the entity
+  removes the Rapier objects.
+- **Refused.** A shape Rapier cannot build, such as a polygon whose points
+  coincide, is skipped with one console warning and the entity keeps its body.
+
+After `clearAll()` or `loadJSON()` replace the entities, call `reset()`: it
+drops every Rapier object, and the next step rebuilds them from the
+components. Stepping a different `EcsWorld` does the same. `dispose()` frees
+the Rapier world.
+
+`physics.world` is the Rapier `World`, `physics.body(id)` and
+`physics.collider(id)` an entity's Rapier objects, all typed as your Rapier
+build, and `physics.entityOfCollider(handle)` maps a collider handle back to
+its entity. Read `physics.world` again after `reset()`: it is a new object.
+
 ## Components
 
 ```ts
@@ -71,11 +132,15 @@ interface CompoundPart { shape: SimpleShape; x: number; y: number; angle: number
 type ColliderShape = SimpleShape | CompoundShape;
 ```
 
-Every shape is centred on the entity's position. That differs from
-`ShapeAabbDef`, which anchors at its top-left corner. Sizes are full lengths:
+Circles, boxes, capsules and heightfields are centred on the entity's
+position. That differs from `ShapeAabbDef`, which anchors at its top-left
+corner. Segments, triangles, polygons and polylines take their points
+relative to the position. Sizes are full lengths:
 a `box` of `w: 32` is 32 units wide, and a `capsule`'s `height` is the
 distance between its two cap centres. A `polygon` is the convex hull of its
-points. A `polyline` is hollow, so it suits fixed bodies. A `heightfield`
+points. A `borderRadius` rounds the corners: a rounded `box` stays inside its
+`w` × `h`, while a rounded `triangle` or `polygon` grows by `borderRadius`
+around its points. A `polyline` is hollow, so it suits fixed bodies. A `heightfield`
 spreads its `heights` evenly over `width` and scales them by `height`.
 
 Parts of a `compound` do not nest. For several shapes with different
@@ -97,6 +162,24 @@ type Joint =
 points in each body's local frame, `contactsEnabled` (default false) and
 `multibody`. `limits` are radians for a revolute joint and units for a
 prismatic one. A joint between an entity and itself is rejected.
+
+A joint exists while both its entities have bodies. If one of them has none yet,
+the joint waits and is created the step it gets one; if one is destroyed, the
+joint goes with it, and it goes when its own entity goes. Editing a `JointDef`
+rebuilds the joint. `physics.joint(id)` is the Rapier joint, an impulse joint
+or, with `multibody`, a multibody joint, or `undefined` while it waits. A `fixed` joint's `angle` is the rotation of body `b` relative
+to body `a` that the weld holds; `spring` and `rope` act between the two
+anchors. A motor with only a `velocity` spins at that speed with `damping` as
+its strength (`stiffness` is unused); with a `target`, or with neither,
+`stiffness` and `damping` pull towards the target, 0 by default.
+
+With `multibody: true` a body can hang from at most one multibody joint, and
+the joints cannot form a loop. Rapier panics on a loop and cannot recover, so
+the module checks first and skips such a joint with one console warning. A
+skipped joint is tried again each step, so it appears once the joint that
+blocked it is gone. Rapier's multibody joints take no revolute `limits` and no
+`motor`: such a joint is built without them, with one warning. Prismatic
+`limits` work in both modes.
 
 ## Rapier types
 

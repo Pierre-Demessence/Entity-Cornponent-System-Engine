@@ -14,9 +14,10 @@ import {
 } from './validate';
 
 /**
- * A shape that is not a {@link CompoundShape}. Every shape is centred on the
- * entity's position (unlike `ShapeAabbDef`, which anchors at the top-left), and
- * sizes are full lengths, not half-extents.
+ * A shape that is not a {@link CompoundShape}. Circles, boxes, capsules and
+ * heightfields are centred on the entity's position (unlike `ShapeAabbDef`,
+ * which anchors at the top-left); segments, triangles, polygons and polylines
+ * take their points relative to it. Sizes are full lengths, not half-extents.
  */
 export type SimpleShape
   = | { kind: 'circle'; radius: number }

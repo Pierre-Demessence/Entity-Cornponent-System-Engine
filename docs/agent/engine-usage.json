@@ -321,6 +321,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "physics-rapier",
               "pile",
               "query.ts",
               "render-canvas2d",
@@ -1076,6 +1077,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "physics-rapier",
               "world.ts"
             ],
             "typeOnly": false
@@ -10815,7 +10817,9 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier/physics-rapier.test.ts"
+              "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts"
             ],
             "typeOnly": false
           }
@@ -10857,7 +10861,9 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier/physics-rapier.test.ts"
+              "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts"
             ],
             "typeOnly": false
           }
@@ -10916,7 +10922,9 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier/physics-rapier.test.ts"
+              "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts"
             ],
             "typeOnly": true
           }
@@ -11076,7 +11084,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier/physics-rapier.test.ts"
+              "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-joints.test.ts"
             ],
             "typeOnly": false
           }
@@ -11180,6 +11189,126 @@
         },
         {
           "name": "RapierColliderDesc",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJoint",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJointData",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysicsOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier/rapier-joints.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RapierPhysicsSystemOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysicsTickCtx",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -11329,7 +11458,10 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier/physics-rapier.test.ts"
+              "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-joints.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts"
             ],
             "typeOnly": false
           }
@@ -11375,11 +11507,14 @@
       ],
       "tests": [
         "src/modules/physics-rapier/physics-rapier.test.ts",
-        "src/modules/physics-rapier/rapier-api.test.ts"
+        "src/modules/physics-rapier/rapier-api.test.ts",
+        "src/modules/physics-rapier/rapier-joints.test.ts",
+        "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier/rapier-physics.test.ts"
       ],
-      "typeTotal": 24,
+      "typeTotal": 29,
       "typeUsedByExample": 0,
-      "valueTotal": 6,
+      "valueTotal": 7,
       "valueUsedByExample": 0
     },
     {
@@ -13333,6 +13468,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/modules/spatial/hash-grid-2d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts"
@@ -13411,6 +13547,7 @@
         }
       ],
       "tests": [
+        "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/hash-grid-2d.test.ts",
@@ -15500,6 +15637,7 @@
         "kinematics",
         "motion",
         "particles",
+        "physics-rapier",
         "render-canvas2d",
         "render-dom",
         "tilemap"
@@ -15573,6 +15711,7 @@
               "kinematics",
               "motion",
               "particles",
+              "physics-rapier",
               "render-canvas2d",
               "render-dom",
               "tilemap"
@@ -15587,6 +15726,9 @@
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier/rapier-joints.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
               "src/modules/render-dom/entity-at-point.test.ts",
@@ -15635,6 +15777,7 @@
             "consumers": [
               "attach",
               "particles",
+              "physics-rapier",
               "render-canvas2d"
             ],
             "typeOnly": false
@@ -15643,6 +15786,8 @@
             "consumers": [
               "src/modules/attach/attach.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/transform/transform.test.ts"
@@ -15778,6 +15923,9 @@
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier/rapier-joints.test.ts",
+        "src/modules/physics-rapier/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
         "src/modules/render-dom/entity-at-point.test.ts",
@@ -16657,6 +16805,7 @@
         "motion",
         "motion-3d",
         "particles",
+        "physics-rapier",
         "tick-runner.ts"
       ],
       "symbols": [
@@ -16732,7 +16881,8 @@
               "lifetime",
               "motion",
               "motion-3d",
-              "particles"
+              "particles",
+              "physics-rapier"
             ],
             "typeOnly": true
           },
@@ -16996,6 +17146,7 @@
               "src/component-store.test.ts",
               "src/modules/attach/attach.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
+              "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/render-scene3d/render-scene3d.test.ts",
               "src/modules/spatial/continuous-hash-grid-2d.test.ts",
               "src/modules/spatial/hash-grid-2d.test.ts",
@@ -17077,6 +17228,7 @@
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
+        "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/render-scene3d/render-scene3d.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/hash-grid-2d.test.ts",
@@ -17558,6 +17710,7 @@
         "motion",
         "motion-3d",
         "particles",
+        "physics-rapier",
         "pile",
         "plugin.ts",
         "render-canvas2d",
@@ -17628,6 +17781,7 @@
               "motion",
               "motion-3d",
               "particles",
+              "physics-rapier",
               "pile",
               "plugin.ts",
               "render-canvas2d",
@@ -17659,6 +17813,7 @@
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/pile/pile.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
@@ -17711,6 +17866,7 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/pile/pile.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
@@ -17962,14 +18118,14 @@
       "total": 9
     },
     {
+      "importPath": "@pierre/ecs/modules/physics-rapier",
+      "missing": 7,
+      "total": 7
+    },
+    {
       "importPath": "@pierre/ecs/modules/pile",
       "missing": 7,
       "total": 17
-    },
-    {
-      "importPath": "@pierre/ecs/modules/physics-rapier",
-      "missing": 6,
-      "total": 6
     },
     {
       "importPath": "@pierre/ecs/modules/tmx",
@@ -18073,11 +18229,11 @@
     "entriesWithExample": 55,
     "entriesWithoutExample": 9,
     "modules": 48,
-    "noExternalConsumer": 192,
-    "symbols": 673,
-    "typeSymbols": 286,
-    "valueSymbols": 387,
+    "noExternalConsumer": 196,
+    "symbols": 679,
+    "typeSymbols": 291,
+    "valueSymbols": 388,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 155
+    "valueWithoutExample": 156
   }
 }

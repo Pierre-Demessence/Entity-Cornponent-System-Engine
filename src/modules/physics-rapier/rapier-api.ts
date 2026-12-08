@@ -57,6 +57,7 @@ export interface RapierRigidBody {
   enableCcd(enabled: boolean): void;
   isSleeping(): boolean;
   linvel(): RapierVector;
+  lockRotations(locked: boolean, wakeUp: boolean): void;
   rotation(): number;
   setAngularDamping(damping: number): void;
   setAngvel(velocity: number, wakeUp: boolean): void;
@@ -82,6 +83,25 @@ export interface RapierCollider {
   translation(): RapierVector;
 }
 
+/** Rapier's `JointData`: the description of a joint, built by its static factories. */
+export interface RapierJointData {
+  /** Set on a prismatic description, together with `limits`. */
+  limits: number[];
+  limitsEnabled: boolean;
+}
+
+/**
+ * Rapier's impulse and multibody joints, limited to the calls the module makes.
+ * The limit and motor members exist only on revolute and prismatic joints.
+ */
+export interface RapierJoint {
+  readonly handle: number;
+  configureMotor?(targetPosition: number, targetVelocity: number, stiffness: number, damping: number): void;
+  configureMotorVelocity?(targetVelocity: number, factor: number): void;
+  setContactsEnabled(enabled: boolean): void;
+  setLimits?(min: number, max: number): void;
+}
+
 /** Rapier's `World`, limited to the calls the module makes. */
 export interface RapierWorld {
   /** Game units per metre. */
@@ -89,12 +109,16 @@ export interface RapierWorld {
   /** Seconds simulated by one `step`. */
   timestep: number;
   createCollider(desc: RapierColliderDesc, parent?: RapierRigidBody): RapierCollider;
+  createImpulseJoint(params: RapierJointData, parent1: RapierRigidBody, parent2: RapierRigidBody, wakeUp: boolean): RapierJoint;
+  createMultibodyJoint(params: RapierJointData, parent1: RapierRigidBody, parent2: RapierRigidBody, wakeUp: boolean): RapierJoint;
   createRigidBody(desc: RapierRigidBodyDesc): RapierRigidBody;
   forEachActiveRigidBody(visit: (body: RapierRigidBody) => void): void;
   free(): void;
   getCollider(handle: number): RapierCollider;
   getRigidBody(handle: number): RapierRigidBody;
   removeCollider(collider: RapierCollider, wakeUp: boolean): void;
+  removeImpulseJoint(joint: RapierJoint, wakeUp: boolean): void;
+  removeMultibodyJoint(joint: RapierJoint, wakeUp: boolean): void;
   removeRigidBody(body: RapierRigidBody): void;
   step(): void;
 }
@@ -110,13 +134,23 @@ export interface RapierApi2D {
   ColliderDesc: {
     ball(radius: number): RapierColliderDesc;
     capsule(halfHeight: number, radius: number): RapierColliderDesc;
+    compound(shapes: RapierShape[], positions: RapierVector[], rotations: number[]): RapierColliderDesc;
+    convexHull(points: Float32Array): RapierColliderDesc | null;
     cuboid(halfWidth: number, halfHeight: number): RapierColliderDesc;
     heightfield(heights: Float32Array, scale: RapierVector): RapierColliderDesc;
     polyline(vertices: Float32Array): RapierColliderDesc;
+    roundConvexHull(points: Float32Array, borderRadius: number): RapierColliderDesc | null;
     roundCuboid(halfWidth: number, halfHeight: number, borderRadius: number): RapierColliderDesc;
     roundTriangle(a: RapierVector, b: RapierVector, c: RapierVector, borderRadius: number): RapierColliderDesc;
     segment(a: RapierVector, b: RapierVector): RapierColliderDesc;
     triangle(a: RapierVector, b: RapierVector, c: RapierVector): RapierColliderDesc;
+  };
+  JointData: {
+    fixed(anchor1: RapierVector, frame1: number, anchor2: RapierVector, frame2: number): RapierJointData;
+    prismatic(anchor1: RapierVector, anchor2: RapierVector, axis: RapierVector): RapierJointData;
+    revolute(anchor1: RapierVector, anchor2: RapierVector): RapierJointData;
+    rope(length: number, anchor1: RapierVector, anchor2: RapierVector): RapierJointData;
+    spring(restLength: number, stiffness: number, damping: number, anchor1: RapierVector, anchor2: RapierVector): RapierJointData;
   };
   RigidBodyDesc: {
     dynamic(): RapierRigidBodyDesc;
