@@ -64,8 +64,9 @@ components every renderer already reads.
   removed. Check: unit tests.
 - **AC10** `castRay`, `castShape`, `intersectionsWithPoint`,
   `intersectionsWithShape`, `contactsWith(id)` and `intersectingWith(id)`
-  return entity ids, honour collision groups and an `exclude` id, and return
-  `null` / empty on a miss. Check: unit tests.
+  identify entities (the two casts return `{ entity, distance, … }`, the others
+  entity ids), honour collision groups and an `exclude` id, skip sensors unless
+  asked, and return `null` / empty on a miss. Check: unit tests.
 - **AC11** WHEN the system runs with a different `EcsWorld`, or after `reset()`,
   every Rapier object is dropped and rebuilt from components; `dispose()` frees
   the Rapier world and event queue. The README says to call `reset()` after
@@ -184,7 +185,13 @@ components every renderer already reads.
   AC11, AC14.
 - [x] **Joints.** Verify AC6, AC14.
 - [x] **Events, parent colliders, forces.** Verify AC7–AC9, AC14.
-- [ ] **Queries.** Verify AC10, AC14.
+- [x] **Queries.** Verify AC10, AC14.
+  Decided during the run: the casts return a hit object (the entity plus the
+  distance a caller needs) instead of a bare id; queries skip sensors unless
+  `sensors: true`, as Godot's raycasts do; sensors get Rapier's all-pairs
+  collision types so a kinematic body is seen inside a fixed sensor; the public
+  names carry a `Physics` prefix because core already exports a `RayHit`. To
+  change any of them, edit `queries.ts` and `RapierPhysics.queryFilter`.
 - [ ] **Physics sandbox.** As in Design, with manifest entry (modules exactly
   those imported), `loaders.ts`, hub dependency. Verify AC13, AC14.
 - [ ] **Finish.** Narrow the backlog entry to the 3D sibling and rewrite its

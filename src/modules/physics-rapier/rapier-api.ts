@@ -37,6 +37,7 @@ export interface RapierRigidBodyDesc {
 export interface RapierColliderDesc {
   /** The built shape, which a compound collider or a shape query reuses. */
   shape: RapierShape;
+  setActiveCollisionTypes(types: number): RapierColliderDesc;
   setActiveEvents(events: number): RapierColliderDesc;
   setCollisionGroups(groups: number): RapierColliderDesc;
   setContactForceEventThreshold(threshold: number): RapierColliderDesc;
@@ -125,12 +126,40 @@ export interface RapierEventQueue {
   free(): void;
 }
 
+/** Rapier's `Ray`. */
+export interface RapierRay {
+  dir: RapierVector;
+  origin: RapierVector;
+}
+
+/** What Rapier's ray cast returns: the collider hit, the time of impact and the surface normal. */
+export interface RapierRayIntersection {
+  collider: RapierCollider;
+  normal: RapierVector;
+  timeOfImpact: number;
+}
+
+/** What Rapier's shape cast returns: the collider hit and the time of impact. */
+export interface RapierShapeCastHit {
+  collider: RapierCollider;
+  time_of_impact: number;
+}
+
+/** Rapier's contact manifold, as read while looking at a contact pair. */
+export interface RapierContactManifold {
+  numContacts(): number;
+}
+
 /** Rapier's `World`, limited to the calls the module makes. */
 export interface RapierWorld {
   /** Game units per metre. */
   lengthUnit: number;
   /** Seconds simulated by one `step`. */
   timestep: number;
+  castRayAndGetNormal(ray: RapierRay, maxToi: number, solid: boolean, filterFlags?: number, filterGroups?: number, excludeCollider?: RapierCollider, excludeRigidBody?: RapierRigidBody, predicate?: (collider: RapierCollider) => boolean): RapierRayIntersection | null;
+  castShape(shapePos: RapierVector, shapeRot: number, shapeVel: RapierVector, shape: RapierShape, targetDistance: number, maxToi: number, stopAtPenetration: boolean, filterFlags?: number, filterGroups?: number, excludeCollider?: RapierCollider, excludeRigidBody?: RapierRigidBody, predicate?: (collider: RapierCollider) => boolean): RapierShapeCastHit | null;
+  contactPair(collider1: RapierCollider, collider2: RapierCollider, visit: (manifold: RapierContactManifold, flipped: boolean) => void): void;
+  contactPairsWith(collider: RapierCollider, visit: (other: RapierCollider) => void): void;
   createCollider(desc: RapierColliderDesc, parent?: RapierRigidBody): RapierCollider;
   createImpulseJoint(params: RapierJointData, parent1: RapierRigidBody, parent2: RapierRigidBody, wakeUp: boolean): RapierJoint;
   createMultibodyJoint(params: RapierJointData, parent1: RapierRigidBody, parent2: RapierRigidBody, wakeUp: boolean): RapierJoint;
@@ -139,6 +168,10 @@ export interface RapierWorld {
   free(): void;
   getCollider(handle: number): RapierCollider;
   getRigidBody(handle: number): RapierRigidBody;
+  intersectionPair(collider1: RapierCollider, collider2: RapierCollider): boolean;
+  intersectionPairsWith(collider: RapierCollider, visit: (other: RapierCollider) => void): void;
+  intersectionsWithPoint(point: RapierVector, visit: (collider: RapierCollider) => boolean, filterFlags?: number, filterGroups?: number, excludeCollider?: RapierCollider, excludeRigidBody?: RapierRigidBody, predicate?: (collider: RapierCollider) => boolean): void;
+  intersectionsWithShape(shapePos: RapierVector, shapeRot: number, shape: RapierShape, visit: (collider: RapierCollider) => boolean, filterFlags?: number, filterGroups?: number, excludeCollider?: RapierCollider, excludeRigidBody?: RapierRigidBody, predicate?: (collider: RapierCollider) => boolean): void;
   removeCollider(collider: RapierCollider, wakeUp: boolean): void;
   removeImpulseJoint(joint: RapierJoint, wakeUp: boolean): void;
   removeMultibodyJoint(joint: RapierJoint, wakeUp: boolean): void;
@@ -153,9 +186,14 @@ export interface RapierWorld {
  * caller's own Rapier types.
  */
 export interface RapierApi2D {
+  /** The flags of `ColliderDesc.setActiveCollisionTypes`. */
+  ActiveCollisionTypes: { ALL: number };
   /** The flags of `ColliderDesc.setActiveEvents`. */
   ActiveEvents: { COLLISION_EVENTS: number; CONTACT_FORCE_EVENTS: number };
   EventQueue: new (autoDrain: boolean) => RapierEventQueue;
+  /** The flags of a query's `filterFlags`. */
+  QueryFilterFlags: { EXCLUDE_SENSORS: number };
+  Ray: new (origin: RapierVector, dir: RapierVector) => RapierRay;
   World: new (gravity: RapierVector) => RapierWorld;
   ColliderDesc: {
     ball(radius: number): RapierColliderDesc;

@@ -7,6 +7,12 @@ export type {
 } from './events';
 export type { PhysicsPoint } from './point';
 export type {
+  PhysicsQueryOptions,
+  PhysicsRayHit,
+  PhysicsShapeHit,
+  PhysicsShapePose,
+} from './queries';
+export type {
   RapierApi2D,
   RapierCollider,
   RapierColliderDesc,

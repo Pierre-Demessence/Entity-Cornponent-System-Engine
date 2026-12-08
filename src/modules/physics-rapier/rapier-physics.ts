@@ -1,10 +1,11 @@
 import type { ComponentStoreLike, EcsWorld, EntityId, SchedulableSystem } from '#index';
 import type { BodyVelocity } from './body-velocity';
-import type { Collider } from './collider';
+import type { Collider, ColliderShape } from './collider';
 import type { PhysicsEvent, PhysicsEventSink } from './events';
 import type { ExternalLoad } from './external-force';
 import type { Joint } from './joint';
 import type { PhysicsPoint } from './point';
+import type { PhysicsQueryOptions, PhysicsRayHit, PhysicsShapeHit, PhysicsShapePose } from './queries';
 import type {
   RapierApi2D,
   RapierCollider,
@@ -26,7 +27,7 @@ import { ExternalForceDef, ExternalImpulseDef } from './external-force';
 import { JointDef } from './joint';
 import { buildJointData, configureJoint } from './joints';
 import { RigidBodyDef } from './rigid-body';
-import { applyMaterial, buildShapeDesc } from './shapes';
+import { applyMaterial, buildShapeDesc, packGroups } from './shapes';
 import { structurallyEqual } from './snapshot';
 
 /** What {@link RapierPhysics.system} reads from the tick context. */
@@ -254,6 +255,11 @@ export class RapierPhysics<R extends RapierApi2D> {
       stores.impulse.delete(id);
   }
 
+  private assertLive(): void {
+    if (this.disposed)
+      throw new Error('RapierPhysics: a query after dispose().');
+  }
+
   /** Where a collider belongs: its own body, else its parent's, else nowhere (fixed, or waiting for the parent). */
   private attachmentOf(id: EntityId, def: Collider): Attachment {
     const own = this.bodies.get(id)?.body;
@@ -316,6 +322,75 @@ export class RapierPhysics<R extends RapierApi2D> {
     }
   }
 
+  /**
+   * Cast a ray and return the nearest collider it hits, or `null` for a miss.
+   * Queries see the world as of the last step, and report only the colliders
+   * this module owns. A ray that starts inside a collider hits it at distance 0.
+   * @param origin Where the ray starts.
+   * @param direction Any non-zero vector; it is normalised.
+   * @param maxDistance How far to look, in game units; `Infinity` is allowed.
+   */
+  castRay(origin: PhysicsPoint, direction: PhysicsPoint, maxDistance: number, options?: PhysicsQueryOptions): PhysicsRayHit | null {
+    const dir = this.unitDirection(direction);
+    this.checkDistance(maxDistance);
+    this.requireFinite('the ray origin', origin.x, origin.y);
+    const filter = this.queryFilter(options);
+    const hit = this.rapierWorld.castRayAndGetNormal(
+      new this.rapier.Ray({ x: origin.x, y: origin.y }, dir),
+      maxDistance,
+      true,
+      filter.flags,
+      filter.groups,
+      filter.collider,
+      filter.body,
+      filter.predicate,
+    );
+    const entity = hit ? this.entityOfColliderHandle.get(hit.collider.handle) : undefined;
+    if (!hit || entity === undefined)
+      return null;
+    const distance = hit.timeOfImpact;
+    return {
+      distance,
+      entity,
+      normal: { x: hit.normal.x, y: hit.normal.y },
+      point: { x: origin.x + dir.x * distance, y: origin.y + dir.y * distance },
+    };
+  }
+
+  /**
+   * Slide a shape along `direction` and return the first collider it touches,
+   * or `null` when it travels `maxDistance` freely. A shape that starts in
+   * contact hits at distance 0.
+   */
+  castShape(shape: ColliderShape, from: PhysicsShapePose, direction: PhysicsPoint, maxDistance: number, options?: PhysicsQueryOptions): PhysicsShapeHit | null {
+    const dir = this.unitDirection(direction);
+    this.checkDistance(maxDistance);
+    this.requireFinite('the shape position and angle', from.x, from.y, from.angle ?? 0);
+    const desc = this.queryShape(shape);
+    const filter = this.queryFilter(options);
+    const hit = this.shapeQuery(shape, () => this.rapierWorld.castShape(
+      { x: from.x, y: from.y },
+      from.angle ?? 0,
+      dir,
+      desc.shape,
+      0,
+      maxDistance,
+      true,
+      filter.flags,
+      filter.groups,
+      filter.collider,
+      filter.body,
+      filter.predicate,
+    ));
+    const entity = hit ? this.entityOfColliderHandle.get(hit.collider.handle) : undefined;
+    return hit && entity !== undefined ? { distance: hit.time_of_impact, entity } : null;
+  }
+
+  private checkDistance(maxDistance: number): void {
+    if (!(maxDistance >= 0))
+      throw new RangeError(`RapierPhysics: a query distance must be 0 or more, got ${maxDistance}.`);
+  }
+
   private clearForce(id: EntityId): void {
     this.forced.delete(id);
     const record = this.bodies.get(id);
@@ -329,6 +404,28 @@ export class RapierPhysics<R extends RapierApi2D> {
   /** The Rapier collider of an entity, typed as the caller's Rapier build; `undefined` when it has none. */
   collider(id: EntityId): ReturnType<InstanceType<R['World']>['getCollider']> | undefined {
     return this.colliders.get(id)?.collider as ReturnType<InstanceType<R['World']>['getCollider']> | undefined;
+  }
+
+  /** The entities whose colliders touch the collider of `id` right now, as of the last step. Sensors are not included: see {@link intersectingWith}. */
+  contactsWith(id: EntityId): EntityId[] {
+    this.assertLive();
+    const collider = this.colliders.get(id)?.collider;
+    if (!collider)
+      return [];
+    // Collected before they are looked at: Rapier must not be re-entered from inside its own callback.
+    const candidates: RapierCollider[] = [];
+    this.rapierWorld.contactPairsWith(collider, other => candidates.push(other));
+    const touching: EntityId[] = [];
+    for (const other of candidates) {
+      let touches = false;
+      this.rapierWorld.contactPair(collider, other, (manifold) => {
+        touches ||= manifold.numContacts() > 0;
+      });
+      const entity = this.entityOfColliderHandle.get(other.handle);
+      if (touches && entity !== undefined)
+        touching.push(entity);
+    }
+    return touching;
   }
 
   /**
@@ -389,6 +486,9 @@ export class RapierPhysics<R extends RapierApi2D> {
         return;
       }
       applyMaterial(desc, def);
+      // Rapier's default only senses pairs that include a dynamic body; a sensor should see any body.
+      if (def.sensor)
+        desc.setActiveCollisionTypes(this.rapier.ActiveCollisionTypes.ALL);
       this.applyEvents(desc, def);
       if (body) {
         if (def.offset)
@@ -512,9 +612,73 @@ export class RapierPhysics<R extends RapierApi2D> {
       throw failure.error;
   }
 
+  private entitiesOf(colliders: RapierCollider[]): EntityId[] {
+    const entities: EntityId[] = [];
+    for (const collider of colliders) {
+      const entity = this.entityOfColliderHandle.get(collider.handle);
+      if (entity !== undefined)
+        entities.push(entity);
+    }
+    return entities;
+  }
+
   /** The entity a Rapier collider handle belongs to, or `undefined` when it is not one of ours. */
   entityOfCollider(handle: number): EntityId | undefined {
     return this.entityOfColliderHandle.get(handle);
+  }
+
+  /** The entities whose colliders overlap the collider of `id`, where either is a sensor, as of the last step. */
+  intersectingWith(id: EntityId): EntityId[] {
+    this.assertLive();
+    const collider = this.colliders.get(id)?.collider;
+    if (!collider)
+      return [];
+    const candidates: RapierCollider[] = [];
+    this.rapierWorld.intersectionPairsWith(collider, other => candidates.push(other));
+    return this.entitiesOf(candidates.filter(other => this.rapierWorld.intersectionPair(collider, other)));
+  }
+
+  /** The entities of the colliders that contain `point`, as of the last step. */
+  intersectionsWithPoint(point: PhysicsPoint, options?: PhysicsQueryOptions): EntityId[] {
+    this.requireFinite('the query point', point.x, point.y);
+    const filter = this.queryFilter(options);
+    const found: RapierCollider[] = [];
+    this.rapierWorld.intersectionsWithPoint(
+      { x: point.x, y: point.y },
+      (collider) => {
+        found.push(collider);
+        return true;
+      },
+      filter.flags,
+      filter.groups,
+      filter.collider,
+      filter.body,
+      filter.predicate,
+    );
+    return this.entitiesOf(found);
+  }
+
+  /** The entities of the colliders that overlap `shape` placed at `at`, as of the last step. */
+  intersectionsWithShape(shape: ColliderShape, at: PhysicsShapePose, options?: PhysicsQueryOptions): EntityId[] {
+    this.requireFinite('the shape position and angle', at.x, at.y, at.angle ?? 0);
+    const desc = this.queryShape(shape);
+    const filter = this.queryFilter(options);
+    const found: RapierCollider[] = [];
+    this.shapeQuery(shape, () => this.rapierWorld.intersectionsWithShape(
+      { x: at.x, y: at.y },
+      at.angle ?? 0,
+      desc.shape,
+      (collider) => {
+        found.push(collider);
+        return true;
+      },
+      filter.flags,
+      filter.groups,
+      filter.collider,
+      filter.body,
+      filter.predicate,
+    ));
+    return this.entitiesOf(found);
   }
 
   /**
@@ -609,6 +773,37 @@ export class RapierPhysics<R extends RapierApi2D> {
     record.x = pose.x;
     record.y = pose.y;
     record.angle = pose.angle;
+  }
+
+  /** A query's `exclude`, `groups` and `sensors` as Rapier's filter arguments. */
+  private queryFilter(options: PhysicsQueryOptions | undefined): {
+    body: RapierRigidBody | undefined;
+    collider: RapierCollider | undefined;
+    flags: number | undefined;
+    groups: number | undefined;
+    predicate: (collider: RapierCollider) => boolean;
+  } {
+    this.assertLive();
+    const exclude = options?.exclude;
+    return {
+      body: exclude === undefined ? undefined : this.bodies.get(exclude)?.body,
+      collider: exclude === undefined ? undefined : this.colliders.get(exclude)?.collider,
+      flags: options?.sensors ? undefined : this.rapier.QueryFilterFlags.EXCLUDE_SENSORS,
+      groups: options?.groups ? packGroups(options.groups) : undefined,
+      // A collider added through `world` is not an entity: skip it rather than let it hide what lies behind.
+      predicate: collider => this.entityOfColliderHandle.has(collider.handle),
+    };
+  }
+
+  private queryShape(shape: ColliderShape): RapierColliderDesc {
+    // The same checks a `ColliderDef` gets: an empty compound or a negative size never reaches Rapier.
+    const valid = ColliderDef.deserialize({ shape }, 'query').shape;
+    return this.shapeQuery(valid, () => {
+      const desc = buildShapeDesc(this.rapier, valid);
+      if (desc === null)
+        throw new Error('Rapier returned no shape.');
+      return desc;
+    });
   }
 
   private reconcileBodies(stores: Stores): void {
@@ -736,6 +931,14 @@ export class RapierPhysics<R extends RapierApi2D> {
     this.joints.delete(id);
   }
 
+  /** Reject a query argument that is not a finite number, which Rapier would take into its solver. */
+  private requireFinite(label: string, ...values: number[]): void {
+    for (const value of values) {
+      if (!Number.isFinite(value))
+        throw new RangeError(`RapierPhysics: ${label} must be finite, got ${value}.`);
+    }
+  }
+
   /**
    * Drop every Rapier object and the Rapier world itself; the next step
    * rebuilds them from the components. Call it after `clearAll()` or
@@ -747,6 +950,16 @@ export class RapierPhysics<R extends RapierApi2D> {
     this.dropAll();
     this.rapierWorld = this.createRapierWorld();
     this.eventQueue = this.createEventQueue();
+  }
+
+  /** Run a call that uses a query shape, and turn Rapier refusing the shape into a `RangeError`. */
+  private shapeQuery<T>(shape: ColliderShape, run: () => T): T {
+    try {
+      return run();
+    }
+    catch (error) {
+      throw new RangeError(`RapierPhysics: Rapier refused the ${shape.kind} shape of a query.`, { cause: error });
+    }
   }
 
   /**
@@ -805,6 +1018,13 @@ export class RapierPhysics<R extends RapierApi2D> {
       runBefore: options.runBefore,
       run: ctx => this.step(ctx.world, ctx.dtMs),
     };
+  }
+
+  private unitDirection(direction: PhysicsPoint): PhysicsPoint {
+    const length = Math.hypot(direction.x, direction.y);
+    if (!(length > 0) || !Number.isFinite(length))
+      throw new RangeError('RapierPhysics: a query direction must be a non-zero, finite vector.');
+    return { x: direction.x / length, y: direction.y / length };
   }
 
   /** The Rapier world. A new object after {@link reset}, so read it again rather than keeping it. */

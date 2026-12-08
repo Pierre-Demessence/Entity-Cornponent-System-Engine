@@ -184,6 +184,39 @@ removes the component. An impulse for an entity that has no body yet waits for
 it, and one for a `fixed` or kinematic body is removed with no effect. Both
 take `x`, `y` and `torque`; a non-zero impulse wakes a sleeping body.
 
+### Queries
+
+```ts
+const hit = physics.castRay({ x: 100, y: 40 }, { x: 1, y: 0 }, 500, { exclude: player });
+if (hit) console.log(hit.entity, hit.distance, hit.point, hit.normal);
+
+const under = physics.intersectionsWithPoint(pointer, { sensors: true });
+const inBasket = physics.intersectingWith(basket);
+```
+
+| Method | Returns |
+| --- | --- |
+| `castRay(origin, direction, maxDistance, options?)` | The nearest hit `{ entity, distance, point, normal }`, or `null`. |
+| `castShape(shape, from, direction, maxDistance, options?)` | The first collider a moving shape touches, `{ entity, distance }`, or `null`. |
+| `intersectionsWithPoint(point, options?)` | The entities whose colliders contain the point. |
+| `intersectionsWithShape(shape, at, options?)` | The entities whose colliders overlap the shape. |
+| `contactsWith(id)` | The entities touching this entity's collider. Sensors are not included. |
+| `intersectingWith(id)` | The entities overlapping this entity's collider, where either is a sensor. |
+
+A miss gives `null` or an empty array. `shape` is any `ColliderShape`, placed
+at `{ x, y, angle? }`. `options` takes `exclude`, an entity to skip along with
+the other colliders on its body; `groups`, a `ColliderGroups` filter matched
+as contacts match it; and `sensors`, to include sensors, which queries skip by
+default. Queries see the world as of the last step: an entity created since
+then is not found yet, and one destroyed since then still is. They return only
+the colliders this module owns; one added through `physics.world` is ignored.
+`contactsWith` counts a pair as touching when Rapier has a contact point
+between them, which includes a gap of a hair's width. A sensor detects every
+kind of body, so `intersectingWith` also lists a `kinematic-position` body
+inside a fixed sensor. A `direction` is normalised; a zero one, a negative
+distance, a point, origin or pose that is not finite, and a shape that a
+`ColliderDef` would reject, throw a `RangeError`.
+
 ### Events
 
 ```ts

@@ -584,6 +584,10 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`PhysicsEvent`** _(type)_ `CollisionEnded | CollisionStarted | ContactForce` — Everything `RapierPhysics` can emit.
 - **`PhysicsEventSink`** _(interface)_ — Where `RapierPhysics` sends its events: anything with an `emit`, such as an `EventBus<PhysicsEvent>` the game flushes itself.
 - **`PhysicsPoint`** _(interface)_ — A 2D point or vector: `x` / `y`.
+- **`PhysicsQueryOptions`** _(interface)_ — Filters shared by every spatial query of `RapierPhysics`.
+- **`PhysicsRayHit`** _(interface)_ — The nearest collider a ray hit.
+- **`PhysicsShapeHit`** _(interface)_ — The first collider a moving shape touched.
+- **`PhysicsShapePose`** _(interface)_ — Where a shape sits for a shape query.
 - **`RapierApi2D`** _(interface)_ — The Rapier 2D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier2d-compat'` gives once `await RAPIER.init()` has...
 - **`RapierCollider`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
 - **`RapierColliderDesc`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
