@@ -49,9 +49,18 @@
   "workspaces": [
     "examples/*"
   ],
+  "peerDependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0"
+  },
+  "peerDependenciesMeta": {
+    "@dimforge/rapier2d-compat": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@antfu/eslint-config": "^8.0.0",
     "@astrojs/starlight": "^0.42.2",
+    "@dimforge/rapier2d-compat": "^0.21.0",
     "@types/node": "^22.20.3",
     "astro": "^7.3.3",
     "eslint": "^10.2.0",

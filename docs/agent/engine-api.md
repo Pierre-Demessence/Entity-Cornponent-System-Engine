@@ -560,6 +560,38 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`FindPathOptions`** _(interface)_ — Inputs to findPath: `from`/`to` and a `traversable` test, plus optional `cost`, `heuristic`, `neighbors`, and `maxCost` overrides.
 - **`PathNode`** _(interface)_ — An integer grid cell on a path — `x` / `y`.
 
+### `@pierre/ecs/modules/physics-rapier`
+- **`BodyVelocity`** _(interface)_ — Velocity of a body: `vx` / `vy` per second, `angular` in radians per second. It is the simulation's own velocity: the step writes it back...
+- **`BodyVelocityDef`** _(const)_ — Component def for BodyVelocity.
+- **`Collider`** _(interface)_ — Collider settings of an entity: its shape, material and filtering.
+- **`ColliderDef`** _(const)_ — Component def for Collider. An entity with this component and a `PositionDef` takes part in `RapierPhysics`, with or without a `RigidBody...
+- **`ColliderGroups`** _(interface)_ — Collision filtering, as two 16-bit masks: what the collider is, and what it collides with.
+- **`ColliderOffset`** _(interface)_ — Where a collider sits relative to its body, or to the entity's position when it has no body.
+- **`ColliderShape`** _(type)_ `SimpleShape | CompoundShape` — Every shape a collider can have.
+- **`CompoundPart`** _(interface)_ — One shape of a CompoundShape, placed relative to the entity's position.
+- **`CompoundShape`** _(interface)_ — Several shapes acting as one collider. Parts cannot be compounds themselves.
+- **`ExternalForceDef`** _(const)_ — Component def for a force applied to the body on every step while the component is present: a constant push, not a one-off.
+- **`ExternalImpulseDef`** _(const)_ — Component def for an impulse applied to the body once, at the next step; the step then removes the component.
+- **`ExternalLoad`** _(interface)_ — A force `x` / `y` and a `torque`, as applied by ExternalForceDef and ExternalImpulseDef.
+- **`Joint`** _(type)_ `(JointBase & { kind: 'fixed'; angle?: number; }) | (JointBase & { kind: 'revolute'; limits?: JointLimits; motor?:…` — A joint between the bodies of two entities, on an entity of its own. It exists while both bodies do; removing the joint's entity removes ...
+- **`JointBase`** _(interface)_ — The fields every kind of Joint has: its two bodies, where it attaches on each, and how they interact.
+- **`JointDef`** _(const)_ — Component def for Joint.
+- **`JointLimits`** _(type)_ `readonly [ min: number, max: number ]` — The lower and upper bound of a joint's travel: `[min, max]`.
+- **`JointMotor`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
+- **`PhysicsPoint`** _(interface)_ — A 2D point or vector: `x` / `y`.
+- **`RapierApi2D`** _(interface)_ — The Rapier 2D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier2d-compat'` gives once `await RAPIER.init()` has...
+- **`RapierCollider`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
+- **`RapierColliderDesc`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
+- **`RapierRigidBody`** _(interface)_ — Rapier's `RigidBody`, limited to the calls the module makes.
+- **`RapierRigidBodyDesc`** _(interface)_ — Rapier's `RigidBodyDesc`, limited to the builder calls the module makes.
+- **`RapierShape`** _(type)_ `object` — A Rapier shape; the module only passes it from a collider description to a query.
+- **`RapierVector`** _(interface)_ — A 2D vector, as Rapier takes and returns it.
+- **`RapierWorld`** _(interface)_ — Rapier's `World`, limited to the calls the module makes.
+- **`RigidBody`** _(interface)_ — Rigid-body settings of an entity; the colliders carry its shape.
+- **`RigidBodyDef`** _(const)_ — Component def for RigidBody. An entity with this component, a `ColliderDef` and a `PositionDef` is simulated by `RapierPhysics`.
+- **`RigidBodyType`** _(type)_ `'dynamic' | 'fixed' | 'kinematic-position' | 'kinematic-velocity'` — How a body moves: - `dynamic` — solved by the simulation. - `fixed` — never moves. - `kinematic-position` — follows `PositionDef` / `Rota...
+- **`SimpleShape`** _(type)_ `{ kind: 'circle'; radius: number; } | { kind: 'box'; w: number; h: number; borderRadius?: number; } | { kind:…` — A shape that is not a CompoundShape. Every shape is centred on the entity's position (unlike `ShapeAabbDef`, which anchors at the top-lef...
+
 ### `@pierre/ecs/modules/pile`
 - **`addToPile`** _(fn)_ `(world: EcsWorld, pile: EntityId, item: EntityId, index?: number): void` — Put `item` into `pile` at `index` (default: on top). The item first leaves the pile it was in — the same pile included — so `index` count...
 - **`createPile`** _(fn)_ `(world: EcsWorld, items?: readonly EntityId[]): EntityId` — Create a pile entity holding `items` in order (bottom first). Each item leaves any pile it was in.

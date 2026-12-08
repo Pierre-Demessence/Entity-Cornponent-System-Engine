@@ -151,6 +151,41 @@ function siblingTarget(owner: string, specifier: string): string | undefined {
   return other === undefined || other === owner ? undefined : other;
 }
 
+/**
+ * Rule 4 — an adapter module types its library structurally, so only its own
+ * tests import the real package.
+ *
+ * A type import from `src/` resolves from the engine's folder, so a game that
+ * links the engine by `file:` without installing the library would fail to
+ * type-check. The tests are not shipped surface, and `RapierApi2D`'s compile
+ * test needs the real namespace to pin the structural type against.
+ */
+const LIBRARY_IMPORT_ALLOWED: readonly (readonly [prefix: string, testDir: string])[] = [
+  ['@dimforge/', 'modules/physics-rapier/'],
+];
+
+/**
+ * Scans the comment-stripped text rather than the import specifiers, so the
+ * dynamic and type-query forms (`typeof import('@dimforge/…')`) count too.
+ */
+function libraryImportOffenders(files: readonly { rel: string; text: string }[]): string[] {
+  const offenders: string[] = [];
+  for (const { rel, text } of files) {
+    for (const [prefix, testDir] of LIBRARY_IMPORT_ALLOWED) {
+      if (rel.startsWith(testDir) && rel.endsWith('.test.ts'))
+        continue;
+      for (const match of text.matchAll(new RegExp(`'(${prefix}[^']*)'`, 'g')))
+        offenders.push(`${rel} → ${match[1]}`);
+    }
+  }
+  return offenders;
+}
+
+/** Every `.ts` file under `src/` with its `src/`-relative path and its text without comments. */
+function sourceTexts(): { rel: string; text: string }[] {
+  return walkTs(srcDir).map(file => ({ rel: relFromSrc(file), text: stripComments(readFileSync(file, 'utf8')) }));
+}
+
 function readReadme(owner: string): string {
   const file = join(modulesDir, owner, 'README.md');
   return existsSync(file) ? readFileSync(file, 'utf8') : '';
@@ -167,6 +202,35 @@ describe('architecture boundaries', () => {
 
   it('module sibling imports use the module barrel and are documented in its README', () => {
     expect(siblingImportOffenders(sourceFiles(), readReadme)).toEqual([]);
+  });
+
+  it('only the physics-rapier tests import @dimforge packages', () => {
+    expect(libraryImportOffenders(sourceTexts())).toEqual([]);
+  });
+
+  it('@dimforge/rapier2d-compat is an optional peer, and a dev dependency for the tests', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      devDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    };
+    expect(pkg.peerDependencies?.['@dimforge/rapier2d-compat']).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.['@dimforge/rapier2d-compat']?.optional).toBe(true);
+    expect(pkg.devDependencies?.['@dimforge/rapier2d-compat']).toBeDefined();
+  });
+
+  it('rule 4 allows the physics-rapier tests and catches every other file', () => {
+    expect(libraryImportOffenders([
+      { rel: 'modules/physics-rapier/rapier-api.test.ts', text: 'import type * as R from \'@dimforge/rapier2d-compat\';' },
+      { rel: 'modules/physics-rapier/rapier-physics.ts', text: 'import R from \'@dimforge/rapier2d-compat\';' },
+      { rel: 'modules/physics-rapier/api.ts', text: 'type N = typeof import(\'@dimforge/rapier2d\');' },
+      { rel: 'modules/collision/collision.test.ts', text: 'await import(\'@dimforge/rapier2d\');' },
+      { rel: 'world.ts', text: 'import \'#entity-id\';' },
+    ])).toEqual([
+      'modules/physics-rapier/rapier-physics.ts → @dimforge/rapier2d-compat',
+      'modules/physics-rapier/api.ts → @dimforge/rapier2d',
+      'modules/collision/collision.test.ts → @dimforge/rapier2d',
+    ]);
   });
 
   it('rule 1 catches the shape it replaced', () => {

@@ -1,0 +1,133 @@
+/* eslint-disable ts/method-signature-style -- method syntax is load-bearing: TypeScript compares method parameters loosely, which is what lets Rapier's richer classes (and either package's) satisfy these narrower types; property syntax compares them strictly and rejects them. */
+
+/**
+ * The slice of Rapier's 2D API that `RapierPhysics` calls, as structural types.
+ *
+ * The module never imports `@dimforge/*`: a type import from the engine's
+ * source resolves from the engine's folder, so a game that links the engine
+ * without installing Rapier there would fail to type-check, and the plain and
+ * `-compat` packages declare classes that are not assignable to each other.
+ * Everything is written with method syntax, which TypeScript compares loosely,
+ * so either package's namespace fits `RapierApi2D` without a cast.
+ */
+
+/** A 2D vector, as Rapier takes and returns it. */
+export interface RapierVector { x: number; y: number }
+
+/** A Rapier shape; the module only passes it from a collider description to a query. */
+export type RapierShape = object;
+
+/** Rapier's `RigidBodyDesc`, limited to the builder calls the module makes. */
+export interface RapierRigidBodyDesc {
+  enabledTranslations(x: boolean, y: boolean): RapierRigidBodyDesc;
+  lockRotations(): RapierRigidBodyDesc;
+  setAngularDamping(damping: number): RapierRigidBodyDesc;
+  setAngvel(velocity: number): RapierRigidBodyDesc;
+  setCanSleep(canSleep: boolean): RapierRigidBodyDesc;
+  setCcdEnabled(enabled: boolean): RapierRigidBodyDesc;
+  setDominanceGroup(group: number): RapierRigidBodyDesc;
+  setGravityScale(scale: number): RapierRigidBodyDesc;
+  setLinearDamping(damping: number): RapierRigidBodyDesc;
+  setLinvel(x: number, y: number): RapierRigidBodyDesc;
+  setRotation(angle: number): RapierRigidBodyDesc;
+  setTranslation(x: number, y: number): RapierRigidBodyDesc;
+}
+
+/** Rapier's `ColliderDesc`, limited to the builder calls the module makes. */
+export interface RapierColliderDesc {
+  /** The built shape, which a compound collider or a shape query reuses. */
+  shape: RapierShape;
+  setActiveEvents(events: number): RapierColliderDesc;
+  setCollisionGroups(groups: number): RapierColliderDesc;
+  setContactForceEventThreshold(threshold: number): RapierColliderDesc;
+  setDensity(density: number): RapierColliderDesc;
+  setFriction(friction: number): RapierColliderDesc;
+  setMass(mass: number): RapierColliderDesc;
+  setRestitution(restitution: number): RapierColliderDesc;
+  setRotation(angle: number): RapierColliderDesc;
+  setSensor(sensor: boolean): RapierColliderDesc;
+  setSolverGroups(groups: number): RapierColliderDesc;
+  setTranslation(x: number, y: number): RapierColliderDesc;
+}
+
+/** Rapier's `RigidBody`, limited to the calls the module makes. */
+export interface RapierRigidBody {
+  readonly handle: number;
+  angvel(): number;
+  enableCcd(enabled: boolean): void;
+  isSleeping(): boolean;
+  linvel(): RapierVector;
+  rotation(): number;
+  setAngularDamping(damping: number): void;
+  setAngvel(velocity: number, wakeUp: boolean): void;
+  setBodyType(type: number, wakeUp: boolean): void;
+  setDominanceGroup(group: number): void;
+  setEnabledTranslations(x: boolean, y: boolean, wakeUp: boolean): void;
+  setGravityScale(scale: number, wakeUp: boolean): void;
+  setLinearDamping(damping: number): void;
+  setLinvel(velocity: RapierVector, wakeUp: boolean): void;
+  setNextKinematicRotation(angle: number): void;
+  setNextKinematicTranslation(translation: RapierVector): void;
+  setRotation(angle: number, wakeUp: boolean): void;
+  setTranslation(translation: RapierVector, wakeUp: boolean): void;
+  translation(): RapierVector;
+}
+
+/** Rapier's `Collider`, limited to the calls the module makes. */
+export interface RapierCollider {
+  readonly handle: number;
+  rotation(): number;
+  setRotation(angle: number): void;
+  setTranslation(translation: RapierVector): void;
+  translation(): RapierVector;
+}
+
+/** Rapier's `World`, limited to the calls the module makes. */
+export interface RapierWorld {
+  /** Game units per metre. */
+  lengthUnit: number;
+  /** Seconds simulated by one `step`. */
+  timestep: number;
+  createCollider(desc: RapierColliderDesc, parent?: RapierRigidBody): RapierCollider;
+  createRigidBody(desc: RapierRigidBodyDesc): RapierRigidBody;
+  forEachActiveRigidBody(visit: (body: RapierRigidBody) => void): void;
+  free(): void;
+  getCollider(handle: number): RapierCollider;
+  getRigidBody(handle: number): RapierRigidBody;
+  removeCollider(collider: RapierCollider, wakeUp: boolean): void;
+  removeRigidBody(body: RapierRigidBody): void;
+  step(): void;
+}
+
+/**
+ * The Rapier 2D namespace as the module uses it: what `import RAPIER from
+ * '@dimforge/rapier2d-compat'` gives once `await RAPIER.init()` has resolved.
+ * `RapierPhysics` is generic over it, so `world` and `body(id)` keep the
+ * caller's own Rapier types.
+ */
+export interface RapierApi2D {
+  World: new (gravity: RapierVector) => RapierWorld;
+  ColliderDesc: {
+    ball(radius: number): RapierColliderDesc;
+    capsule(halfHeight: number, radius: number): RapierColliderDesc;
+    cuboid(halfWidth: number, halfHeight: number): RapierColliderDesc;
+    heightfield(heights: Float32Array, scale: RapierVector): RapierColliderDesc;
+    polyline(vertices: Float32Array): RapierColliderDesc;
+    roundCuboid(halfWidth: number, halfHeight: number, borderRadius: number): RapierColliderDesc;
+    roundTriangle(a: RapierVector, b: RapierVector, c: RapierVector, borderRadius: number): RapierColliderDesc;
+    segment(a: RapierVector, b: RapierVector): RapierColliderDesc;
+    triangle(a: RapierVector, b: RapierVector, c: RapierVector): RapierColliderDesc;
+  };
+  RigidBodyDesc: {
+    dynamic(): RapierRigidBodyDesc;
+    fixed(): RapierRigidBodyDesc;
+    kinematicPositionBased(): RapierRigidBodyDesc;
+    kinematicVelocityBased(): RapierRigidBodyDesc;
+  };
+  RigidBodyType: {
+    Dynamic: number;
+    Fixed: number;
+    KinematicPositionBased: number;
+    KinematicVelocityBased: number;
+  };
+}
