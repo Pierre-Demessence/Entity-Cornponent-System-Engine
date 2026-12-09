@@ -68,8 +68,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: `modules/viewport` with the audio unlock; canvas
-hit-testing; `modules/debug`;
+Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
@@ -219,12 +218,6 @@ hit-testing; `modules/debug`;
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
-- **`modules/viewport`** — **Ready**: create and size the game canvas — scale
-  modes (fit with letterbox, fill, fixed), a high-DPI backing store, resize
-  tracking, and a letterbox-aware `projectPointer` (Phaser `ScaleManager`, Pixi
-  `Application` `resizeTo` + `autoDensity`, Godot stretch modes). It owns size
-  and pixel ratio; renderer adapters apply them. No 2D example reads the pixel
-  ratio, so their canvases blur on high-DPI screens. Gate: build slot.
 - **`modules/ldtk`** — **Ready**: an LDtk project importer beside
   `modules/tmx` — levels, layers, IntGrid and entities with their fields
   (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
@@ -391,6 +384,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **examples** — fill the hub stage in fullscreen (`fit` mode of
+  `modules/viewport`).
 
 ## Untriaged engine gaps
 
