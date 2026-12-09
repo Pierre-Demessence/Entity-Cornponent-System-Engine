@@ -150,8 +150,52 @@ grid, collision, picking and mesher deleted.
     `VoxelGrid` and its README.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **2. Walk and sweep.** `traversal.ts`, `sweep.ts`, seeded oracle tests,
+- [x] **2. Walk and sweep.** `traversal.ts`, `sweep.ts`, seeded oracle tests,
   README sections. Verify AC3, AC4, AC11.
+  - Decided during the run: the sweep walks the leading corner of the box with
+    the Amanatides & Woo steps and tests, at each boundary the leading face
+    crosses, only the cells of the new layer that the box overlaps on the other
+    two axes (cost = cells crossed x the box's cross-section), instead of every
+    cell of the swept box. Alternative: the swept AABB's cells, simpler but
+    cubic for long diagonal motion. Change it in `findContact` in `sweep.ts`.
+  - Decided during the run: the 1e-6 tolerance is applied per axis: a leading
+    face already past a boundary by at most 1e-6 counts as touching it (hit at
+    `t = 0`, blocked axis travels `0`); overlap of at most 1e-6 on the other axes
+    is not an overlap, so a box slides. Deeper penetration of the leading
+    boundary ignores that layer (only the cells the box already overlaps; its
+    neighbours still block, so a box sunk in a floor cannot walk sideways through
+    the floor). Alternative: depenetrate first. Change it in `findContact`.
+  - Decided during the run: the blocked axis of a contact travels the exact
+    distance to the face (`boundary - leading edge`, never negative toward the
+    motion), not `t * motion`, so a landing leaves no rounding gap or sink.
+    `sweepVoxelBox` returns that in `motion` for the struck axis.
+  - Decided during the run: `resting` holds the sign of the blocked motion
+    (`y: -1` standing on a floor, `y: 1` under a ceiling, `x: 1` pushing into a
+    `+x` wall); a contact reached exactly at the end of the motion (`t = 1`)
+    counts as blocked. Alternative: only contacts before the end.
+  - Decided during the run: `sweepVoxelBox` for a non-finite box or motion returns
+    `{ hit: false, t: 0, motion: zero, normal: zero }` (nothing moves), `moveVoxelBox`
+    a zero motion and `resting`; `t` is `1` for an ordinary miss. Simultaneous
+    contacts report the earlier axis (x, y, z), the opposite tie-break of
+    `aabb3VsAabb3Swept`; only the axis differs, never `t`.
+  - Decided during the run: on the cross axes of a leading-face test, a moving axis
+    also takes the cell it is about to enter (`crossRange`), so a box arriving
+    diagonally at the exact corner of a cell is stopped by it (the brute force
+    agrees), while a box that only grazes an edge for an instant passes, which
+    `aabb3VsAabb3Swept` would count as a hit: nothing is penetrated, so no stop.
+    A contact reached exactly at the end of the motion counts. Alternative: stop
+    on grazes too. Change it in `crossRange`.
+  - Decided during the run: a sweep looks at no more than 4,096 cell boundaries
+    (all axes together, `MAX_CROSSINGS`); the rest of a longer motion is free, so
+    `1e300` returns at once and finite. Alternative: clamp the motion, or throw.
+    Documented in the JSDoc and README (split very long moves).
+  - Decided during the run: `traverseVoxels` returns nothing for a zero or
+    non-finite `dir`, a non-finite `origin` or a negative `maxDistance` and throws
+    `RangeError` for a non-finite `maxDistance` (so `raycastVoxels` does both);
+    `previous` is the very same object as `cell` for a start inside the block (the
+    plan's `previous === cell`); the visitor gets shared frozen normals while the
+    `raycastVoxels` result gets copies. The visitor type is
+    `(…) => boolean | undefined`.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
 - [ ] **3. Meshers.** `mesher.ts`, `geometry.ts`, tests, README sections with

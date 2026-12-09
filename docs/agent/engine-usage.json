@@ -4806,7 +4806,8 @@
       "isModule": true,
       "other": [
         "camera-3d",
-        "kinematics-3d"
+        "kinematics-3d",
+        "voxel"
       ],
       "symbols": [
         {
@@ -4825,7 +4826,8 @@
           "other": {
             "consumers": [
               "camera-3d",
-              "kinematics-3d"
+              "kinematics-3d",
+              "voxel"
             ],
             "typeOnly": true
           },
@@ -4833,7 +4835,8 @@
             "consumers": [
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
-              "src/modules/kinematics-3d/kinematics3d-system.test.ts"
+              "src/modules/kinematics-3d/kinematics3d-system.test.ts",
+              "src/modules/voxel/sweep.test.ts"
             ],
             "typeOnly": true
           }
@@ -4903,7 +4906,8 @@
           "test": {
             "consumers": [
               "src/modules/collision-3d/narrowphase3.test.ts",
-              "src/modules/collision-3d/obb3.test.ts"
+              "src/modules/collision-3d/obb3.test.ts",
+              "src/modules/voxel/sweep.test.ts"
             ],
             "typeOnly": false
           }
@@ -4926,7 +4930,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/collision-3d/narrowphase3.test.ts"
+              "src/modules/collision-3d/narrowphase3.test.ts",
+              "src/modules/voxel/sweep.test.ts"
             ],
             "typeOnly": false
           }
@@ -5143,7 +5148,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/collision-3d/narrowphase3.test.ts"
+              "src/modules/collision-3d/narrowphase3.test.ts",
+              "src/modules/voxel/traversal.test.ts"
             ],
             "typeOnly": false
           }
@@ -5367,7 +5373,9 @@
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",
         "src/modules/collision-3d/shapes.test.ts",
-        "src/modules/kinematics-3d/kinematics3d-system.test.ts"
+        "src/modules/kinematics-3d/kinematics3d-system.test.ts",
+        "src/modules/voxel/sweep.test.ts",
+        "src/modules/voxel/traversal.test.ts"
       ],
       "typeTotal": 8,
       "typeUsedByExample": 2,
@@ -9272,6 +9280,8 @@
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
+              "src/modules/voxel/sweep.test.ts",
+              "src/modules/voxel/traversal.test.ts",
               "src/modules/voxel/voxel-grid.test.ts"
             ],
             "typeOnly": true
@@ -9710,6 +9720,8 @@
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
         "src/modules/steering/steering.test.ts",
+        "src/modules/voxel/sweep.test.ts",
+        "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 4,
@@ -17143,6 +17155,90 @@
       "other": [],
       "symbols": [
         {
+          "name": "moveVoxelBox",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/sweep.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "raycastVoxels",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/traversal.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "sweepVoxelBox",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/sweep.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "traverseVoxels",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/traversal.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "VOXEL_MAX_CHUNK_COORD",
           "coveredByExample": false,
           "example": {
@@ -17159,6 +17255,28 @@
           "test": {
             "consumers": [
               "src/modules/voxel/voxel-grid.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "voxelCellBox",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/sweep.test.ts",
+              "src/modules/voxel/traversal.test.ts"
             ],
             "typeOnly": false
           }
@@ -17261,14 +17379,92 @@
             ],
             "typeOnly": true
           }
+        },
+        {
+          "name": "VoxelMoveResult",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelRayHit",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelSweepResult",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelVisitor",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
         }
       ],
       "tests": [
+        "src/modules/voxel/sweep.test.ts",
+        "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
-      "typeTotal": 4,
+      "typeTotal": 8,
       "typeUsedByExample": 0,
-      "valueTotal": 2,
+      "valueTotal": 7,
       "valueUsedByExample": 0
     },
     {
@@ -18863,6 +19059,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 7,
+      "total": 7
+    },
+    {
       "importPath": "@pierre/ecs/modules/tmx",
       "missing": 5,
       "total": 6
@@ -18923,11 +19124,6 @@
       "total": 14
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 2,
-      "total": 2
-    },
-    {
       "importPath": "@pierre/ecs/modules/camera",
       "missing": 1,
       "total": 9
@@ -18974,11 +19170,11 @@
     "entriesWithExample": 57,
     "entriesWithoutExample": 9,
     "modules": 50,
-    "noExternalConsumer": 208,
-    "symbols": 705,
-    "typeSymbols": 312,
-    "valueSymbols": 393,
+    "noExternalConsumer": 212,
+    "symbols": 714,
+    "typeSymbols": 316,
+    "valueSymbols": 398,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 154
+    "valueWithoutExample": 159
   }
 }
