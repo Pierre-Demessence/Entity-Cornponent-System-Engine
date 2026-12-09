@@ -4,9 +4,8 @@ import type { SceneGraphEntry } from '@pierre/ecs/modules/render-scene-graph';
 import type { Position3D, ShapeAabb3D } from './components';
 import type { GameState, Portal } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -540,22 +539,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     .without(w.getTag(DoorTag), w.getTag(PlateTag), w.getTag(CubeTag)));
   const passes = [doors, plates, cubes, statics];
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   function updatePlayerBody(state: GameState): void {
     if (state.playerId == null)
       return;
@@ -750,7 +733,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       placePortal(orangePortal, state.portals.orange);
       placeRing(blueRing, state.portals.blue);
       placeRing(orangeRing, state.portals.orange);
-      updateCamera(state);
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       updatePlayerBody(state);
       camera.updateMatrixWorld();
 

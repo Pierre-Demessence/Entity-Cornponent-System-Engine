@@ -3883,11 +3883,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "doom",
-              "minecraft",
-              "platformer-3d",
-              "portal",
-              "starfighter"
+              "minecraft"
             ],
             "typeOnly": false
           },
@@ -9082,15 +9078,9 @@
         },
         {
           "name": "radToDeg",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "doom",
-              "minecraft",
-              "platformer-3d",
-              "portal",
-              "starfighter"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -9735,7 +9725,7 @@
       "typeTotal": 4,
       "typeUsedByExample": 2,
       "valueTotal": 53,
-      "valueUsedByExample": 27
+      "valueUsedByExample": 26
     },
     {
       "coveredByExample": true,
@@ -13292,8 +13282,14 @@
       "valueUsedByExample": 1
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "doom",
+        "minecraft",
+        "platformer-3d",
+        "portal",
+        "starfighter"
+      ],
       "importPath": "@pierre/ecs/modules/render-three",
       "isModule": true,
       "other": [],
@@ -13380,9 +13376,15 @@
         },
         {
           "name": "syncThreeCamera",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -13490,7 +13492,7 @@
       "typeTotal": 6,
       "typeUsedByExample": 0,
       "valueTotal": 3,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -18726,13 +18728,13 @@
     },
     {
       "name": "starfighter",
-      "entries": 18,
+      "entries": 19,
       "type": 8,
-      "value": 54
+      "value": 53
     },
     {
       "name": "minecraft",
-      "entries": 16,
+      "entries": 17,
       "type": 10,
       "value": 44
     },
@@ -18743,16 +18745,16 @@
       "value": 44
     },
     {
-      "name": "doom",
-      "entries": 18,
-      "type": 9,
-      "value": 43
-    },
-    {
       "name": "top-down-shooter",
       "entries": 20,
       "type": 7,
       "value": 45
+    },
+    {
+      "name": "doom",
+      "entries": 19,
+      "type": 9,
+      "value": 42
     },
     {
       "name": "spacewar",
@@ -18780,9 +18782,9 @@
     },
     {
       "name": "portal",
-      "entries": 15,
+      "entries": 16,
       "type": 11,
-      "value": 31
+      "value": 30
     },
     {
       "name": "jetpack",
@@ -18804,9 +18806,9 @@
     },
     {
       "name": "platformer-3d",
-      "entries": 16,
+      "entries": 17,
       "type": 8,
-      "value": 28
+      "value": 27
     },
     {
       "name": "card-battler",
@@ -18926,7 +18928,7 @@
   "candidates": [
     {
       "importPath": "@pierre/ecs/modules/math",
-      "missing": 26,
+      "missing": 27,
       "total": 53
     },
     {
@@ -18985,11 +18987,6 @@
       "total": 7
     },
     {
-      "importPath": "@pierre/ecs/modules/render-three",
-      "missing": 3,
-      "total": 3
-    },
-    {
       "importPath": "@pierre/ecs/modules/input",
       "missing": 2,
       "total": 10
@@ -19003,6 +19000,11 @@
       "importPath": "@pierre/ecs/modules/particles",
       "missing": 2,
       "total": 6
+    },
+    {
+      "importPath": "@pierre/ecs/modules/render-three",
+      "missing": 2,
+      "total": 3
     },
     {
       "importPath": "@pierre/ecs/modules/save",
@@ -19063,8 +19065,8 @@
   "headline": {
     "coreEntries": 16,
     "entries": 66,
-    "entriesWithExample": 57,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 58,
+    "entriesWithoutExample": 8,
     "modules": 50,
     "noExternalConsumer": 206,
     "symbols": 708,

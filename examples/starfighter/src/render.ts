@@ -2,9 +2,9 @@ import type { EcsWorld, TagDef } from '@pierre/ecs';
 
 import type { GameState } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg, vec3RandomUnit } from '@pierre/ecs/modules/math';
+import { vec3RandomUnit } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 
 import { BulletTag, Position3DDef, Rotation3DDef, ShapeSphere3Def, TargetTag } from './components';
@@ -155,22 +155,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     ship.quaternion.set(q.x, q.y, q.z, q.w);
   }
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   const dustAttr = dustGeo.getAttribute('position') as THREE.BufferAttribute;
   function updateDust(): void {
     const cx = camera.position.x;
@@ -219,7 +203,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       for (const pass of passes)
         pass.render({ graph: scene, world: state.world });
       updateShip(state);
-      updateCamera(state);
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       stars.position.copy(camera.position);
       updateDust();
       renderer.render(scene, camera);

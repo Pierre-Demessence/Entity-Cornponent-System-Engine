@@ -139,7 +139,7 @@ size comes from `modules/viewport`.
   Verify AC1–AC7, AC12.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **2. Examples: camera copy.** Screenshot all five first, still on
+- [x] **2. Examples: camera copy.** Screenshot all five first, still on
   three.js 0.170; replace each `updateCamera`; update the manifest;
   `docs:usage`. Verify AC8, AC9, AC12.
   - Visible after: nothing: the five examples look and play the same.

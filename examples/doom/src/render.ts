@@ -1,8 +1,7 @@
 import type { GameState } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -205,22 +204,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       guns[1].visible = state.weapon === 1;
   }
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   return {
     domElement: renderer.domElement,
     dispose() {
@@ -256,8 +239,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
         pass.render({ graph: scene, world: state.world });
       syncTracer(state);
       syncGuns(state);
-      updateCamera(state);
-      camera.updateMatrixWorld();
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       renderer.render(scene, camera);
     },
     resize(w, h) {
