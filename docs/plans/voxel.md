@@ -133,8 +133,21 @@ grid, collision, picking and mesher deleted.
 
 ## Checklist
 
-- [ ] **1. Grid.** `voxel-grid.ts` with tests, `index.ts`, README storage
+- [x] **1. Grid.** `voxel-grid.ts` with tests, `index.ts`, README storage
   section, `MODULE_CATEGORIES`, regenerated docs. Verify AC1, AC2, AC11.
+  - Decided during the run: `touchChunk` versions the chunk and its existing
+    neighbours (like `deleteChunk`), because a hand-written `data` change cannot
+    say which border cells moved and a mesher reads one cell past its border;
+    the alternative is the chunk alone. Change it in `VoxelGrid.touchChunk`.
+  - Decided during the run: "±65,536 chunks" is the inclusive range
+    `-65,536…65,536` per axis; `set`, `fill`, `writeRegion` and `ensureChunk`
+    throw outside it even for id `0`, and a region write checks its whole box
+    before writing anything; reads outside return `0`. Alternative: a silent
+    no-op for zero writes. Change it in `VoxelGrid.keyOf` and its callers.
+  - Decided during the run: chunk and region data are laid out x fastest, then
+    y, then z (`x + sx * (y + sy * z)`); the plan left the order open. Items 3
+    and 4 read through `readRegion`, so changing it later touches only
+    `VoxelGrid` and its README.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
 - [ ] **2. Walk and sweep.** `traversal.ts`, `sweep.ts`, seeded oracle tests,

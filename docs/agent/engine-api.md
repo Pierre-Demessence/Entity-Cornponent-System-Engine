@@ -849,6 +849,14 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`tweenDone`** _(fn)_ `(tw: Tween): boolean` — Whether a `'once'` tween has reached `to` (a `'repeating'` tween's per-wrap edge).
 - **`tweenValue`** _(fn)_ `(tw: Tween): number` — Current eased value without advancing time.
 
+### `@pierre/ecs/modules/voxel`
+- **`VOXEL_MAX_CHUNK_COORD`** _(const)_ — Largest chunk coordinate, positive or negative, a grid addresses on each axis.
+- **`VoxelChunk`** _(interface)_ — One block of cells. `data` holds `sx * sy * sz` ids with x varying fastest, then y, then z: the cell at local `(lx, ly, lz)` is `data[lx ...
+- **`VoxelData`** _(type)_ `Uint8Array | Uint16Array | Uint32Array` — The typed arrays a chunk's cells are stored in, one per VoxelIdType.
+- **`VoxelGrid`** _(class)_ `new (options?: VoxelGridOptions): VoxelGrid` — A sparse grid of integer cell ids, stored in fixed-size chunks that exist only once something non-zero is written. Id `0` is the empty ce...
+- **`VoxelGridOptions`** _(interface)_ — Options for VoxelGrid.
+- **`VoxelIdType`** _(type)_ `'uint8' | 'uint16' | 'uint32'` — How wide a cell id is: `'uint8'` (0–255), `'uint16'` (0–65,535) or `'uint32'`.
+
 ### `@pierre/ecs/modules/worker-pool`
 - **`handleJobs`** _(fn)_ `<TIn, TOut>(fn: (input: TIn) => Promise<TOut> | TOut): void` — Worker-side counterpart to WorkerPool: wires the message protocol so the worker script only supplies the job function. Handles both sync ...
 - **`WorkerLike`** _(interface)_ — Minimal Worker surface the pool needs — satisfied by a real DOM `Worker`, and easy to fake in tests.

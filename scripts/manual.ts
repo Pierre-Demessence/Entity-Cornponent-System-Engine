@@ -105,6 +105,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
       'tilemap',
       'tmx',
       'turn-based',
+      'voxel',
       'worker-pool',
     ],
   },

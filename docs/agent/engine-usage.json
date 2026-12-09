@@ -8296,7 +8296,8 @@
         "particles",
         "steering",
         "transform-3d",
-        "tween"
+        "tween",
+        "voxel"
       ],
       "symbols": [
         {
@@ -9258,7 +9259,8 @@
               "camera-3d",
               "collision-3d",
               "kinematics-3d",
-              "transform-3d"
+              "transform-3d",
+              "voxel"
             ],
             "typeOnly": true
           },
@@ -9269,7 +9271,8 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
-              "src/modules/math/mat4.test.ts"
+              "src/modules/math/mat4.test.ts",
+              "src/modules/voxel/voxel-grid.test.ts"
             ],
             "typeOnly": true
           }
@@ -9706,7 +9709,8 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
-        "src/modules/steering/steering.test.ts"
+        "src/modules/steering/steering.test.ts",
+        "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 4,
       "typeUsedByExample": 2,
@@ -17132,6 +17136,142 @@
       "valueUsedByExample": 4
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/voxel",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "VOXEL_MAX_CHUNK_COORD",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/voxel-grid.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelChunk",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelData",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelGrid",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/voxel-grid.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelGridOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelIdType",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/voxel-grid.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/voxel/voxel-grid.test.ts"
+      ],
+      "typeTotal": 4,
+      "typeUsedByExample": 0,
+      "valueTotal": 2,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "worker-offload"
@@ -18783,6 +18923,11 @@
       "total": 14
     },
     {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 2,
+      "total": 2
+    },
+    {
       "importPath": "@pierre/ecs/modules/camera",
       "missing": 1,
       "total": 9
@@ -18825,15 +18970,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 65,
+    "entries": 66,
     "entriesWithExample": 57,
-    "entriesWithoutExample": 8,
-    "modules": 49,
-    "noExternalConsumer": 205,
-    "symbols": 699,
-    "typeSymbols": 308,
-    "valueSymbols": 391,
+    "entriesWithoutExample": 9,
+    "modules": 50,
+    "noExternalConsumer": 208,
+    "symbols": 705,
+    "typeSymbols": 312,
+    "valueSymbols": 393,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 152
+    "valueWithoutExample": 154
   }
 }

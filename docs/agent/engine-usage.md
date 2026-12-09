@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 65 public entries (16 core, 49 modules) · 699 symbols (391 value, 308 type)
-- 57 entries referenced by at least one example · 8 with none
-- 152 value symbols referenced by no example (5 of them with no external consumer at all)
-- 205 symbols with no external consumer
+- 66 public entries (16 core, 50 modules) · 705 symbols (393 value, 312 type)
+- 57 entries referenced by at least one example · 9 with none
+- 154 value symbols referenced by no example (5 of them with no external consumer at all)
+- 208 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -56,6 +56,7 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
+- `@pierre/ecs/modules/voxel` — tests: 1 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -85,6 +86,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/spatial` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/steering` — 2 of 14 value exports unreferenced by any example
+- `@pierre/ecs/modules/voxel` — 2 of 2 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 1 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/kinematics-3d` — 1 of 2 value exports unreferenced by any example
 - `@pierre/ecs/modules/rng` — 1 of 5 value exports unreferenced by any example
@@ -677,7 +679,7 @@ value 3/3 · type 1/3 · examples: asteroids, doom, frogger, game-of-life, jetpa
 
 ### `@pierre/ecs/modules/math`
 
-value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +16 more · tests: 13 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, steering +2 more
+value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +16 more · tests: 14 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, steering +3 more
 
 - **`approximately`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`clamp`** _(fn)_ — examples: breakout, frogger, game-of-life, indy-500, jetpack, local-pong, lunar-lander, portal +4 more · tests: src/modules/math/math.test.ts · other: camera, camera-3d, collision, collision-3d
@@ -717,7 +719,7 @@ value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-
 - **`vec2MoveToward`** _(fn)_ — examples: pacman · tests: src/modules/math/vec2.test.ts · other: —
 - **`vec2Normalize`** _(fn)_ — examples: — · tests: src/modules/math/vec2.test.ts · other: steering
 - **`vec2ScaleToLength`** _(fn)_ — examples: breakout, rpg, spacewar, stealth-guard, top-down-shooter · tests: src/modules/math/vec2.test.ts · other: steering
-- **`Vec3`** _(interface)_ — examples: doom, minecraft, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts · other: camera-3d, collision-3d, kinematics-3d, transform-3d
+- **`Vec3`** _(interface)_ — examples: doom, minecraft, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/voxel/voxel-grid.test.ts · other: camera-3d, collision-3d, kinematics-3d, transform-3d, voxel
 - **`vec3Add`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: camera-3d
 - **`vec3AddScaled`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: —
 - **`vec3ClampLength`** _(fn)_ — examples: starfighter · tests: src/modules/math/vec3.test.ts · other: —
@@ -1161,6 +1163,17 @@ value 4/5 · type 1/1 · examples: roguelike · tests: 1 · other: —
 - **`Tween`** _(interface)_ — examples: roguelike · tests: — · other: —
 - **`tweenDone`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
 - **`tweenValue`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
+
+### `@pierre/ecs/modules/voxel`
+
+value 0/2 · type 0/4 · examples: — · tests: 1 · other: —
+
+- **`VOXEL_MAX_CHUNK_COORD`** _(const)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VoxelChunk`** _(interface)_ — no external consumer
+- **`VoxelData`** _(type)_ — no external consumer
+- **`VoxelGrid`** _(class)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VoxelGridOptions`** _(interface)_ — no external consumer
+- **`VoxelIdType`** _(type)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
 
 ### `@pierre/ecs/modules/worker-pool`
 
