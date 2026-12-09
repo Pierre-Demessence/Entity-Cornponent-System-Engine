@@ -87,6 +87,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
       'render-pixi',
       'render-scene-graph',
       'texture-atlas',
+      'viewport',
     ],
   },
   { modules: ['cooldown', 'drag-drop', 'input', 'lifetime', 'tick', 'timer'], title: 'Input and timing' },

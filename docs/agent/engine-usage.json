@@ -17132,6 +17132,123 @@
       "valueUsedByExample": 4
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/viewport",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "createViewport",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExpandAxis",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ScaleMode",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Viewport",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ViewportOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/viewport/viewport.test.ts"
+      ],
+      "typeTotal": 4,
+      "typeUsedByExample": 0,
+      "valueTotal": 1,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "worker-offload"
@@ -18821,19 +18938,24 @@
       "importPath": "@pierre/ecs/modules/tween",
       "missing": 1,
       "total": 5
+    },
+    {
+      "importPath": "@pierre/ecs/modules/viewport",
+      "missing": 1,
+      "total": 1
     }
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 65,
+    "entries": 66,
     "entriesWithExample": 57,
-    "entriesWithoutExample": 8,
-    "modules": 49,
-    "noExternalConsumer": 205,
-    "symbols": 699,
-    "typeSymbols": 308,
-    "valueSymbols": 391,
+    "entriesWithoutExample": 9,
+    "modules": 50,
+    "noExternalConsumer": 207,
+    "symbols": 704,
+    "typeSymbols": 312,
+    "valueSymbols": 392,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 152
+    "valueWithoutExample": 153
   }
 }

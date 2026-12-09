@@ -156,7 +156,7 @@ design-size buffer or upscale pixel art keep a design-size backing store.
 Items 3–6 each run the AC13/AC14 script on their examples, lint,
 `typecheck:examples` and `npm test`.
 
-- [ ] **viewport item 1 — module.** `src/modules/viewport/` (`layout.ts`,
+- [x] **viewport item 1 — module.** `src/modules/viewport/` (`layout.ts`,
   `viewport.ts`, `index.ts`, tests, `README.md`: modes, backing, Canvas 2D, Pixi,
   pointer and camera sections, no canon text); `viewport` in `scripts/manual.ts`
   `MODULE_CATEGORIES`; README samples compile or get a `SAMPLE_EXCLUSIONS`

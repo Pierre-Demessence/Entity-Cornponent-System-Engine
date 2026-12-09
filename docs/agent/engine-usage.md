@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 65 public entries (16 core, 49 modules) · 699 symbols (391 value, 308 type)
-- 57 entries referenced by at least one example · 8 with none
-- 152 value symbols referenced by no example (5 of them with no external consumer at all)
-- 205 symbols with no external consumer
+- 66 public entries (16 core, 50 modules) · 704 symbols (392 value, 312 type)
+- 57 entries referenced by at least one example · 9 with none
+- 153 value symbols referenced by no example (5 of them with no external consumer at all)
+- 207 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -56,6 +56,7 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
+- `@pierre/ecs/modules/viewport` — tests: 1 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -93,6 +94,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/timer` — 1 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/transform-3d` — 1 of 4 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 1 of 5 value exports unreferenced by any example
+- `@pierre/ecs/modules/viewport` — 1 of 1 value exports unreferenced by any example
 
 ## Coverage by example
 
@@ -1161,6 +1163,16 @@ value 4/5 · type 1/1 · examples: roguelike · tests: 1 · other: —
 - **`Tween`** _(interface)_ — examples: roguelike · tests: — · other: —
 - **`tweenDone`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
 - **`tweenValue`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
+
+### `@pierre/ecs/modules/viewport`
+
+value 0/1 · type 0/4 · examples: — · tests: 1 · other: —
+
+- **`createViewport`** _(fn)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`ExpandAxis`** _(type)_ — no external consumer
+- **`ScaleMode`** _(type)_ — no external consumer
+- **`Viewport`** _(interface)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`ViewportOptions`** _(interface)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
 
 ### `@pierre/ecs/modules/worker-pool`
 

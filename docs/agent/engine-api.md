@@ -849,6 +849,13 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`tweenDone`** _(fn)_ `(tw: Tween): boolean` — Whether a `'once'` tween has reached `to` (a `'repeating'` tween's per-wrap edge).
 - **`tweenValue`** _(fn)_ `(tw: Tween): number` — Current eased value without advancing time.
 
+### `@pierre/ecs/modules/viewport`
+- **`createViewport`** _(fn)_ `(options: ViewportOptions): Viewport` — Create the game canvas and keep it sized: a scale mode, a backing store that matches the screen's pixel density, resize tracking, and a p...
+- **`ExpandAxis`** _(type)_ `'both' | 'horizontal' | 'vertical'` — Which axes `expand` may grow past the design size.
+- **`ScaleMode`** _(type)_ `'cover' | 'expand' | 'fit' | 'fixed' | 'resize'` — How the game's design size maps onto the space its canvas lives in.
+- **`Viewport`** _(interface)_ — A sized game canvas: see createViewport.
+- **`ViewportOptions`** _(interface)_ — Options for createViewport.
+
 ### `@pierre/ecs/modules/worker-pool`
 - **`handleJobs`** _(fn)_ `<TIn, TOut>(fn: (input: TIn) => Promise<TOut> | TOut): void` — Worker-side counterpart to WorkerPool: wires the message protocol so the worker script only supplies the job function. Handles both sync ...
 - **`WorkerLike`** _(interface)_ — Minimal Worker surface the pool needs — satisfied by a real DOM `Worker`, and easy to fake in tests.
