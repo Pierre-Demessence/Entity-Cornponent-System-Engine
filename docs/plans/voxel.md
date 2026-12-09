@@ -1,0 +1,161 @@
+# `modules/voxel`
+
+Delivers the Ready backlog entry `modules/voxel` (3D siblings), and migrates
+`examples/minecraft` onto it in the same branch.
+
+Canon: Zylann's `godot_voxel` (`VoxelBuffer`, `VoxelTool.raycast` → position /
+previous position / normal / distance, `VoxelMesherBlocky` baked occlusion),
+noa-engine (`fast-voxel-raycast` `traceRay(getVoxel, …)`, `voxel-aabb-sweep`
+with per-axis `resting`, mesher AO), Bevy's `block-mesh` (`visible_block_faces`,
+`greedy_quads`, `Empty / Translucent / Opaque`), Amanatides & Woo 1987 for the
+walk, 0fps "Ambient occlusion for Minecraft-like worlds" for AO and its flip.
+
+## Goal
+
+A game stores a block world in chunks, picks the block under a ray, moves a box
+through solid blocks and turns chunks into renderer-neutral meshes with one
+module. Minecraft looks and plays exactly as before on it, with its hand-rolled
+grid, collision, picking and mesher deleted.
+
+## Acceptance criteria
+
+- **AC1** `VoxelGrid.get` returns `0` for any unwritten cell, out-of-range chunk
+  keys included; `set` of `0` into a missing chunk creates nothing; a non-zero
+  `set` creates the chunk; `set` beyond ±65,536 chunks per axis throws. WHEN a
+  write changes a cell, its chunk and every existing chunk whose box grown by
+  one cell contains it (face, edge and corner neighbours) get a new version;
+  WHEN the value is unchanged nothing bumps; `deleteChunk` bumps its existing
+  neighbours. Versions come from one grid-wide counter, so a recreated chunk
+  never repeats an old version. Check: unit tests.
+- **AC2** `fill`, `readRegion` and `writeRegion` (all `min` + `size`) match
+  cell-by-cell `get`/`set` across chunk borders and negative coordinates and
+  bump as AC1. Check: tests.
+- **AC3** `raycastVoxels` returns the same cell and world-unit distance as a
+  brute-force `rayVsAabb3` over every cell with `dir` normalised, on 500 seeded
+  grids and rays starting outside solid cells; `previous` is the cell before
+  it, `normal` the struck face. A ray starting inside a solid cell hits it at
+  distance 0 with a zero normal and `previous === cell`. A zero or non-finite
+  `dir`, or a miss, returns `null`; a non-finite `maxDistance` throws. Check:
+  tests, brute force as oracle.
+- **AC4** `sweepVoxelBox` stops at the brute-force `aabb3VsAabb3Swept` fraction
+  (±1e-6) on 500 seeded cases starting clear of solid cells; a box touching a
+  face slides along it unblocked; a box penetrating by more than the tolerance
+  ignores the cells it overlaps. `moveVoxelBox` zeroes each blocked axis and
+  continues, `resting` holds its sign. 1000 gravity steps onto a floor never
+  penetrate and report `resting.y === -1` every step. Non-finite motion moves
+  nothing. Check: tests.
+- **AC5** `meshVisibleFaces` draws exactly the faces the Design rule gives: one
+  cube 6 quads, two touching cubes 10, translucent–same translucent 0 between,
+  translucent–opaque only the opaque side, empty–translucent only the
+  translucent side. `meshGreedyQuads` covers the same faces (equal area) with
+  fewer quads (a 16×16 slab: 6), never merging across id or AO. Check: tests.
+- **AC6** `voxelQuadsToMesh` winds counter-clockwise from outside (triangle
+  cross product along the face normal), normals match faces, uvs run 0…w and
+  0…h, AO values follow the corner order, and the diagonal flips when
+  `ao[0] + ao[2] < ao[1] + ao[3]`. Check: tests.
+- **AC7** Minecraft seed 1337 fills every cell of the 96×48×96 map exactly as
+  before (a hash recorded before the change). Check: `worldgen.test.ts`.
+- **AC8** Minecraft plays as before: falls onto terrain and stays above it,
+  walks, jumps, breaks and places, a block placed on a chunk border or corner
+  remeshes every chunk it touches, R makes a new world, placing while the ray
+  starts inside a block does nothing. Check: updated `game.test.ts`; headless
+  screenshots before and after from the same pose, identical by pixel diff
+  (report the diff).
+- **AC9** Terrain generation and meshing all 36 chunks each take at most 1.5×
+  their pre-migration time (median of 5, a scratch script; numbers in the
+  commit body). A miss blocks item 5 with the numbers.
+- **AC10** The module imports only core, `modules/math` (`Vec3`) and
+  `modules/collision-3d` (`Aabb3`), documented in its README; `git grep` finds
+  no `VoxelGrid` class, `sweepBox`, `raycastVoxels`, `cellBox`, `meshChunk`,
+  `.place`, `grid.sx` or `ChunkDef` `version` left in `examples/minecraft`.
+  Check: `scripts/architecture.test.ts`; `git grep`.
+- **AC11** Gate green after every item: lint, `typecheck`, `typecheck:examples`,
+  `test`, `docs:api` and `docs:usage` regenerated, README samples compiled.
+
+## Design
+
+- **Module.** `src/modules/voxel/`: `voxel-grid.ts`, `traversal.ts`, `sweep.ts`,
+  `mesher.ts`, `geometry.ts`, `index.ts`, `README.md`, tests beside each. Plain
+  data and functions, no world in signatures. "World, saves and services" in
+  `MODULE_CATEGORIES`. README and JSDoc describe use only: no canon, consumer
+  counts or status (AGENTS.md); its three.js recipe imports nothing, as
+  `camera-3d/README.md` does.
+- **Storage.** `new VoxelGrid({ chunkSize?: Vec3 = 16³, idType?: 'uint8' |
+  'uint16' | 'uint32' = 'uint16' })`, any positive integer per axis. Chunks in a
+  `Map` keyed by packed chunk coordinates; `get`/`set` cache the last chunk.
+  Surface: `get`, `set`, `fill`, `readRegion`, `writeRegion`, `chunkCoordOf`,
+  `chunkOrigin`, `getChunk`, `hasChunk`, `ensureChunk`, `deleteChunk`,
+  `touchChunk`, `chunks()`, `clear()`. `VoxelChunk { cx, cy, cz, data,
+  version }`; writing `data` directly does not bump (call `touchChunk`).
+- **Block rules are callbacks.** Solidity is `isSolid(x, y, z) => boolean`, so
+  map limits stay in the game; visibility is `visibility(id) => 'empty' |
+  'translucent' | 'opaque'` (default `0` empty, else opaque). No registry.
+- **Walk.** `traverseVoxels(origin, dir, maxDistance, visit(x, y, z, normal,
+  t))` visits crossed cells in order until `visit` returns `true`.
+  `raycastVoxels(isSolid, origin, dir, maxDistance)` → `{ cell, previous,
+  normal, distance, point } | null`.
+- **Sweep.** `voxelCellBox(x, y, z)` → `Aabb3`. `sweepVoxelBox(isSolid, box,
+  motion)` → `{ hit, t, motion, normal }`; `moveVoxelBox(isSolid, box, motion)`
+  → `{ motion, resting }`, axes resolved in the order of contact. Both walk the
+  leading face's cells (cost follows cells crossed) and never mutate `box`.
+  Overlap below a 1e-6 tolerance counts as touching and blocks, so a body
+  resting exactly on a face never falls through; contact stops on the face.
+- **Meshers.** `meshVisibleFaces(source, { min, size }, options?)` and
+  `meshGreedyQuads(same)` → `VoxelQuads`: typed arrays `face`, `id`, `origin`
+  (region-local min corner), `size` (w×h in the face plane), `ao` (4 per quad,
+  0–3, in vertex order: counter-clockwise from outside starting at `origin`),
+  plus `count` and the region `min`. `source` is `{ get }`; `readRegion`, when
+  present, copies the region plus a one-cell border once. A's face toward B is
+  drawn when `A ≠ empty ∧ (B empty ∨ (B translucent ∧ id(B) ≠ id(A)))`. Only
+  opaque cells occlude for AO. Options: `visibility`, `ambientOcclusion`
+  (default off). `VoxelFace` is an `as const` object with `VOXEL_FACE_NORMALS`.
+- **Geometry.** `voxelQuadsToMesh(quads, { color?(id, face, x, y, z) =>
+  0xRRGGBB, aoLevels? = [1, 0.8, 0.6, 0.45] })` → `{ positions, normals, uvs,
+  indices: Uint32Array, colors?, occlusion? }`; positions region-local,
+  callback coordinates world cells.
+- **Minecraft, logic (item 4).** `VoxelWorld.grid` is a `VoxelGrid` (16×48×16,
+  `uint8`). `voxels.ts` keeps the game's rules: `inMap`, `collidesAt` (walls and
+  floor solid, sky open), `pickableAt` (outside the map is air), `surfaceY`.
+  `setBlock` and `interact` use `inMap`; `touchChunk`, `ChunkDef.version` and
+  `version: 0` go; `resetGame` calls `grid.clear()`. `generateTerrain(grid,
+  seed, size)` takes the map size (no `game.ts` import: cycle).
+  Movement uses `moveVoxelBox`: `onGround` when `resting.y === -1`, each
+  blocked axis zeroes its velocity. Picking uses `raycastVoxels`; `target` is
+  its hit type; `interact` places at `previous` and not when the normal is zero.
+  Sweep and raycast tests leave `voxels.test.ts`; the `collidesAt`, `pickableAt`
+  and `surfaceY` tests stay; `worldgen.test.ts` reads through `readRegion`.
+- **Minecraft, render (item 5).** `mesher.ts` goes. `render.ts` meshes with
+  `meshVisibleFaces`, AO off; its `color` callback keeps `BLOCK_COLOR` × the old
+  per-face shades (±X 0.8, +Y 1, −Y 0.5, ±Z 0.65) × the per-cell jitter. Each
+  mesh sits at its chunk origin and remeshes when `grid.getChunk(cx, 0,
+  cz)?.version` moves; a missing chunk shows nothing. `manifest.ts` adds
+  `voxel`.
+
+## Checklist
+
+- [ ] **1. Grid.** `voxel-grid.ts` with tests, `index.ts`, README storage
+  section, `MODULE_CATEGORIES`, regenerated docs. Verify AC1, AC2, AC11.
+  - Visible after: nothing: no example uses it yet.
+  - Needs you: nothing.
+- [ ] **2. Walk and sweep.** `traversal.ts`, `sweep.ts`, seeded oracle tests,
+  README sections. Verify AC3, AC4, AC11.
+  - Visible after: nothing: no example uses it yet.
+  - Needs you: nothing.
+- [ ] **3. Meshers.** `mesher.ts`, `geometry.ts`, tests, README sections with
+  the three.js recipe. Verify AC5, AC6, AC10 (module side), AC11.
+  - Visible after: nothing: no example uses it yet.
+  - Needs you: nothing.
+- [ ] **4. Minecraft logic.** First, on the current code, record the terrain
+  hash, the AC9 timings and the AC8 screenshot. Then migrate as in Design.
+  Verify AC7, AC8 (tests), AC9 (generation), AC11.
+  - Visible after: nothing: play is unchanged.
+  - Needs you: nothing.
+- [ ] **5. Minecraft render.** As in Design. Verify AC8 (screenshots), AC9
+  (meshing), AC10, AC11.
+  - Visible after: nothing: minecraft looks the same.
+  - Needs you: play a minute in the hub — walk, jump, break and place across a
+    chunk border (at the end).
+- [ ] **6. Finish.** Decision "block rules are callbacks, no registry" to
+  `docs/decisions.md`; delete the backlog entry and this plan.
+  - Visible after: nothing: docs only.
+  - Needs you: nothing.

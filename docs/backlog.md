@@ -148,6 +148,11 @@ hit-testing; `modules/debug`;
     quads.
   - Loading and unloading chunks around the player stays with the World
     streaming entry.
+- **Smooth voxel terrain and LOD** — **Deferred**: marching cubes and
+  Transvoxel (`godot_voxel`) mesh a density field, not block ids, so they are a
+  separate data model and module from `modules/voxel`; one library ships the
+  pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
+  consumer.
 
 ### Rigid-body physics
 
