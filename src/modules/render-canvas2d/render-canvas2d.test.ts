@@ -118,6 +118,9 @@ function makeRecorder(): Recorder {
       const [gx, gy] = applyMat(x, y);
       calls.push({ align: textAlign, baseline: textBaseline, fillStyle, font, op: 'fillText', text, x: gx, y: gy });
     },
+    getTransform(): DOMMatrix {
+      return { a: mat[0], b: mat[1], c: mat[2], d: mat[3], e: mat[4], f: mat[5] } as DOMMatrix;
+    },
     set globalAlpha(v: number) {
       globalAlpha = v;
       calls.push({ op: 'setAlpha', value: v });
@@ -180,6 +183,9 @@ function makeRecorder(): Recorder {
     scale(sx: number, sy: number): void {
       mat = [mat[0] * sx, mat[1] * sx, mat[2] * sy, mat[3] * sy, mat[4], mat[5]];
       calls.push({ a: mat[0], b: mat[1], c: mat[2], d: mat[3], e: mat[4], f: mat[5], op: 'transform' });
+    },
+    setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void {
+      mat = [a, b, c, d, e, f];
     },
     stroke(): void {
       if (pendingArc)
@@ -1050,6 +1056,41 @@ describe('canvas2DRenderer camera view + cull', () => {
     const rec = makeRecorder();
     renderer.render({ ctx2d: rec.ctx2d, view: { x: 0, y: 0, zoom: 2 }, world });
     expect(drawCalls(rec.calls)).toHaveLength(1);
+  });
+
+  describe('under a scaled context (a viewport at resolution 2)', () => {
+    function scaledRecorder(): ReturnType<typeof makeRecorder> {
+      const rec = makeRecorder();
+      Object.assign(rec.ctx2d.canvas, { height: 1200, width: 1600 });
+      rec.ctx2d.setTransform(2, 0, 0, 2, 0, 0);
+      return rec;
+    }
+
+    it('culls by the canvas size in drawing units, not backing pixels', () => {
+      addRect(850, 10); // beyond 1600 / 2 = 800
+      addRect(750, 10);
+      const rec = scaledRecorder();
+      renderer.render({ ctx2d: rec.ctx2d, view: { x: 0, y: 0 }, world });
+      expect(drawCalls(rec.calls)).toEqual([
+        { fillStyle: '#fff', h: 10, op: 'fillRect', w: 10, x: 1500, y: 20 },
+      ]);
+    });
+
+    it('divides by the zoom as well', () => {
+      addRect(450, 10); // beyond 1600 / (2 · 2) = 400
+      addRect(350, 10);
+      const rec = scaledRecorder();
+      renderer.render({ ctx2d: rec.ctx2d, view: { x: 0, y: 0, zoom: 2 }, world });
+      expect(drawCalls(rec.calls)).toHaveLength(1);
+    });
+
+    it('leaves the cull unchanged under an identity transform', () => {
+      addRect(850, 10); // beyond 800
+      addRect(750, 10);
+      const rec = makeRecorder();
+      renderer.render({ ctx2d: rec.ctx2d, view: { x: 0, y: 0 }, world });
+      expect(drawCalls(rec.calls)).toHaveLength(1);
+    });
   });
 
   it('culls a center-anchored rect by its centered AABB', () => {

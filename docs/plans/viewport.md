@@ -163,7 +163,7 @@ Items 3–6 each run the AC13/AC14 script on their examples, lint,
   entry; `npm run docs:api` and `docs:usage`. AC1–AC11, AC16.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **viewport item 2 — renderer and doc fixes.** `applyView` divides the
+- [x] **viewport item 2 — renderer and doc fixes.** `applyView` divides the
   canvas size by the transform's scale (`ctx2d.getTransform()`, read before it
   scales) and by `zoom`; the test fake gains `getTransform`. READMEs: render-canvas2d
   ("Pixel scaling and DPI" → viewport; the overlay pass draws in the context's

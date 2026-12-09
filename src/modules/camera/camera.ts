@@ -24,9 +24,9 @@ export interface Camera {
   /** View shift from the anchor, world units (Godot `Camera2D.offset`). */
   offsetX: number;
   offsetY: number;
-  /** Viewport height in screen pixels. */
+  /** Viewport height in screen units (canvas pixels for an unscaled context, game units under a viewport). */
   viewportH: number;
-  /** Viewport width in screen pixels. */
+  /** Viewport width in screen units (canvas pixels for an unscaled context, game units under a viewport). */
   viewportW: number;
   x: number;
   y: number;
@@ -89,7 +89,7 @@ function viewTopLeft(cam: Camera): { x: number; y: number } {
 }
 
 /**
- * World → view transform. `vx` / `vy` is the **screen-pixel** offset from the
+ * World → view transform. `vx` / `vy` is the **screen-unit** offset from the
  * viewport's top-left corner (zoom- and offset-aware). A world point at the
  * camera centre returns `(viewportW/2, viewportH/2)`.
  */
