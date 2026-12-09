@@ -1,9 +1,12 @@
+import type { Viewport } from '@pierre/ecs/modules/viewport';
+
 import type { GameState } from './game';
 
 import * as RAPIER from '@dimforge/rapier2d-compat';
 import { Scheduler, TickRunner } from '@pierre/ecs';
 import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { makeState, resetScene, VIEW_H, VIEW_W } from './game';
 import { render } from './render';
@@ -14,14 +17,15 @@ const LOGIC_TICK_MS = 1000 / 60;
 type SandboxAction = 'reset';
 
 /** Build the sandbox once Rapier's wasm is ready, and return how to stop it. */
-function run(container: HTMLElement, canvas: HTMLCanvasElement, hud: HTMLElement): () => void {
+function run(container: HTMLElement, vp: Viewport, hud: HTMLElement): () => void {
+  const { canvas } = vp;
   const state = makeState(RAPIER, LOGIC_TICK_MS);
   state.events.on('ContactForce', e => onContactForce(state, e.a, e.b));
 
   const toCanvas = (event: PointerEvent): void => {
-    const box = canvas.getBoundingClientRect();
-    state.pointer.x = ((event.clientX - box.left) / box.width) * VIEW_W;
-    state.pointer.y = ((event.clientY - box.top) / box.height) * VIEW_H;
+    const p = vp.projectPointer(event);
+    state.pointer.x = p.x;
+    state.pointer.y = p.y;
   };
   // Pointer capture keeps the drag alive when the pointer leaves the canvas; only the primary pointer counts, so a second finger cannot start a second drag.
   const onDown = (event: PointerEvent): void => {
@@ -75,7 +79,10 @@ function run(container: HTMLElement, canvas: HTMLCanvasElement, hud: HTMLElement
 
   const ctx2d = canvas.getContext('2d')!;
   const renderTickSource = new AnimationFrameTickSource();
-  const unsubscribeRender = renderTickSource.subscribe(() => render(ctx2d, hud, state));
+  const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
+    render(ctx2d, hud, state);
+  });
   renderTickSource.start();
 
   return (): void => {
@@ -94,24 +101,25 @@ function run(container: HTMLElement, canvas: HTMLCanvasElement, hud: HTMLElement
 
 export function start(container: HTMLElement): () => void {
   container.replaceChildren();
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
-  canvas.style.cssText = 'display:block;touch-action:none;cursor:grab';
+  const vp = createViewport({ height: VIEW_H, parent: container, width: VIEW_W });
+  const { canvas } = vp;
+  canvas.style.display = 'block';
+  canvas.style.touchAction = 'none';
+  canvas.style.cursor = 'grab';
   const hud = document.createElement('div');
   hud.id = 'hud';
   hud.style.cssText = 'text-align:center;padding:8px 8px 2px;font:14px system-ui;color:#f4e3b5';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:2px 8px 8px;font:13px system-ui;color:#9fb';
   hint.textContent = 'Drag a crate, a plank or the wrecking ball  ·  click empty space to drop a crate  ·  R resets';
-  container.append(canvas, hud, hint);
+  container.append(hud, hint);
 
   let stop: (() => void) | null = null;
   let stopped = false;
   RAPIER.init().then(
     () => {
       if (!stopped)
-        stop = run(container, canvas, hud);
+        stop = run(container, vp, hud);
     },
     (error: unknown) => {
       hud.textContent = `Rapier failed to start: ${String(error)}`;
@@ -124,5 +132,6 @@ export function start(container: HTMLElement): () => void {
       stop();
     else
       container.replaceChildren();
+    vp.dispose();
   };
 }

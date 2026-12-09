@@ -6,6 +6,7 @@ import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { makeParticleSystem } from '@pierre/ecs/modules/particles';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
 import { makeTimer } from '@pierre/ecs/modules/timer';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import {
   DEATH_MS,
@@ -52,15 +53,14 @@ function saveBest(value: number): void {
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
+  const vp = createViewport({ height: SCREEN_H, parent: container, width: SCREEN_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   canvas.style.cursor = 'pointer';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#9fb';
   hint.textContent = '↑ ↓ ← → / W A S D to hop  ·  R restart';
-  container.append(canvas, hint);
+  container.append(hint);
 
   const ctx2d = canvas.getContext('2d')!;
   const world = makeWorld();
@@ -78,7 +78,7 @@ export function start(container: HTMLElement): () => void {
     preventDefaultCodes: [Key.ArrowUp, Key.ArrowDown, Key.ArrowLeft, Key.ArrowRight],
   });
   // Tap: hop one tile toward the pointer (or restart after game over).
-  const pointer = new PointerProvider({ buttons: [0], target: canvas });
+  const pointer = new PointerProvider({ buttons: [0], project: vp.projectPointer, target: canvas });
   const input = createInput<FroggerAction>(
     {
       down: [Key.ArrowDown, Key.KeyS],
@@ -135,6 +135,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderTickSource.start();
@@ -144,6 +145,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

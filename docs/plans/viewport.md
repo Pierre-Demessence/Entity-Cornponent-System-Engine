@@ -173,7 +173,7 @@ Items 3–6 each run the AC13/AC14 script on their examples, lint,
   `project: vp.projectPointer`). AC12, AC16.
   - Visible after: nothing: no example scales its context yet.
   - Needs you: nothing.
-- [ ] **viewport item 3** — asteroids, breakout, flappy, frogger, game-of-life,
+- [x] **viewport item 3** — asteroids, breakout, flappy, frogger, game-of-life,
   jetpack, lunar-lander, physics-sandbox.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.
