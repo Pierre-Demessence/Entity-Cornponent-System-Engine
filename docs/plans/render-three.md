@@ -133,7 +133,7 @@ size comes from `modules/viewport`.
 
 ## Checklist
 
-- [ ] **1. Module.** Dependencies, the three functions and structural types,
+- [x] **1. Module.** Dependencies, the three functions and structural types,
   unit and compile tests, architecture rules, README, `scripts/manual.ts`, the
   camera-3d and render-scene-graph README edits, `docs:api` / `docs:usage`.
   Verify AC1–AC7, AC12.

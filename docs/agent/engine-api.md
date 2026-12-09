@@ -675,6 +675,17 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SceneGraphRenderer`** _(class)_ `new <TObject, TRow extends unknown[] = unknown[]>(options: SceneGraphRendererOptions<TObject, TRow>):…` — A `Renderer` that keeps one scene-graph object per selected entity: created on first selection, synced every frame, and removed from the ...
 - **`SceneGraphRendererOptions`** _(interface)_ — SceneGraphRenderer options: which entities to draw, how to build an object for one, and how to update it.
 
+### `@pierre/ecs/modules/render-three`
+- **`copyCamera3DToThree`** _(fn)_ `(camera: ThreeCamera, lens: Camera3D, pose: CameraPose): void` — Copy a Camera3D lens and a CameraPose onto a three.js camera, so its `projectionMatrix` and `matrixWorldInverse` equal `camera3DProjectio...
+- **`RenderSize`** _(interface)_ — A drawing surface size in CSS pixels, and the device pixels per CSS pixel.
+- **`resizeThreeRenderer`** _(fn)_ `(renderer: ThreeRenderer, size: RenderSize, options?: ResizeThreeRendererOptions): void` — Size a three.js renderer to `size`: the pixel ratio first, then the size in CSS pixels, so the drawing buffer is `size × pixelRatio` whil...
+- **`ResizeThreeRendererOptions`** _(interface)_ — Options for resizeThreeRenderer.
+- **`syncThreeCamera`** _(fn)_ `(world: EcsWorld, entity: EntityId, camera: ThreeCamera): boolean` — The per-frame call: copy `entity`'s `Camera3D` lens and its pose (a missing `Position3D` / `Rotation3D` means origin / unrotated, as getC...
+- **`ThreeCamera`** _(type)_ `ThreeOrthographicCamera | ThreePerspectiveCamera` — Either three.js camera class copyCamera3DToThree can drive.
+- **`ThreeOrthographicCamera`** _(interface)_ — A `THREE.OrthographicCamera`: the view box in world units, plus the same pose and matrix hooks.
+- **`ThreePerspectiveCamera`** _(interface)_ — A `THREE.PerspectiveCamera`: lens in degrees, plus the pose and matrix hooks the copy drives.
+- **`ThreeRenderer`** _(interface)_ — The renderer calls resizeThreeRenderer makes: `WebGLRenderer` and `WebGPURenderer` both have them.
+
 ### `@pierre/ecs/modules/rng`
 - **`makeSeededRng`** _(fn)_ `(seed: number): SeededRng` — Deterministic `[0, 1)` generator (mulberry32). The same `seed` always yields the same sequence, so games can record a seed for replays an...
 - **`pick`** _(fn)_ `<T>(arr: readonly T[], rand?: RandomFn): T | undefined` — Uniformly pick one element. Returns `undefined` for an empty array.

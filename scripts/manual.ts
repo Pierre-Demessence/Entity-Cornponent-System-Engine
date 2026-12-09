@@ -86,6 +86,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
       'render-dom',
       'render-pixi',
       'render-scene-graph',
+      'render-three',
       'texture-atlas',
     ],
   },

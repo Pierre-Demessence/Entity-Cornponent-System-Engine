@@ -842,6 +842,7 @@
         "render-dom",
         "render-pixi",
         "render-scene-graph",
+        "render-three",
         "scene-transition",
         "spatial",
         "spatial-structure.ts",
@@ -1018,6 +1019,7 @@
               "render-dom",
               "render-pixi",
               "render-scene-graph",
+              "render-three",
               "scene-transition",
               "spatial",
               "spatial-structure.ts",
@@ -3244,7 +3246,9 @@
       ],
       "importPath": "@pierre/ecs/modules/camera-3d",
       "isModule": true,
-      "other": [],
+      "other": [
+        "render-three"
+      ],
       "symbols": [
         {
           "name": "addLookDelta",
@@ -3302,10 +3306,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-three"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -3323,7 +3329,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3350,12 +3358,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3437,7 +3448,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3458,7 +3470,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3514,10 +3527,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-three"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -3880,7 +3895,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3935,7 +3952,8 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/frustum.test.ts",
-              "src/modules/camera-3d/project.test.ts"
+              "src/modules/camera-3d/project.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -4255,7 +4273,8 @@
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/frustum.test.ts",
         "src/modules/camera-3d/project.test.ts",
-        "src/modules/camera-3d/rigs.test.ts"
+        "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/render-three/three-camera.test.ts"
       ],
       "typeTotal": 13,
       "typeUsedByExample": 2,
@@ -8294,6 +8313,7 @@
         "drag-drop",
         "kinematics-3d",
         "particles",
+        "render-three",
         "steering",
         "transform-3d",
         "tween"
@@ -8912,7 +8932,8 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -9076,7 +9097,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9706,6 +9729,7 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/steering/steering.test.ts"
       ],
       "typeTotal": 4,
@@ -13268,6 +13292,207 @@
       "valueUsedByExample": 1
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/render-three",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "copyCamera3DToThree",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-camera.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RenderSize",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "resizeThreeRenderer",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-renderer.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ResizeThreeRendererOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "syncThreeCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-camera.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ThreeCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ThreeOrthographicCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ThreePerspectiveCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ThreeRenderer",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/render-three/three-camera.test.ts",
+        "src/modules/render-three/three-renderer.test.ts",
+        "src/modules/render-three/three-types.test.ts"
+      ],
+      "typeTotal": 6,
+      "typeUsedByExample": 0,
+      "valueTotal": 3,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "game-of-life",
@@ -16573,6 +16798,7 @@
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
             "typeOnly": false
@@ -16623,6 +16849,7 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
             "typeOnly": false
@@ -16724,6 +16951,7 @@
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/transform-3d/transform-3d.test.ts"
       ],
       "typeTotal": 4,
@@ -18297,6 +18525,7 @@
         "render-dom",
         "render-pixi",
         "render-scene-graph",
+        "render-three",
         "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
@@ -18371,6 +18600,7 @@
               "render-dom",
               "render-pixi",
               "render-scene-graph",
+              "render-three",
               "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
@@ -18405,6 +18635,7 @@
               "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -18460,6 +18691,7 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -18753,6 +18985,11 @@
       "total": 7
     },
     {
+      "importPath": "@pierre/ecs/modules/render-three",
+      "missing": 3,
+      "total": 3
+    },
+    {
       "importPath": "@pierre/ecs/modules/input",
       "missing": 2,
       "total": 10
@@ -18825,15 +19062,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 65,
+    "entries": 66,
     "entriesWithExample": 57,
-    "entriesWithoutExample": 8,
-    "modules": 49,
-    "noExternalConsumer": 205,
-    "symbols": 699,
-    "typeSymbols": 308,
-    "valueSymbols": 391,
+    "entriesWithoutExample": 9,
+    "modules": 50,
+    "noExternalConsumer": 206,
+    "symbols": 708,
+    "typeSymbols": 314,
+    "valueSymbols": 394,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 152
+    "valueWithoutExample": 155
   }
 }
