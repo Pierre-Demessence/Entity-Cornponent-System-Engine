@@ -132,6 +132,22 @@ hit-testing; `modules/debug`;
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
+- **`modules/voxel`** — **Ready**: the shared core of every voxel library
+  (Zylann's `godot_voxel` `VoxelTool.raycast` + blocky mesher, noa-engine's
+  `fast-voxel-raycast` + `voxel-aabb-sweep`, Bevy's `block-mesh`); minecraft
+  hand-rolls all of it (`voxels.ts` `VoxelGrid`, `sweepBox`, `raycastVoxels`;
+  `mesher.ts` `meshChunk`), testing every cell in a box where a traversal
+  visits only the crossed ones (`collision-3d/narrowphase3.ts` has no grid
+  test). Gate: build slot; minecraft adopts it in the same change.
+  - Scope: a chunked block-id grid keyed by chunk coordinates (unbounded, typed
+    array per chunk) whose edits bump a per-chunk version, the neighbour chunk
+    too on a border cell; a grid ray walk (Amanatides–Woo) returning the cell,
+    the face normal and the cell before it; a box sweep against solid cells
+    taking `collision-3d`'s `Aabb3` (a dependency its README documents); and
+    renderer-neutral meshers emitting typed arrays — visible faces and greedy
+    quads.
+  - Loading and unloading chunks around the player stays with the World
+    streaming entry.
 
 ### Rigid-body physics
 
@@ -421,4 +437,3 @@ deletes it. Rules: [extending-the-engine.md](extending-the-engine.md#how-gaps-re
 | A `Timer` that starts already finished is built by ticking a fresh one for its full duration. | frogger, pacman | ABSENT: `timer/timer.ts` `makeTimer` starts full. frogger `game.ts:332`, pacman `game.ts` (`spentTimer`) | Kept local. |
 | `enableSpatial` indexes every `PositionDef` holder, so HUD text and ghosts share the cells' index. | game-of-life | `world.ts:185`; no filter option. game-of-life `defs.ts:101` (`cellAt`) | Kept local. |
 | Registering a list of component defs in a loop needs a cast. | roguelike, game-of-life | `world.ts:465` `registerComponent<T>`. roguelike `defs.ts:85`, game-of-life `defs.ts:43` | Kept local. |
-| Sweeping and picking against a dense voxel grid loops over cells by hand. | minecraft | ABSENT: `collision-3d/narrowphase3.ts` has box, ray and plane tests, no grid traversal. minecraft `voxels.ts` (`sweepBox`, `raycastVoxels`) | |
