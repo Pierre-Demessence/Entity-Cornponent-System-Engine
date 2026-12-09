@@ -181,7 +181,7 @@ Items 3–6 each run the AC13/AC14 script on their examples, lint,
   top-down-shooter, tilemap.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.
-- [ ] **viewport item 5** — boids, critters, indy-500, rhythm, river-raid, snake,
+- [x] **viewport item 5** — boids, critters, indy-500, rhythm, river-raid, snake,
   stealth-guard, woodcutter.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.

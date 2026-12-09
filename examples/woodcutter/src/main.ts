@@ -3,6 +3,7 @@ import type { GameState } from './game';
 import { Scheduler, TickRunner } from '@pierre/ecs';
 import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { makeWorld, resetGame, SCREEN_H, SCREEN_W } from './game';
 import { render } from './render';
@@ -12,15 +13,14 @@ const LOGIC_TICK_MS = 1000 / 60;
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
+  const vp = createViewport({ height: SCREEN_H, parent: container, width: SCREEN_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   canvas.style.background = '#0e0b08';
   const caption = document.createElement('div');
   caption.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#a8977f';
   caption.textContent = 'GOAP: each worker plans get-axe → chop → deliver. After the first log it keeps the axe, so the planner drops GetAxe.';
-  container.append(canvas, caption);
+  container.append(caption);
 
   const ctx2d = canvas.getContext('2d')!;
   const world = makeWorld();
@@ -59,6 +59,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderTickSource.start();
@@ -67,6 +68,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }
