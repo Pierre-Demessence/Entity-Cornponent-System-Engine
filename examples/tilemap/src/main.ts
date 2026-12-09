@@ -1,6 +1,7 @@
 import type { Camera } from '@pierre/ecs/modules/camera';
 import type { TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
 import type { TmxMap } from '@pierre/ecs/modules/tmx';
+import type { Viewport } from '@pierre/ecs/modules/viewport';
 
 import { EcsWorld } from '@pierre/ecs';
 import { AssetLoader, imageAsset, textAsset } from '@pierre/ecs/modules/asset-loader';
@@ -14,6 +15,7 @@ import {
 import { buildTilemapAtlas, spawnTilemap } from '@pierre/ecs/modules/tilemap';
 import { parseTmx } from '@pierre/ecs/modules/tmx';
 import { PositionDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 // `?url` makes Vite fingerprint and emit these assets, returning their final
 // served URLs. The TMX text and the tileset image are then fetched at runtime
@@ -69,10 +71,16 @@ function bakeMap(world: EcsWorld, atlases: TextureAtlasRegistry, map: TmxMap): H
 }
 
 /** Draws the visible sub-region of the baked map through the camera transform. */
-function renderMap(ctx2d: CanvasRenderingContext2D, baked: HTMLCanvasElement, cam: Camera): void {
+function renderMap(
+  ctx2d: CanvasRenderingContext2D,
+  vp: Viewport,
+  baked: HTMLCanvasElement,
+  cam: Camera,
+): void {
+  ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
   ctx2d.imageSmoothingEnabled = false;
   ctx2d.fillStyle = '#10121a';
-  ctx2d.fillRect(0, 0, ctx2d.canvas.width, ctx2d.canvas.height);
+  ctx2d.fillRect(0, 0, vp.width, vp.height);
   const view = cameraToView(cam);
   // The baked raster is in native world pixels (1:1); place its top-left at
   // (−viewTopLeft)·zoom and scale the whole bitmap by zoom.
@@ -94,6 +102,7 @@ function renderMap(ctx2d: CanvasRenderingContext2D, baked: HTMLCanvasElement, ca
  */
 function attachPanZoom(
   viewport: HTMLElement,
+  vp: Viewport,
   cam: Camera,
   requestRender: () => void,
   signal: AbortSignal,
@@ -112,9 +121,7 @@ function attachPanZoom(
 
   viewport.addEventListener('wheel', (event) => {
     event.preventDefault();
-    const rect = viewport.getBoundingClientRect();
-    const px = event.clientX - rect.left;
-    const py = event.clientY - rect.top;
+    const { x: px, y: py } = vp.projectPointer(event);
     // World point under the cursor before zooming — keep it pinned after.
     const before = viewToWorld(px, py, cam);
     cam.zoom = clamp(cam.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP), MIN_ZOOM, MAX_ZOOM);
@@ -129,8 +136,7 @@ function attachPanZoom(
   let lastY = 0;
   viewport.addEventListener('pointerdown', (event) => {
     dragging = true;
-    lastX = event.clientX;
-    lastY = event.clientY;
+    ({ x: lastX, y: lastY } = vp.projectPointer(event));
     viewport.setPointerCapture(event.pointerId);
     viewport.style.cursor = 'grabbing';
   }, { signal });
@@ -138,10 +144,11 @@ function attachPanZoom(
     if (!dragging)
       return;
     // Screen delta → world delta (a drag-right moves the camera left).
-    cam.x -= (event.clientX - lastX) / cam.zoom;
-    cam.y -= (event.clientY - lastY) / cam.zoom;
-    lastX = event.clientX;
-    lastY = event.clientY;
+    const { x, y } = vp.projectPointer(event);
+    cam.x -= (x - lastX) / cam.zoom;
+    cam.y -= (y - lastY) / cam.zoom;
+    lastX = x;
+    lastY = y;
     refresh();
   }, { signal });
   const endDrag = (event: PointerEvent): void => {
@@ -161,12 +168,11 @@ export function start(container: HTMLElement): () => void {
   viewport.style.cssText = `position:relative;width:${VIEWPORT}px;height:${VIEWPORT}px;`
     + 'margin:0 auto;overflow:hidden;background:#10121a;cursor:grab;touch-action:none';
 
-  const canvas = document.createElement('canvas');
+  const vp = createViewport({ height: VIEWPORT, parent: viewport, pixelArt: true, width: VIEWPORT });
+  const { canvas } = vp;
   canvas.style.position = 'absolute';
   canvas.style.left = '0';
   canvas.style.top = '0';
-  canvas.style.imageRendering = 'pixelated';
-  viewport.append(canvas);
 
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#888';
@@ -199,9 +205,6 @@ export function start(container: HTMLElement): () => void {
 
       // The canvas is the viewport itself; the camera transform samples the
       // baked map each frame (seam-free at any zoom, no full-map re-raster).
-      canvas.width = VIEWPORT;
-      canvas.height = VIEWPORT;
-
       const cam = makeCamera({
         viewportH: VIEWPORT,
         viewportW: VIEWPORT,
@@ -219,11 +222,14 @@ export function start(container: HTMLElement): () => void {
         requestAnimationFrame(() => {
           pending = false;
           if (!disposed)
-            renderMap(ctx2d, baked, cam);
+            renderMap(ctx2d, vp, baked, cam);
         });
       };
 
-      attachPanZoom(viewport, cam, requestRender, abort.signal);
+      // A resize rewrites the backing store, which clears it: draw again.
+      vp.onResize(requestRender);
+
+      attachPanZoom(viewport, vp, cam, requestRender, abort.signal);
 
       hint.textContent = `${map.width}×${map.height} map · ${map.layers.length} layers · `
         + `${tileCount.toLocaleString()} tile entities · scroll to zoom, drag to pan`;
@@ -241,6 +247,7 @@ export function start(container: HTMLElement): () => void {
   return () => {
     disposed = true;
     abort.abort();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

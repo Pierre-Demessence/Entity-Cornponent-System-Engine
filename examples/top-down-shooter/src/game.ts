@@ -70,7 +70,7 @@ export interface GameState {
   input: InputState<ShooterAction>;
   musicEntityId: EntityId | null;
   playerId: EntityId | null;
-  /** Live aim vector in canvas-internal pixels, read-only view owned by PointerProvider. */
+  /** Live aim vector in game units, read-only view owned by PointerProvider. */
   pointer: PointerState;
   score: number;
   world: EcsWorld;

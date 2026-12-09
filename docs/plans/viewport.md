@@ -177,7 +177,7 @@ Items 3–6 each run the AC13/AC14 script on their examples, lint,
   jetpack, lunar-lander, physics-sandbox.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.
-- [ ] **viewport item 4** — platformer, solitaire, space-invaders, spacewar,
+- [x] **viewport item 4** — platformer, solitaire, space-invaders, spacewar,
   top-down-shooter, tilemap.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.
