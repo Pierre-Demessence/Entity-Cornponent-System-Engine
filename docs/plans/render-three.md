@@ -3,6 +3,9 @@
 Delivers the Ready backlog entry `modules/render-three`, built on the adapter
 rules in [decisions.md](../decisions.md#standard-libraries-are-wrapped-by-adapter-modules-not-rebuilt).
 
+Status: items 1–3 are done. Item 4 waits until `modules/viewport` is on `main`;
+next step: merge `main`, read viewport's API, then start item 4.
+
 ## Goal
 
 A three.js game shows its `Camera3D` camera and sizes its three.js renderer with
@@ -144,7 +147,7 @@ size comes from `modules/viewport`.
   `docs:usage`. Verify AC8, AC9, AC12.
   - Visible after: nothing: the five examples look and play the same.
   - Needs you: nothing.
-- [ ] **3. Examples: three.js 0.187.** Bump `three` and `@types/three` in the
+- [x] **3. Examples: three.js 0.187.** Bump `three` and `@types/three` in the
   five examples; one copy in `package-lock.json`. Verify AC9, AC12.
   - Visible after: nothing, unless three.js changed a default; any difference
     goes in the report.
