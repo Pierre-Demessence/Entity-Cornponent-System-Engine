@@ -93,15 +93,16 @@ Workspaces are configured (root `package.json` has
 
 ### Hub mode (single dev server)
 
-Run all examples from one landing page:
+Run every example from one page, grouped like the site's Examples
+section, with a filter by name or module. Clicking a module tag on an
+example lists every example that uses it (`module:<name>` in the filter):
 
 ```sh
 # From repository root
-npm run dev:ecs-examples
+npm run dev -w @pierre/ecs-examples-hub
 ```
 
-This starts the examples hub at `packages/ecs/examples/hub/` and lets
-you launch the landed examples from one page.
+This serves `examples/hub/` at <http://localhost:5177>.
 
 ### Standalone mode (per example)
 
