@@ -1,3 +1,4 @@
+import { createViewport } from '@pierre/ecs/modules/viewport';
 import { WorkerPool } from '@pierre/ecs/modules/worker-pool';
 
 import { heavyJob } from './heavy';
@@ -22,6 +23,7 @@ const H = 380;
 const DOT_COUNT = 220;
 const SPEED = 90; // px/s
 const HISTORY = W;
+const GRAPH_H = 120;
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
@@ -30,7 +32,7 @@ function median(xs: number[]): number {
 
 function drawGraph(gctx: CanvasRenderingContext2D, history: number[], refreshMs: number): void {
   const gw = W;
-  const gh = 120;
+  const gh = GRAPH_H;
   gctx.fillStyle = '#0e141c';
   gctx.fillRect(0, 0, gw, gh);
 
@@ -106,10 +108,21 @@ export function start(container: HTMLElement): () => void {
 
   const stage = document.createElement('div');
   stage.style.cssText = 'position:relative;width:100%';
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  canvas.style.cssText = 'display:block;background:#0b0f14;width:100%';
+  stage.style.aspectRatio = `${W} / ${H}`;
+  const graphStage = document.createElement('div');
+  graphStage.style.cssText = 'position:relative;width:100%;margin-top:8px';
+  graphStage.style.aspectRatio = `${W} / ${GRAPH_H}`;
+  const caption = document.createElement('div');
+  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
+  caption.textContent = 'Watch the dots and the frame-time graph while you hit "Run job". On the main thread the page freezes and the graph spikes; in the worker the dots keep drifting and the graph stays flat. The win is smoothness (no stall), not fps.';
+
+  // Attached before the viewports are created so they can measure their stages.
+  container.append(controls, stage, graphStage, caption);
+
+  const vp = createViewport({ height: H, mode: 'fit', parent: stage, width: W });
+  const canvas = vp.canvas;
+  canvas.style.display = 'block';
+  canvas.style.background = '#0b0f14';
   const ctx = canvas.getContext('2d')!;
 
   const panel = document.createElement('div');
@@ -131,19 +144,11 @@ export function start(container: HTMLElement): () => void {
   const peakV = panelRow('peak');
   const jobV = panelRow('last job');
   const whereV = panelRow('ran on');
-  stage.append(canvas, panel);
+  stage.append(panel);
 
-  const graph = document.createElement('canvas');
-  graph.width = W;
-  graph.height = 120;
-  graph.style.cssText = 'display:block;width:100%;margin-top:8px';
-  const gctx = graph.getContext('2d')!;
-
-  const caption = document.createElement('div');
-  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
-  caption.textContent = 'Watch the dots and the frame-time graph while you hit "Run job". On the main thread the page freezes and the graph spikes; in the worker the dots keep drifting and the graph stays flat. The win is smoothness (no stall), not fps.';
-
-  container.append(controls, stage, graph, caption);
+  const graphVp = createViewport({ height: GRAPH_H, mode: 'fit', parent: graphStage, width: W });
+  graphVp.canvas.style.display = 'block';
+  const gctx = graphVp.canvas.getContext('2d')!;
 
   // Dots
   const xs = new Float32Array(DOT_COUNT);
@@ -223,12 +228,14 @@ export function start(container: HTMLElement): () => void {
       ys[i] = y;
     }
 
+    ctx.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     ctx.fillStyle = '#0b0f14';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#7fd4ff';
     for (let i = 0; i < DOT_COUNT; i++)
       ctx.fillRect(xs[i]! - 2, ys[i]! - 2, 4, 4);
 
+    gctx.setTransform(graphVp.resolution, 0, 0, graphVp.resolution, 0, 0);
     drawGraph(gctx, history, refreshMs || (1000 / 60));
 
     let framePeak = 0;
@@ -249,6 +256,8 @@ export function start(container: HTMLElement): () => void {
   return (): void => {
     window.cancelAnimationFrame(rafId);
     pool.dispose();
+    graphVp.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

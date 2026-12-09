@@ -21,6 +21,7 @@ import {
 } from '@pierre/ecs/modules/render-canvas2d';
 import { AnimationFrameTickSource } from '@pierre/ecs/modules/tick';
 import { PositionDef, RotationDef, ScaleDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import tmxUrl from '../../assets/kenney_tiny-dungeon/Tiled/sampleMap.tmx?url';
 // `.tsx` is a code extension to Vite, so the tileset text is imported via
@@ -119,12 +120,9 @@ export function start(container: HTMLElement): () => void {
   viewport.style.cssText = `position:relative;width:${VIEW_W * SCALE}px;height:${VIEW_H * SCALE}px;`
     + 'margin:0 auto;overflow:hidden;background:#0b0d12;image-rendering:pixelated';
 
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
-  canvas.style.cssText = `width:${VIEW_W * SCALE}px;height:${VIEW_H * SCALE}px;`
-    + 'display:block;image-rendering:pixelated';
-  viewport.append(canvas);
+  const vp = createViewport({ backing: 'design', height: VIEW_H, parent: viewport, pixelArt: true, width: VIEW_W, zoom: SCALE });
+  const { canvas } = vp;
+  canvas.style.display = 'block';
 
   const prompt = document.createElement('div');
   prompt.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);'
@@ -372,6 +370,7 @@ export function start(container: HTMLElement): () => void {
     runner?.stop();
     input?.dispose();
     abort.abort();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

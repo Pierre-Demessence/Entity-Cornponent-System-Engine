@@ -7012,7 +7012,6 @@
         "roguelike",
         "rpg",
         "snake",
-        "solitaire",
         "space-invaders",
         "spacewar",
         "starfighter",
@@ -7779,12 +7778,9 @@
         },
         {
           "name": "projectPointer",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "game-of-life",
-              "solitaire"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -7812,7 +7808,7 @@
       "typeTotal": 21,
       "typeUsedByExample": 3,
       "valueTotal": 10,
-      "valueUsedByExample": 8
+      "valueUsedByExample": 7
     },
     {
       "coveredByExample": true,
@@ -17132,17 +17128,79 @@
       "valueUsedByExample": 4
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "asteroids",
+        "boids",
+        "breakout",
+        "critters",
+        "flappy",
+        "frogger",
+        "game-of-life",
+        "indy-500",
+        "jetpack",
+        "local-pong",
+        "lunar-lander",
+        "pacman",
+        "parallel-kernel",
+        "physics-sandbox",
+        "platformer",
+        "render-pixi",
+        "rhythm",
+        "river-raid",
+        "roguelike",
+        "rpg",
+        "snake",
+        "solitaire",
+        "space-invaders",
+        "spacewar",
+        "stealth-guard",
+        "stress-storage",
+        "tilemap",
+        "top-down-shooter",
+        "woodcutter",
+        "worker-offload"
+      ],
       "importPath": "@pierre/ecs/modules/viewport",
       "isModule": true,
       "other": [],
       "symbols": [
         {
           "name": "createViewport",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "asteroids",
+              "boids",
+              "breakout",
+              "critters",
+              "flappy",
+              "frogger",
+              "game-of-life",
+              "indy-500",
+              "jetpack",
+              "local-pong",
+              "lunar-lander",
+              "pacman",
+              "parallel-kernel",
+              "physics-sandbox",
+              "platformer",
+              "render-pixi",
+              "rhythm",
+              "river-raid",
+              "roguelike",
+              "rpg",
+              "snake",
+              "solitaire",
+              "space-invaders",
+              "spacewar",
+              "stealth-guard",
+              "stress-storage",
+              "tilemap",
+              "top-down-shooter",
+              "woodcutter",
+              "worker-offload"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -17199,10 +17257,13 @@
         },
         {
           "name": "Viewport",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox",
+              "tilemap"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -17244,9 +17305,9 @@
         "src/modules/viewport/viewport.test.ts"
       ],
       "typeTotal": 4,
-      "typeUsedByExample": 0,
+      "typeUsedByExample": 1,
       "valueTotal": 1,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -18593,21 +18654,21 @@
   "examples": [
     {
       "name": "pacman",
-      "entries": 28,
+      "entries": 29,
       "type": 8,
-      "value": 62
+      "value": 63
     },
     {
       "name": "lunar-lander",
-      "entries": 20,
+      "entries": 21,
       "type": 8,
-      "value": 54
+      "value": 55
     },
     {
       "name": "roguelike",
-      "entries": 21,
+      "entries": 22,
       "type": 12,
-      "value": 50
+      "value": 51
     },
     {
       "name": "starfighter",
@@ -18623,9 +18684,15 @@
     },
     {
       "name": "game-of-life",
-      "entries": 21,
+      "entries": 22,
       "type": 9,
       "value": 44
+    },
+    {
+      "name": "top-down-shooter",
+      "entries": 21,
+      "type": 7,
+      "value": 46
     },
     {
       "name": "doom",
@@ -18634,34 +18701,28 @@
       "value": 43
     },
     {
-      "name": "top-down-shooter",
-      "entries": 20,
-      "type": 7,
-      "value": 45
-    },
-    {
       "name": "spacewar",
-      "entries": 20,
+      "entries": 21,
       "type": 5,
-      "value": 41
+      "value": 42
     },
     {
       "name": "asteroids",
-      "entries": 18,
+      "entries": 19,
       "type": 6,
-      "value": 39
+      "value": 40
     },
     {
       "name": "space-invaders",
-      "entries": 17,
+      "entries": 18,
       "type": 9,
-      "value": 36
+      "value": 37
     },
     {
       "name": "frogger",
-      "entries": 16,
+      "entries": 17,
       "type": 9,
-      "value": 33
+      "value": 34
     },
     {
       "name": "portal",
@@ -18671,21 +18732,21 @@
     },
     {
       "name": "jetpack",
-      "entries": 16,
+      "entries": 17,
       "type": 6,
-      "value": 34
+      "value": 35
     },
     {
       "name": "river-raid",
-      "entries": 16,
+      "entries": 17,
       "type": 9,
-      "value": 30
+      "value": 31
     },
     {
       "name": "rpg",
-      "entries": 15,
+      "entries": 16,
       "type": 6,
-      "value": 32
+      "value": 33
     },
     {
       "name": "platformer-3d",
@@ -18701,9 +18762,21 @@
     },
     {
       "name": "breakout",
-      "entries": 13,
+      "entries": 14,
+      "type": 7,
+      "value": 24
+    },
+    {
+      "name": "flappy",
+      "entries": 14,
       "type": 7,
       "value": 23
+    },
+    {
+      "name": "indy-500",
+      "entries": 14,
+      "type": 9,
+      "value": 21
     },
     {
       "name": "solitaire",
@@ -18712,100 +18785,88 @@
       "value": 26
     },
     {
-      "name": "flappy",
-      "entries": 13,
-      "type": 7,
-      "value": 22
-    },
-    {
-      "name": "indy-500",
-      "entries": 13,
-      "type": 9,
-      "value": 20
-    },
-    {
       "name": "stealth-guard",
-      "entries": 12,
+      "entries": 13,
       "type": 7,
-      "value": 22
+      "value": 23
     },
     {
       "name": "boids",
-      "entries": 11,
+      "entries": 12,
       "type": 7,
-      "value": 20
-    },
-    {
-      "name": "platformer",
-      "entries": 13,
-      "type": 6,
       "value": 21
     },
     {
       "name": "physics-sandbox",
-      "entries": 11,
-      "type": 8,
-      "value": 18
+      "entries": 12,
+      "type": 9,
+      "value": 19
+    },
+    {
+      "name": "platformer",
+      "entries": 14,
+      "type": 6,
+      "value": 22
     },
     {
       "name": "critters",
-      "entries": 12,
-      "type": 7,
-      "value": 17
-    },
-    {
-      "name": "local-pong",
       "entries": 13,
-      "type": 5,
+      "type": 7,
       "value": 18
     },
     {
+      "name": "local-pong",
+      "entries": 14,
+      "type": 5,
+      "value": 19
+    },
+    {
       "name": "tilemap",
-      "entries": 9,
-      "type": 2,
-      "value": 16
+      "entries": 10,
+      "type": 3,
+      "value": 17
     },
     {
       "name": "snake",
-      "entries": 11,
+      "entries": 12,
       "type": 4,
-      "value": 13
+      "value": 14
     },
     {
       "name": "woodcutter",
-      "entries": 11,
+      "entries": 12,
       "type": 6,
-      "value": 11
+      "value": 12
     },
     {
       "name": "render-pixi",
-      "entries": 7,
+      "entries": 8,
       "type": 3,
-      "value": 13
+      "value": 14
     },
     {
       "name": "rhythm",
-      "entries": 10,
+      "entries": 11,
       "type": 4,
-      "value": 10
+      "value": 11
     },
     {
       "name": "stress-storage",
-      "entries": 3,
+      "entries": 4,
       "type": 1,
-      "value": 5
+      "value": 6
     },
     {
       "name": "parallel-kernel",
-      "entries": 2,
+      "entries": 3,
       "type": 0,
-      "value": 2
+      "value": 3
     },
     {
       "name": "worker-offload",
-      "entries": 1,
+      "entries": 2,
       "type": 0,
-      "value": 2
+      "value": 3
     }
   ],
   "candidates": [
@@ -18865,14 +18926,14 @@
       "total": 3
     },
     {
+      "importPath": "@pierre/ecs/modules/input",
+      "missing": 3,
+      "total": 10
+    },
+    {
       "importPath": "@pierre/ecs/modules/physics-rapier",
       "missing": 3,
       "total": 7
-    },
-    {
-      "importPath": "@pierre/ecs/modules/input",
-      "missing": 2,
-      "total": 10
     },
     {
       "importPath": "@pierre/ecs/modules/noise",
@@ -18938,18 +18999,13 @@
       "importPath": "@pierre/ecs/modules/tween",
       "missing": 1,
       "total": 5
-    },
-    {
-      "importPath": "@pierre/ecs/modules/viewport",
-      "missing": 1,
-      "total": 1
     }
   ],
   "headline": {
     "coreEntries": 16,
     "entries": 66,
-    "entriesWithExample": 57,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 58,
+    "entriesWithoutExample": 8,
     "modules": 50,
     "noExternalConsumer": 207,
     "symbols": 704,

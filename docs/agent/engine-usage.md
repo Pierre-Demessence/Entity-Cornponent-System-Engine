@@ -42,7 +42,7 @@ references it.
 ## Headline
 
 - 66 public entries (16 core, 50 modules) · 704 symbols (392 value, 312 type)
-- 57 entries referenced by at least one example · 9 with none
+- 58 entries referenced by at least one example · 8 with none
 - 153 value symbols referenced by no example (5 of them with no external consumer at all)
 - 207 symbols with no external consumer
 
@@ -56,7 +56,6 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
-- `@pierre/ecs/modules/viewport` — tests: 1 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -79,8 +78,8 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/game-search` — 3 of 3 value exports unreferenced by any example
+- `@pierre/ecs/modules/input` — 3 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
-- `@pierre/ecs/modules/input` — 2 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
@@ -94,7 +93,6 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/timer` — 1 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/transform-3d` — 1 of 4 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 1 of 5 value exports unreferenced by any example
-- `@pierre/ecs/modules/viewport` — 1 of 1 value exports unreferenced by any example
 
 ## Coverage by example
 
@@ -104,42 +102,42 @@ symbols.
 
 | example | entries | value | type |
 |---|---|---|---|
-| pacman | 28 | 62 | 8 |
-| lunar-lander | 20 | 54 | 8 |
-| roguelike | 21 | 50 | 12 |
+| pacman | 29 | 63 | 8 |
+| lunar-lander | 21 | 55 | 8 |
+| roguelike | 22 | 51 | 12 |
 | starfighter | 18 | 54 | 8 |
 | minecraft | 16 | 44 | 10 |
-| game-of-life | 21 | 44 | 9 |
+| game-of-life | 22 | 44 | 9 |
+| top-down-shooter | 21 | 46 | 7 |
 | doom | 18 | 43 | 9 |
-| top-down-shooter | 20 | 45 | 7 |
-| spacewar | 20 | 41 | 5 |
-| asteroids | 18 | 39 | 6 |
-| space-invaders | 17 | 36 | 9 |
-| frogger | 16 | 33 | 9 |
+| spacewar | 21 | 42 | 5 |
+| asteroids | 19 | 40 | 6 |
+| space-invaders | 18 | 37 | 9 |
+| frogger | 17 | 34 | 9 |
 | portal | 15 | 31 | 11 |
-| jetpack | 16 | 34 | 6 |
-| river-raid | 16 | 30 | 9 |
-| rpg | 15 | 32 | 6 |
+| jetpack | 17 | 35 | 6 |
+| river-raid | 17 | 31 | 9 |
+| rpg | 16 | 33 | 6 |
 | platformer-3d | 16 | 28 | 8 |
 | card-battler | 13 | 26 | 7 |
-| breakout | 13 | 23 | 7 |
+| breakout | 14 | 24 | 7 |
+| flappy | 14 | 23 | 7 |
+| indy-500 | 14 | 21 | 9 |
 | solitaire | 13 | 26 | 4 |
-| flappy | 13 | 22 | 7 |
-| indy-500 | 13 | 20 | 9 |
-| stealth-guard | 12 | 22 | 7 |
-| boids | 11 | 20 | 7 |
-| platformer | 13 | 21 | 6 |
-| physics-sandbox | 11 | 18 | 8 |
-| critters | 12 | 17 | 7 |
-| local-pong | 13 | 18 | 5 |
-| tilemap | 9 | 16 | 2 |
-| snake | 11 | 13 | 4 |
-| woodcutter | 11 | 11 | 6 |
-| render-pixi | 7 | 13 | 3 |
-| rhythm | 10 | 10 | 4 |
-| stress-storage | 3 | 5 | 1 |
-| parallel-kernel | 2 | 2 | 0 |
-| worker-offload | 1 | 2 | 0 |
+| stealth-guard | 13 | 23 | 7 |
+| boids | 12 | 21 | 7 |
+| physics-sandbox | 12 | 19 | 9 |
+| platformer | 14 | 22 | 6 |
+| critters | 13 | 18 | 7 |
+| local-pong | 14 | 19 | 5 |
+| tilemap | 10 | 17 | 3 |
+| snake | 12 | 14 | 4 |
+| woodcutter | 12 | 12 | 6 |
+| render-pixi | 8 | 14 | 3 |
+| rhythm | 11 | 11 | 4 |
+| stress-storage | 4 | 6 | 1 |
+| parallel-kernel | 3 | 3 | 0 |
+| worker-offload | 2 | 3 | 0 |
 
 ---
 
@@ -612,7 +610,7 @@ value 3/3 · type 2/2 · examples: game-of-life, roguelike · tests: 1 · other:
 
 ### `@pierre/ecs/modules/input`
 
-value 8/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +22 more · tests: 5 · other: —
+value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 5 · other: —
 
 - **`createEventInput`** _(fn)_ — examples: pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
 - **`createInput`** _(fn)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +15 more · tests: src/modules/input/gamepad-provider.test.ts, src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
@@ -644,7 +642,7 @@ value 8/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, c
 - **`PointerProviderOptions`** _(interface)_ — no external consumer
 - **`PointerState`** _(interface)_ — examples: boids, breakout, card-battler, critters, frogger, space-invaders, top-down-shooter · tests: — · other: —
 - **`PointerTarget`** _(interface)_ — examples: — · tests: src/modules/input/pointer-provider.test.ts · other: —
-- **`projectPointer`** _(fn)_ — examples: game-of-life, solitaire · tests: src/modules/input/pointer-provider.test.ts · other: —
+- **`projectPointer`** _(fn)_ — examples: — · tests: src/modules/input/pointer-provider.test.ts · other: —
 
 ### `@pierre/ecs/modules/kinematics`
 
@@ -1166,12 +1164,12 @@ value 4/5 · type 1/1 · examples: roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/viewport`
 
-value 0/1 · type 0/4 · examples: — · tests: 1 · other: —
+value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, flappy, frogger, game-of-life, indy-500 +22 more · tests: 1 · other: —
 
-- **`createViewport`** _(fn)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, flappy, frogger, game-of-life, indy-500 +22 more · tests: src/modules/viewport/viewport.test.ts · other: —
 - **`ExpandAxis`** _(type)_ — no external consumer
 - **`ScaleMode`** _(type)_ — no external consumer
-- **`Viewport`** _(interface)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`Viewport`** _(interface)_ — examples: physics-sandbox, tilemap · tests: src/modules/viewport/viewport.test.ts · other: —
 - **`ViewportOptions`** _(interface)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
 
 ### `@pierre/ecs/modules/worker-pool`

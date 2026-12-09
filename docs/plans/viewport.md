@@ -185,7 +185,7 @@ Items 3–6 each run the AC13/AC14 script on their examples, lint,
   stealth-guard, woodcutter.
   - Visible after: these examples are sharp on a high-DPI screen.
   - Needs you: nothing.
-- [ ] **viewport item 6** — roguelike, rpg, local-pong, pacman, worker-offload,
+- [x] **viewport item 6** — roguelike, rpg, local-pong, pacman, worker-offload,
   parallel-kernel, stress-storage, render-pixi; plus one fit example mounted on
   the site (`npm run docs:dev`, Examples page).
   - Visible after: every 2D example is sharp on a high-DPI screen; roguelike and
