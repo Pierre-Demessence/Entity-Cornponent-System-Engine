@@ -68,6 +68,18 @@ export function openSideMask(world: VoxelWorld, cx: number, cz: number): number 
   return mask;
 }
 
+/** How many nodes are shown at each level, from level 0 to the top level (`world.meshTopLevel`); levels with none count 0. */
+export function nodesPerLevel(world: VoxelWorld): number[] {
+  const counts: number[] = Array.from<number>({ length: world.meshTopLevel + 1 }).fill(0);
+  const chunks = world.getStore(ChunkDef);
+  for (const id of world.chunkEntities.values()) {
+    const chunk = chunks.get(id);
+    if (chunk)
+      counts[chunk.level] = (counts[chunk.level] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /** The faces a side mask opens. */
 export function facesOf(mask: number): VoxelFace[] {
   return SIDES.filter((_, bit) => (mask & (1 << bit)) !== 0).map(side => side.face);

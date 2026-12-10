@@ -15,7 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: Items 1–5 done; next open item is Item 6 (view distance).
+Status: Items 1–6 done; next open item is Item 7 (finish).
 
 ## Goal
 
@@ -230,7 +230,7 @@ flowchart LR
   - Decided during the run: a failed coarse node is retried by `reload`, as a failed data or level-0 chunk is; no automatic retry is added, and the retry test calls `reload`. Alternative: retry from the streaming system. Change it in `streamingSystem`.
   - Not applicable: "coarse nodes unlit if voxel-light has landed": `docs/plans/voxel-light.md` has not landed, so the voxel-light plan applies its "Block LOD" rules when it does.
   - Measured during the run: hilltop view at full radius with real workers: 840 nodes and 505 data columns settled within about 18 s of loading the page; longest streaming tick 4.1 to 5.6 ms in that scratch page (Item 6 measures AC11 properly); no run of more than 1 magenta pixel below the silhouette (AC10).
-- [ ] **Item 6 — view distance.** The stats line counts shown nodes per level
+- [x] **Item 6 — view distance.** The stats line counts shown nodes per level
   (it still reads "N drawn / M meshed" over all levels), and the AC11
   measurements. Item 5 already set the camera near and far and the fog. Profile
   `update()` and `reloadStaleMeshes` (the per-tick `openSideMask` scan over
@@ -240,6 +240,9 @@ flowchart LR
   - Needs you: play test in the hub: look out from a hill, sprint, walk up to a
     wall at eye level to check the 0.1 near plane does not clip it, watch the
     ring edges for holes or popping (at the end).
+  - Measured during the run (AC11): real workers on a 32-thread machine, headless Chrome, the game's own `start()` with `streamingSystem.run` and `ChunkStreamer.update` timed in a scratch page (timer resolution 0.1 ms). First full layout (858 nodes: L0 276, L1 207, L2 207, L3 168, 0 jobs left) 14 s after the page opened. During a 30 s Shift+W sprint with jumps (193 blocks) the longest streaming tick was 2.7 ms (p99 1.7 ms, mean 0.8 ms: data `update` 0.22, mesh `update` 0.32, `reloadStaleMeshes` and the rest 0.24, at most 0.6); during the load, 3.8 ms. No tick passed 4 ms, so no fix was needed in `update()` or the `openSideMask` scan; item 5's 4.1 to 5.6 ms was not reproduced (a different scratch page; cause not found).
+  - Decided during the run: the stats line keeps its first line as it was and adds a second, `nodes L0 276 · L1 207 · L2 207 · L3 168`, with the hint moved from 24 to 40 px; one long line wrapped over the hint on a phone-width page. The two lines are separate elements (`stats`, `statsNodes` in a `statsBox`), so the first still wraps on a narrow page. Alternative: one line. Change it in `main.ts` (`statsBox`, `hint`).
+  - The far view (rings, fog at the edge) was screenshotted in item 5 (`5-hilltop-fog.png`); item 6 changes only the stats overlay, so its pictures show the overlay at ground level.
 - [ ] **Item 7 — finish.** Decisions (open sides instead of transition meshes;
   downsampled full generation instead of a coarse generator; the half-full
   rule), delete the backlog entry and this plan.

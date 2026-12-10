@@ -11,6 +11,7 @@ import { BLOCK_COLOR, BLOCK_NAME, HOTBAR } from './blocks';
 import { CameraTag, PlayerTag, Position3DDef } from './components';
 import { projectPoint, updateView } from './frame';
 import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, respawn, RESPAWN_Y, VIEW_H, VIEW_W, WORLD_SEED } from './game';
+import { nodesPerLevel } from './mesh-streamer';
 import { makeRenderer } from './render';
 import { inputSystem, interactSystem, movementSystem, streamingSystem } from './systems';
 import { workerJobs } from './worker-jobs';
@@ -39,8 +40,11 @@ export function start(container: HTMLElement): () => void {
   };
 
   overlay('left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;mix-blend-mode:difference;font:22px/1 monospace;').textContent = '+';
-  const stats = overlay('left:8px;top:6px;font:12px monospace;color:#fff;text-shadow:0 1px 2px #000;');
-  const hint = overlay('left:0;top:24px;width:100%;text-align:center;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;');
+  const statsBox = overlay('left:8px;top:6px;font:12px monospace;color:#fff;text-shadow:0 1px 2px #000;');
+  const stats = document.createElement('div');
+  const statsNodes = document.createElement('div');
+  statsBox.append(stats, statsNodes);
+  const hint = overlay('left:0;top:40px;width:100%;text-align:center;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;');
   const beacon = overlay('display:none;transform:translate(-50%,-50%);font:12px monospace;color:#ffe27a;text-shadow:0 1px 2px #000;');
   beacon.textContent = '◆ home';
 
@@ -171,7 +175,9 @@ export function start(container: HTMLElement): () => void {
     const visible = updateView(state);
     renderer.render(state);
 
+    const levels = nodesPerLevel(world).map((count, level) => `L${level} ${count}`).join(' · ');
     stats.textContent = `${visible} drawn / ${world.chunkEntities.size} meshed · ${world.dataStreamer.pendingCount + world.meshStreamer.pendingCount} jobs · broken ${broken} · placed ${placed}`;
+    statsNodes.textContent = `nodes ${levels}`;
     if (state.spawning)
       hint.textContent = 'Generating world…';
     else

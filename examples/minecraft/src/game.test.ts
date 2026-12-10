@@ -12,7 +12,7 @@ import { Block } from './blocks';
 import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, ShapeAabb3DDef, Velocity3DDef } from './components';
 import { updateView } from './frame';
 import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
-import { facesOf } from './mesh-streamer';
+import { facesOf, nodesPerLevel } from './mesh-streamer';
 import { interactSystem, movementSystem, streamingSystem } from './systems';
 import { meshChunk, meshCoarse, paddedBox } from './terrain-jobs';
 import { CHUNK, chunkKey, chunkOf, HEIGHT, nodeKey, pickableAt, surfaceY } from './voxels';
@@ -926,6 +926,17 @@ describe('levels of detail', () => {
       expect(state.world.getStore(Position3DDef).get(id)).toMatchObject({ x: coord.x * span + span / 2, y: HEIGHT / 2, z: coord.z * span + span / 2 });
       expect(state.world.getStore(ShapeAabb3DDef).get(id)).toEqual({ d: span, h: HEIGHT, w: span });
     }
+  });
+
+  it('counts the shown nodes at each level, none for a level the layout does not reach', () => {
+    const state = makeState(LOD);
+    const counts = nodesPerLevel(state.world);
+    expect(counts).toHaveLength(3);
+    for (const level of [0, 1, 2])
+      expect(counts[level]).toBe([...state.world.meshStreamer.entries()].filter(([, , nodeLevel]) => nodeLevel === level).length);
+    expect(counts.reduce((sum, n) => sum + n, 0)).toBe(state.world.chunkEntities.size);
+    expect(nodesPerLevel(makeFreshState(LOD).world)).toEqual([0, 0, 0]);
+    expect(nodesPerLevel(makeState({ mesh: { ...SMALL.mesh, lodRadii: [] } }).world)).toEqual([expect.any(Number)]);
   });
 
   it('meshes a level-0 chunk beside a coarser node with that side open', () => {
