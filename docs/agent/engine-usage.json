@@ -4731,6 +4731,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts"
             ],
             "typeOnly": false
@@ -4752,6 +4753,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts"
             ],
             "typeOnly": true
@@ -4759,6 +4761,7 @@
         }
       ],
       "tests": [
+        "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
         "src/modules/chunk-streaming/chunk-streamer.test.ts"
       ],
       "typeTotal": 3,
@@ -11175,6 +11178,7 @@
               "src/modules/camera-3d/frustum.test.ts",
               "src/modules/camera-3d/project.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts",
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
@@ -11624,6 +11628,7 @@
         "src/modules/camera-3d/frustum.test.ts",
         "src/modules/camera-3d/project.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
         "src/modules/chunk-streaming/chunk-streamer.test.ts",
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",

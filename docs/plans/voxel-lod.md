@@ -15,7 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: Items 1–2 done; next open item is Item 3 (streamer levels).
+Status: Items 1–3 done; next open item is Item 4 (coarse jobs).
 
 ## Goal
 
@@ -196,11 +196,15 @@ flowchart LR
   plan has landed.
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
-- [ ] **Item 3 — streamer levels.** `chunk-streamer.ts` layout, swaps, slot rule,
+- [x] **Item 3 — streamer levels.** `chunk-streamer.ts` layout, swaps, slot rule,
   `levelOf`, tests including the random walk, README "Level of detail" section
   (AC5–AC7).
   - Visible after: a new section on the Manual's Chunk streaming page.
   - Needs you: nothing.
+  - Decided during the run: `levelOf` returns `undefined` for a chunk the wanted layout does not cover (outside `bounds`, beyond the load radius, before the first `update`, after `clear`), not a sentinel number, since item 5 must tell "no node" from "level 0". Alternative: `-1`. Change it in `levelOf` and its README line.
+  - Decided during the run: `lodRadii` takes positive radii and at most 16 entries (a top-level node then spans the whole ±65,536 coordinate range); the plan only said strictly ascending and below `loadRadius`. Alternative: allow 0 or more levels. Change it in the constructor checks.
+  - Decided during the run: a top-level node that has anything loaded or running stays in the layout up to `unloadRadius`, while one with only a waiting record leaves at `loadRadius`, as for plain chunks; it is what keeps shown nodes covering every chunk still within `unloadRadius`. Alternative: keep a node only while its own box is within `loadRadius`. Change it in `computeLayout`.
+  - Decided during the run: when a swap does not fit the rest of `maxAppliedPerUpdate`, the update stops applying results (errors still run) instead of applying smaller ones that are farther, so a large swap is not starved by nearer ones. Alternative: skip it and keep going. Change it in `apply`.
 - [ ] **Item 4 — coarse jobs.** Measure `generateChunk`; `terrain-jobs.ts` coarse
   job, worker message, inline version, the three pools (AC8).
   - Visible after: nothing: the jobs are not called yet.
@@ -208,7 +212,8 @@ flowchart LR
 - [ ] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
   levels, level-0 side sets, `ChunkDef.level`, cull and renderer by node box, `R`
   reload, safety net removed, coarse nodes unlit if voxel-light has landed;
-  `game.test.ts` (AC9, AC10).
+  `game.test.ts` (AC9, AC10). Relies on item 3's `levelOf` returning `undefined`
+  for a chunk no node covers (not a number), to tell "no node" from level 0.
   - Visible after: land reaches the horizon as coarser blocks.
   - Needs you: nothing.
 - [ ] **Item 6 — view distance.** Fog, camera near and far, stats line, AC11
