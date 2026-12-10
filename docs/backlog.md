@@ -70,8 +70,8 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
-`modules/scene` V2; the atlas formats and `modules/ldtk`;
-`modules/render-three`. Other Ready entries are unranked.
+`modules/scene` V2; the atlas formats and `modules/ldtk`. Other Ready entries
+are unranked.
 
 ### 2D module extensions
 
@@ -122,12 +122,6 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 - **`modules/camera-3d` — blending + active-camera priority** — **Deferred**:
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
-- **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
-  `Camera3D` + `CameraPose` onto a three.js camera, and applying
-  `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
-  an optional peer. doom, portal, platformer-3d and starfighter repeat the same
-  eight-line camera copy. Gate: build slot.
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
@@ -388,6 +382,10 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   Code docs give for reliable adherence, and every request loads it whole: move
   how parts behave into the docs it points to, keeping where things are,
   commands, conventions and invariants.
+- **`engine-api.test.ts` times out in a full `npm test` run** — the catalog sync
+  test builds a TypeScript program and passes alone in ~2 s, but exceeds
+  Vitest's 5 s default when the whole suite runs in parallel (seen on `main` and
+  on branches). Give it its own timeout.
 
 ## Examples
 
