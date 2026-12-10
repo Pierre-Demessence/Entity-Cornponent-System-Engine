@@ -93,7 +93,7 @@ export interface GameState {
   speed: number; // forward speed along the nose
   /** Tops the target field back up to `TARGET_CAP`; held while the field is full. */
   targetSpawner: Spawner;
-  /** Drawing-surface size in pixels; the camera lens follows it (see {@link resizeView}). */
+  /** Visible size in viewport units (one CSS pixel each); the camera lens follows it (see {@link resizeView}). */
   viewport: { h: number; w: number };
   world: EcsWorld;
 }

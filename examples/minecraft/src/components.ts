@@ -8,15 +8,15 @@ export { type Grounded3 as Grounded, Grounded3Def as GroundedDef } from '@pierre
 export { type Position3D, Position3DDef, type Velocity3D, Velocity3DDef } from '@pierre/ecs/modules/transform-3d';
 
 /**
- * One chunk of the voxel grid. `version` bumps whenever a block inside (or on
- * its border) changes, telling the renderer to remesh; `visible` is `1` when
- * the chunk's bounds intersect the camera frustum.
+ * One chunk of the voxel grid, by chunk coordinates (the grid's `version` for
+ * it tells the renderer to remesh); `visible` is `1` when the chunk's bounds
+ * intersect the camera frustum.
  */
-export interface Chunk { cx: number; cz: number; version: number; visible: number }
+export interface Chunk { cx: number; cz: number; visible: number }
 
 export const ChunkDef: ComponentDef<Chunk> = simpleComponent<Chunk>(
   'chunk',
-  { cx: 'number', cz: 'number', version: 'number', visible: 'number' },
+  { cx: 'number', cz: 'number', visible: 'number' },
 );
 
 export const PlayerTag: TagDef = { name: 'player' };

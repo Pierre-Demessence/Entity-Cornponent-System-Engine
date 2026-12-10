@@ -6,6 +6,7 @@ import { makeCooldownSystem } from '@pierre/ecs/modules/cooldown';
 import { createInput, Key, KeyboardProvider, MouseLookProvider, Pointer, PointerProvider } from '@pierre/ecs/modules/input';
 import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { CameraTag, HealthDef, PlayerTag, Position3DDef } from './components';
 import {
@@ -28,7 +29,10 @@ const LOGIC_TICK_MS = 1000 / 60;
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
 
-  const renderer = makeRenderer(VIEW_W, VIEW_H);
+  // The viewport owns the canvas's size; three.js is told it after each change (a new pixel ratio, say).
+  const vp = createViewport({ height: VIEW_H, parent: container, width: VIEW_W });
+  const renderer = makeRenderer(vp.canvas, vp);
+  vp.onResize(() => renderer.resize(vp));
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.cursor = 'crosshair';
 
@@ -185,6 +189,7 @@ export function start(container: HTMLElement): () => void {
     renderTickSource.stop();
     tickRunner.stop();
     renderer.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

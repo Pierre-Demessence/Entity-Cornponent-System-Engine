@@ -52,7 +52,8 @@
   "peerDependencies": {
     "@dimforge/rapier2d-compat": "^0.21.0",
     "@dimforge/rapier3d-compat": "^0.21.0",
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.23.0",
+    "three": ">=0.187.0"
   },
   "peerDependenciesMeta": {
     "@dimforge/rapier2d-compat": {
@@ -63,6 +64,9 @@
     },
     "pixi.js": {
       "optional": true
+    },
+    "three": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -71,6 +75,7 @@
     "@dimforge/rapier2d-compat": "^0.21.0",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "@types/node": "^22.20.3",
+    "@types/three": "^0.187.0",
     "astro": "^7.3.3",
     "eslint": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.4",
@@ -82,6 +87,7 @@
     "lint-staged": "^16.4.0",
     "pixi.js": "^8.23.0",
     "starlight-typedoc": "^0.23.1",
+    "three": "^0.187.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.13.1",
     "typescript": "~5.9.3",

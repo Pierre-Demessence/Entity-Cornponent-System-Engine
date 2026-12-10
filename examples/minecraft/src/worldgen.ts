@@ -1,9 +1,11 @@
-import type { VoxelGrid } from './voxels';
+import type { Vec3 } from '@pierre/ecs/modules/math';
+import type { VoxelGrid } from '@pierre/ecs/modules/voxel';
 
 import { fbm2D, fbm3D, perlin2D, simplex3D, valueNoise2D } from '@pierre/ecs/modules/noise';
 import { makeSeededRng } from '@pierre/ecs/modules/rng';
 
 import { Block } from './blocks';
+import { surfaceY } from './voxels';
 
 export const SEA_LEVEL = 14;
 const CAVE_THRESHOLD = 0.62;
@@ -18,15 +20,16 @@ export function heightAt(x: number, z: number, seed: number): number {
 }
 
 /**
- * Fill `grid` from `seed`: a 3D density (height gradient plus `fbm3D`) carves
- * overhangs, `simplex3D` tunnels caves under the surface, then grass, dirt,
- * sand shores and seeded trees are laid on top. Deterministic per seed.
+ * Fill the `size` cells of `grid` from the origin, from `seed`: a 3D density
+ * (height gradient plus `fbm3D`) carves overhangs, `simplex3D` tunnels caves
+ * under the surface, then grass, dirt, sand shores and seeded trees are laid on
+ * top. Deterministic per seed; never writes outside `size`.
  */
-export function generateTerrain(grid: VoxelGrid, seed: number): void {
-  for (let x = 0; x < grid.sx; x++) {
-    for (let z = 0; z < grid.sz; z++) {
+export function generateTerrain(grid: VoxelGrid, seed: number, size: Vec3): void {
+  for (let x = 0; x < size.x; x++) {
+    for (let z = 0; z < size.z; z++) {
       const h = heightAt(x, z, seed);
-      for (let y = 0; y < grid.sy; y++) {
+      for (let y = 0; y < size.y; y++) {
         const overhang = fbm3D(x * 0.04, y * 0.06, z * 0.04, { octaves: 3, seed: seed + 31 });
         const density = (h - y) / 6 + overhang * 0.7;
         if (density <= 0 && y > 0)
@@ -37,15 +40,15 @@ export function generateTerrain(grid: VoxelGrid, seed: number): void {
       }
     }
   }
-  dressSurface(grid);
-  plantTrees(grid, seed);
+  dressSurface(grid, size);
+  plantTrees(grid, seed, size);
 }
 
 /** Turn the top of every column into grass (dirt beneath) or sand near sea level. */
-function dressSurface(grid: VoxelGrid): void {
-  for (let x = 0; x < grid.sx; x++) {
-    for (let z = 0; z < grid.sz; z++) {
-      const top = grid.surfaceY(x, z) - 1;
+function dressSurface(grid: VoxelGrid, size: Vec3): void {
+  for (let x = 0; x < size.x; x++) {
+    for (let z = 0; z < size.z; z++) {
+      const top = surfaceY(grid, x, z) - 1;
       if (top < 1 || grid.get(x, top, z) !== Block.Stone)
         continue;
       if (top <= SEA_LEVEL - 3) {
@@ -64,14 +67,14 @@ function dressSurface(grid: VoxelGrid): void {
   }
 }
 
-function plantTrees(grid: VoxelGrid, seed: number): void {
+function plantTrees(grid: VoxelGrid, seed: number, size: Vec3): void {
   const rng = makeSeededRng(seed + 999);
-  for (let x = 3; x < grid.sx - 3; x++) {
-    for (let z = 3; z < grid.sz - 3; z++) {
+  for (let x = 3; x < size.x - 3; x++) {
+    for (let z = 3; z < size.z - 3; z++) {
       if (rng() >= TREE_CHANCE)
         continue;
-      const top = grid.surfaceY(x, z) - 1;
-      if (grid.get(x, top, z) !== Block.Grass || top + 8 >= grid.sy)
+      const top = surfaceY(grid, x, z) - 1;
+      if (grid.get(x, top, z) !== Block.Grass || top + 8 >= size.y)
         continue;
       const trunk = 4 + Math.floor(rng() * 2);
       for (let y = 1; y <= trunk; y++)

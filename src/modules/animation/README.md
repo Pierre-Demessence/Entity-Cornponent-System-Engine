@@ -114,6 +114,9 @@ playClip(world.getStore(SpriteAnimatorDef).get(eid)!, 'walk');
 An animator whose `clip` key is not in the registry is skipped for that tick and
 reported to the optional `onMissingClip(entityId, clip)` callback.
 
+`parseAsepriteAtlas` in [`modules/texture-atlas`](../texture-atlas/README.md) reads
+an Aseprite export's frame tags as ready-made clips to register here.
+
 ## Design notes
 
 - The **clip registry** above is the shared-clip counterpart to the inline

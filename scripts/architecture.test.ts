@@ -184,9 +184,12 @@ function externalLibraryOffenders(
  * `RapierApi2D` and `RapierApi3D` need the real namespaces to pin the
  * structural types against.
  */
-const LIBRARY_IMPORT_ALLOWED: readonly (readonly [prefix: string, testDir: string])[] = [
-  ['@dimforge/rapier2d', 'modules/physics-rapier/'],
-  ['@dimforge/rapier3d', 'modules/physics-rapier-3d/'],
+const LIBRARY_IMPORT_ALLOWED: readonly (readonly [specifier: string, testDir: string])[] = [
+  // One pattern per library, so neither physics module's tests may import the other's package.
+  ['@dimforge/rapier2d[^\']*', 'modules/physics-rapier/'],
+  ['@dimforge/rapier3d[^\']*', 'modules/physics-rapier-3d/'],
+  // `three` or `three/…` only: a bare prefix would also match an unrelated `threeX` package.
+  ['three(?:/[^\']*)?', 'modules/render-three/'],
 ];
 
 /**
@@ -196,10 +199,10 @@ const LIBRARY_IMPORT_ALLOWED: readonly (readonly [prefix: string, testDir: strin
 function libraryImportOffenders(files: readonly { rel: string; text: string }[]): string[] {
   const offenders: string[] = [];
   for (const { rel, text } of files) {
-    for (const [prefix, testDir] of LIBRARY_IMPORT_ALLOWED) {
+    for (const [specifier, testDir] of LIBRARY_IMPORT_ALLOWED) {
       if (rel.startsWith(testDir) && rel.endsWith('.test.ts'))
         continue;
-      for (const match of text.matchAll(new RegExp(`'(${prefix}[^']*)'`, 'g')))
+      for (const match of text.matchAll(new RegExp(`'(${specifier})'`, 'g')))
         offenders.push(`${rel} → ${match[1]}`);
     }
   }
@@ -257,7 +260,7 @@ describe('architecture boundaries', () => {
     ]);
   });
 
-  it('only the physics-rapier tests import @dimforge packages', () => {
+  it('only the physics-rapier tests import @dimforge packages, and only the render-three tests import three', () => {
     expect(libraryImportOffenders(sourceTexts())).toEqual([]);
   });
 
@@ -270,6 +273,32 @@ describe('architecture boundaries', () => {
     expect(pkg.peerDependencies?.[library]).toBeDefined();
     expect(pkg.peerDependenciesMeta?.[library]?.optional).toBe(true);
     expect(pkg.devDependencies?.[library]).toBeDefined();
+  });
+
+  it('three is an optional peer, and a dev dependency for the tests', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    };
+    expect(pkg.peerDependencies?.three).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.three?.optional).toBe(true);
+    expect(pkg.devDependencies?.three).toBeDefined();
+    expect(pkg.devDependencies?.['@types/three']).toBeDefined();
+    expect(pkg.dependencies ?? {}).not.toHaveProperty('three');
+  });
+
+  it('rule 5 catches three imports outside the render-three tests, and not look-alike packages', () => {
+    expect(libraryImportOffenders([
+      { rel: 'modules/render-three/three-camera.test.ts', text: 'import * as THREE from \'three\';' },
+      { rel: 'modules/render-three/three-camera.ts', text: 'import * as THREE from \'three\';' },
+      { rel: 'modules/camera-3d/camera3d.ts', text: 'import { Scene } from \'three/src/scenes/Scene.js\';' },
+      { rel: 'world.ts', text: 'import \'three-mesh-bvh\'; import \'threeX\';' },
+    ])).toEqual([
+      'modules/render-three/three-camera.ts → three',
+      'modules/camera-3d/camera3d.ts → three/src/scenes/Scene.js',
+    ]);
   });
 
   it('rule 5 allows each physics-rapier module its own tests and catches every other file', () => {

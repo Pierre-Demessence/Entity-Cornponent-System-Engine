@@ -70,17 +70,16 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 ## Modules
 
 Order by value: canvas hit-testing; `modules/debug`;
-`modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
-`modules/scene` V2; the atlas formats and `modules/ldtk`;
-`modules/render-three`. Other Ready entries are unranked.
+`modules/timeline`;
+`modules/scene` V2; `modules/ldtk`. Other Ready entries
+are unranked.
 
 ### 2D module extensions
 
-- **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
-  a full-view colour overlay with its own duration and easing (Phaser
-  `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the
-  model choice the `camera-3d` shake entry names, made once for both. Gate:
-  build slot; for shake, that choice.
+- **`modules/camera` — shake** — **Deferred**: engines split between a trauma
+  model and an impulse model (Cinemachine), and the `camera-3d` shake entry
+  names the same open choice. Gate: a consumer that shakes, choosing a model for
+  this and the 3D shake at once.
 - **`RenderableDef` composite renderables** — **Ready**: one entity drawing
   several primitives, as a drawable list rather than a bigger union (Unity
   several `Renderer`s, Godot `CanvasItem` children, Phaser `Container`). Gate:
@@ -123,31 +122,14 @@ Order by value: canvas hit-testing; `modules/debug`;
 - **`modules/camera-3d` — blending + active-camera priority** — **Deferred**:
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
-- **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
-  `Camera3D` + `CameraPose` onto a three.js camera, and applying
-  `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
-  an optional peer. doom, portal, platformer-3d, starfighter and
-  physics-sandbox-3d repeat the same eight-line camera copy. Gate: build slot.
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
-- **`modules/voxel`** — **Ready**: the shared core of every voxel library
-  (Zylann's `godot_voxel` `VoxelTool.raycast` + blocky mesher, noa-engine's
-  `fast-voxel-raycast` + `voxel-aabb-sweep`, Bevy's `block-mesh`); minecraft
-  hand-rolls all of it (`voxels.ts` `VoxelGrid`, `sweepBox`, `raycastVoxels`;
-  `mesher.ts` `meshChunk`), testing every cell in a box where a traversal
-  visits only the crossed ones (`collision-3d/narrowphase3.ts` has no grid
-  test). Gate: build slot; minecraft adopts it in the same change.
-  - Scope: a chunked block-id grid keyed by chunk coordinates (unbounded, typed
-    array per chunk) whose edits bump a per-chunk version, the neighbour chunk
-    too on a border cell; a grid ray walk (Amanatides–Woo) returning the cell,
-    the face normal and the cell before it; a box sweep against solid cells
-    taking `collision-3d`'s `Aabb3` (a dependency its README documents); and
-    renderer-neutral meshers emitting typed arrays — visible faces and greedy
-    quads.
-  - Loading and unloading chunks around the player stays with the World
-    streaming entry.
+- **Smooth voxel terrain and LOD** — **Deferred**: marching cubes and
+  Transvoxel (`godot_voxel`) mesh a density field, not block ids, so they are a
+  separate data model and module from `modules/voxel`; one library ships the
+  pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
+  consumer.
 
 ### Rigid-body physics
 
@@ -338,17 +320,13 @@ Order by value: canvas hit-testing; `modules/debug`;
   (Phaser `setInteractive`, Pixi `eventMode`, Godot
   `CollisionObject2D.input_event`). `render-dom` ships the DOM version
   (`entityAtPoint`). Gate: build slot.
-- **`modules/texture-atlas` — JSON, Aseprite and grid sheets** — **Ready**:
-  TexturePacker JSON (hash and array), Aseprite JSON with frame tags as
-  `SpriteClip`s, and slicing any sheet by frame size, as `buildTilemapAtlas`
-  does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
-  `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
-  Gate: build slot.
-- **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
-  the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
-  Godot `Tween`). A sequence chains tweens one after another; placing clips on
-  parallel tracks is `modules/timeline`. The component form stays in the
-  `modules/animation` V2 entry. Gate: build slot.
+- **`modules/texture-atlas` — rotated and trimmed frames** — **Deferred**: every
+  parser rejects a rotated frame (JSON and XML) and the JSON ones a trimmed
+  one; the XML parser reads a trimmed frame without its offset, so it draws
+  shifted. TexturePacker trims by default, so supporting both needs an
+  `AtlasFrame` rotation flag and trim offset that the renderers honour
+  (Phaser, Pixi `Spritesheet`). Gate: a consumer whose art ships packed that
+  way.
 - **`modules/render-canvas2d` — stroke width in the cull bound** — **Ready**:
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
@@ -390,6 +368,10 @@ Order by value: canvas hit-testing; `modules/debug`;
   Code docs give for reliable adherence, and every request loads it whole: move
   how parts behave into the docs it points to, keeping where things are,
   commands, conventions and invariants.
+- **`engine-api.test.ts` times out in a full `npm test` run** — the catalog sync
+  test builds a TypeScript program and passes alone in ~2 s, but exceeds
+  Vitest's 5 s default when the whole suite runs in parallel (seen on `main` and
+  on branches). Give it its own timeout.
 
 ## Examples
 

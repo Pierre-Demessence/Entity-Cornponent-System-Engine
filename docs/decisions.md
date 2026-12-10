@@ -157,8 +157,8 @@ and a game installs only the libraries it uses.
 ### Adapter modules type their library structurally
 
 `modules/physics-rapier` declares `RapierApi2D` (and `physics-rapier-3d`
-`RapierApi3D`), a type of only the Rapier members it calls, and imports nothing from `@dimforge/*`. A game passes in its
-own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
+`RapierApi3D`), a type of only the Rapier members it calls, and imports nothing
+from `@dimforge/*`. A game passes in its own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
 that namespace's type, so `world`, `body(id)` and the other escape hatches carry
 the full Rapier API of the build the game chose. A compile test pins
 `typeof import('@dimforge/rapier2d-compat')` to the structural type.
@@ -176,6 +176,12 @@ the full Rapier API of the build the game chose. A compile test pins
   module's shipped code.
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
+
+`modules/render-three` follows the same rule with `ThreeCamera` and
+`ThreeRenderer`, pinned by a compile test against the real `THREE.*` classes.
+It differs from `modules/render-pixi`, which imports `pixi.js` at runtime to
+build its display objects: render-three only calls methods on a camera and a
+renderer the game already made, so it has no runtime import of `three` at all.
 
 ### Rapier 3D is a copy of the 2D module, not a shared core
 
@@ -200,7 +206,7 @@ renderer never imports the viewport. The consumer applies its numbers: Canvas 2D
 starts each frame with `ctx.setTransform(vp.resolution, …)` and draws in game
 units (`Canvas2DRenderer` culls by the context's scale for that reason), Pixi
 gets `renderer.resize(vp.width, vp.height, vp.resolution)` with `autoDensity`
-off, three.js gets `setPixelRatio` and `setSize(…, false)`.
+off, three.js gets `resizeThreeRenderer(renderer, vp, { updateStyle: false })`.
 
 - **Why:** a camera, a HUD or a second canvas needs the game area to be the
   canvas, not a letterboxed region inside a larger one; keeping renderers
@@ -213,6 +219,20 @@ off, three.js gets `setPixelRatio` and `setSize(…, false)`.
 - **Rejected:** the viewport owning a context or a renderer (couples it to one
   library); a wrapper element the viewport creates (the parent already has a
   size and a position).
+
+### Camera flash and fade ease per kind on the system, not per effect
+
+`CameraWash` is plain data on the camera entity, so it saves and loads like any
+component. An easing function is not data, so the curve is a
+`makeCameraWashSystem` option for each of flash, fade-in and fade-out (the shape
+of the particle system's `fadeEasing`); duration, colour and intensity are per
+call.
+
+- **Why:** a per-effect curve would have to be dropped on save, or named through
+  a registry of the 31 curves in `modules/easing`.
+- **Rejected:** a curve field on the component that serializes to nothing (a
+  restored wash silently changes curve); an easing-name registry in `camera`.
+- **Revisit when:** a game needs two flashes with different curves on one camera.
 
 ### Pixi-only effects are code, not components
 
@@ -232,6 +252,23 @@ tint sync as the built-in pass. Only `TintDef` is data.
 - **Known differences from Canvas 2D:** a newline in `text` breaks the line in
   Pixi only, and a text with both fill and stroke draws the stroke under the
   fill (Canvas 2D draws it over). Both are in the module README.
+
+### Voxel block rules are callbacks, not a block registry
+
+`modules/voxel` stores plain integer ids and never learns what a block is.
+Solidity is an `isSolid(x, y, z)` callback (ray walk and box sweep) and mesh
+visibility a `visibility(id)` callback (`'empty' | 'translucent' | 'opaque'`,
+default: `0` empty, anything else opaque). The game decides, per call, what
+counts as solid, which also keeps map limits (a bounded world, solid walls and
+floor, open sky) in the game instead of in the grid.
+
+- **Why:** the module stays genre-neutral and has no per-id table to keep in
+  step with the game's own block definitions; minecraft's `collidesAt` and
+  `pickableAt` differ on purpose (walls are solid to the body, the outside is
+  air to the ray), which a single per-id flag could not express.
+- **Rejected:** a block registry (id → solid / opaque / texture) owned by the
+  module: it would duplicate the game's block table and fix one meaning of
+  "solid" for every query.
 
 ## Engine scope
 

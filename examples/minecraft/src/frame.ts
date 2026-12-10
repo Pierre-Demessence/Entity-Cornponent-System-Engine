@@ -3,10 +3,11 @@ import type { Vec3 } from '@pierre/ecs/modules/math';
 import type { GameState } from './game';
 
 import { Camera3DDef, camera3DFrustum, frustumIntersectsAabb, getCameraPose, screenPointToRay, worldToScreen } from '@pierre/ecs/modules/camera-3d';
+import { raycastVoxels } from '@pierre/ecs/modules/voxel';
 
 import { ChunkDef, Position3DDef, ShapeAabb3DDef } from './components';
 import { REACH, VIEW_H, VIEW_W } from './game';
-import { raycastVoxels } from './voxels';
+import { pickableAt } from './voxels';
 
 /**
  * Per-frame view work, run after the camera rig has posed the camera: pick the
@@ -23,7 +24,8 @@ export function updateView(state: GameState): number {
   const pose = getCameraPose(state.world, state.cameraId);
 
   const ray = screenPointToRay(VIEW_W / 2, VIEW_H / 2, lens, pose);
-  state.target = raycastVoxels(state.world.grid, ray.origin, ray.dir, REACH);
+  const grid = state.world.grid;
+  state.target = raycastVoxels((x, y, z) => pickableAt(grid, x, y, z), ray.origin, ray.dir, REACH);
 
   const frustum = camera3DFrustum(lens, pose);
   const positions = state.world.getStore(Position3DDef);
