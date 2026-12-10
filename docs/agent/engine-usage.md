@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 70 public entries (16 core, 54 modules) · 837 symbols (433 value, 404 type)
-- 62 entries referenced by at least one example · 8 with none
-- 175 value symbols referenced by no example (5 of them with no external consumer at all)
-- 273 symbols with no external consumer
+- 71 public entries (16 core, 55 modules) · 841 symbols (434 value, 407 type)
+- 62 entries referenced by at least one example · 9 with none
+- 176 value symbols referenced by no example (5 of them with no external consumer at all)
+- 275 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -55,6 +55,7 @@ only by another module.
 - `@pierre/ecs/audio-provider` — tests: 1 · other: audio
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
+- `@pierre/ecs/modules/chunk-streaming` — tests: 1 · other: —
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
@@ -92,6 +93,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/spatial` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/steering` — 2 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/audio` — 1 of 6 value exports unreferenced by any example
+- `@pierre/ecs/modules/chunk-streaming` — 1 of 1 value exports unreferenced by any example
 - `@pierre/ecs/modules/kinematics-3d` — 1 of 2 value exports unreferenced by any example
 - `@pierre/ecs/modules/render-three` — 1 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/rng` — 1 of 5 value exports unreferenced by any example
@@ -474,6 +476,15 @@ value 17/33 · type 2/13 · examples: doom, minecraft, physics-sandbox-3d, platf
 - **`smoothingBlend`** _(fn)_ — examples: — · tests: src/modules/camera-3d/rigs.test.ts · other: —
 - **`worldToScreen`** _(fn)_ — examples: minecraft · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts · other: —
 
+### `@pierre/ecs/modules/chunk-streaming`
+
+value 0/1 · type 0/3 · examples: — · tests: 1 · other: —
+
+- **`ChunkBounds`** _(interface)_ — no external consumer
+- **`ChunkStatus`** _(type)_ — no external consumer
+- **`ChunkStreamer`** _(class)_ — examples: — · tests: src/modules/chunk-streaming/chunk-streamer.test.ts · other: —
+- **`ChunkStreamerOptions`** _(interface)_ — examples: — · tests: src/modules/chunk-streaming/chunk-streamer.test.ts · other: —
+
 ### `@pierre/ecs/modules/collision`
 
 value 9/12 · type 2/9 · examples: asteroids, breakout, critters, flappy, frogger, indy-500, jetpack, local-pong +11 more · tests: 8 · other: debug, drag-drop, kinematics, steering, tween
@@ -724,7 +735,7 @@ value 3/3 · type 1/3 · examples: asteroids, doom, frogger, game-of-life, jetpa
 
 ### `@pierre/ecs/modules/math`
 
-value 32/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +17 more · tests: 25 · other: camera, camera-3d, collision, collision-3d, debug, drag-drop, kinematics-3d, particles +6 more
+value 32/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +17 more · tests: 26 · other: camera, camera-3d, chunk-streaming, collision, collision-3d, debug, drag-drop, kinematics-3d +7 more
 
 - **`approximately`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`clamp`** _(fn)_ — examples: breakout, frogger, game-of-life, indy-500, jetpack, local-pong, lunar-lander, portal +4 more · tests: src/modules/math/math.test.ts · other: camera, camera-3d, collision, collision-3d
@@ -764,7 +775,7 @@ value 32/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-
 - **`vec2MoveToward`** _(fn)_ — examples: pacman · tests: src/modules/math/vec2.test.ts · other: —
 - **`vec2Normalize`** _(fn)_ — examples: — · tests: src/modules/math/vec2.test.ts · other: steering
 - **`vec2ScaleToLength`** _(fn)_ — examples: breakout, rpg, spacewar, stealth-guard, top-down-shooter · tests: src/modules/math/vec2.test.ts · other: steering
-- **`Vec3`** _(interface)_ — examples: doom, minecraft, physics-sandbox-3d, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts +6 more · other: camera-3d, collision-3d, debug, kinematics-3d, physics-rapier-3d, transform-3d, tween, voxel
+- **`Vec3`** _(interface)_ — examples: doom, minecraft, physics-sandbox-3d, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/chunk-streaming/chunk-streamer.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts +7 more · other: camera-3d, chunk-streaming, collision-3d, debug, kinematics-3d, physics-rapier-3d, transform-3d, tween +1 more
 - **`vec3Add`** _(fn)_ — examples: physics-sandbox-3d · tests: src/modules/math/vec3.test.ts · other: camera-3d
 - **`vec3AddScaled`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: —
 - **`vec3ClampLength`** _(fn)_ — examples: starfighter · tests: src/modules/math/vec3.test.ts · other: —

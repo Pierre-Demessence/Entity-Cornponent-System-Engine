@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: item 1 done; next open item is 2 (`modules/chunk-streaming`).
+Status: items 1 and 2 done; next open item is 3 (per-chunk generation).
 
 ## Goal
 
@@ -182,11 +182,31 @@ screenshot (the camera does not need pointer lock).
   with mixed urgency).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
-- [ ] **Item 2 — `modules/chunk-streaming`.** `chunk-streamer.ts`, tests,
+- [x] **Item 2 — `modules/chunk-streaming`.** `chunk-streamer.ts`, tests,
   `index.ts`, README with a runnable sample; `MODULE_CATEGORIES` in
   `scripts/manual.ts` (AC2–AC5, AC12).
   - Visible after: a new Manual page, Chunk streaming.
   - Needs you: nothing.
+  - Decided during the run: a job slot is held until the job settles, also for a
+    job whose chunk was unloaded or cleared, and a finished job holds its slot
+    until it is applied. Why: a worker pool behind `load` never queues work and
+    `maxAppliedPerUpdate` throttles through the same cap. Alternative: free the
+    slot on unload. To change: `cancel` and `settle` in `chunk-streamer.ts`.
+  - Decided during the run: `ready` is asked only while a slot is free, so a
+    held chunk reads `'waiting'` only then (documented in the README and the
+    `ready` JSDoc). Why: asking for candidates that cannot start costs a call per
+    wanted chunk per update. Alternative: ask `ready` for every candidate without
+    starting jobs. To change: `dispatch`.
+  - Decided during the run: a failed reload keeps the chunk's previous value
+    (`get` and `has` still answer, `onUnload` still receives it) and `reload`
+    retries it; a reload requested while a job runs applies that result, then
+    runs once more. Why: a consumer keeps showing the old chunk instead of a
+    hole. Alternative: drop the value on failure. To change: `applyError` and
+    `reload`.
+  - Decided during the run: chunk coordinates are integers within ±65,536 per
+    axis and keys are packed into one number; the default `bounds` is that
+    range. Why: a numeric `Map` key avoids a string per chunk. Alternative:
+    string keys with no limit. To change: `keyOf` and `MAX_CHUNK_COORD`.
 - [ ] **Item 3 — per-chunk generation.** Ground hash first, then `generateChunk`,
   the bounded map filled chunk by chunk, tests (AC6).
   - Visible after: trees stand in other places; the ground is unchanged.

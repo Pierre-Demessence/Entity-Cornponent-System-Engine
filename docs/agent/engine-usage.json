@@ -4626,6 +4626,102 @@
       "valueUsedByExample": 17
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/chunk-streaming",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "ChunkBounds",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ChunkStatus",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ChunkStreamer",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ChunkStreamerOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/chunk-streaming/chunk-streamer.test.ts"
+      ],
+      "typeTotal": 3,
+      "typeUsedByExample": 0,
+      "valueTotal": 1,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "asteroids",
@@ -9094,6 +9190,7 @@
       "other": [
         "camera",
         "camera-3d",
+        "chunk-streaming",
         "collision",
         "collision-3d",
         "debug",
@@ -10096,6 +10193,7 @@
           "other": {
             "consumers": [
               "camera-3d",
+              "chunk-streaming",
               "collision-3d",
               "debug",
               "kinematics-3d",
@@ -10111,6 +10209,7 @@
               "src/modules/camera-3d/frustum.test.ts",
               "src/modules/camera-3d/project.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/chunk-streaming/chunk-streamer.test.ts",
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
@@ -10557,6 +10656,7 @@
         "src/modules/camera-3d/frustum.test.ts",
         "src/modules/camera-3d/project.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/chunk-streaming/chunk-streamer.test.ts",
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",
         "src/modules/drag-drop/drag-drop.test.ts",
@@ -22169,6 +22269,11 @@
       "total": 6
     },
     {
+      "importPath": "@pierre/ecs/modules/chunk-streaming",
+      "missing": 1,
+      "total": 1
+    },
+    {
       "importPath": "@pierre/ecs/modules/kinematics-3d",
       "missing": 1,
       "total": 2
@@ -22206,15 +22311,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 70,
+    "entries": 71,
     "entriesWithExample": 62,
-    "entriesWithoutExample": 8,
-    "modules": 54,
-    "noExternalConsumer": 273,
-    "symbols": 837,
-    "typeSymbols": 404,
-    "valueSymbols": 433,
+    "entriesWithoutExample": 9,
+    "modules": 55,
+    "noExternalConsumer": 275,
+    "symbols": 841,
+    "typeSymbols": 407,
+    "valueSymbols": 434,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 175
+    "valueWithoutExample": 176
   }
 }
