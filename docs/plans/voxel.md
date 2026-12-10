@@ -10,6 +10,10 @@ with per-axis `resting`, mesher AO), Bevy's `block-mesh` (`visible_block_faces`,
 `greedy_quads`, `Empty / Translucent / Opaque`), Amanatides & Woo 1987 for the
 walk, 0fps "Ambient occlusion for Minecraft-like worlds" for AO and its flip.
 
+Status: items 1-5 done and committed on branch `voxel`; item 6 (finish) waits for
+the user's play test of minecraft in the hub (item 5, `Needs you`) and "finish".
+AC8 screenshots: the same pose before and after the migration is byte-identical.
+
 ## Goal
 
 A game stores a block world in chunks, picks the block under a ray, moves a box
@@ -288,8 +292,21 @@ grid, collision, picking and mesher deleted.
     renderer reads the grid's.
   - Visible after: nothing: play is unchanged.
   - Needs you: nothing.
-- [ ] **5. Minecraft render.** As in Design. Verify AC8 (screenshots), AC9
+- [x] **5. Minecraft render.** As in Design. Verify AC8 (screenshots), AC9
   (meshing), AC10, AC11.
+  - Decided during the run: the face shades live in `render.ts` as a table keyed by
+    `VoxelFace` (not a bare array in face order), so a change of the module's face
+    numbering cannot silently reshade the faces. Alternative: an array indexed by
+    face. Change it in `FACE_SHADE`.
+  - Decided during the run: the triangulation diagonal of some faces (-X and +Y at
+    least) differs from the old mesher's, since the module starts each quad at its
+    minimum corner. Every quad is planar and one flat colour (AO off), so the pixels
+    do not change; the quads, their vertex winding and their float colours are
+    identical to the old mesher's (checked on all 37,304 quads of seed 1337 with a
+    scratch script). Alternative: none without a module option for the start corner.
+  - Measured (AC9): meshing all 36 chunks of seed 1337 as `render.ts` does, median
+    of 5, three runs: 13.8, 10.3 and 10.4 ms against the pre-migration 44 ms (bound
+    66 ms).
   - Visible after: nothing: minecraft looks the same.
   - Needs you: play a minute in the hub — walk, jump, break and place across a
     chunk border (at the end).

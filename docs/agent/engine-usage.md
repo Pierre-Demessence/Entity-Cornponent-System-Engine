@@ -43,7 +43,7 @@ references it.
 
 - 66 public entries (16 core, 50 modules) · 726 symbols (402 value, 324 type)
 - 58 entries referenced by at least one example · 8 with none
-- 160 value symbols referenced by no example (5 of them with no external consumer at all)
+- 158 value symbols referenced by no example (5 of them with no external consumer at all)
 - 214 symbols with no external consumer
 
 ## Entries with no example reference
@@ -73,8 +73,8 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
-- `@pierre/ecs/modules/voxel` — 7 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
+- `@pierre/ecs/modules/voxel` — 5 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision` — 3 of 12 value exports unreferenced by any example
@@ -107,7 +107,7 @@ symbols.
 | lunar-lander | 20 | 54 | 8 |
 | roguelike | 21 | 50 | 12 |
 | starfighter | 18 | 54 | 8 |
-| minecraft | 17 | 46 | 11 |
+| minecraft | 17 | 48 | 12 |
 | game-of-life | 21 | 44 | 9 |
 | doom | 18 | 43 | 9 |
 | top-down-shooter | 20 | 45 | 7 |
@@ -1165,10 +1165,10 @@ value 4/5 · type 1/1 · examples: roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/voxel`
 
-value 4/11 · type 2/16 · examples: minecraft · tests: 5 · other: —
+value 6/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
 
 - **`meshGreedyQuads`** _(fn)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
-- **`meshVisibleFaces`** _(fn)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
+- **`meshVisibleFaces`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`moveVoxelBox`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/sweep.test.ts · other: —
 - **`raycastVoxels`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/traversal.test.ts · other: —
 - **`sweepVoxelBox`** _(fn)_ — examples: — · tests: src/modules/voxel/sweep.test.ts · other: —
@@ -1178,7 +1178,7 @@ value 4/11 · type 2/16 · examples: minecraft · tests: 5 · other: —
 - **`voxelCellBox`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/sweep.test.ts, src/modules/voxel/traversal.test.ts · other: —
 - **`VoxelChunk`** _(interface)_ — no external consumer
 - **`VoxelData`** _(type)_ — examples: minecraft · tests: — · other: —
-- **`VoxelFace`** _(type)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
+- **`VoxelFace`** _(type)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelGeometryOptions`** _(interface)_ — no external consumer
 - **`VoxelGrid`** _(class)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts, src/modules/voxel/voxel-grid.test.ts · other: —
 - **`VoxelGridOptions`** _(interface)_ — no external consumer
@@ -1187,7 +1187,7 @@ value 4/11 · type 2/16 · examples: minecraft · tests: 5 · other: —
 - **`VoxelMeshOptions`** _(interface)_ — no external consumer
 - **`VoxelMoveResult`** _(interface)_ — no external consumer
 - **`VoxelQuads`** _(interface)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
-- **`voxelQuadsToMesh`** _(fn)_ — examples: — · tests: src/modules/voxel/geometry.test.ts · other: —
+- **`voxelQuadsToMesh`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts · other: —
 - **`VoxelRayHit`** _(interface)_ — examples: minecraft · tests: — · other: —
 - **`VoxelRegion`** _(interface)_ — no external consumer
 - **`VoxelSource`** _(interface)_ — examples: — · tests: src/modules/voxel/mesher.test.ts · other: —

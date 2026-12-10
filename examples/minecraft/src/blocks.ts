@@ -12,7 +12,7 @@ export const Block = {
 
 export type BlockId = (typeof Block)[keyof typeof Block];
 
-/** Base colour (hex) per block id; the mesher shades it per face. */
+/** Base colour (hex) per block id; the renderer shades it per face. */
 export const BLOCK_COLOR: Record<number, number> = {
   [Block.Dirt]: 0x86603D,
   [Block.Grass]: 0x5DA13E,

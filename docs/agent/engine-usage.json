@@ -17177,9 +17177,11 @@
         },
         {
           "name": "meshVisibleFaces",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -17394,9 +17396,11 @@
         },
         {
           "name": "VoxelFace",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": false,
@@ -17581,9 +17585,11 @@
         },
         {
           "name": "voxelQuadsToMesh",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -17729,9 +17735,9 @@
         "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 16,
-      "typeUsedByExample": 2,
+      "typeUsedByExample": 3,
       "valueTotal": 11,
-      "valueUsedByExample": 4
+      "valueUsedByExample": 6
     },
     {
       "coveredByExample": true,
@@ -19103,8 +19109,8 @@
     {
       "name": "minecraft",
       "entries": 17,
-      "type": 11,
-      "value": 46
+      "type": 12,
+      "value": 48
     },
     {
       "name": "game-of-life",
@@ -19325,14 +19331,14 @@
       "total": 17
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 7,
-      "total": 11
-    },
-    {
       "importPath": "@pierre/ecs/modules/tmx",
       "missing": 5,
       "total": 6
+    },
+    {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 5,
+      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/asset-loader",
@@ -19441,6 +19447,6 @@
     "typeSymbols": 324,
     "valueSymbols": 402,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 160
+    "valueWithoutExample": 158
   }
 }
