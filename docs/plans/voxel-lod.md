@@ -15,7 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: Items 1–3 done; next open item is Item 4 (coarse jobs).
+Status: Items 1–4 done; next open item is Item 5 (minecraft levels).
 
 ## Goal
 
@@ -205,15 +205,22 @@ flowchart LR
   - Decided during the run: `lodRadii` takes positive radii and at most 16 entries (a top-level node then spans the whole ±65,536 coordinate range); the plan only said strictly ascending and below `loadRadius`. Alternative: allow 0 or more levels. Change it in the constructor checks.
   - Decided during the run: a top-level node that has anything loaded or running stays in the layout up to `unloadRadius`, while one with only a waiting record leaves at `loadRadius`, as for plain chunks; it is what keeps shown nodes covering every chunk still within `unloadRadius`. Alternative: keep a node only while its own box is within `loadRadius`. Change it in `computeLayout`.
   - Decided during the run: when a swap does not fit the rest of `maxAppliedPerUpdate`, the update stops applying results (errors still run) instead of applying smaller ones that are farther, so a large swap is not starved by nearer ones. Alternative: skip it and keep going. Change it in `apply`.
-- [ ] **Item 4 — coarse jobs.** Measure `generateChunk`; `terrain-jobs.ts` coarse
+- [x] **Item 4 — coarse jobs.** Measure `generateChunk`; `terrain-jobs.ts` coarse
   job, worker message, inline version, the three pools (AC8).
   - Visible after: nothing: the jobs are not called yet.
   - Needs you: nothing.
+  - Measured during the run: `generateChunk` costs 5.6 ms per chunk (200 chunks, warm, under Vitest); downsampling a chunk costs 0.08 to 0.12 ms at levels 1 to 3. Filling to 1,024 generates about 13,000 chunks: 73 s on one core, about 5 s on the 15 coarse workers a 32-thread machine gets, 24 s on 3. AC11's 30 s fits the dev machine; no coarse generator is needed.
+  - Decided during the run: coarse jobs accept levels 1 to 4 (`MAX_COARSE_LEVEL`, log2 of `CHUNK`): a chunk's 16 cells must divide into whole coarse cells, which 2^5 does not. Level 0 is the mesh job, not a coarse node, and the plan's levels 1 to 3 fit. Alternative: allow any level and clip. Change it in `meshCoarse`.
+  - Decided during the run: `TerrainJobs.coarse(x, z, level, edits)` is a required member, and `meshCoarse` takes the generator as an argument (the worker and `inlineJobs` bind the seed), so the tests keep their generated-chunk cache. `WorkerJobs.size` is replaced by `dataSize` and `coarseSize`; `main.ts` takes `dataSize` for the data streamer and keeps the mesh streamer at 1 until item 5 sets it to `1 + coarseSize`. Alternative: an optional job or a seed in the job. Change it in `terrain-jobs.ts`.
 - [ ] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
   levels, level-0 side sets, `ChunkDef.level`, cull and renderer by node box, `R`
   reload, safety net removed, coarse nodes unlit if voxel-light has landed;
   `game.test.ts` (AC9, AC10). Relies on item 3's `levelOf` returning `undefined`
   for a chunk no node covers (not a number), to tell "no node" from level 0.
+  The worker coarse job transfers the edits' buffers (they are detached after the
+  call), so this item passes fresh copies of the grid's cells for every coarse
+  call, never views of the grid's own storage, and a retry after a failure sends
+  new copies; add a test for that retry.
   - Visible after: land reaches the horizon as coarser blocks.
   - Needs you: nothing.
 - [ ] **Item 6 — view distance.** Fog, camera near and far, stats line, AC11

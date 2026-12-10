@@ -1,39 +1,57 @@
-import type { VoxelRegion, VoxelSource } from '@pierre/ecs/modules/voxel';
+import type { VoxelQuads, VoxelRegion, VoxelSource } from '@pierre/ecs/modules/voxel';
 
-import { meshVisibleFaces, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+import { downsampleVoxels, meshGreedyQuads, meshVisibleFaces, voxelArraySource, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
 
 import { BLOCK_COLOR } from './blocks';
-import { CHUNK, HEIGHT } from './voxels';
+import { CHUNK, chunkKey, HEIGHT } from './voxels';
 
-/** The triangles of one meshed chunk column, chunk-local: place it at the column's origin. */
+/** The triangles of one meshed chunk column or coarse node, relative to its minimum corner: place it there. */
 export interface MeshData {
   /** Per vertex, three: red, green, blue in `0…1`. */
   colors: Float32Array;
   indices: Uint32Array;
-  /** Per vertex, three: x, y, z in cells from the column's minimum corner. */
+  /** Per vertex, three: x, y, z in world cells from the mesh's minimum corner. */
   positions: Float32Array;
 }
 
+/** The cells of a chunk column the player edited, which a coarse job uses in place of the generated ones. */
+export interface CoarseEdit {
+  /** `CHUNK` × `HEIGHT` × `CHUNK` cells in the grid's layout. A worker job moves the buffer: do not read it afterwards. */
+  cells: Uint8Array;
+  cx: number;
+  cz: number;
+}
+
 /**
- * The two jobs the world streams: generating a chunk column's cells and meshing
- * one. Either may answer later (a Web Worker), so the streamers accept both a
- * value and a promise of it.
+ * The jobs the world streams: generating a chunk column's cells, meshing one, and
+ * meshing a coarse node of several columns. Any may answer later (a Web Worker),
+ * so the streamers accept both a value and a promise of it.
  */
 export interface TerrainJobs {
+  /**
+   * The mesh of the level-`level` node (`x`, `z`), which covers `2^level` chunk
+   * columns per side from column (`x * 2^level`, `z * 2^level`): each column comes
+   * from `edits` or is generated, the cells are downsampled by `level`, and the
+   * result is meshed with every side open, so a node needs no neighbour. Positions
+   * are in world cells from the node's minimum corner.
+   */
+  coarse: (x: number, z: number, level: number, edits: readonly CoarseEdit[]) => MeshData | PromiseLike<MeshData>;
   /** The `CHUNK` × `HEIGHT` × `CHUNK` cells of chunk column (`cx`, `cz`), in the grid's layout. */
   generate: (cx: number, cz: number) => PromiseLike<Uint8Array> | Uint8Array;
   /** The mesh of chunk column (`cx`, `cz`) from `padded`, the cells of {@link paddedBox} read from the grid. */
   mesh: (cx: number, cz: number, padded: Uint8Array) => MeshData | PromiseLike<MeshData>;
 }
 
-/** What the main thread asks a terrain worker for; `padded` is moved to the worker, not copied. */
+/** What the main thread asks a terrain worker for; `padded` and the edits' cells are moved to the worker, not copied. */
 export type TerrainRequest
-  = | { type: 'generate'; cx: number; cz: number; seed: number }
+  = | { type: 'coarse'; x: number; z: number; level: number; seed: number; edits: CoarseEdit[] }
+    | { type: 'generate'; cx: number; cz: number; seed: number }
     | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array };
 
 /** What a terrain worker answers; the arrays' buffers are moved back, not copied. */
 export type TerrainResponse
-  = | { type: 'generate'; cells: Uint8Array }
+  = | { type: 'coarse'; mesh: MeshData }
+    | { type: 'generate'; cells: Uint8Array }
     | { type: 'mesh'; mesh: MeshData };
 
 /** Cells a mesh job reads per axis: the column and one cell of its neighbours on each side. */
@@ -60,6 +78,16 @@ function jitter(x: number, y: number, z: number): number {
   return 0.94 + (h - Math.floor(h)) * 0.12;
 }
 
+/** The quads as triangles, coloured and shaded per face; `scale` is how many world cells one quad cell stands for. */
+function shadedMesh(quads: VoxelQuads, scale: number): MeshData {
+  const mesh = voxelQuadsToMesh(quads, {
+    scale,
+    brightness: (_id, face, x, y, z) => FACE_SHADE[face]! * jitter(x, y, z),
+    color: id => BLOCK_COLOR[id] ?? 0xFF00FF,
+  });
+  return { colors: mesh.colors!, indices: mesh.indices, positions: mesh.positions };
+}
+
 /**
  * The mesh job: one quad per visible cell face of chunk column (`cx`, `cz`),
  * coloured and shaded per face. `padded` holds the cells of {@link paddedBox}, so
@@ -73,9 +101,54 @@ export function meshChunk(cx: number, cz: number, padded: Uint8Array): MeshData 
     readRegion: () => padded,
   };
   const quads = meshVisibleFaces(source, { min: { x: cx * CHUNK, y: 0, z: cz * CHUNK }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } });
-  const mesh = voxelQuadsToMesh(quads, {
-    brightness: (_id, face, x, y, z) => FACE_SHADE[face]! * jitter(x, y, z),
-    color: id => BLOCK_COLOR[id] ?? 0xFF00FF,
-  });
-  return { colors: mesh.colors!, indices: mesh.indices, positions: mesh.positions };
+  return shadedMesh(quads, 1);
+}
+
+/** The coarsest level a coarse job takes: a coarse cell is then one cell wide per chunk column, the last width `CHUNK` divides. */
+export const MAX_COARSE_LEVEL = Math.log2(CHUNK);
+
+const ALL_FACES: readonly VoxelFace[] = [VoxelFace.NegX, VoxelFace.NegY, VoxelFace.NegZ, VoxelFace.PosX, VoxelFace.PosY, VoxelFace.PosZ];
+
+/**
+ * The coarse job: the mesh of the level-`level` node (`x`, `z`), `2^level` chunk
+ * columns per side from column (`x * 2^level`, `z * 2^level`). Each column is its
+ * entry of `edits` or `generate`'s cells, downsampled alone (a column is a whole
+ * number of coarse cells, so this equals downsampling the node), and the node's
+ * `CHUNK` × `HEIGHT >> level` × `CHUNK` coarse cells are meshed greedily with
+ * every side open, bottom included: the node reads nothing around it. Positions
+ * are in world cells (`2^level` per coarse cell) from the node's minimum corner.
+ *
+ * @throws RangeError for a `level` that is not an integer from 1 to {@link MAX_COARSE_LEVEL}.
+ */
+export function meshCoarse(
+  x: number,
+  z: number,
+  level: number,
+  edits: readonly CoarseEdit[],
+  generate: (cx: number, cz: number) => Uint8Array,
+): MeshData {
+  if (!Number.isInteger(level) || level < 1 || level > MAX_COARSE_LEVEL)
+    throw new RangeError(`meshCoarse: level must be an integer from 1 to ${MAX_COARSE_LEVEL}, got ${level}`);
+  const columns = 1 << level;
+  const width = CHUNK >> level;
+  const rows = Math.ceil(HEIGHT / columns);
+  const columnBox: VoxelRegion = { min: { x: 0, y: 0, z: 0 }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } };
+  const edited = new Map(edits.map(edit => [chunkKey(edit.cx, edit.cz), edit.cells]));
+  const cells = new Uint8Array(CHUNK * rows * CHUNK);
+  const column = new Uint8Array(width * rows * width);
+  for (let j = 0; j < columns; j++) {
+    for (let i = 0; i < columns; i++) {
+      const cx = x * columns + i;
+      const cz = z * columns + j;
+      const fine = edited.get(chunkKey(cx, cz)) ?? generate(cx, cz);
+      downsampleVoxels(voxelArraySource(fine, columnBox.min, columnBox.size), columnBox, level, { out: column });
+      for (let dz = 0; dz < width; dz++) {
+        for (let y = 0; y < rows; y++)
+          cells.set(column.subarray(width * (y + rows * dz), width * (y + rows * dz + 1)), i * width + CHUNK * (y + rows * (j * width + dz)));
+      }
+    }
+  }
+  const region: VoxelRegion = { min: { x: x * CHUNK, y: 0, z: z * CHUNK }, size: { x: CHUNK, y: rows, z: CHUNK } };
+  const quads = meshGreedyQuads(voxelArraySource(cells, region.min, region.size), region, { emptySides: ALL_FACES });
+  return shadedMesh(quads, columns);
 }

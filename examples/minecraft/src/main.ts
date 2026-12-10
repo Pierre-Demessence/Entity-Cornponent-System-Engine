@@ -56,9 +56,9 @@ export function start(container: HTMLElement): () => void {
     return slot;
   });
 
-  // One pool serves both streamers: generation takes all its workers but one, meshing the last, so an edit's re-mesh never waits behind generation.
+  // Generation and meshing have pools of their own, so an edit's re-mesh never waits behind generation.
   const jobs = workerJobs(WORLD_SEED);
-  const world = makeWorld({ data: { maxInFlight: jobs.size - 1 }, jobs, mesh: { maxInFlight: 1 } });
+  const world = makeWorld({ data: { maxInFlight: jobs.dataSize }, jobs, mesh: { maxInFlight: 1 } });
   const events = new EventBus<MinecraftEvent>();
 
   const keyboard = new KeyboardProvider({

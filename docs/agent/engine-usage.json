@@ -21747,9 +21747,11 @@
       "symbols": [
         {
           "name": "downsampleVoxels",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -21769,9 +21771,11 @@
         },
         {
           "name": "meshGreedyQuads",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -21950,9 +21954,11 @@
         },
         {
           "name": "voxelArraySource",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -22225,10 +22231,12 @@
         },
         {
           "name": "VoxelQuads",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -22410,9 +22418,9 @@
         "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 17,
-      "typeUsedByExample": 5,
+      "typeUsedByExample": 6,
       "valueTotal": 13,
-      "valueUsedByExample": 7
+      "valueUsedByExample": 10
     },
     {
       "coveredByExample": true,
@@ -23917,8 +23925,8 @@
     {
       "name": "minecraft",
       "entries": 20,
-      "type": 15,
-      "value": 53
+      "type": 16,
+      "value": 56
     },
     {
       "name": "roguelike",
@@ -24180,11 +24188,6 @@
       "total": 17
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 6,
-      "total": 13
-    },
-    {
       "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
       "total": 6
@@ -24243,6 +24246,11 @@
       "importPath": "@pierre/ecs/modules/timeline",
       "missing": 3,
       "total": 14
+    },
+    {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 3,
+      "total": 13
     },
     {
       "importPath": "@pierre/ecs/modules/noise",
@@ -24326,6 +24334,6 @@
     "typeSymbols": 458,
     "valueSymbols": 467,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 180
+    "valueWithoutExample": 177
   }
 }

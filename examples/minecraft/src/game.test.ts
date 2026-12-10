@@ -13,7 +13,7 @@ import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Pos
 import { updateView } from './frame';
 import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
 import { interactSystem, movementSystem, streamingSystem } from './systems';
-import { meshChunk } from './terrain-jobs';
+import { meshChunk, meshCoarse } from './terrain-jobs';
 import { CHUNK, chunkKey, chunkOf, HEIGHT, pickableAt, surfaceY } from './voxels';
 import { generateChunk } from './worldgen';
 
@@ -30,6 +30,9 @@ function cachedChunk(cx: number, cz: number): Uint8Array {
   return cells;
 }
 
+/** The coarse job over the cached terrain. */
+const coarseCached: TerrainJobs['coarse'] = (x, z, level, edits) => meshCoarse(x, z, level, edits, cachedChunk);
+
 /** In-process jobs that answer at once, with the cached terrain, and note the column of every mesh job. */
 interface RecordingJobs extends TerrainJobs {
   meshCalls: string[];
@@ -38,6 +41,7 @@ interface RecordingJobs extends TerrainJobs {
 function recordingJobs(): RecordingJobs {
   const meshCalls: string[] = [];
   return {
+    coarse: coarseCached,
     generate: cachedChunk,
     meshCalls,
     mesh: (cx, cz, padded) => {
@@ -65,7 +69,7 @@ function makeFreshState(options: WorldOptions = {}): GameState {
     selected: 0,
     spawning: true,
     target: null,
-    world: makeWorld({ jobs: { generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
+    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
   } as unknown as GameState;
   resetGame(state);
   return state;
@@ -216,6 +220,7 @@ describe('resetGame', () => {
   it('keeps holding the player while the spawn chunk has no data', () => {
     const state = makeFreshState({
       jobs: {
+        coarse: coarseCached,
         mesh: meshChunk,
         generate: () => {
           throw new Error('no terrain yet');
