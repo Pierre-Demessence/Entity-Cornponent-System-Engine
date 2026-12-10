@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 66 public entries (16 core, 50 modules) · 704 symbols (392 value, 312 type)
+- 66 public entries (16 core, 50 modules) · 709 symbols (395 value, 314 type)
 - 58 entries referenced by at least one example · 8 with none
-- 153 value symbols referenced by no example (5 of them with no external consumer at all)
-- 207 symbols with no external consumer
+- 156 value symbols referenced by no example (5 of them with no external consumer at all)
+- 209 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -59,7 +59,7 @@ only by another module.
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
-- `@pierre/ecs/validation` — tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +2 more
+- `@pierre/ecs/validation` — tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +3 more
 
 ## Next-example candidates
 
@@ -80,6 +80,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/game-search` — 3 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/input` — 3 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
+- `@pierre/ecs/modules/texture-atlas` — 3 of 5 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
@@ -272,14 +273,14 @@ value 0/0 · type 2/2 · examples: rhythm · tests: 5 · other: stats, tick, tic
 
 ### `@pierre/ecs/validation`
 
-value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +2 more
+value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +3 more
 
-- **`asArray`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d
+- **`asArray`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, texture-atlas
 - **`asBoolean`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, physics-rapier, render-canvas2d, render-dom
 - **`asEntityId`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: component-store.ts, physics-rapier, pile
-- **`asNumber`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, render-canvas2d
-- **`asObject`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +2 more
-- **`asString`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, physics-rapier, render-canvas2d, render-dom, render-pixi
+- **`asNumber`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, render-canvas2d, texture-atlas
+- **`asObject`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, pile, render-canvas2d, render-dom +3 more
+- **`asString`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, physics-rapier, render-canvas2d, render-dom, render-pixi, texture-atlas
 
 ### `@pierre/ecs/world`
 
@@ -294,7 +295,7 @@ value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, cri
 
 ### `@pierre/ecs/modules/animation`
 
-value 9/12 · type 0/7 · examples: lunar-lander, pacman, rpg · tests: 2 · other: —
+value 9/12 · type 0/7 · examples: lunar-lander, pacman, rpg · tests: 3 · other: texture-atlas
 
 - **`currentAnimatorFrame`** _(fn)_ — examples: — · tests: src/modules/animation/sprite-clip.test.ts · other: —
 - **`currentFrame`** _(fn)_ — examples: lunar-lander · tests: src/modules/animation/sprite-animation.test.ts · other: —
@@ -309,10 +310,10 @@ value 9/12 · type 0/7 · examples: lunar-lander, pacman, rpg · tests: 2 · oth
 - **`SpriteAnimationTickCtx`** _(interface)_ — no external consumer
 - **`SpriteAnimator`** _(interface)_ — no external consumer
 - **`SpriteAnimatorDef`** _(const)_ — examples: pacman, rpg · tests: src/modules/animation/sprite-clip.test.ts · other: —
-- **`SpriteClip`** _(interface)_ — examples: — · tests: src/modules/animation/sprite-clip.test.ts · other: —
+- **`SpriteClip`** _(interface)_ — examples: — · tests: src/modules/animation/sprite-clip.test.ts · other: texture-atlas
 - **`SpriteClipAnimationSystemOptions`** _(interface)_ — no external consumer
 - **`SpriteClipAnimationTickCtx`** _(interface)_ — no external consumer
-- **`SpriteClipRegistry`** _(class)_ — examples: pacman, rpg · tests: src/modules/animation/sprite-clip.test.ts · other: —
+- **`SpriteClipRegistry`** _(class)_ — examples: pacman, rpg · tests: src/modules/animation/sprite-clip.test.ts, src/modules/texture-atlas/json-atlas.test.ts · other: —
 - **`tickSpriteAnimation`** _(fn)_ — examples: — · tests: src/modules/animation/sprite-animation.test.ts · other: —
 - **`tickSpriteAnimator`** _(fn)_ — examples: — · tests: src/modules/animation/sprite-clip.test.ts · other: —
 
@@ -1040,12 +1041,17 @@ value 12/14 · type 3/8 · examples: asteroids, boids, critters, indy-500, steal
 
 ### `@pierre/ecs/modules/texture-atlas`
 
-value 2/2 · type 0/3 · examples: pacman, render-pixi, roguelike, rpg, solitaire, tilemap · tests: 2 · other: tilemap
+value 2/5 · type 0/5 · examples: pacman, render-pixi, roguelike, rpg, solitaire, tilemap · tests: 4 · other: tilemap
 
 - **`AtlasFrame`** _(interface)_ — no external consumer
+- **`parseAsepriteAtlas`** _(fn)_ — examples: — · tests: src/modules/texture-atlas/json-atlas.test.ts · other: —
+- **`ParsedAsepriteAtlas`** _(interface)_ — no external consumer
 - **`ParsedAtlas`** _(interface)_ — no external consumer
-- **`parseTexturePackerAtlas`** _(fn)_ — examples: solitaire · tests: src/modules/texture-atlas/texture-atlas.test.ts · other: —
+- **`parseJsonAtlas`** _(fn)_ — examples: — · tests: src/modules/texture-atlas/json-atlas.test.ts · other: —
+- **`parseTexturePackerAtlas`** _(fn)_ — examples: solitaire · tests: src/modules/texture-atlas/json-atlas.test.ts, src/modules/texture-atlas/texture-atlas.test.ts · other: —
 - **`ResolvedAtlasFrame`** _(interface)_ — no external consumer
+- **`sliceGrid`** _(fn)_ — examples: — · tests: src/modules/texture-atlas/grid.test.ts · other: tilemap
+- **`SliceGridOptions`** _(interface)_ — no external consumer
 - **`TextureAtlasRegistry`** _(class)_ — examples: pacman, render-pixi, roguelike, rpg, solitaire, tilemap · tests: src/modules/render-pixi/texture-source.test.ts, src/modules/texture-atlas/texture-atlas.test.ts · other: tilemap
 
 ### `@pierre/ecs/modules/tick`
@@ -1091,8 +1097,8 @@ value 6/7 · type 1/2 · examples: doom, frogger, game-of-life, pacman, river-ra
 
 value 1/6 · type 1/11 · examples: rpg, tilemap · tests: 5 · other: tilemap
 
-- **`gidToFrame`** _(fn)_ — examples: — · tests: src/modules/tmx/tmx.test.ts · other: tilemap
-- **`parseTmx`** _(fn)_ — examples: rpg, tilemap · tests: src/modules/tmx/tmx.test.ts · other: —
+- **`gidToFrame`** _(fn)_ — examples: — · tests: src/modules/tilemap/atlas.test.ts, src/modules/tmx/tmx.test.ts · other: —
+- **`parseTmx`** _(fn)_ — examples: rpg, tilemap · tests: src/modules/tilemap/atlas.test.ts, src/modules/tmx/tmx.test.ts · other: —
 - **`ParseTmxOptions`** _(interface)_ — no external consumer
 - **`ResolvedTile`** _(interface)_ — no external consumer
 - **`resolveGid`** _(fn)_ — no external consumer

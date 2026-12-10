@@ -70,7 +70,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
-`modules/scene` V2; the atlas formats and `modules/ldtk`;
+`modules/scene` V2; `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
 
 ### 2D module extensions
@@ -336,12 +336,13 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   (Phaser `setInteractive`, Pixi `eventMode`, Godot
   `CollisionObject2D.input_event`). `render-dom` ships the DOM version
   (`entityAtPoint`). Gate: build slot.
-- **`modules/texture-atlas` — JSON, Aseprite and grid sheets** — **Ready**:
-  TexturePacker JSON (hash and array), Aseprite JSON with frame tags as
-  `SpriteClip`s, and slicing any sheet by frame size, as `buildTilemapAtlas`
-  does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
-  `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
-  Gate: build slot.
+- **`modules/texture-atlas` — rotated and trimmed frames** — **Deferred**: every
+  parser rejects a rotated frame (JSON and XML) and the JSON ones a trimmed
+  one; the XML parser reads a trimmed frame without its offset, so it draws
+  shifted. TexturePacker trims by default, so supporting both needs an
+  `AtlasFrame` rotation flag and trim offset that the renderers honour
+  (Phaser, Pixi `Spritesheet`). Gate: a consumer whose art ships packed that
+  way.
 - **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
   the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
   Godot `Tween`). A sequence chains tweens one after another; placing clips on

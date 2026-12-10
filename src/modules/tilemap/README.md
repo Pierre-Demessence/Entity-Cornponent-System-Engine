@@ -9,10 +9,11 @@ registry), `modules/render-canvas2d` (sprite renderables), and
 
 ### `buildTilemapAtlas(opts)`
 
-Collects every unique GID across all visible tile layers, resolves each
-to its source rectangle via `gidToFrame`, and registers the frames in a
-new `TextureAtlasRegistry`. Returns the registry ready for
-`Canvas2DRenderContext.atlases`. Throws when the map has no tileset.
+Slices the map's first tileset image into one frame per tile (with
+[`sliceGrid`](../texture-atlas/README.md)), keyed by global tile id, and
+registers them in a new `TextureAtlasRegistry`. Returns the registry ready
+for `Canvas2DRenderContext.atlases`. A gid outside the first tileset has no
+frame. Throws when the map has no tileset.
 
 ```ts
 const atlas = buildTilemapAtlas({ map, image, name: 'dungeon' });

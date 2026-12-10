@@ -1433,7 +1433,9 @@
       ],
       "importPath": "@pierre/ecs/modules/animation",
       "isModule": true,
-      "other": [],
+      "other": [
+        "texture-atlas"
+      ],
       "symbols": [
         {
           "name": "currentAnimatorFrame",
@@ -1731,8 +1733,10 @@
           "kind": "interface",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "texture-atlas"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
@@ -1798,7 +1802,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/animation/sprite-clip.test.ts"
+              "src/modules/animation/sprite-clip.test.ts",
+              "src/modules/texture-atlas/json-atlas.test.ts"
             ],
             "typeOnly": false
           }
@@ -1848,7 +1853,8 @@
       ],
       "tests": [
         "src/modules/animation/sprite-animation.test.ts",
-        "src/modules/animation/sprite-clip.test.ts"
+        "src/modules/animation/sprite-clip.test.ts",
+        "src/modules/texture-atlas/json-atlas.test.ts"
       ],
       "typeTotal": 7,
       "typeUsedByExample": 0,
@@ -14928,6 +14934,46 @@
           }
         },
         {
+          "name": "parseAsepriteAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ParsedAsepriteAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "ParsedAtlas",
           "coveredByExample": false,
           "example": {
@@ -14943,6 +14989,27 @@
           },
           "test": {
             "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "parseJsonAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts"
+            ],
             "typeOnly": false
           }
         },
@@ -14964,6 +15031,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts",
               "src/modules/texture-atlas/texture-atlas.test.ts"
             ],
             "typeOnly": false
@@ -14971,6 +15039,48 @@
         },
         {
           "name": "ResolvedAtlasFrame",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "sliceGrid",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [
+              "tilemap"
+            ],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/grid.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SliceGridOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -15022,11 +15132,13 @@
       ],
       "tests": [
         "src/modules/render-pixi/texture-source.test.ts",
+        "src/modules/texture-atlas/grid.test.ts",
+        "src/modules/texture-atlas/json-atlas.test.ts",
         "src/modules/texture-atlas/texture-atlas.test.ts"
       ],
-      "typeTotal": 3,
+      "typeTotal": 5,
       "typeUsedByExample": 0,
-      "valueTotal": 2,
+      "valueTotal": 5,
       "valueUsedByExample": 2
     },
     {
@@ -15770,13 +15882,12 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [
-              "tilemap"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/tilemap/atlas.test.ts",
               "src/modules/tmx/tmx.test.ts"
             ],
             "typeOnly": false
@@ -15801,6 +15912,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/tilemap/atlas.test.ts",
               "src/modules/tmx/tmx.test.ts"
             ],
             "typeOnly": false
@@ -18232,6 +18344,7 @@
         "render-canvas2d",
         "render-dom",
         "render-pixi",
+        "texture-atlas",
         "world.ts"
       ],
       "symbols": [
@@ -18252,7 +18365,8 @@
               "entity-allocator.ts",
               "physics-rapier",
               "pile",
-              "render-canvas2d"
+              "render-canvas2d",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18333,7 +18447,8 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
-              "render-canvas2d"
+              "render-canvas2d",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18365,6 +18480,7 @@
               "render-canvas2d",
               "render-dom",
               "render-pixi",
+              "texture-atlas",
               "world.ts"
             ],
             "typeOnly": false
@@ -18394,7 +18510,8 @@
               "physics-rapier",
               "render-canvas2d",
               "render-dom",
-              "render-pixi"
+              "render-pixi",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18936,6 +19053,11 @@
       "total": 7
     },
     {
+      "importPath": "@pierre/ecs/modules/texture-atlas",
+      "missing": 3,
+      "total": 5
+    },
+    {
       "importPath": "@pierre/ecs/modules/noise",
       "missing": 2,
       "total": 11
@@ -19007,11 +19129,11 @@
     "entriesWithExample": 58,
     "entriesWithoutExample": 8,
     "modules": 50,
-    "noExternalConsumer": 207,
-    "symbols": 704,
-    "typeSymbols": 312,
-    "valueSymbols": 392,
+    "noExternalConsumer": 209,
+    "symbols": 709,
+    "typeSymbols": 314,
+    "valueSymbols": 395,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 153
+    "valueWithoutExample": 156
   }
 }
