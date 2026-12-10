@@ -156,8 +156,8 @@ and a game installs only the libraries it uses.
 
 ### Adapter modules type their library structurally
 
-`modules/physics-rapier` declares `RapierApi2D`, a type of only the Rapier
-members it calls, and imports nothing from `@dimforge/*`. A game passes in its
+`modules/physics-rapier` declares `RapierApi2D` (and `physics-rapier-3d`
+`RapierApi3D`), a type of only the Rapier members it calls, and imports nothing from `@dimforge/*`. A game passes in its
 own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
 that namespace's type, so `world`, `body(id)` and the other escape hatches carry
 the full Rapier API of the build the game chose. A compile test pins
@@ -176,6 +176,21 @@ the full Rapier API of the build the game chose. A compile test pins
   module's shipped code.
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
+
+### Rapier 3D is a copy of the 2D module, not a shared core
+
+`modules/physics-rapier-3d` is the 2D module copied file by file and changed
+where the dimension changes, as every other 3D module is a sibling of its 2D
+one ([3D is a set of sibling modules](#3d-is-a-set-of-sibling-modules-not-a-z-on-the-2d-stack)).
+Nearly every method of `RapierPhysics` carries a pose, a vector or a rotation,
+so a shared core would be generic over all three and read worse than two plain
+modules.
+
+- **Cost:** a fix to the reconcile, write-back, joint or query code lands twice.
+  Port it in the same change, and keep the two test suites' titles in step: a
+  scratch comparison of `vitest list` titles (swapping `3D`, `sphere` for
+  `circle`, `rotation` for `angle`) found every 2D title matched in the 3D suite.
+- **Rejected:** a generic `RapierPhysics<Dim>` core with a 2D and a 3D skin.
 
 ### The canvas is the game area; renderers stay unaware of the viewport
 
