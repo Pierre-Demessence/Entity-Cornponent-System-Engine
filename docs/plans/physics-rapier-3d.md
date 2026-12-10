@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: approved; items 1–5 done. Next open item: 6.
+Status: approved; items 1–6 done. Next open item: 7.
 
 ## Goal
 
@@ -237,9 +237,24 @@ on its entities and running one system, as a 2D game does with
   `trimesh` or `heightfield` query shape copies its arrays on each call (the
   README says to query with a small shape). Alternative: skip validation for
   big shapes; not done, to keep the 2D module's single validation path.
-- [ ] **Item 6 — Physics sandbox 3D.** As Design; `three` / `@types/three` as
+- [x] **Item 6 — Physics sandbox 3D.** As Design; `three` / `@types/three` as
   `platformer-3d`; manifest (modules exactly those imported), `loaders.ts`,
   hub dependency, `hub/src/filter.test.ts` if it lists ids. Verify AC9, AC10.
+  Decided during the run: the ramp is a `heightfield` hump (not a trimesh), the
+  sensor zone counts crates and fired balls, the HUD has a fourth figure
+  ("balls") and the page keeps at most 12 fired balls (the oldest goes), so a
+  long session stays cheap. Alternative: trimesh ramp, three figures; change in
+  `game.ts` / `main.ts`.
+  Decided during the run: the canvas uses `createViewport` in `fit` mode inside
+  a stage of the design's shape, so a phone gets the whole scene as a smaller,
+  letterboxed picture rather than a cropped one; a press that moves under 5 px
+  fires a ball, a longer one orbits; R rebuilds the scene and so also returns
+  the camera to its start. Alternative: `expand` with a taller stage on phones
+  (needs the camera lens to follow the viewport size); change in `main.ts`.
+  Decided during the run: the HUD and hint lines sit above the canvas, as the
+  Design says (the 2D sandbox puts them below it); the example's dev port is
+  5205. `RapierApi3D` needed no new member: `main.ts` passes the
+  `@dimforge/rapier3d-compat` namespace with no cast.
 - [ ] **Item 7 — Finish.** Delete the backlog entry; add the out-of-scope
   entries; `Joint3DDef.a` / `.b` and `Collider3DDef.parent` in core 4.8;
   decisions as Design says; regenerate docs. The plan is deleted when the

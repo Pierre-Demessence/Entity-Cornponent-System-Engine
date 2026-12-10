@@ -105,6 +105,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -217,6 +218,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "river-raid",
@@ -490,6 +492,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "rhythm",
@@ -681,6 +684,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -803,6 +807,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -976,6 +981,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -1232,6 +1238,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -1268,6 +1275,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -3320,6 +3328,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -3335,6 +3344,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal"
             ],
@@ -3356,9 +3366,11 @@
         },
         {
           "name": "addOrbitZoom",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3422,6 +3434,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -3952,6 +3965,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4000,6 +4014,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4029,6 +4044,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4102,6 +4118,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4146,6 +4163,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": true
@@ -4167,6 +4185,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4247,7 +4266,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "minecraft"
+              "minecraft",
+              "physics-sandbox-3d"
             ],
             "typeOnly": false
           },
@@ -4342,7 +4362,7 @@
       "typeTotal": 13,
       "typeUsedByExample": 2,
       "valueTotal": 33,
-      "valueUsedByExample": 16
+      "valueUsedByExample": 17
     },
     {
       "coveredByExample": true,
@@ -7086,6 +7106,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -7148,6 +7169,7 @@
               "lunar-lander",
               "minecraft",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7415,6 +7437,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7501,6 +7524,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -8348,6 +8372,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "rhythm",
@@ -8477,6 +8502,7 @@
               "breakout",
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -9012,9 +9038,11 @@
         },
         {
           "name": "quatLookRotation",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9090,9 +9118,11 @@
         },
         {
           "name": "quatRotate",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9168,6 +9198,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -9347,6 +9378,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "portal",
               "starfighter"
             ],
@@ -9382,9 +9414,11 @@
         },
         {
           "name": "vec3Add",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9526,6 +9560,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "starfighter"
             ],
             "typeOnly": false
@@ -9711,9 +9746,11 @@
         },
         {
           "name": "vec3Scale",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9753,9 +9790,11 @@
         },
         {
           "name": "vec3Sub",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9823,7 +9862,7 @@
       "typeTotal": 4,
       "typeUsedByExample": 2,
       "valueTotal": 53,
-      "valueUsedByExample": 27
+      "valueUsedByExample": 32
     },
     {
       "coveredByExample": true,
@@ -11915,8 +11954,10 @@
       "valueUsedByExample": 4
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox-3d"
+      ],
       "importPath": "@pierre/ecs/modules/physics-rapier-3d",
       "isModule": true,
       "other": [],
@@ -11942,9 +11983,11 @@
         },
         {
           "name": "BodyVelocity3DDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -11965,10 +12008,12 @@
         },
         {
           "name": "Collider3D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -11988,9 +12033,11 @@
         },
         {
           "name": "Collider3DDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12256,9 +12303,11 @@
         },
         {
           "name": "Joint3DDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12335,10 +12384,12 @@
         },
         {
           "name": "PhysicsEvent3D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "type",
@@ -12451,10 +12502,12 @@
         },
         {
           "name": "RapierApi3D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -12586,9 +12639,11 @@
         },
         {
           "name": "RapierPhysics3D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12786,10 +12841,12 @@
         },
         {
           "name": "RigidBody3D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -12807,9 +12864,11 @@
         },
         {
           "name": "RigidBody3DDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12881,9 +12940,9 @@
         "src/modules/physics-rapier-3d/rapier-queries.test.ts"
       ],
       "typeTotal": 40,
-      "typeUsedByExample": 0,
+      "typeUsedByExample": 4,
       "valueTotal": 7,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 5
     },
     {
       "coveredByExample": true,
@@ -14220,6 +14279,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -14305,6 +14365,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -16144,6 +16205,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -16183,6 +16245,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -16291,6 +16354,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17605,6 +17669,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -17648,6 +17713,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -17707,6 +17773,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -18262,6 +18329,7 @@
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "render-pixi",
         "rhythm",
@@ -18302,6 +18370,7 @@
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "render-pixi",
               "rhythm",
@@ -18379,6 +18448,7 @@
           "example": {
             "consumers": [
               "physics-sandbox",
+              "physics-sandbox-3d",
               "tilemap"
             ],
             "typeOnly": true
@@ -18642,6 +18712,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -18717,6 +18788,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -18784,6 +18856,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19140,6 +19213,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -19198,6 +19272,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19565,6 +19640,7 @@
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -19636,6 +19712,7 @@
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19844,6 +19921,12 @@
       "value": 43
     },
     {
+      "name": "physics-sandbox-3d",
+      "entries": 14,
+      "type": 11,
+      "value": 36
+    },
+    {
       "name": "asteroids",
       "entries": 19,
       "type": 6,
@@ -20008,18 +20091,18 @@
   ],
   "candidates": [
     {
-      "importPath": "@pierre/ecs/modules/math",
-      "missing": 26,
-      "total": 53
-    },
-    {
       "importPath": "@pierre/ecs/modules/easing",
       "missing": 23,
       "total": 31
     },
     {
+      "importPath": "@pierre/ecs/modules/math",
+      "missing": 21,
+      "total": 53
+    },
+    {
       "importPath": "@pierre/ecs/modules/camera-3d",
-      "missing": 17,
+      "missing": 16,
       "total": 33
     },
     {
@@ -20031,11 +20114,6 @@
       "importPath": "@pierre/ecs/modules/turn-based",
       "missing": 8,
       "total": 9
-    },
-    {
-      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
-      "missing": 7,
-      "total": 7
     },
     {
       "importPath": "@pierre/ecs/modules/pile",
@@ -20086,6 +20164,11 @@
       "importPath": "@pierre/ecs/modules/particles",
       "missing": 2,
       "total": 6
+    },
+    {
+      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
+      "missing": 2,
+      "total": 7
     },
     {
       "importPath": "@pierre/ecs/modules/save",
@@ -20151,14 +20234,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 67,
-    "entriesWithExample": 58,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 59,
+    "entriesWithoutExample": 8,
     "modules": 51,
     "noExternalConsumer": 240,
     "symbols": 754,
     "typeSymbols": 353,
     "valueSymbols": 401,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 161
+    "valueWithoutExample": 150
   }
 }
