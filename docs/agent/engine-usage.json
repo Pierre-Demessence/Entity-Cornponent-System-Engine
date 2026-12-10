@@ -19158,13 +19158,34 @@
             "consumers": [],
             "typeOnly": false
           }
+        },
+        {
+          "name": "SchedulerProfiler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/scheduler.test.ts"
+            ],
+            "typeOnly": true
+          }
         }
       ],
       "tests": [
         "src/scheduler.test.ts",
         "src/tick-runner.test.ts"
       ],
-      "typeTotal": 3,
+      "typeTotal": 4,
       "typeUsedByExample": 1,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -20046,6 +20067,25 @@
           }
         },
         {
+          "name": "EntityInspection",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "SpatialOptions",
           "coveredByExample": false,
           "example": {
@@ -20099,7 +20139,7 @@
         "src/query.test.ts",
         "src/world.test.ts"
       ],
-      "typeTotal": 1,
+      "typeTotal": 2,
       "typeUsedByExample": 0,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -20481,9 +20521,9 @@
     "entriesWithExample": 60,
     "entriesWithoutExample": 8,
     "modules": 52,
-    "noExternalConsumer": 229,
-    "symbols": 767,
-    "typeSymbols": 347,
+    "noExternalConsumer": 230,
+    "symbols": 769,
+    "typeSymbols": 349,
     "valueSymbols": 420,
     "valueWithNoConsumer": 5,
     "valueWithoutExample": 175

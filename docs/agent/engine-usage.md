@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 68 public entries (16 core, 52 modules) · 767 symbols (420 value, 347 type)
+- 68 public entries (16 core, 52 modules) · 769 symbols (420 value, 349 type)
 - 60 entries referenced by at least one example · 8 with none
 - 175 value symbols referenced by no example (5 of them with no external consumer at all)
-- 229 symbols with no external consumer
+- 230 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -229,12 +229,13 @@ value 0/0 · type 1/1 · examples: card-battler · tests: — · other: render-c
 
 ### `@pierre/ecs/scheduler`
 
-value 1/1 · type 1/3 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 2 · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +7 more
+value 1/1 · type 1/4 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 2 · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +7 more
 
 - **`ComponentRef`** _(interface)_ — no external consumer
 - **`SchedulableSystem`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/scheduler.test.ts · other: animation, attach, audio, camera, camera-3d, collision, cooldown, kinematics +6 more
 - **`Scheduler`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/scheduler.test.ts, src/tick-runner.test.ts · other: tick-runner.ts (type only)
 - **`SchedulerOptions`** _(interface)_ — no external consumer
+- **`SchedulerProfiler`** _(interface)_ — examples: — · tests: src/scheduler.test.ts · other: —
 
 ### `@pierre/ecs/spatial-structure`
 
@@ -287,9 +288,10 @@ value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, c
 
 ### `@pierre/ecs/world`
 
-value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: 32 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +17 more
+value 1/1 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: 32 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +17 more
 
 - **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +24 more · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +17 more
+- **`EntityInspection`** _(interface)_ — no external consumer
 - **`SpatialOptions`** _(interface)_ — no external consumer
 
 ---

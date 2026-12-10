@@ -83,6 +83,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SchedulableSystem`** _(interface)_ — Contract for a system that can be scheduled with dependency ordering.
 - **`Scheduler`** _(class)_ `new <TCtx>(options?: SchedulerOptions): Scheduler<TCtx>` — Topologically sorts systems by their declared dependencies and runs them in order. Uses Kahn's algorithm with stable insertion-order tieb...
 - **`SchedulerOptions`** _(interface)_ — Construction options for Scheduler: an optional ordered `phases` list that switches it into phase mode.
+- **`SchedulerProfiler`** _(interface)_ — Receives a call around each system the scheduler runs: `begin(name)` just before `run`, `end(name)` just after, including when `run` thro...
 
 ### `@pierre/ecs/spatial-structure`
 - **`SpatialStructure`** _(interface)_ — Generic spatial index contract. Every spatial backend — hash-grid, quadtree, octree, R-tree, BVH, brute-force — implements this minimum s...
@@ -117,6 +118,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 
 ### `@pierre/ecs/world`
 - **`EcsWorld`** _(class)_ `new (): EcsWorld` — Generic, project-agnostic ECS registry: entity id allocation, component/tag stores, queries, template spawn, serialization, and opt-in sp...
+- **`EntityInspection`** _(interface)_ — What EcsWorld.inspectEntity reports: the names of the components and tags a live entity holds, each in registration order.
 - **`SpatialOptions`** _(interface)_ — Options for EcsWorld.enableSpatial.
 
 ---

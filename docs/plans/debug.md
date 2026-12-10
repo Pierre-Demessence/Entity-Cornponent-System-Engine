@@ -145,7 +145,7 @@ hitboxes and physics bodies, without any of it reaching a production build.
 
 ## Checklist
 
-- [ ] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
+- [x] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
   `componentNames`, `tagNames`, `inspectEntity`, tests, `src/scheduler.md`
   and `src/world.md` sections, regenerated docs. Verify AC1, AC2, AC15.
   - Visible after: nothing: engine surface only.

@@ -56,6 +56,7 @@ Snake might pick `['tick','render']`.
 | `setPhaseEnabled(phase, enabled)` | Switch a whole phase on or off (phase mode only). Throws on an unknown phase. |
 | `isPhaseEnabled(phase)` | Whether a phase is switched on. |
 | `shouldRun(system, ctx)` | The gate `run` applies to a system this pass — for custom run loops. |
+| `setProfiler(profiler \| null)` | Attach a `SchedulerProfiler` that times each system `run` calls, or detach it with `null`. See [Profiling](#profiling). |
 | `disposeAll(ctx)` | Immediately dispose every initialized system (plus any deferred disposes). Use at shutdown. |
 | `[Symbol.iterator]()` | Iterate sorted systems (for custom run loops) |
 | `order` | Getter: sorted system names |
@@ -106,6 +107,28 @@ system. Compose predicates with plain `&&`, `||` and `!`.
 
 A custom run loop over `[Symbol.iterator]()` sees every system; call
 `shouldRun(system, ctx)` to apply the same gates `run` does.
+
+## Profiling
+
+```typescript
+interface SchedulerProfiler {
+  begin: (name: string) => void;
+  end: (name: string) => void;
+}
+```
+
+`scheduler.setProfiler(profiler)` makes `run` call `profiler.begin(name)`
+just before each system's `run` and `profiler.end(name)` just after, in run
+order. `end` is also called when the system throws, and the error then
+propagates. The profiler's own methods must not throw: a throwing `begin`
+skips the system, and a throwing `end` replaces the system's error. Systems
+added after the profiler was set are timed too.
+`setProfiler(null)` detaches it; with none attached `run` costs one null
+check per system.
+
+A system skipped by `setEnabled`, `setPhaseEnabled` or `runIf` gets no call,
+and neither do `init` and `dispose`. A custom run loop built on `shouldRun`
+is not timed: it calls `sys.run` itself, so it brackets the calls itself.
 
 ## Algorithm
 

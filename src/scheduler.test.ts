@@ -1,4 +1,4 @@
-import type { SchedulableSystem } from '#scheduler';
+import type { SchedulableSystem, SchedulerProfiler } from '#scheduler';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -466,6 +466,92 @@ describe('scheduler', () => {
       expect(verdicts({ on: false })).toEqual([false, false]);
       s.setEnabled('b', true).setPhaseEnabled('logic', false);
       expect(verdicts({ on: true })).toEqual([false, false]);
+    });
+  });
+
+  describe('profiler', () => {
+    function recorder(log: string[]): SchedulerProfiler {
+      return { begin: name => log.push(`begin ${name}`), end: name => log.push(`end ${name}`) };
+    }
+
+    it('brackets each system that runs, in run order', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.add({ name: 'b', runAfter: ['a'], run: () => log.push('run b') });
+      s.add({ name: 'a', run: () => log.push('run a') });
+      s.setProfiler(recorder(log));
+      s.run();
+      expect(log).toEqual(['begin a', 'run a', 'end a', 'begin b', 'run b', 'end b']);
+    });
+
+    it('gives no call to a system skipped by setEnabled, setPhaseEnabled or runIf', () => {
+      const s = new Scheduler<void>({ phases: ['p', 'q'] });
+      const log: string[] = [];
+      s.add({ name: 'off', phase: 'p', run: vi.fn() });
+      s.add({ name: 'phase-off', phase: 'q', run: vi.fn() });
+      s.add({ name: 'gated', phase: 'p', run: vi.fn(), runIf: () => false });
+      s.add({ name: 'on', phase: 'p', run: vi.fn() });
+      s.setEnabled('off', false).setPhaseEnabled('q', false).setProfiler(recorder(log));
+      s.run();
+      expect(log).toEqual(['begin on', 'end on']);
+    });
+
+    it('does not time init or dispose', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.add({ name: 'a', dispose: () => log.push('dispose'), init: () => log.push('init'), run: () => log.push('run') });
+      s.setProfiler(recorder(log));
+      s.run();
+      s.disposeAll();
+      expect(log).toEqual(['init', 'begin a', 'run', 'end a', 'dispose']);
+    });
+
+    it('calls end when run throws, and the error propagates', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.add({
+        name: 'boom',
+        run: () => {
+          throw new Error('boom');
+        },
+      });
+      s.setProfiler(recorder(log));
+      expect(() => s.run()).toThrow('boom');
+      expect(log).toEqual(['begin boom', 'end boom']);
+    });
+
+    it('times systems added after the profiler was set', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.setProfiler(recorder(log));
+      s.add({ name: 'late', run: vi.fn() });
+      s.run();
+      expect(log).toEqual(['begin late', 'end late']);
+    });
+
+    it('detaches with null', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.add({ name: 'a', run: vi.fn() });
+      s.setProfiler(recorder(log));
+      s.run();
+      s.setProfiler(null);
+      s.run();
+      expect(log).toEqual(['begin a', 'end a']);
+    });
+
+    it('ends on the profiler that began, when a system detaches it mid-run', () => {
+      const s = new Scheduler<void>();
+      const log: string[] = [];
+      s.add({
+        name: 'a',
+        run: () => {
+          s.setProfiler(null);
+        },
+      });
+      s.setProfiler(recorder(log));
+      s.run();
+      expect(log).toEqual(['begin a', 'end a']);
     });
   });
 });
