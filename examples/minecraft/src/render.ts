@@ -7,7 +7,7 @@ import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render
 import * as THREE from 'three';
 
 import { ChunkDef, ChunkTag } from './components';
-import { MESH_LOAD_RADIUS } from './mesh-streamer';
+import { CAMERA_FAR, CAMERA_NEAR } from './game';
 import { CHUNK } from './voxels';
 
 export interface Renderer3D {
@@ -21,22 +21,34 @@ export interface Renderer3D {
 }
 
 const SKY = 0x8EC5F0;
+/** Fog starts here and is total at `FOG_FAR`, inside the mesh load radius (mesh-streamer.ts), so the edge of the meshed world is never seen. */
+const FOG_NEAR = 600;
+const FOG_FAR = 1000;
+
+/** What a renderer draws the sky and the distance with; the defaults are the game's own. */
+export interface RendererLook {
+  /** The colour behind the world. */
+  clearColor?: number;
+  /** Whether distant terrain fades into the sky. Default `true`. */
+  fog?: boolean;
+}
 
 /**
- * three.js adapter. Each chunk entity gets one `THREE.Mesh` at the chunk's
+ * three.js adapter. Each chunk entity gets one `THREE.Mesh` at its node's
  * origin; its geometry is rebuilt from the mesh streamer's arrays only when the
  * entity's `mesh` counter differs from the one last built, and the mesh is
  * hidden when the frustum cull marked it out of view.
  */
-export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize, look: RendererLook = {}): Renderer3D {
   const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
   resizeThreeRenderer(renderer, size, { updateStyle: false });
-  renderer.setClearColor(SKY, 1);
+  const sky = look.clearColor ?? SKY;
+  renderer.setClearColor(sky, 1);
 
   const scene = new THREE.Scene();
-  // Fully fogged at the mesh load radius (mesh-streamer.ts), so the edge of the meshed world is never seen.
-  scene.fog = new THREE.Fog(SKY, 50, MESH_LOAD_RADIUS);
-  const camera = new THREE.PerspectiveCamera(70, size.width / size.height, 0.05, 220);
+  if (look.fog ?? true)
+    scene.fog = new THREE.Fog(sky, FOG_NEAR, FOG_FAR);
+  const camera = new THREE.PerspectiveCamera(70, size.width / size.height, CAMERA_NEAR, CAMERA_FAR);
 
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });
   const builtCount = new WeakMap<THREE.Mesh, number>();
@@ -51,7 +63,7 @@ export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Rende
       mesh.visible = chunk.visible === 1;
       if (builtCount.get(mesh) === chunk.mesh || !mesh.visible)
         return;
-      const entry = (world as GameState['world']).meshStreamer.get(chunk.cx, 0, chunk.cz);
+      const entry = (world as GameState['world']).meshStreamer.get(chunk.cx, 0, chunk.cz, chunk.level);
       if (!entry)
         return;
       const { colors, indices, positions } = entry.mesh;
@@ -62,7 +74,8 @@ export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Rende
       geo.setIndex(new THREE.BufferAttribute(indices, 1));
       geo.computeBoundingSphere();
       mesh.geometry = geo;
-      mesh.position.set(chunk.cx * CHUNK, 0, chunk.cz * CHUNK); // positions are chunk-local
+      const span = CHUNK * 2 ** chunk.level;
+      mesh.position.set(chunk.cx * span, 0, chunk.cz * span); // positions are local to the node's corner
       mesh.frustumCulled = false; // the ECS cull already decided
       builtCount.set(mesh, chunk.mesh);
     },

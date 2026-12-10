@@ -46,6 +46,16 @@ describe('meshChunk', () => {
     expect(against(Block.Dirt)).toBe(5);
   });
 
+  it('draws the face towards a solid neighbouring cell on a side it is told to open, and no other', () => {
+    // One block against the west border and one against the north border, each with a dirt cell beyond it.
+    const cells = padded([[0, 10, 4, Block.Stone], [-1, 10, 4, Block.Dirt], [8, 10, 0, Block.Stone], [8, 10, -1, Block.Dirt]]);
+    const faces = (sides: readonly VoxelFace[]): number => meshChunk(0, 0, cells, sides).indices.length / 6;
+    expect(faces([])).toBe(10);
+    expect(faces([VoxelFace.NegX])).toBe(11);
+    expect(faces([VoxelFace.PosX, VoxelFace.PosZ])).toBe(10);
+    expect(faces([VoxelFace.NegX, VoxelFace.NegZ])).toBe(12);
+  });
+
   it('meshes the bottom and the top of the world, which have no neighbour above or below', () => {
     const faces = meshChunk(0, 0, padded([[0, 0, 0, Block.Stone], [0, HEIGHT - 1, 0, Block.Stone]])).indices.length / 6;
     expect(faces).toBe(12);

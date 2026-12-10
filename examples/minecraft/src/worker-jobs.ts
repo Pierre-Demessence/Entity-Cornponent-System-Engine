@@ -60,8 +60,8 @@ export function workerJobs(seed: number, size: number = defaultPoolSize()): Work
         throw new Error(`unexpected ${response.type} response to a generate job`);
       return response.cells;
     },
-    mesh: async (cx, cz, padded) => {
-      const response = await mesh.run({ cx, cz, padded, type: 'mesh' }, { transfer: [padded.buffer as ArrayBuffer] });
+    mesh: async (cx, cz, padded, sides) => {
+      const response = await mesh.run({ cx, cz, padded, sides: sides ?? [], type: 'mesh' }, { transfer: [padded.buffer as ArrayBuffer] });
       if (response.type !== 'mesh')
         throw new Error(`unexpected ${response.type} response to a mesh job`);
       return response.mesh;

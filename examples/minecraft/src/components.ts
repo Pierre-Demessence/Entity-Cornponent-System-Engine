@@ -8,15 +8,16 @@ export { type Grounded3 as Grounded, Grounded3Def as GroundedDef } from '@pierre
 export { type Position3D, Position3DDef, type Velocity3D, Velocity3DDef } from '@pierre/ecs/modules/transform-3d';
 
 /**
- * One meshed chunk, by chunk coordinates. `mesh` counts the meshes applied to
- * it, so the renderer rebuilds its geometry when the count moves; `visible` is
- * `1` when the chunk's bounds intersect the camera frustum.
+ * One shown mesh node: the level-`level` node (`cx`, `cz`) of that level's grid,
+ * which covers `2^level` chunk columns per side. `mesh` counts the meshes applied
+ * to it, so the renderer rebuilds its geometry when the count moves; `visible` is
+ * `1` when the node's bounds intersect the camera frustum.
  */
-export interface Chunk { cx: number; cz: number; mesh: number; visible: number }
+export interface Chunk { cx: number; cz: number; level: number; mesh: number; visible: number }
 
 export const ChunkDef: ComponentDef<Chunk> = simpleComponent<Chunk>(
   'chunk',
-  { cx: 'number', cz: 'number', mesh: 'number', visible: 'number' },
+  { cx: 'number', cz: 'number', level: 'number', mesh: 'number', visible: 'number' },
 );
 
 export const PlayerTag: TagDef = { name: 'player' };

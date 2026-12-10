@@ -38,15 +38,18 @@ export interface TerrainJobs {
   coarse: (x: number, z: number, level: number, edits: readonly CoarseEdit[]) => MeshData | PromiseLike<MeshData>;
   /** The `CHUNK` × `HEIGHT` × `CHUNK` cells of chunk column (`cx`, `cz`), in the grid's layout. */
   generate: (cx: number, cz: number) => PromiseLike<Uint8Array> | Uint8Array;
-  /** The mesh of chunk column (`cx`, `cz`) from `padded`, the cells of {@link paddedBox} read from the grid. */
-  mesh: (cx: number, cz: number, padded: Uint8Array) => MeshData | PromiseLike<MeshData>;
+  /**
+   * The mesh of chunk column (`cx`, `cz`) from `padded`, the cells of {@link paddedBox} read from the grid.
+   * `openSides` lists the sides whose border cells read as empty, where a coarser node lies beside the column; default none.
+   */
+  mesh: (cx: number, cz: number, padded: Uint8Array, openSides?: readonly VoxelFace[]) => MeshData | PromiseLike<MeshData>;
 }
 
 /** What the main thread asks a terrain worker for; `padded` and the edits' cells are moved to the worker, not copied. */
 export type TerrainRequest
   = | { type: 'coarse'; x: number; z: number; level: number; seed: number; edits: CoarseEdit[] }
     | { type: 'generate'; cx: number; cz: number; seed: number }
-    | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array };
+    | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array; sides: readonly VoxelFace[] };
 
 /** What a terrain worker answers; the arrays' buffers are moved back, not copied. */
 export type TerrainResponse
@@ -92,15 +95,17 @@ function shadedMesh(quads: VoxelQuads, scale: number): MeshData {
  * The mesh job: one quad per visible cell face of chunk column (`cx`, `cz`),
  * coloured and shaded per face. `padded` holds the cells of {@link paddedBox}, so
  * a face on the column's edge is hidden by a solid cell of the neighbouring
- * column and drawn against air.
+ * column and drawn against air. A side in `openSides` reads its border as air
+ * whatever `padded` holds, so the faces along it are drawn: the walls that hide
+ * the crack to a coarser node.
  */
-export function meshChunk(cx: number, cz: number, padded: Uint8Array): MeshData {
+export function meshChunk(cx: number, cz: number, padded: Uint8Array, openSides: readonly VoxelFace[] = []): MeshData {
   const { min } = paddedBox(cx, cz);
   const source: VoxelSource = {
     get: (x, y, z) => padded[(x - min.x) + PADDED_SIZE.x * ((y - min.y) + PADDED_SIZE.y * (z - min.z))] ?? 0,
     readRegion: () => padded,
   };
-  const quads = meshVisibleFaces(source, { min: { x: cx * CHUNK, y: 0, z: cz * CHUNK }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } });
+  const quads = meshVisibleFaces(source, { min: { x: cx * CHUNK, y: 0, z: cz * CHUNK }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } }, { emptySides: openSides });
   return shadedMesh(quads, 1);
 }
 

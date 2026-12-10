@@ -15,7 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: Items 1–4 done; next open item is Item 5 (minecraft levels).
+Status: Items 1–5 done; next open item is Item 6 (view distance).
 
 ## Goal
 
@@ -212,7 +212,7 @@ flowchart LR
   - Measured during the run: `generateChunk` costs 5.6 ms per chunk (200 chunks, warm, under Vitest); downsampling a chunk costs 0.08 to 0.12 ms at levels 1 to 3. Filling to 1,024 generates about 13,000 chunks: 73 s on one core, about 5 s on the 15 coarse workers a 32-thread machine gets, 24 s on 3. AC11's 30 s fits the dev machine; no coarse generator is needed.
   - Decided during the run: coarse jobs accept levels 1 to 4 (`MAX_COARSE_LEVEL`, log2 of `CHUNK`): a chunk's 16 cells must divide into whole coarse cells, which 2^5 does not. Level 0 is the mesh job, not a coarse node, and the plan's levels 1 to 3 fit. Alternative: allow any level and clip. Change it in `meshCoarse`.
   - Decided during the run: `TerrainJobs.coarse(x, z, level, edits)` is a required member, and `meshCoarse` takes the generator as an argument (the worker and `inlineJobs` bind the seed), so the tests keep their generated-chunk cache. `WorkerJobs.size` is replaced by `dataSize` and `coarseSize`; `main.ts` takes `dataSize` for the data streamer and keeps the mesh streamer at 1 until item 5 sets it to `1 + coarseSize`. Alternative: an optional job or a seed in the job. Change it in `terrain-jobs.ts`.
-- [ ] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
+- [x] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
   levels, level-0 side sets, `ChunkDef.level`, cull and renderer by node box, `R`
   reload, safety net removed, coarse nodes unlit if voxel-light has landed;
   `game.test.ts` (AC9, AC10). Relies on item 3's `levelOf` returning `undefined`
@@ -223,10 +223,22 @@ flowchart LR
   new copies; add a test for that retry.
   - Visible after: land reaches the horizon as coarser blocks.
   - Needs you: nothing.
-- [ ] **Item 6 — view distance.** Fog, camera near and far, stats line, AC11
-  measurements.
+  - Decided during the run: the radii and margin are `WorldOptions.mesh.lodRadii` / `lodMargin` (no `createGame` exists; `makeWorld` takes them), defaulting to `[128, 256, 512]` and 16; an empty `lodRadii` gives the plain one-column streamer the older tests use. Alternative: a separate option object. Change it in `mesh-streamer.ts` and `game.ts`.
+  - Decided during the run: the camera clip planes (near 0.1, far 1,100) and the fog (600 to 1,000) change here, not in item 6, because land at the horizon is not visible with the old far plane of 220; item 6 keeps the stats line and the AC11 measurements. Alternative: leave them for item 6. Change it in `game.ts` (`CAMERA_NEAR`, `CAMERA_FAR`) and `render.ts` (`FOG_NEAR`, `FOG_FAR`); `makeRenderer` also takes an optional look (clear colour, fog on or off) for the AC10 check.
+  - Decided during the run: the version scan (`reloadStaleMeshes`) skips a level-0 chunk the wanted layout no longer holds at level 0: its re-mesh would only run ahead of the coarse nodes that replace it (reloads start before new loads), which stalled a walk's swaps for several ticks. Alternative: re-mesh it anyway. Change it in `reloadStaleMeshes`.
+  - Decided during the run: `TerrainJobs.mesh` and `meshChunk` take an optional trailing `openSides` (default none); the worker request carries `sides`. Alternative: a required argument. Change it in `terrain-jobs.ts`.
+  - Decided during the run: a failed coarse node is retried by `reload`, as a failed data or level-0 chunk is; no automatic retry is added, and the retry test calls `reload`. Alternative: retry from the streaming system. Change it in `streamingSystem`.
+  - Not applicable: "coarse nodes unlit if voxel-light has landed": `docs/plans/voxel-light.md` has not landed, so the voxel-light plan applies its "Block LOD" rules when it does.
+  - Measured during the run: hilltop view at full radius with real workers: 840 nodes and 505 data columns settled within about 18 s of loading the page; longest streaming tick 4.1 to 5.6 ms in that scratch page (Item 6 measures AC11 properly); no run of more than 1 magenta pixel below the silhouette (AC10).
+- [ ] **Item 6 — view distance.** The stats line counts shown nodes per level
+  (it still reads "N drawn / M meshed" over all levels), and the AC11
+  measurements. Item 5 already set the camera near and far and the fog. Profile
+  `update()` and `reloadStaleMeshes` (the per-tick `openSideMask` scan over
+  `meshVersions`) first: Item 5's scratch page read the longest streaming tick at
+  4.1 to 5.6 ms, above AC11's 4 ms bound, so AC11 may need a fix there.
   - Visible after: the far view in the hub, with fog only at the very edge.
-  - Needs you: play test in the hub: look out from a hill, sprint, watch the
+  - Needs you: play test in the hub: look out from a hill, sprint, walk up to a
+    wall at eye level to check the 0.1 near plane does not clip it, watch the
     ring edges for holes or popping (at the end).
 - [ ] **Item 7 — finish.** Decisions (open sides instead of transition meshes;
   downsampled full generation instead of a coarse generator; the half-full

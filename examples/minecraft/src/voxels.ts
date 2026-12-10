@@ -7,9 +7,14 @@ import { isSolid } from './blocks';
 export const CHUNK = 16;
 export const HEIGHT = 48;
 
-/** The key of a chunk column in the maps keyed by chunk (`VoxelWorld.chunkEntities`, `VoxelWorld.meshVersions`). */
+/** The key of a chunk column in the maps keyed by chunk (`VoxelWorld.meshVersions`, the edits). */
 export function chunkKey(cx: number, cz: number): string {
   return `${cx},${cz}`;
+}
+
+/** The key of a mesh node in `VoxelWorld.chunkEntities`: a level-0 node is the chunk column, so its key is `chunkKey`'s. */
+export function nodeKey(x: number, z: number, level: number): string {
+  return level === 0 ? chunkKey(x, z) : `${level}:${x},${z}`;
 }
 
 /** Whether the data of the chunk column `(cx, cz)` is loaded; the streamer answers it, the rules below take it as a callback. */

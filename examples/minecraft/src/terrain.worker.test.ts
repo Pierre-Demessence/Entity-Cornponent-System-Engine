@@ -1,5 +1,6 @@
 import type { TerrainRequest, TerrainResponse } from './terrain-jobs';
 
+import { VoxelFace } from '@pierre/ecs/modules/voxel';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
@@ -53,7 +54,7 @@ describe('terrain.worker', () => {
   });
 
   it('answers a mesh request with the mesh and moves its three distinct buffers', async () => {
-    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: paddedWithStone(), type: 'mesh' });
+    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: paddedWithStone(), sides: [], type: 'mesh' });
     const result = reply.result!;
     if (result.type !== 'mesh')
       throw new Error('expected a mesh response');
@@ -63,6 +64,19 @@ describe('terrain.worker', () => {
     expect(new Set(transfer).size).toBe(3);
     for (const buffer of transfer!)
       expect(buffer).toBeInstanceOf(ArrayBuffer);
+  });
+
+  it('opens the sides a mesh request lists', async () => {
+    const closed = await send({ cx: 0, cz: 0, padded: paddedWithStone(), sides: [], type: 'mesh' });
+    const padded = paddedWithStone();
+    // A solid cell just west of the stone cell, on the border, hides its west face unless that side is open.
+    padded[0 + PADDED_SIZE.x * (11 + PADDED_SIZE.y * 1)] = Block.Dirt;
+    const hidden = await send({ cx: 0, cz: 0, padded: padded.slice(), sides: [], type: 'mesh' });
+    const open = await send({ cx: 0, cz: 0, padded, sides: [VoxelFace.NegX], type: 'mesh' });
+    const count = (reply: { reply: Reply }): number => (reply.reply.result as { mesh: { indices: Uint32Array } }).mesh.indices.length / 6;
+    expect(count(closed)).toBe(6);
+    expect(count(hidden)).toBe(5);
+    expect(count(open)).toBe(6);
   });
 
   it('answers a coarse request with the node mesh, moves its three buffers, and reads the edits it is given', async () => {
@@ -80,7 +94,7 @@ describe('terrain.worker', () => {
   });
 
   it('reports a request it cannot serve instead of posting a result', async () => {
-    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: new Uint8Array(10), type: 'mesh' });
+    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: new Uint8Array(10), sides: [], type: 'mesh' });
     expect(reply.error).toContain('RangeError');
     expect(transfer).toBeUndefined();
   });

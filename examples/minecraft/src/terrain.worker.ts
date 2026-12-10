@@ -13,7 +13,7 @@ handleJobs<TerrainRequest, TerrainResponse>(
       case 'generate':
         return { cells: generateChunk(request.cx, request.cz, request.seed), type: 'generate' };
       case 'mesh':
-        return { mesh: meshChunk(request.cx, request.cz, request.padded), type: 'mesh' };
+        return { mesh: meshChunk(request.cx, request.cz, request.padded, request.sides), type: 'mesh' };
     }
   },
   {
