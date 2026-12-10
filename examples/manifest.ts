@@ -443,6 +443,14 @@ export const EXAMPLES = [
     ],
   },
   {
+    id: 'ldtk',
+    controls: 'Arrows/WASD move · walk into a chest, onto a sign or a portal',
+    group: 'subsystem',
+    modules: ['asset-loader', 'camera', 'input', 'ldtk', 'render-canvas2d', 'transform', 'viewport'],
+    summary: 'One level drawn in the LDtk editor: its tile layers become sprites, an IntGrid layer is the walls, and each placed entity (hero, chests, sign, portals) becomes an ECS entity whose editor-set fields — an enum, a string, a reference to another portal — drive what it does.',
+    title: 'Level (LDtk)',
+  },
+  {
     id: 'render-pixi',
     controls: 'Canvas 2D / Pixi buttons, hover an object (Pixi), 10,000 sprites and Compare for ms per frame, Pause',
     group: 'subsystem',

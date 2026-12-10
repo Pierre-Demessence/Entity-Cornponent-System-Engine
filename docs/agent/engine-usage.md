@@ -42,9 +42,9 @@ references it.
 ## Headline
 
 - 70 public entries (16 core, 54 modules) · 857 symbols (438 value, 419 type)
-- 61 entries referenced by at least one example · 9 with none
-- 181 value symbols referenced by no example (5 of them with no external consumer at all)
-- 289 symbols with no external consumer
+- 63 entries referenced by at least one example · 7 with none
+- 172 value symbols referenced by no example (5 of them with no external consumer at all)
+- 286 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -56,11 +56,9 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
-- `@pierre/ecs/modules/ldtk` — tests: 4 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 20 · other: —
-- `@pierre/ecs/validation` — tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d +4 more
 
 ## Next-example candidates
 
@@ -72,7 +70,6 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/math` — 21 of 53 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 16 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
-- `@pierre/ecs/modules/ldtk` — 11 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 7 of 10 value exports unreferenced by any example
@@ -84,6 +81,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/collision` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/game-search` — 3 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/input` — 3 of 10 value exports unreferenced by any example
+- `@pierre/ecs/modules/ldtk` — 3 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/texture-atlas` — 3 of 5 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
@@ -129,6 +127,7 @@ symbols.
 | platformer-3d | 18 | 29 | 9 |
 | card-battler | 13 | 26 | 7 |
 | breakout | 14 | 24 | 7 |
+| ldtk | 11 | 23 | 8 |
 | solitaire | 13 | 27 | 4 |
 | flappy | 14 | 23 | 7 |
 | indy-500 | 14 | 21 | 9 |
@@ -161,7 +160,7 @@ value 0/0 · type 0/3 · examples: — · tests: 1 · other: audio
 
 ### `@pierre/ecs/component-store`
 
-value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +21 more · tests: 23 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +20 more
+value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +22 more · tests: 23 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +20 more
 
 - **`AnyComponentDef`** _(type)_ — examples: — · tests: src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts · other: world.ts
 - **`ColumnField`** _(interface)_ — examples: — · tests: src/column-store.test.ts · other: column-store.ts
@@ -175,25 +174,25 @@ value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, do
 - **`RegistryComponentOptions`** _(interface)_ — no external consumer
 - **`RegistryComponentValue`** _(type)_ — no external consumer
 - **`RegistryIdKind`** _(type)_ — no external consumer
-- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +15 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +7 more
+- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +16 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +7 more
 - **`SimpleComponentOptions`** _(interface)_ — no external consumer
 - **`SimpleFieldKind`** _(type)_ — no external consumer
 - **`SimpleSchema`** _(type)_ — examples: — · tests: — · other: timer
 - **`StoreDeleteHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreSetHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreValidateHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
-- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +20 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/turn-based/turn-cycler.test.ts +1 more · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
+- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +21 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/turn-based/turn-cycler.test.ts +1 more · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
 - **`TagStore`** _(class)_ — examples: — · tests: src/component-store.test.ts, src/query.test.ts · other: query.ts, turn-based, world.ts
 
 ### `@pierre/ecs/entity-id`
 
-value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +25 more · tests: 32 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +26 more
+value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +26 more · tests: 32 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +26 more
 
 - **`ENTITY_GENERATION_MAX`** _(const)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: entity-allocator.ts
 - **`ENTITY_INDEX_BITS`** _(const)_ — examples: — · tests: src/entity-id.test.ts · other: —
 - **`ENTITY_INDEX_MAX`** _(const)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts · other: entity-allocator.ts
 - **`entityGeneration`** _(fn)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/test-utils.test.ts, src/world.test.ts · other: entity-allocator.ts
-- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +25 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts +21 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +26 more
+- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +26 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts +21 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +26 more
 - **`entityIndex`** _(fn)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/modules/spatial/recycled-ids.test.ts, src/test-utils.test.ts, src/world.test.ts · other: column-store.ts, entity-allocator.ts
 - **`formatEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: column-store.ts, physics-rapier, physics-rapier-3d, world.ts
 - **`isEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: render-dom, validation.ts
@@ -280,20 +279,20 @@ value 0/0 · type 2/2 · examples: rhythm · tests: 5 · other: stats, tick, tic
 
 ### `@pierre/ecs/validation`
 
-value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d +4 more
+value 1/6 · type 0/0 · examples: ldtk · tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d +4 more
 
 - **`asArray`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d, texture-atlas
 - **`asBoolean`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, physics-rapier, physics-rapier-3d, render-canvas2d, render-dom
-- **`asEntityId`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: component-store.ts, physics-rapier, physics-rapier-3d, pile
+- **`asEntityId`** _(fn)_ — examples: ldtk · tests: src/validation.test.ts · other: component-store.ts, physics-rapier, physics-rapier-3d, pile
 - **`asNumber`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, render-canvas2d, texture-atlas
 - **`asObject`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d +4 more
 - **`asString`** _(fn)_ — examples: — · tests: src/validation.test.ts · other: animation, audio, component-store.ts, physics-rapier, physics-rapier-3d, render-canvas2d, render-dom, render-pixi +1 more
 
 ### `@pierre/ecs/world`
 
-value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +28 more · tests: 34 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +19 more
+value 1/1 · type 0/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +29 more · tests: 34 · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +19 more
 
-- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +28 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +26 more · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +19 more
+- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +29 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +26 more · other: animation, attach, audio, camera, camera-3d, cooldown, kinematics, kinematics-3d +19 more
 - **`SpatialOptions`** _(interface)_ — no external consumer
 
 ---
@@ -326,7 +325,7 @@ value 9/12 · type 0/7 · examples: lunar-lander, pacman, rpg · tests: 3 · oth
 
 ### `@pierre/ecs/modules/asset-loader`
 
-value 4/8 · type 0/12 · examples: roguelike, rpg, solitaire, spacewar, tilemap, top-down-shooter · tests: 1 · other: —
+value 4/8 · type 0/12 · examples: ldtk, roguelike, rpg, solitaire, spacewar, tilemap, top-down-shooter · tests: 1 · other: —
 
 - **`arrayBufferAsset`** _(fn)_ — no external consumer
 - **`AssetBatchLoadOptions`** _(interface)_ — no external consumer
@@ -334,7 +333,7 @@ value 4/8 · type 0/12 · examples: roguelike, rpg, solitaire, spacewar, tilemap
 - **`AssetHandle`** _(interface)_ — no external consumer
 - **`AssetKind`** _(type)_ — no external consumer
 - **`AssetLoadContext`** _(interface)_ — no external consumer
-- **`AssetLoader`** _(class)_ — examples: roguelike, rpg, solitaire, spacewar, tilemap, top-down-shooter · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
+- **`AssetLoader`** _(class)_ — examples: ldtk, roguelike, rpg, solitaire, spacewar, tilemap, top-down-shooter · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
 - **`AssetLoaderOptions`** _(interface)_ — no external consumer
 - **`AssetLoadOptions`** _(interface)_ — no external consumer
 - **`AssetValue`** _(type)_ — no external consumer
@@ -343,7 +342,7 @@ value 4/8 · type 0/12 · examples: roguelike, rpg, solitaire, spacewar, tilemap
 - **`fontFaceAsset`** _(fn)_ — examples: — · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
 - **`FontFaceAssetOptions`** _(interface)_ — no external consumer
 - **`FontLoaderOptions`** _(interface)_ — no external consumer
-- **`imageAsset`** _(fn)_ — examples: roguelike, rpg, solitaire, tilemap · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
+- **`imageAsset`** _(fn)_ — examples: ldtk, roguelike, rpg, solitaire, tilemap · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
 - **`ImageAssetOptions`** _(interface)_ — no external consumer
 - **`ImageLoaderOptions`** _(interface)_ — no external consumer
 - **`jsonAsset`** _(fn)_ — examples: — · tests: src/modules/asset-loader/asset-loader.test.ts · other: —
@@ -395,9 +394,9 @@ value 5/5 · type 2/2 · examples: critters, roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/camera`
 
-value 8/13 · type 1/11 · examples: game-of-life, lunar-lander, pacman, roguelike, rpg, tilemap · tests: 2 · other: —
+value 8/13 · type 1/11 · examples: game-of-life, ldtk, lunar-lander, pacman, roguelike, rpg, tilemap · tests: 2 · other: —
 
-- **`Camera`** _(interface)_ — examples: tilemap · tests: — · other: —
+- **`Camera`** _(interface)_ — examples: ldtk, tilemap · tests: — · other: —
 - **`CAMERA_NO_LIMIT`** _(const)_ — examples: — · tests: src/modules/camera/camera.test.ts · other: —
 - **`CameraDef`** _(const)_ — examples: lunar-lander, roguelike, rpg · tests: src/modules/camera/camera.test.ts · other: —
 - **`CameraFadeDirection`** _(type)_ — no external consumer
@@ -406,7 +405,7 @@ value 8/13 · type 1/11 · examples: game-of-life, lunar-lander, pacman, rogueli
 - **`CameraFollowOptions`** _(interface)_ — no external consumer
 - **`CameraFollowTickCtx`** _(interface)_ — no external consumer
 - **`CameraOptions`** _(interface)_ — no external consumer
-- **`cameraToView`** _(fn)_ — examples: game-of-life, lunar-lander, pacman, roguelike, rpg, tilemap · tests: src/modules/camera/camera.test.ts · other: —
+- **`cameraToView`** _(fn)_ — examples: game-of-life, ldtk, lunar-lander, pacman, roguelike, rpg, tilemap · tests: src/modules/camera/camera.test.ts · other: —
 - **`cameraViewRect`** _(fn)_ — examples: game-of-life, roguelike · tests: src/modules/camera/camera.test.ts · other: —
 - **`CameraWash`** _(interface)_ — no external consumer
 - **`CameraWashDef`** _(const)_ — examples: — · tests: src/modules/camera/wash.test.ts · other: —
@@ -414,7 +413,7 @@ value 8/13 · type 1/11 · examples: game-of-life, lunar-lander, pacman, rogueli
 - **`CameraWashSystemOptions`** _(interface)_ — no external consumer
 - **`CameraWashTickCtx`** _(interface)_ — no external consumer
 - **`clampCameraToLimits`** _(fn)_ — examples: game-of-life, roguelike · tests: src/modules/camera/camera.test.ts · other: —
-- **`makeCamera`** _(fn)_ — examples: game-of-life, lunar-lander, pacman, roguelike, rpg, tilemap · tests: src/modules/camera/camera.test.ts · other: —
+- **`makeCamera`** _(fn)_ — examples: game-of-life, ldtk, lunar-lander, pacman, roguelike, rpg, tilemap · tests: src/modules/camera/camera.test.ts · other: —
 - **`makeCameraFade`** _(fn)_ — examples: — · tests: src/modules/camera/wash.test.ts · other: —
 - **`makeCameraFlash`** _(fn)_ — examples: — · tests: src/modules/camera/wash.test.ts · other: —
 - **`makeCameraWashSystem`** _(fn)_ — examples: — · tests: src/modules/camera/wash.test.ts · other: —
@@ -632,9 +631,9 @@ value 3/3 · type 2/2 · examples: game-of-life, roguelike · tests: 1 · other:
 
 ### `@pierre/ecs/modules/input`
 
-value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +22 more · tests: 5 · other: —
+value 7/10 · type 4/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +23 more · tests: 5 · other: —
 
-- **`createEventInput`** _(fn)_ — examples: pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
+- **`createEventInput`** _(fn)_ — examples: ldtk, pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
 - **`createInput`** _(fn)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +16 more · tests: src/modules/input/gamepad-provider.test.ts, src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`EventInput`** _(interface)_ — no external consumer
 - **`Gamepad`** _(const)_ — examples: — · tests: src/modules/input/gamepad-provider.test.ts · other: —
@@ -646,10 +645,10 @@ value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, c
 - **`InputEvent`** _(type)_ — examples: — · tests: src/modules/input/event-input.test.ts · other: —
 - **`InputMap`** _(type)_ — no external consumer
 - **`InputState`** _(interface)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, indy-500, jetpack +13 more · tests: — · other: —
-- **`Key`** _(const)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +19 more · tests: src/modules/input/pointer-provider.test.ts · other: —
-- **`KeyboardCode`** _(type)_ — no external consumer
+- **`Key`** _(const)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +20 more · tests: src/modules/input/pointer-provider.test.ts · other: —
+- **`KeyboardCode`** _(type)_ — examples: ldtk · tests: — · other: —
 - **`KeyboardEmitSource`** _(type)_ — no external consumer
-- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +19 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
+- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +20 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`KeyboardProviderOptions`** _(interface)_ — examples: — · tests: src/modules/input/input.test.ts · other: —
 - **`LockSource`** _(interface)_ — examples: — · tests: src/modules/input/mouse-look.test.ts · other: —
 - **`LookDelta`** _(interface)_ — no external consumer
@@ -688,49 +687,49 @@ value 1/2 · type 0/3 · examples: doom, platformer-3d, portal · tests: 1 · ot
 
 ### `@pierre/ecs/modules/ldtk`
 
-value 0/11 · type 0/32 · examples: — · tests: 4 · other: —
+value 8/11 · type 4/32 · examples: ldtk · tests: 4 · other: —
 
-- **`buildLdtkAtlas`** _(fn)_ — examples: — · tests: src/modules/ldtk/atlas.test.ts · other: —
+- **`buildLdtkAtlas`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/atlas.test.ts · other: —
 - **`BuildLdtkAtlasOptions`** _(interface)_ — no external consumer
 - **`findLdtkEntity`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
-- **`findLdtkLayer`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
-- **`findLdtkLevel`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`findLdtkLayer`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`findLdtkLevel`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/ldtk.test.ts · other: —
 - **`ldtkArrayField`** _(fn)_ — examples: — · tests: src/modules/ldtk/fields.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
-- **`LdtkEntity`** _(interface)_ — examples: — · tests: src/modules/ldtk/spawn.test.ts · other: —
+- **`LdtkEntity`** _(interface)_ — examples: ldtk · tests: src/modules/ldtk/spawn.test.ts · other: —
 - **`LdtkEntityContext`** _(interface)_ — no external consumer
 - **`LdtkEntityDef`** _(interface)_ — no external consumer
 - **`LdtkEntityHandler`** _(type)_ — no external consumer
 - **`LdtkEntityRef`** _(interface)_ — no external consumer
 - **`LdtkEnumDef`** _(interface)_ — no external consumer
 - **`LdtkEnumValue`** _(interface)_ — no external consumer
-- **`ldtkField`** _(fn)_ — examples: — · tests: src/modules/ldtk/fields.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
+- **`ldtkField`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/fields.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
 - **`LdtkFieldInstance`** _(interface)_ — no external consumer
 - **`LdtkFieldKind`** _(type)_ — no external consumer
 - **`LdtkFields`** _(type)_ — examples: — · tests: src/modules/ldtk/fields.test.ts · other: —
 - **`LdtkFieldValues`** _(interface)_ — no external consumer
-- **`ldtkIntGridAt`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`ldtkIntGridAt`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/ldtk.test.ts · other: —
 - **`LdtkIntGridValueDef`** _(interface)_ — no external consumer
-- **`LdtkLayer`** _(interface)_ — examples: — · tests: src/modules/ldtk/spawn.test.ts · other: —
+- **`LdtkLayer`** _(interface)_ — examples: ldtk · tests: src/modules/ldtk/spawn.test.ts · other: —
 - **`LdtkLayerDef`** _(interface)_ — no external consumer
 - **`LdtkLayerType`** _(type)_ — no external consumer
-- **`LdtkLevel`** _(interface)_ — no external consumer
+- **`LdtkLevel`** _(interface)_ — examples: ldtk · tests: — · other: —
 - **`LdtkLevelBackground`** _(interface)_ — no external consumer
 - **`LdtkNeighbour`** _(interface)_ — no external consumer
 - **`LdtkPoint`** _(interface)_ — no external consumer
-- **`LdtkProject`** _(interface)_ — no external consumer
+- **`LdtkProject`** _(interface)_ — examples: ldtk · tests: — · other: —
 - **`LdtkTile`** _(interface)_ — no external consumer
 - **`LdtkTileRect`** _(interface)_ — no external consumer
 - **`LdtkTileset`** _(interface)_ — no external consumer
 - **`LdtkTileSprite`** _(interface)_ — no external consumer
-- **`ldtkTileSprite`** _(fn)_ — examples: — · tests: src/modules/ldtk/atlas.test.ts · other: —
+- **`ldtkTileSprite`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/atlas.test.ts · other: —
 - **`LdtkTocEntry`** _(interface)_ — no external consumer
 - **`LdtkTocInstance`** _(interface)_ — no external consumer
 - **`LdtkWorld`** _(interface)_ — no external consumer
 - **`LdtkWorldLayout`** _(type)_ — no external consumer
-- **`parseLdtk`** _(fn)_ — examples: — · tests: src/modules/ldtk/atlas.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
+- **`parseLdtk`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/atlas.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
 - **`parseLdtkLevel`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
 - **`ParseLdtkOptions`** _(interface)_ — no external consumer
-- **`spawnLdtkLevel`** _(fn)_ — examples: — · tests: src/modules/ldtk/spawn.test.ts · other: —
+- **`spawnLdtkLevel`** _(fn)_ — examples: ldtk · tests: src/modules/ldtk/spawn.test.ts · other: —
 - **`SpawnLdtkLevelOptions`** _(interface)_ — no external consumer
 - **`SpawnLdtkLevelResult`** _(interface)_ — no external consumer
 
@@ -1008,19 +1007,19 @@ value 10/17 · type 0/3 · examples: card-battler, solitaire · tests: 2 · othe
 
 ### `@pierre/ecs/modules/render-canvas2d`
 
-value 5/5 · type 2/11 · examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +11 more · tests: 11 · other: ldtk, particles, render-dom, render-pixi, tilemap
+value 5/5 · type 2/11 · examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, ldtk, local-pong +12 more · tests: 11 · other: ldtk, particles, render-dom, render-pixi, tilemap
 
 - **`Canvas2DRenderContext`** _(interface)_ — examples: asteroids, breakout, flappy, frogger, jetpack, lunar-lander, platformer, roguelike +5 more · tests: — · other: —
-- **`Canvas2DRenderer`** _(class)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +11 more · tests: src/modules/render-canvas2d/render-canvas2d.test.ts · other: —
+- **`Canvas2DRenderer`** _(class)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, ldtk, local-pong +12 more · tests: src/modules/render-canvas2d/render-canvas2d.test.ts · other: —
 - **`CircleAnchor`** _(type)_ — no external consumer
 - **`Opacity`** _(interface)_ — no external consumer
 - **`OpacityDef`** _(const)_ — examples: asteroids, frogger, game-of-life, jetpack, lunar-lander, pacman, render-pixi, roguelike +3 more · tests: src/modules/ldtk/spawn.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts · other: ldtk, particles, render-pixi
 - **`PolygonPoint`** _(interface)_ — examples: — · tests: — · other: render-pixi
 - **`RectAnchor`** _(type)_ — no external consumer
 - **`Renderable`** _(type)_ — examples: game-of-life, render-pixi · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-pixi/renderable-pass.test.ts, src/modules/tilemap/spawn.test.ts · other: render-pixi
-- **`RenderableDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, local-pong, lunar-lander +11 more · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/ldtk/spawn.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts, src/modules/tilemap/spawn.test.ts · other: ldtk, particles, render-pixi, tilemap
+- **`RenderableDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, ldtk, local-pong +12 more · tests: src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/ldtk/spawn.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts, src/modules/tilemap/spawn.test.ts · other: ldtk, particles, render-pixi, tilemap
 - **`RenderOrder`** _(interface)_ — examples: — · tests: src/modules/render-dom/dom-renderer.test.ts · other: —
-- **`RenderOrderDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, lunar-lander, pacman +8 more · tests: src/modules/ldtk/spawn.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-dom/dom-renderer.test.ts, src/modules/render-dom/entity-at-point.test.ts, src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts, src/modules/tilemap/spawn.test.ts · other: ldtk, particles, render-dom, render-pixi, tilemap
+- **`RenderOrderDef`** _(const)_ — examples: asteroids, breakout, flappy, frogger, game-of-life, jetpack, ldtk, lunar-lander +9 more · tests: src/modules/ldtk/spawn.test.ts, src/modules/particles/particles.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-dom/dom-renderer.test.ts, src/modules/render-dom/entity-at-point.test.ts, src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts, src/modules/tilemap/spawn.test.ts · other: ldtk, particles, render-dom, render-pixi, tilemap
 - **`RenderView`** _(interface)_ — examples: — · tests: — · other: render-pixi
 - **`ResolvedSpriteFrame`** _(interface)_ — no external consumer
 - **`ScreenSpace`** _(interface)_ — no external consumer
@@ -1252,10 +1251,10 @@ value 1/6 · type 1/11 · examples: rpg, tilemap · tests: 5 · other: tilemap
 
 ### `@pierre/ecs/modules/transform`
 
-value 4/4 · type 1/4 · examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +21 more · tests: 20 · other: attach, kinematics, ldtk, motion, particles, physics-rapier, render-canvas2d, render-dom +2 more
+value 4/4 · type 1/4 · examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +22 more · tests: 20 · other: attach, kinematics, ldtk, motion, particles, physics-rapier, render-canvas2d, render-dom +2 more
 
 - **`Position`** _(interface)_ — examples: game-of-life, indy-500 · tests: — · other: motion, render-pixi
-- **`PositionDef`** _(const)_ — examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +21 more · tests: src/modules/attach/attach.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts, src/modules/kinematics/kinematics-system.test.ts, src/modules/ldtk/spawn.test.ts, src/modules/motion/motion.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts +12 more · other: attach, kinematics, ldtk, motion, particles, physics-rapier, render-canvas2d, render-dom +2 more
+- **`PositionDef`** _(const)_ — examples: asteroids, boids, breakout, card-battler, critters, flappy, frogger, game-of-life +22 more · tests: src/modules/attach/attach.test.ts, src/modules/camera/camera.test.ts, src/modules/collision/trigger.test.ts, src/modules/kinematics/kinematics-system.test.ts, src/modules/ldtk/spawn.test.ts, src/modules/motion/motion.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts +12 more · other: attach, kinematics, ldtk, motion, particles, physics-rapier, render-canvas2d, render-dom +2 more
 - **`Rotation`** _(interface)_ — no external consumer
 - **`RotationDef`** _(const)_ — examples: asteroids, pacman, physics-sandbox, render-pixi, rpg, spacewar, top-down-shooter · tests: src/modules/attach/attach.test.ts, src/modules/particles/particles.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier/rapier-interaction.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts, src/modules/render-canvas2d/render-canvas2d.test.ts, src/modules/render-pixi/pixi-renderer.test.ts +3 more · other: attach, particles, physics-rapier, render-canvas2d, render-pixi
 - **`Scale`** _(interface)_ — no external consumer
@@ -1313,9 +1312,9 @@ value 3/10 · type 2/4 · examples: roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/viewport`
 
-value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +28 more · tests: 2 · other: —
+value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +29 more · tests: 2 · other: —
 
-- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +28 more · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +29 more · tests: src/modules/viewport/viewport.test.ts · other: —
 - **`ExpandAxis`** _(type)_ — no external consumer
 - **`ScaleMode`** _(type)_ — no external consumer
 - **`Viewport`** _(interface)_ — examples: physics-sandbox, physics-sandbox-3d, tilemap · tests: src/modules/render-three/three-renderer.test.ts, src/modules/viewport/viewport.test.ts · other: —

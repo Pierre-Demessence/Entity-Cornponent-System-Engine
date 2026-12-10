@@ -22,6 +22,7 @@ export const LOADERS: Record<ExampleId, () => Promise<ExampleModule>> = {
   'game-of-life': () => import('@pierre/ecs-example-game-of-life/src/main.ts'),
   'indy-500': () => import('@pierre/ecs-example-indy-500/src/main.ts'),
   'jetpack': () => import('@pierre/ecs-example-jetpack/src/main.ts'),
+  'ldtk': () => import('@pierre/ecs-example-ldtk/src/main.ts'),
   'local-pong': () => import('@pierre/ecs-example-local-pong/src/main.ts'),
   'lunar-lander': () => import('@pierre/ecs-example-lunar-lander/src/main.ts'),
   'minecraft': () => import('@pierre/ecs-example-minecraft/src/main.ts'),

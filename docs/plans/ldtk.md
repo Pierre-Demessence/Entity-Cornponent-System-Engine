@@ -4,7 +4,7 @@ Delivers the Ready backlog entry `modules/ldtk`: an [LDtk](https://ldtk.io/)
 project importer beside [`modules/tmx`](../../src/modules/tmx/README.md). The
 entry has no ID, so items and commits say "item n", as earlier module plans did.
 
-Status: approved; next open item: 3.
+Status: approved; next open item: 4.
 
 ## Goal
 
@@ -149,7 +149,7 @@ editor-set fields the game reads with their types.
   `scripts/manual.ts`. Record the baseline first. Verify AC1–AC4, AC7, AC9.
 - [x] **Item 2 — Atlas and spawn.** `atlas.ts`, `spawn.ts`, tests, README
   (atlas, spawn, end-to-end, dependencies, size note). Verify AC5, AC6, AC9.
-- [ ] **Item 3 — Example.** Level file, `game.ts` + `game.test.ts`, `main.ts`,
+- [x] **Item 3 — Example.** Level file, `game.ts` + `game.test.ts`, `main.ts`,
   `index.html`, Vite setup as `tilemap`; manifest (modules exactly those
   imported), `loaders.ts`, hub dependency, `npm install` for the lockfile.
   Verify AC8, AC9.

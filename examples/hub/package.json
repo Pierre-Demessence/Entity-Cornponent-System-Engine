@@ -20,6 +20,7 @@
     "@pierre/ecs-example-game-of-life": "*",
     "@pierre/ecs-example-indy-500": "*",
     "@pierre/ecs-example-jetpack": "*",
+    "@pierre/ecs-example-ldtk": "*",
     "@pierre/ecs-example-local-pong": "*",
     "@pierre/ecs-example-lunar-lander": "*",
     "@pierre/ecs-example-minecraft": "*",

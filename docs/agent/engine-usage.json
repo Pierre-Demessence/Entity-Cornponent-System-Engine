@@ -100,6 +100,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
@@ -487,6 +488,7 @@
               "frogger",
               "game-of-life",
               "indy-500",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -679,6 +681,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -804,6 +807,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
@@ -980,6 +984,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -1895,6 +1900,7 @@
     {
       "coveredByExample": true,
       "examples": [
+        "ldtk",
         "roguelike",
         "rpg",
         "solitaire",
@@ -2025,6 +2031,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "roguelike",
               "rpg",
               "solitaire",
@@ -2213,6 +2220,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "roguelike",
               "rpg",
               "solitaire",
@@ -3020,6 +3028,7 @@
       "coveredByExample": true,
       "examples": [
         "game-of-life",
+        "ldtk",
         "lunar-lander",
         "pacman",
         "roguelike",
@@ -3035,6 +3044,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": true
@@ -3217,6 +3227,7 @@
           "example": {
             "consumers": [
               "game-of-life",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "roguelike",
@@ -3390,6 +3401,7 @@
           "example": {
             "consumers": [
               "game-of-life",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "roguelike",
@@ -7364,6 +7376,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
@@ -7393,6 +7406,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "pacman",
               "rhythm",
               "roguelike",
@@ -7695,6 +7709,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -7733,14 +7748,16 @@
         },
         {
           "name": "KeyboardCode",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "type",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -7782,6 +7799,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -8175,7 +8193,7 @@
         "src/modules/input/pointer-provider.test.ts"
       ],
       "typeTotal": 21,
-      "typeUsedByExample": 3,
+      "typeUsedByExample": 4,
       "valueTotal": 10,
       "valueUsedByExample": 7
     },
@@ -8430,17 +8448,21 @@
       "valueUsedByExample": 1
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "ldtk"
+      ],
       "importPath": "@pierre/ecs/modules/ldtk",
       "isModule": true,
       "other": [],
       "symbols": [
         {
           "name": "buildLdtkAtlas",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -8499,9 +8521,11 @@
         },
         {
           "name": "findLdtkLayer",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -8520,9 +8544,11 @@
         },
         {
           "name": "findLdtkLevel",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -8563,10 +8589,12 @@
         },
         {
           "name": "LdtkEntity",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -8698,9 +8726,11 @@
         },
         {
           "name": "ldtkField",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -8798,9 +8828,11 @@
         },
         {
           "name": "ldtkIntGridAt",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -8838,10 +8870,12 @@
         },
         {
           "name": "LdtkLayer",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -8897,14 +8931,16 @@
         },
         {
           "name": "LdtkLevel",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -8973,14 +9009,16 @@
         },
         {
           "name": "LdtkProject",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -9068,9 +9106,11 @@
         },
         {
           "name": "ldtkTileSprite",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9165,9 +9205,11 @@
         },
         {
           "name": "parseLdtk",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9227,9 +9269,11 @@
         },
         {
           "name": "spawnLdtkLevel",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9292,9 +9336,9 @@
         "src/modules/ldtk/spawn.test.ts"
       ],
       "typeTotal": 32,
-      "typeUsedByExample": 0,
+      "typeUsedByExample": 4,
       "valueTotal": 11,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 8
     },
     {
       "coveredByExample": true,
@@ -14560,6 +14604,7 @@
         "frogger",
         "game-of-life",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "pacman",
@@ -14628,6 +14673,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -14819,6 +14865,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -14893,6 +14940,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "render-pixi",
@@ -18800,6 +18848,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "pacman",
@@ -18875,6 +18924,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -19983,6 +20033,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
@@ -20029,6 +20080,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -21684,8 +21736,10 @@
       "valueUsedByExample": 0
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "ldtk"
+      ],
       "importPath": "@pierre/ecs/validation",
       "isModule": false,
       "other": [
@@ -21764,9 +21818,11 @@
         },
         {
           "name": "asEntityId",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -21890,7 +21946,7 @@
       "typeTotal": 0,
       "typeUsedByExample": 0,
       "valueTotal": 6,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -21906,6 +21962,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
@@ -21980,6 +22037,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
@@ -22267,6 +22325,12 @@
       "value": 24
     },
     {
+      "name": "ldtk",
+      "entries": 11,
+      "type": 8,
+      "value": 23
+    },
+    {
       "name": "solitaire",
       "entries": 13,
       "type": 4,
@@ -22391,11 +22455,6 @@
       "total": 17
     },
     {
-      "importPath": "@pierre/ecs/modules/ldtk",
-      "missing": 11,
-      "total": 11
-    },
-    {
       "importPath": "@pierre/ecs/modules/turn-based",
       "missing": 8,
       "total": 9
@@ -22449,6 +22508,11 @@
       "importPath": "@pierre/ecs/modules/input",
       "missing": 3,
       "total": 10
+    },
+    {
+      "importPath": "@pierre/ecs/modules/ldtk",
+      "missing": 3,
+      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/physics-rapier",
@@ -22534,14 +22598,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 70,
-    "entriesWithExample": 61,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 63,
+    "entriesWithoutExample": 7,
     "modules": 54,
-    "noExternalConsumer": 289,
+    "noExternalConsumer": 286,
     "symbols": 857,
     "typeSymbols": 419,
     "valueSymbols": 438,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 181
+    "valueWithoutExample": 172
   }
 }
