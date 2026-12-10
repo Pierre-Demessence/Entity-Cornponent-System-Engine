@@ -19,7 +19,7 @@ import type { Run } from './render';
 
 import { EcsWorld } from '@pierre/ecs';
 import { AssetLoader, audioBufferAsset, imageAsset, textAsset } from '@pierre/ecs/modules/asset-loader';
-import { WebAudioProvider } from '@pierre/ecs/modules/audio';
+import { unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { aabbContainsPoint } from '@pierre/ecs/modules/collision';
 import { DragDrop } from '@pierre/ecs/modules/drag-drop';
 import { addToPile, installPiles, movePileAll, movePileTop, pileSize, pileTop } from '@pierre/ecs/modules/pile';
@@ -126,6 +126,7 @@ export function start(container: HTMLElement): () => void {
   const audioCtx = new (window.AudioContext ?? (window as unknown as {
     webkitAudioContext: typeof AudioContext;
   }).webkitAudioContext)();
+  const stopUnlockingAudio = unlockAudioContext(audioCtx);
 
   let disposed = false;
   let state: GameState | null = null;
@@ -168,7 +169,6 @@ export function start(container: HTMLElement): () => void {
   const onPointerDown = (event: PointerEvent): void => {
     if (!state || state.won)
       return;
-    void audioCtx.resume();
     const point = toWorld(event);
 
     if (aabbContainsPoint(cardRect(slotPosition({ index: 0, kind: 'stock' })), point)) {
@@ -326,6 +326,7 @@ export function start(container: HTMLElement): () => void {
     abort.abort();
     renderTickSource.stop();
     vp.dispose();
+    stopUnlockingAudio();
     audio?.provider.dispose();
     void audioCtx.close().catch(() => undefined);
     container.innerHTML = '';

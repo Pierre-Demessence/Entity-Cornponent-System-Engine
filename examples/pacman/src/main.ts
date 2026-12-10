@@ -2,7 +2,7 @@ import type { GameState } from './game';
 
 import { Scheduler, TickRunner } from '@pierre/ecs';
 import { makeSpriteClipAnimationSystem } from '@pierre/ecs/modules/animation';
-import { AudioQueue, makeAudioSystem, WebAudioProvider } from '@pierre/ecs/modules/audio';
+import { AudioQueue, makeAudioSystem, unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
@@ -63,6 +63,7 @@ export function start(container: HTMLElement): () => void {
   const audio = new AudioQueue();
   const audioContext = makeAudioContext();
   const provider = audioContext ? new WebAudioProvider({ clips: synthClips(audioContext), context: audioContext }) : null;
+  const stopUnlockingAudio = audioContext ? unlockAudioContext(audioContext) : undefined;
 
   const state: GameState = makeState(audio, 0, Math.random);
   const unwireEvents = wireEvents(state);
@@ -108,7 +109,6 @@ export function start(container: HTMLElement): () => void {
   const unsubscribeKeys = input.subscribe(({ action, kind }) => {
     if (kind !== 'down')
       return;
-    void audioContext?.resume();
     if (action === 'reset') {
       if (state.phase.current === 'over')
         newGame(state);
@@ -170,6 +170,7 @@ export function start(container: HTMLElement): () => void {
     renderTickSource.stop();
     tickRunner.stop();
     unwireEvents();
+    stopUnlockingAudio?.();
     provider?.dispose();
     void audioContext?.close();
     container.innerHTML = '';

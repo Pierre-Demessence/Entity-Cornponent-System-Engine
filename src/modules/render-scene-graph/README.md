@@ -129,7 +129,9 @@ for.
   your camera after the passes run.
 - **The canvas, resizing and the graphics context.** Those belong to the code
   that owns the canvas; a pass has none.
-- **A camera.** Position it in your own code.
+- **A camera.** For three.js,
+  [`modules/render-three`](../render-three/README.md) copies a `Camera3D` onto
+  the camera; otherwise position it in your own code.
 - **A 3D drawable component.** Whether an entity becomes a box, a sprite or a
   loaded model is decided by your `create`.
 - **Copying `Rotation3D` / `Scale3D` onto objects.** Set them in `sync` when

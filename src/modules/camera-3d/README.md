@@ -8,8 +8,8 @@ script do; coming from Unity, the rigs map to Cinemachine's pan-tilt, orbital
 follow and third-person follow.
 
 The module describes the camera; it does not draw. Your renderer keeps its own
-camera object (a three.js `PerspectiveCamera`, say) and copies the pose and lens
-onto it each frame — see [Driving three.js](#driving-threejs).
+camera object (a three.js `PerspectiveCamera`, say) and the pose and lens are
+copied onto it each frame — see [Driving three.js](#driving-threejs).
 
 ## The lens and the pose
 
@@ -211,41 +211,25 @@ Movement code reads the rig's `yaw` to walk where the player looks.
 
 ## Driving three.js
 
-Copy the pose and lens onto the renderer's camera before drawing. three.js takes
-its field of view in **degrees**:
+[`modules/render-three`](../render-three/README.md) copies the pose and lens onto
+a three.js camera, converting the field of view to degrees:
 
 ```ts
 import type { EcsWorld, EntityId } from '@pierre/ecs';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
+import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
+import { PerspectiveCamera } from 'three';
 
-// Stand-in for `THREE.PerspectiveCamera`.
-interface PerspectiveCamera {
-  aspect: number;
-  far: number;
-  fov: number;
-  near: number;
-  position: { set: (x: number, y: number, z: number) => void };
-  quaternion: { set: (x: number, y: number, z: number, w: number) => void };
-  updateProjectionMatrix: () => void;
-}
-declare const threeCamera: PerspectiveCamera;
 declare const world: EcsWorld;
 declare const camera: EntityId;
 
-const lens = world.getStore(Camera3DDef).get(camera)!;
-const { position: p, rotation: q } = getCameraPose(world, camera);
-threeCamera.position.set(p.x, p.y, p.z);
-threeCamera.quaternion.set(q.x, q.y, q.z, q.w); // three.js orders (x, y, z, w)
-threeCamera.fov = radToDeg(lens.fovY);
-threeCamera.aspect = lens.viewportW / lens.viewportH;
-threeCamera.near = lens.near;
-threeCamera.far = lens.far;
-threeCamera.updateProjectionMatrix();
+const threeCamera = new PerspectiveCamera();
+
+// Each frame, before drawing:
+syncThreeCamera(world, camera, threeCamera);
 ```
 
-On resize, update `viewportW` / `viewportH` on the component; the copy above
+On resize, update `viewportW` / `viewportH` on the component; the next copy
 carries the new aspect across. To hand three.js a matrix directly,
 `camera3DProjectionMatrix` returns the same column-major layout as
 `Matrix4.elements`, so `projectionMatrix.fromArray(m)` takes it as is.
@@ -266,7 +250,8 @@ carries the new aspect across. To hand three.js a matrix directly,
 ## Not included (by design)
 
 - **A renderer camera.** No three.js import, no drawing, no resize listener —
-  the consumer owns those and copies the pose across.
+  the consumer owns those; [`modules/render-three`](../render-three/README.md)
+  copies the pose onto a three.js camera.
 - **Camera collision** (a spring arm that pulls the camera in front of walls).
 - **Camera shake, blending between cameras, and choosing the active camera by
   priority.**

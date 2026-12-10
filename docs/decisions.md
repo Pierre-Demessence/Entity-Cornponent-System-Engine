@@ -177,6 +177,12 @@ the full Rapier API of the build the game chose. A compile test pins
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
 
+`modules/render-three` follows the same rule with `ThreeCamera` and
+`ThreeRenderer`, pinned by a compile test against the real `THREE.*` classes.
+It differs from `modules/render-pixi`, which imports `pixi.js` at runtime to
+build its display objects: render-three only calls methods on a camera and a
+renderer the game already made, so it has no runtime import of `three` at all.
+
 ### The canvas is the game area; renderers stay unaware of the viewport
 
 `modules/viewport` sizes the canvas to the game area only: letterbox bars are
@@ -185,7 +191,7 @@ renderer never imports the viewport. The consumer applies its numbers: Canvas 2D
 starts each frame with `ctx.setTransform(vp.resolution, …)` and draws in game
 units (`Canvas2DRenderer` culls by the context's scale for that reason), Pixi
 gets `renderer.resize(vp.width, vp.height, vp.resolution)` with `autoDensity`
-off, three.js gets `setPixelRatio` and `setSize(…, false)`.
+off, three.js gets `resizeThreeRenderer(renderer, vp, { updateStyle: false })`.
 
 - **Why:** a camera, a HUD or a second canvas needs the game area to be the
   canvas, not a letterboxed region inside a larger one; keeping renderers
