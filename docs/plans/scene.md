@@ -5,7 +5,7 @@ push/pop, pause/modal layers and transitions, replacing the V1
 `modules/scene-transition` (deleted in item 4, so not linked).
 The entry has no ID, so items and commits say "item n", as earlier plans did.
 
-Status: approved; item 1 done, next is item 2.
+Status: approved; items 1-2 done, next is item 3.
 
 ## Goal
 
@@ -140,7 +140,7 @@ through the camera's fade. Each change happens between ticks, never inside one.
   `MODULE_CATEGORIES` in `scripts/manual.ts`. Verify AC1–AC6, AC8, AC12.
   Visible after: nothing: no example uses it yet.
   Needs you: nothing.
-- [ ] **Item 2 — Fade transition.** `src/modules/scene/fade.ts` with tests
+- [x] **Item 2 — Fade transition.** `src/modules/scene/fade.ts` with tests
   against the real `makeCameraWashSystem`; README section. Verify AC7, AC12.
   Visible after: nothing: no example uses it yet.
   Needs you: nothing.

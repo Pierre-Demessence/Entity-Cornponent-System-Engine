@@ -771,6 +771,8 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`verifyEnvelope`** _(fn)_ `(envelope: SaveEnvelope): Promise<boolean>` — `true` when the envelope's payload still matches its stored checksum.
 
 ### `@pierre/ecs/modules/scene`
+- **`FadeTransitionOptions`** _(interface)_ — Options for makeFadeTransition.
+- **`makeFadeTransition`** _(fn)_ `(options: FadeTransitionOptions): SceneTransition` — A scene transition that fades every `cameraTag` camera to a colour before the change and back after it, with `modules/camera`'s fade. The...
 - **`SceneBelow`** _(type)_ `'pause' | 'run' | 'sleep'` — How the scenes beneath a scene behave while it is on top of them.
 - **`SceneCtx`** _(interface)_ — What SceneStack needs from the game's context: its world.
 - **`SceneDef`** _(interface)_ — One screen of a game: a title, a level, a pause menu, a dialog. Every hook is optional. `TData` is what the scene is entered with, the se...

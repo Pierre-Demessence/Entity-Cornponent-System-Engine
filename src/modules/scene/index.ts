@@ -1,3 +1,4 @@
+export { type FadeTransitionOptions, makeFadeTransition } from './fade';
 export {
   type SceneBelow,
   type SceneCtx,

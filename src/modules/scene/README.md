@@ -56,6 +56,15 @@ interface SceneTransition {
   isDone(world: EcsWorld, phase: 'out' | 'in'): boolean;
   cancel(world: EcsWorld): void;
 }
+
+interface FadeTransitionOptions {
+  cameraTag: TagDef;
+  durationMs: number;
+  color?: string;          // default '#000'
+  inDurationMs?: number;   // default durationMs
+}
+
+function makeFadeTransition(options: FadeTransitionOptions): SceneTransition;
 ```
 
 `push('level', { level: 2 })` type-checks against the data the `level` scene's
@@ -187,3 +196,44 @@ when the request is reached, the hooks run once `isDone('out')` is true, then
 until `isDone('in')`. The stack never advances time; it only polls at `apply`.
 On an empty stack the fade-out is skipped, since there is nothing to cover.
 `cancel` runs when a hook throws after the transition started, and must tolerate a phase that never ran.
+
+### Fade
+
+`makeFadeTransition` fades every `cameraTag` camera to a colour before the change
+and back after it, with [`modules/camera`](../camera/README.md)'s fade; the
+module depends on `modules/camera` for it.
+
+```ts
+import type { EcsWorld, TagDef } from '@pierre/ecs';
+import type { SceneDef, SceneStack } from '@pierre/ecs/modules/scene';
+import { CameraWashDef, makeCameraWashSystem } from '@pierre/ecs/modules/camera';
+import { makeFadeTransition } from '@pierre/ecs/modules/scene';
+
+declare const CameraTag: TagDef;
+declare const scenes: SceneStack<{ dtMs: number, world: EcsWorld }, { level: SceneDef<{ dtMs: number, world: EcsWorld }, { level: number }> }>;
+
+world.registerComponent(CameraWashDef);
+// Not gated by scenes: it must keep running through the fade.
+scheduler.add(makeCameraWashSystem({ cameraTag: CameraTag }));
+
+const fade = makeFadeTransition({ cameraTag: CameraTag, durationMs: 400 });
+scenes.replace('level', { level: 2 }, { transition: fade });
+```
+
+The game draws the wash after the world, as the camera README shows. The fade-out
+is done when every camera's wash has run its full length; the hooks then run and
+a fade-in starts on the cameras of the world current after them, so a camera that
+`enter` respawns after `clearAll` fades in too. The fade-in is done when those
+washes have cleared. With no tagged camera both halves are done at once.
+
+The transition owns the wash of every tagged camera while it runs:
+
+- A flash set on a tagged camera replaces the fade, so a fade-out is treated as
+  done and the hooks run with the view uncovered. Skip flashes during a change.
+- A camera spawned after the fade-out started has no wash and is not waited for;
+  it is covered only by the fade-in.
+- `cancel` removes the fade from every tagged camera, a game's own included.
+
+Import via `@pierre/ecs/modules/scene`. Depends on
+[`modules/camera`](../camera/README.md) (`makeFadeTransition` uses its fade and
+wash).

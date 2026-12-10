@@ -715,6 +715,7 @@
               "motion",
               "motion-3d",
               "particles",
+              "scene",
               "test-utils.ts",
               "turn-based",
               "world.ts"
@@ -730,6 +731,7 @@
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/world.test.ts"
             ],
@@ -778,6 +780,7 @@
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/modules/turn-based/turn-cycler.test.ts",
@@ -1077,6 +1080,7 @@
               "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
               "src/world.test.ts"
@@ -1221,6 +1225,7 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+        "src/modules/scene/fade.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/spatial-structure.test.ts",
@@ -3029,7 +3034,9 @@
       ],
       "importPath": "@pierre/ecs/modules/camera",
       "isModule": true,
-      "other": [],
+      "other": [
+        "scene"
+      ],
       "symbols": [
         {
           "name": "Camera",
@@ -3294,12 +3301,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3424,7 +3434,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3471,7 +3483,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3551,7 +3564,8 @@
       ],
       "tests": [
         "src/modules/camera/camera.test.ts",
-        "src/modules/camera/wash.test.ts"
+        "src/modules/camera/wash.test.ts",
+        "src/modules/scene/fade.test.ts"
       ],
       "typeTotal": 11,
       "typeUsedByExample": 1,
@@ -15396,6 +15410,46 @@
       "other": [],
       "symbols": [
         {
+          "name": "FadeTransitionOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeFadeTransition",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/fade.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "SceneBelow",
           "coveredByExample": false,
           "example": {
@@ -15546,6 +15600,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/scene/fade.test.ts",
               "src/modules/scene/scene-stack.test.ts"
             ],
             "typeOnly": false
@@ -15567,6 +15622,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/scene/fade.test.ts",
               "src/modules/scene/scene-stack.test.ts"
             ],
             "typeOnly": false
@@ -15635,11 +15691,12 @@
         }
       ],
       "tests": [
+        "src/modules/scene/fade.test.ts",
         "src/modules/scene/scene-stack.test.ts"
       ],
-      "typeTotal": 10,
+      "typeTotal": 11,
       "typeUsedByExample": 0,
-      "valueTotal": 2,
+      "valueTotal": 3,
       "valueUsedByExample": 0
     },
     {
@@ -21441,6 +21498,7 @@
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/scene/scene-stack.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -21501,6 +21559,7 @@
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
         "src/modules/scene/scene-stack.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -21820,6 +21879,11 @@
       "total": 7
     },
     {
+      "importPath": "@pierre/ecs/modules/scene",
+      "missing": 3,
+      "total": 3
+    },
+    {
       "importPath": "@pierre/ecs/modules/texture-atlas",
       "missing": 3,
       "total": 5
@@ -21843,11 +21907,6 @@
       "importPath": "@pierre/ecs/modules/save",
       "missing": 2,
       "total": 7
-    },
-    {
-      "importPath": "@pierre/ecs/modules/scene",
-      "missing": 2,
-      "total": 2
     },
     {
       "importPath": "@pierre/ecs/modules/spatial",
@@ -21906,11 +21965,11 @@
     "entriesWithExample": 61,
     "entriesWithoutExample": 9,
     "modules": 54,
-    "noExternalConsumer": 268,
-    "symbols": 826,
-    "typeSymbols": 397,
-    "valueSymbols": 429,
+    "noExternalConsumer": 269,
+    "symbols": 828,
+    "typeSymbols": 398,
+    "valueSymbols": 430,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 172
+    "valueWithoutExample": 173
   }
 }
