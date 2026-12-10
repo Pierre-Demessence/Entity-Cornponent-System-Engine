@@ -112,7 +112,8 @@ hitboxes and physics bodies, without any of it reaching a production build.
   archetype index. Both types exported from `src/index.ts`.
 - **Module.** `src/modules/debug/`: `color.ts`, `gizmos.ts`, `line-buffers.ts`
   (shapes to line buffers), `draw-gizmos.ts`, `draw-test-utils.ts` (test
-  recorder), `collider-shapes.ts`, `system-profiler.ts`, `panel-view.ts` (renders a
+  recorder), `collider-shapes.ts`, `system-profiler.ts`, `inspector.ts`
+  (entity listing and value printing), `panel-view.ts` (renders a
   `DebugPanelSnapshot` into a root element, no timers), `overlay.ts` (data,
   keys, timers), `index.ts`, `README.md`, tests beside each. Listed next to
   `stats` in `MODULE_CATEGORIES`. README and JSDoc describe use only; its
@@ -149,8 +150,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
 
 ## Checklist
 
-Status: items 1 and 2 are committed. Next is item 3 (panel look): it ends at
-the user's choice from screenshots, so stop after it.
+Status: items 1–3 are committed. Item 3 waits for the user's pick of the panel
+look (A side dock, B floating window, C lil-gui); `panel-view.ts` already
+holds A, the recommendation. Next is item 4, built on the pick.
 
 - [x] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
   `componentNames`, `tagNames`, `inspectEntity`, tests, `src/scheduler.md`
@@ -163,12 +165,30 @@ the user's choice from screenshots, so stop after it.
   (gizmo defaults), AC14, AC15.
   - Visible after: the module's Manual page.
   - Needs you: nothing.
-- [ ] **3. Panel look.** `panel-view.ts` with sample snapshots (busy and
+- [x] **3. Panel look.** `panel-view.ts` with sample snapshots (busy and
   empty, long names, a selected and a destroyed entity), screenshots from a
   scratch page at 1280 × 720 and 390 × 844, colours through `color-pairs`.
   Verify AC15.
   - Visible after: nothing in the games; the screenshots.
   - Needs you: choose the panel's look from the screenshots (stops the run).
+  - Decided: the entity listing and value printing live in `inspector.ts`
+    (`listEntities`, `formatValue`), so the samples come from a real world
+    through the same code the overlay will call. The view adds and removes
+    its own `<style>` element, keeps rows and checkboxes across refreshes
+    (scroll, focus and clicks survive the 4 Hz refresh), skips the frame
+    graph while folded, and hides with `root.hidden`. An id search still
+    prints each candidate's id, which is fine at the 4 Hz rate.
+  - Decided: `color-pairs` passes every pair that must be told apart (graph
+    good/bad bars 19.0, selected row against row and panel 12.4 and 19.8,
+    destroyed label against text and dim 27.5 and 33.0, text against dim
+    21.1); hover against the panel is 7.8, fine as a full-width row.
+  - Decided: the options shown were A (side dock, 340 px, full height; phone:
+    bottom 55 %), B (floating top-left, 320 px; phone: top 55 %) and C
+    (lil-gui 0.21 folders, frame graph and entity list as custom DOM inside).
+    C would add lil-gui as an optional peer and turn the overlay into an
+    adapter, and its read-only fields are dimmed and truncate long names; A
+    is recommended. The scratch page rebuilds the pictures from
+    `panel-view.ts`, so item 4's screenshots compare against the same code.
 - [ ] **4. Profiler and overlay, in the platformer.** `system-profiler.ts`,
   `overlay.ts`, README sections, the platformer wiring and manifest. Verify
   AC8–AC12, AC15.

@@ -11,6 +11,8 @@ a production build.
   types its calls take.
 - **`@pierre/ecs/modules/render-canvas2d`.** `drawGizmos` takes its `RenderView`
   type, so the gizmos land on the same pixels as the scene.
+- **`@pierre/ecs/modules/stats`.** The debug panel draws its frame readout
+  and graph with `drawStatsOverlay`.
 - **`@pierre/ecs/modules/transform` and `@pierre/ecs/modules/collision`.**
   `drawColliderShapes` reads `PositionDef`, `ShapeAabbDef` and `ShapeCircleDef`.
 - **`@pierre/ecs/modules/transform-3d` and `@pierre/ecs/modules/collision-3d`.**

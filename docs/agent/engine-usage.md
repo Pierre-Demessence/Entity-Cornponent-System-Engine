@@ -159,11 +159,11 @@ value 0/0 · type 0/3 · examples: — · tests: 1 · other: audio
 
 ### `@pierre/ecs/component-store`
 
-value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +20 more · tests: 23 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +20 more
+value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +20 more · tests: 24 · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +20 more
 
 - **`AnyComponentDef`** _(type)_ — examples: — · tests: src/modules/render-pixi/pixi-renderer.test.ts, src/modules/render-pixi/renderable-pass.test.ts · other: world.ts
 - **`ColumnField`** _(interface)_ — examples: — · tests: src/column-store.test.ts · other: column-store.ts
-- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +11 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts, src/test-utils.test.ts +1 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +14 more
+- **`ComponentDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, indy-500 +11 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/debug/inspector.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/spatial/hash-grid-3d.test.ts, src/modules/spatial/recycled-ids.test.ts, src/query.test.ts +2 more · other: animation, attach, audio, camera, camera-3d, collision, collision-3d, column-store.ts +14 more
 - **`ComponentMigration`** _(type)_ — no external consumer
 - **`ComponentStore`** _(class)_ — examples: — · tests: src/column-store.test.ts, src/component-store.test.ts, src/query.test.ts · other: particles, render-dom, world.ts
 - **`ComponentStoreLike`** _(interface)_ — examples: — · tests: src/modules/render-dom/dom-renderer.test.ts, src/query.test.ts · other: column-store.ts, debug, physics-rapier, pile, query.ts, render-canvas2d, render-pixi, world.ts
@@ -173,29 +173,29 @@ value 2/4 · type 2/17 · examples: asteroids, boids, breakout, card-battler, do
 - **`RegistryComponentOptions`** _(interface)_ — no external consumer
 - **`RegistryComponentValue`** _(type)_ — no external consumer
 - **`RegistryIdKind`** _(type)_ — no external consumer
-- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +14 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts, src/simple-component.test.ts +1 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +6 more
+- **`simpleComponent`** _(fn)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +14 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/modules/debug/inspector.test.ts, src/modules/kinematics-3d/kinematics3d-system.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/scene-transition/scene-transition.test.ts, src/plugin.test.ts, src/query.test.ts +2 more · other: attach, camera, camera-3d, collision, collision-3d, cooldown, kinematics, kinematics-3d +6 more
 - **`SimpleComponentOptions`** _(interface)_ — no external consumer
 - **`SimpleFieldKind`** _(type)_ — no external consumer
 - **`SimpleSchema`** _(type)_ — examples: — · tests: — · other: timer
 - **`StoreDeleteHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreSetHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
 - **`StoreValidateHandler`** _(type)_ — examples: — · tests: — · other: column-store.ts
-- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +19 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts, src/modules/turn-based/turn-cycler.test.ts +1 more · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
+- **`TagDef`** _(interface)_ — examples: asteroids, boids, breakout, card-battler, doom, flappy, frogger, game-of-life +19 more · tests: src/archetype-cache.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts, src/modules/debug/inspector.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/motion/motion.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts +2 more · other: camera, camera-3d, kinematics, kinematics-3d, motion, motion-3d, particles, test-utils.ts +2 more
 - **`TagStore`** _(class)_ — examples: — · tests: src/component-store.test.ts, src/query.test.ts · other: query.ts, turn-based, world.ts
 
 ### `@pierre/ecs/entity-id`
 
-value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +24 more · tests: 28 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +24 more
+value 3/8 · type 1/1 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +24 more · tests: 29 · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +25 more
 
-- **`ENTITY_GENERATION_MAX`** _(const)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: entity-allocator.ts
+- **`ENTITY_GENERATION_MAX`** _(const)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: debug, entity-allocator.ts
 - **`ENTITY_INDEX_BITS`** _(const)_ — examples: — · tests: src/entity-id.test.ts · other: —
 - **`ENTITY_INDEX_MAX`** _(const)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts · other: entity-allocator.ts
-- **`entityGeneration`** _(fn)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/test-utils.test.ts, src/world.test.ts · other: entity-allocator.ts
-- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +24 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts +17 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +24 more
-- **`entityIndex`** _(fn)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/modules/spatial/recycled-ids.test.ts, src/test-utils.test.ts, src/world.test.ts · other: column-store.ts, entity-allocator.ts
-- **`formatEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: column-store.ts, physics-rapier, world.ts
+- **`entityGeneration`** _(fn)_ — examples: — · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/test-utils.test.ts, src/world.test.ts · other: debug, entity-allocator.ts
+- **`EntityId`** _(type)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +24 more · tests: src/archetype-cache.test.ts, src/column-store.test.ts, src/entity-allocator.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts, src/modules/camera/wash.test.ts +18 more · other: animation, archetype-index.ts, attach, audio, camera-3d, collision, column-store.ts, component-store.ts +25 more
+- **`entityIndex`** _(fn)_ — examples: stress-storage · tests: src/entity-allocator.test.ts, src/entity-id.test.ts, src/modules/spatial/recycled-ids.test.ts, src/test-utils.test.ts, src/world.test.ts · other: column-store.ts, debug, entity-allocator.ts
+- **`formatEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: column-store.ts, debug, physics-rapier, world.ts
 - **`isEntityId`** _(fn)_ — examples: — · tests: src/entity-id.test.ts · other: render-dom, validation.ts
-- **`packEntityId`** _(fn)_ — examples: card-battler · tests: src/column-store.test.ts, src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: entity-allocator.ts, test-utils.ts
+- **`packEntityId`** _(fn)_ — examples: card-battler · tests: src/column-store.test.ts, src/entity-allocator.test.ts, src/entity-id.test.ts, src/world.test.ts · other: debug, entity-allocator.ts, test-utils.ts
 
 ### `@pierre/ecs/event-bus`
 
@@ -290,9 +290,9 @@ value 0/6 · type 0/0 · examples: — · tests: 1 · other: animation, audio, c
 
 ### `@pierre/ecs/world`
 
-value 1/1 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: 34 · other: animation, attach, audio, camera, camera-3d, cooldown, debug, kinematics +18 more
+value 1/1 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: 35 · other: animation, attach, audio, camera, camera-3d, cooldown, debug, kinematics +18 more
 
-- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +26 more · other: animation, attach, audio, camera, camera-3d, cooldown, debug, kinematics +18 more
+- **`EcsWorld`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +27 more · tests: src/archetype-cache.test.ts, src/modules/animation/sprite-animation.test.ts, src/modules/animation/sprite-clip.test.ts, src/modules/attach/attach.test.ts, src/modules/audio/audio.test.ts, src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/camera/camera.test.ts +27 more · other: animation, attach, audio, camera, camera-3d, cooldown, debug, kinematics +18 more
 - **`EntityInspection`** _(interface)_ — no external consumer
 - **`SpatialOptions`** _(interface)_ — no external consumer
 
@@ -1056,10 +1056,10 @@ value 3/3 · type 1/2 · examples: flappy, jetpack, river-raid, space-invaders, 
 
 ### `@pierre/ecs/modules/stats`
 
-value 2/3 · type 0/2 · examples: pacman, top-down-shooter · tests: 3 · other: —
+value 2/3 · type 0/2 · examples: pacman, top-down-shooter · tests: 4 · other: debug
 
-- **`drawStatsOverlay`** _(fn)_ — examples: pacman · tests: src/modules/stats/draw-stats-overlay.test.ts · other: —
-- **`FrameStats`** _(class)_ — examples: pacman, top-down-shooter · tests: src/modules/stats/draw-stats-overlay.test.ts, src/modules/stats/frame-stats.test.ts, src/modules/stats/timed-tick-source.test.ts · other: —
+- **`drawStatsOverlay`** _(fn)_ — examples: pacman · tests: src/modules/stats/draw-stats-overlay.test.ts · other: debug
+- **`FrameStats`** _(class)_ — examples: pacman, top-down-shooter · tests: src/modules/debug/panel-view.test.ts, src/modules/stats/draw-stats-overlay.test.ts, src/modules/stats/frame-stats.test.ts, src/modules/stats/timed-tick-source.test.ts · other: debug (type only)
 - **`FrameStatsOptions`** _(interface)_ — no external consumer
 - **`StatsOverlayOptions`** _(interface)_ — no external consumer
 - **`TimedTickSource`** _(class)_ — examples: — · tests: src/modules/stats/timed-tick-source.test.ts · other: —
