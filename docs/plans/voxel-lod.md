@@ -121,6 +121,9 @@ meshed from an array source with nothing around it, so all their sides are open
 Known costs: a cave or overhang crossing a coarse border is walled off, seen only
 from far; a crack can show for the frames between a neighbour's swap and a
 level-0 chunk's re-mesh, which the minecraft side rule below keeps rare.
+Block light (`docs/plans/voxel-light.md`) sets how `emptySides` reads light and
+leaves coarse nodes unlit; whichever plan lands second applies its "Block LOD"
+rules.
 
 **Streamer layout.**
 
@@ -192,7 +195,8 @@ flowchart LR
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
 - [ ] **Item 2 — open sides and scale.** `mesher.ts` `emptySides`, `geometry.ts`
-  `scale`, `lod-seams.test.ts`, README (AC2–AC4).
+  `scale`, `lod-seams.test.ts`, README (AC2–AC4); voxel-light's AC7 if that
+  plan has landed.
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
 - [ ] **Item 3 — streamer levels.** `chunk-streamer.ts` layout, swaps, slot rule,
@@ -206,7 +210,8 @@ flowchart LR
   - Needs you: nothing.
 - [ ] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
   levels, level-0 side sets, `ChunkDef.level`, cull and renderer by node box, `R`
-  reload, safety net removed; `game.test.ts` (AC9, AC10).
+  reload, safety net removed, coarse nodes unlit if voxel-light has landed;
+  `game.test.ts` (AC9, AC10).
   - Visible after: land reaches the horizon as coarser blocks.
   - Needs you: nothing.
 - [ ] **Item 6 — view distance.** Fog, camera near and far, stats line, AC11
