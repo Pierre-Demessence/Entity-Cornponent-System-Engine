@@ -19,9 +19,10 @@ Two implications follow from "atomic":
 
 - **Nothing structural is half-applied.** Queued destroys and events drain at
   step 4, so no system sees the world change shape mid-tick.
-- **World swaps belong at the boundary.** Swapping scenes is done in
-  `onTickComplete`, not inside a system. Emitting a tick-boundary event belongs
-  in `onBeforeFlush`, so it drains in the same flush rather than waiting a tick.
+- **World swaps belong at the boundary.** Changing scenes with
+  [`modules/scene`](../../modules/scene/) is done in `onTickComplete`, not inside
+  a system. Emitting a tick-boundary event belongs in `onBeforeFlush`, so it
+  drains in the same flush rather than waiting a tick.
 
 ## Nothing decides when a tick fires — a source does
 

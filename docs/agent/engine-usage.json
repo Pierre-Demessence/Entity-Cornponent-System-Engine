@@ -536,7 +536,7 @@
               "src/column-store.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
               "src/simple-component.test.ts",
@@ -779,8 +779,8 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/scene/fade.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/modules/turn-based/turn-cycler.test.ts",
@@ -862,7 +862,6 @@
         "render-scene-graph",
         "render-three",
         "scene",
-        "scene-transition",
         "spatial",
         "spatial-structure.ts",
         "test-utils.ts",
@@ -1042,7 +1041,6 @@
               "render-scene-graph",
               "render-three",
               "scene",
-              "scene-transition",
               "spatial",
               "spatial-structure.ts",
               "test-utils.ts",
@@ -3086,6 +3084,7 @@
           "example": {
             "consumers": [
               "lunar-lander",
+              "pacman",
               "roguelike",
               "rpg"
             ],
@@ -3292,9 +3291,12 @@
         },
         {
           "name": "CameraWashDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3462,16 +3464,20 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
         },
         {
           "name": "makeCameraWashSystem",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3570,7 +3576,7 @@
       "typeTotal": 11,
       "typeUsedByExample": 1,
       "valueTotal": 13,
-      "valueUsedByExample": 8
+      "valueUsedByExample": 10
     },
     {
       "coveredByExample": true,
@@ -15403,8 +15409,11 @@
       "valueUsedByExample": 5
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "pacman",
+        "roguelike"
+      ],
       "importPath": "@pierre/ecs/modules/scene",
       "isModule": true,
       "other": [],
@@ -15430,9 +15439,12 @@
         },
         {
           "name": "makeFadeTransition",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -15586,9 +15598,11 @@
         },
         {
           "name": "SceneScopedDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -15608,9 +15622,12 @@
         },
         {
           "name": "SceneStack",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -15649,10 +15666,12 @@
         },
         {
           "name": "SceneTransition",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "pacman"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -15688,50 +15707,6 @@
             ],
             "typeOnly": true
           }
-        }
-      ],
-      "tests": [
-        "src/modules/scene/fade.test.ts",
-        "src/modules/scene/scene-stack.test.ts"
-      ],
-      "typeTotal": 11,
-      "typeUsedByExample": 0,
-      "valueTotal": 3,
-      "valueUsedByExample": 0
-    },
-    {
-      "coveredByExample": true,
-      "examples": [
-        "pacman",
-        "roguelike"
-      ],
-      "importPath": "@pierre/ecs/modules/scene-transition",
-      "isModule": true,
-      "other": [],
-      "symbols": [
-        {
-          "name": "SceneTransitionQueue",
-          "coveredByExample": true,
-          "example": {
-            "consumers": [
-              "pacman",
-              "roguelike"
-            ],
-            "typeOnly": false
-          },
-          "isValue": true,
-          "kind": "class",
-          "noExternalConsumer": false,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
-            ],
-            "typeOnly": false
-          }
         },
         {
           "name": "transferEntities",
@@ -15751,38 +15726,21 @@
           },
           "test": {
             "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
+              "src/modules/scene/transfer.test.ts"
             ],
-            "typeOnly": false
-          }
-        },
-        {
-          "name": "TransitionApplier",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "type",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
             "typeOnly": false
           }
         }
       ],
       "tests": [
-        "src/modules/scene-transition/scene-transition.test.ts"
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts"
       ],
-      "typeTotal": 1,
-      "typeUsedByExample": 0,
-      "valueTotal": 2,
-      "valueUsedByExample": 2
+      "typeTotal": 11,
+      "typeUsedByExample": 1,
+      "valueTotal": 4,
+      "valueUsedByExample": 4
     },
     {
       "coveredByExample": true,
@@ -21381,7 +21339,6 @@
         "render-scene-graph",
         "render-three",
         "scene",
-        "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
         "tilemap",
@@ -21459,7 +21416,6 @@
               "render-scene-graph",
               "render-three",
               "scene",
-              "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
               "tilemap",
@@ -21497,9 +21453,9 @@
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/render-three/three-camera.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/scene/fade.test.ts",
               "src/modules/scene/scene-stack.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/plugin.test.ts",
@@ -21558,9 +21514,9 @@
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/render-three/three-camera.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/scene/fade.test.ts",
         "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/plugin.test.ts",
@@ -21577,8 +21533,14 @@
     {
       "name": "pacman",
       "entries": 29,
-      "type": 8,
-      "value": 64
+      "type": 9,
+      "value": 69
+    },
+    {
+      "name": "roguelike",
+      "entries": 23,
+      "type": 15,
+      "value": 51
     },
     {
       "name": "starfighter",
@@ -21597,12 +21559,6 @@
       "entries": 19,
       "type": 13,
       "value": 50
-    },
-    {
-      "name": "roguelike",
-      "entries": 23,
-      "type": 15,
-      "value": 48
     },
     {
       "name": "doom",
@@ -21834,11 +21790,6 @@
       "total": 10
     },
     {
-      "importPath": "@pierre/ecs/modules/camera",
-      "missing": 5,
-      "total": 13
-    },
-    {
       "importPath": "@pierre/ecs/modules/tmx",
       "missing": 5,
       "total": 6
@@ -21859,6 +21810,11 @@
       "total": 12
     },
     {
+      "importPath": "@pierre/ecs/modules/camera",
+      "missing": 3,
+      "total": 13
+    },
+    {
       "importPath": "@pierre/ecs/modules/collision",
       "missing": 3,
       "total": 12
@@ -21877,11 +21833,6 @@
       "importPath": "@pierre/ecs/modules/physics-rapier",
       "missing": 3,
       "total": 7
-    },
-    {
-      "importPath": "@pierre/ecs/modules/scene",
-      "missing": 3,
-      "total": 3
     },
     {
       "importPath": "@pierre/ecs/modules/texture-atlas",
@@ -21961,15 +21912,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 70,
+    "entries": 69,
     "entriesWithExample": 61,
-    "entriesWithoutExample": 9,
-    "modules": 54,
-    "noExternalConsumer": 269,
-    "symbols": 828,
-    "typeSymbols": 398,
-    "valueSymbols": 430,
+    "entriesWithoutExample": 8,
+    "modules": 53,
+    "noExternalConsumer": 268,
+    "symbols": 826,
+    "typeSymbols": 397,
+    "valueSymbols": 429,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 173
+    "valueWithoutExample": 168
   }
 }

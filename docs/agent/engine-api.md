@@ -785,11 +785,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SceneStackOptions`** _(interface)_ — Options for SceneStack.
 - **`SceneTransition`** _(interface)_ — A visual cover for a stack change: it plays out before the hooks run and in after them. The SceneStack polls `isDone` at each `apply`; it...
 - **`SceneTransitionPhase`** _(type)_ `'in' | 'out'` — Which half of a change a SceneTransition is asked about.
-
-### `@pierre/ecs/modules/scene-transition`
-- **`SceneTransitionQueue`** _(class)_ `new (): SceneTransitionQueue` — Tick-boundary transition queue. Game code enqueues world swaps during a tick, then applies them between ticks via applyNext().
-- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics.
-- **`TransitionApplier`** _(type)_ `() => void` — A zero-arg callback that performs the scene swap at the transition's midpoint.
+- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics: each keeps its id, values are...
 
 ### `@pierre/ecs/modules/spatial`
 - **`CellKey`** _(interface)_ — World-space → grid-cell projection helpers. These are pure functions: they project continuous coordinates onto an integer cell grid of a ...

@@ -5,7 +5,7 @@ push/pop, pause/modal layers and transitions, replacing the V1
 `modules/scene-transition` (deleted in item 4, so not linked).
 The entry has no ID, so items and commits say "item n", as earlier plans did.
 
-Status: approved; items 1-3 done, next is item 4.
+Status: approved; items 1-4 done, next is item 5.
 
 ## Goal
 
@@ -156,7 +156,7 @@ through the camera's fade. Each change happens between ticks, never inside one.
   while a scene covers the level; P and R are ignored while `busy`, turns are not
   (the level still updates during a fade); R zeroes score and lives at once, then
   fades into level 1.
-- [ ] **Item 4 — Roguelike and V1 removal.** As Design; move
+- [x] **Item 4 — Roguelike and V1 removal.** As Design; move
   `transferEntities` and its tests into `src/modules/scene/transfer.ts`;
   delete `src/modules/scene-transition/`; rewrite
   `website/manual/guides/scenes.md` around the stack; fix the other mentions:
@@ -166,6 +166,10 @@ through the camera's fade. Each change happens between ticks, never inside one.
   Visible after: roguelike fades between floors; the Manual's scenes guide
   describes `modules/scene`.
   Needs you: take the stairs once and judge the fade (at the end).
+  Decided: the roguelike gives the stack a ctx whose `world` getter reads
+  `game.world`, instead of passing `getWorld`: the stack needs a ctx with a
+  world anyway, and the getter serves both; keys pressed (and a load that
+  resolves) while a change is under way are dropped.
 - [ ] **Item 5 — Finish.** Decision "scenes share the game's world" to
   `docs/decisions.md`; indy-500's menu/race/results flow as an example-adoption
   entry in the backlog; delete the `modules/scene` V2 entry and this plan.

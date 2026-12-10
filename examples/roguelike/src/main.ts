@@ -11,14 +11,16 @@ import {
   CameraDef,
   cameraToView,
   cameraViewRect,
+  CameraWashDef,
   clampCameraToLimits,
   makeCamera,
+  makeCameraWashSystem,
   makeFollowCameraSystem,
 } from '@pierre/ecs/modules/camera';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { Canvas2DRenderer, OpacityDef, RenderableDef, RenderOrderDef, ScreenSpaceDef } from '@pierre/ecs/modules/render-canvas2d';
 import { makeSeededRng, randomInt } from '@pierre/ecs/modules/rng';
-import { SceneTransitionQueue, transferEntities } from '@pierre/ecs/modules/scene-transition';
+import { makeFadeTransition, SceneStack, transferEntities } from '@pierre/ecs/modules/scene';
 import { TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
 import { PositionDef } from '@pierre/ecs/modules/transform';
 import { TurnCycler } from '@pierre/ecs/modules/turn-based';
@@ -56,6 +58,14 @@ const SCALE = 2;
 const LOG_LINES = 3;
 const PLAYER_COMPONENTS = ['position', 'fighter', 'inventory', 'label', 'renderable', 'renderOrder', 'opacity'];
 
+/** How a floor is built when its scene is entered: a fresh run, the next floor, or a saved game. */
+type FloorData
+  = | { kind: 'descend'; carry: { playerId: EntityId; world: EcsWorld }; level: Level }
+    | { kind: 'load'; save: SaveData }
+    | { kind: 'new' };
+
+const FADE_MS = 400;
+
 type Action = 'down' | 'left' | 'load' | 'potion' | 'restart' | 'right' | 'save' | 'up' | 'wait';
 
 interface Hud { log: EntityId[]; status: EntityId }
@@ -79,7 +89,6 @@ export function start(container: HTMLElement): () => void {
   const abort = new AbortController();
   const renderer = new Canvas2DRenderer();
   const atlases = new TextureAtlasRegistry();
-  const transitions = new SceneTransitionQueue();
   const pending: Action[] = [];
   const messages: string[] = [];
   const followCamera = makeFollowCameraSystem<{ dtMs: number; world: EcsWorld }>({
@@ -88,6 +97,8 @@ export function start(container: HTMLElement): () => void {
     smoothing: 12,
     targetTag: PlayerTag,
   });
+  const washCamera = makeCameraWashSystem<{ dtMs: number; world: EcsWorld }>({ cameraTag: CameraTag });
+  const fade = makeFadeTransition({ cameraTag: CameraTag, durationMs: FADE_MS });
 
   let disposed = false;
   let raf = 0;
@@ -98,6 +109,26 @@ export function start(container: HTMLElement): () => void {
   let baked: HTMLCanvasElement | null = null;
   let hud: Hud | null = null;
   let turn = 0;
+
+  // One scene, rebuilt for each floor, new run and load. The world is the game's, which each
+  // `enter` replaces, so the stack reads it through `game` instead of holding one.
+  const sceneCtx = {
+    get world(): EcsWorld {
+      return game!.world;
+    },
+  };
+  const scenes = new SceneStack<typeof sceneCtx, { floor: { enter: (ctx: typeof sceneCtx, data: FloorData) => void } }>({
+    floor: {
+      enter: (_ctx, data) => {
+        if (data.kind === 'new')
+          newRun();
+        else if (data.kind === 'load')
+          applyLoad(data.save);
+        else
+          buildFloor(data.level, data.carry);
+      },
+    },
+  });
 
   const log = (message: string): void => {
     messages.push(message);
@@ -258,7 +289,7 @@ export function start(container: HTMLElement): () => void {
   function handleMeta(action: Action): boolean {
     const g = game!;
     if (action === 'restart') {
-      transitions.replace(newRun);
+      scenes.reset('floor', { kind: 'new' }, { transition: fade });
       return true;
     }
     if (action === 'save' && storage && !g.over) {
@@ -278,9 +309,10 @@ export function start(container: HTMLElement): () => void {
     }
     if (action === 'load' && storage) {
       void readSave(storage).then((data) => {
-        if (data)
-          transitions.replace(() => applyLoad(data));
-        else
+        // Keys pressed during a change are dropped, so a load that arrives mid-change is too.
+        if (data && !scenes.busy)
+          scenes.reset('floor', { kind: 'load', save: data }, { transition: fade });
+        else if (!data)
           log('No save to load.');
       });
       return true;
@@ -291,9 +323,13 @@ export function start(container: HTMLElement): () => void {
   function runTurns(): void {
     const g = game!;
     const c = cycler!;
-    // A pending transition swaps the world at the next frame boundary; nothing
-    // on this floor acts in the meantime.
-    for (let guard = 0; guard < 500 && !g.over && !transitions.hasPending(); guard++) {
+    // A floor change fades out, swaps the world between frames and fades in; nothing
+    // on the floor acts meanwhile, and keys pressed during it are dropped.
+    if (scenes.busy) {
+      pending.length = 0;
+      return;
+    }
+    for (let guard = 0; guard < 500 && !g.over && !scenes.busy; guard++) {
       const active = c.activeEntityId;
       if (active !== g.playerId) {
         if (active !== undefined && g.world.getTag(MonsterTag).has(active))
@@ -310,16 +346,17 @@ export function start(container: HTMLElement): () => void {
       const cell = g.world.getStore(GridPosDef).get(g.playerId)!;
       updateFov(g.level, cell.x, cell.y);
       if (afterPlayerStep(g) === 'descend') {
-        const next = generateLevel(g.level.seed, g.level.depth + 1);
+        const level = generateLevel(g.level.seed, g.level.depth + 1);
         const carry = { playerId: g.playerId, world: g.world };
-        transitions.replace(() => buildFloor(next, carry));
+        scenes.replace('floor', { carry, kind: 'descend', level }, { transition: fade });
         return;
       }
       c.advance();
     }
-    // Game over: only meta actions (restart, load) still apply.
-    for (let action = pending.shift(); action !== undefined; action = pending.shift())
+    // Game over: only meta actions (restart, load) still apply, and only until one of them starts a change.
+    for (let action = pending.shift(); action !== undefined && !scenes.busy; action = pending.shift())
       handleMeta(action);
+    pending.length = 0;
   }
 
   // ── Frame ──────────────────────────────────────────────────────────────────
@@ -373,6 +410,15 @@ export function start(container: HTMLElement): () => void {
 
     const renderCtx: Canvas2DRenderContext = { atlases, ctx2d, view, world: g.world };
     renderer.render(renderCtx);
+
+    // The fade wash covers the whole view, HUD included.
+    const wash = g.world.getStore(CameraWashDef).get(cameraId!);
+    if (wash) {
+      ctx2d.globalAlpha = wash.alpha;
+      ctx2d.fillStyle = wash.color;
+      ctx2d.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx2d.globalAlpha = 1;
+    }
   }
 
   let last = performance.now();
@@ -383,11 +429,12 @@ export function start(container: HTMLElement): () => void {
     last = now;
 
     // Level changes and loads land here, between frames, never mid-turn.
-    transitions.applyNext();
+    scenes.apply(sceneCtx);
     const g = game!;
     runTurns();
     tickMotion(g, dtMs);
     followCamera.run({ dtMs, world: g.world });
+    washCamera.run({ dtMs, world: g.world });
     updateOpacity(g);
     updateHud(g);
     draw(g);
@@ -413,7 +460,8 @@ export function start(container: HTMLElement): () => void {
         frames[String(i)] = { h: TILE, w: TILE, x: (i % 12) * TILE, y: Math.floor(i / 12) * TILE };
       atlases.add(ATLAS, sheet, frames);
 
-      newRun();
+      scenes.push('floor', { kind: 'new' });
+      scenes.apply(sceneCtx);
       hint.textContent = 'Arrows/WASD move & attack · Space wait · Q drink potion · K save · L load · R new run';
       raf = requestAnimationFrame(frame);
 

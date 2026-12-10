@@ -65,6 +65,13 @@ interface FadeTransitionOptions {
 }
 
 function makeFadeTransition(options: FadeTransitionOptions): SceneTransition;
+
+function transferEntities(
+  to: EcsWorld,
+  from: EcsWorld,
+  ids: readonly EntityId[],
+  componentNames?: readonly string[],
+): void;
 ```
 
 `push('level', { level: 2 })` type-checks against the data the `level` scene's
@@ -181,6 +188,15 @@ scheduler.add({ ...movement, runIf: () => scenes.isUpdating('level') });
 destroys every entity naming it, right after the `exit` hook. A covered scene
 keeps its entities, and entities scoped to other scenes stay. An entity carried
 into a new world, such as a player moved between floors, must not be scoped.
+
+## Carrying entities across worlds
+
+When an `enter` builds a new world, `transferEntities` moves the entities that
+survive it (the player, an inventory) with `EcsWorld.transferEntity` semantics:
+each keeps its id, values are deep-copied, and components travel only if the
+destination registers them (restrict them with `componentNames`). Tags do not
+travel; re-add the ones that follow an entity. Such an entity must not carry
+`SceneScopedDef`, or the old scene's exit would destroy it before the move.
 
 ## Worlds
 

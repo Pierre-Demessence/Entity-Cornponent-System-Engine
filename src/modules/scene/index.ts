@@ -12,3 +12,4 @@ export {
   type SceneTransitionPhase,
 } from './scene-stack';
 export { type SceneScoped, SceneScopedDef } from './scoped';
+export { transferEntities } from './transfer';
