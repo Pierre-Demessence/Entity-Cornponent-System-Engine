@@ -199,6 +199,20 @@ off, three.js gets `setPixelRatio` and `setSize(…, false)`.
   library); a wrapper element the viewport creates (the parent already has a
   size and a position).
 
+### Camera flash and fade ease per kind on the system, not per effect
+
+`CameraWash` is plain data on the camera entity, so it saves and loads like any
+component. An easing function is not data, so the curve is a
+`makeCameraWashSystem` option for each of flash, fade-in and fade-out (the shape
+of the particle system's `fadeEasing`); duration, colour and intensity are per
+call.
+
+- **Why:** a per-effect curve would have to be dropped on save, or named through
+  a registry of the 31 curves in `modules/easing`.
+- **Rejected:** a curve field on the component that serializes to nothing (a
+  restored wash silently changes curve); an easing-name registry in `camera`.
+- **Revisit when:** a game needs two flashes with different curves on one camera.
+
 ### Pixi-only effects are code, not components
 
 `modules/render-pixi` draws `PositionDef + RenderableDef` unchanged, so one

@@ -69,17 +69,16 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 ## Modules
 
 Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
-`modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
+`modules/tween` V2, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
 
 ### 2D module extensions
 
-- **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
-  a full-view colour overlay with its own duration and easing (Phaser
-  `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the
-  model choice the `camera-3d` shake entry names, made once for both. Gate:
-  build slot; for shake, that choice.
+- **`modules/camera` — shake** — **Deferred**: engines split between a trauma
+  model and an impulse model (Cinemachine), and the `camera-3d` shake entry
+  names the same open choice. Gate: a consumer that shakes, choosing a model for
+  this and the 3D shake at once.
 - **`RenderableDef` composite renderables** — **Ready**: one entity drawing
   several primitives, as a drawable list rather than a bigger union (Unity
   several `Renderer`s, Godot `CanvasItem` children, Phaser `Container`). Gate:
