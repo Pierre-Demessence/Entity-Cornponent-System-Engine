@@ -7,6 +7,7 @@ import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render
 import * as THREE from 'three';
 
 import { ChunkDef, ChunkTag } from './components';
+import { MESH_LOAD_RADIUS } from './mesh-streamer';
 import { CHUNK } from './voxels';
 
 export interface Renderer3D {
@@ -33,7 +34,8 @@ export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Rende
   renderer.setClearColor(SKY, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(SKY, 50, 130);
+  // Fully fogged at the mesh load radius (mesh-streamer.ts), so the edge of the meshed world is never seen.
+  scene.fog = new THREE.Fog(SKY, 50, MESH_LOAD_RADIUS);
   const camera = new THREE.PerspectiveCamera(70, size.width / size.height, 0.05, 220);
 
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });

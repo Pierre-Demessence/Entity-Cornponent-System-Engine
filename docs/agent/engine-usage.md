@@ -109,7 +109,7 @@ symbols.
 | example | entries | value | type |
 |---|---|---|---|
 | pacman | 29 | 64 | 8 |
-| minecraft | 19 | 51 | 15 |
+| minecraft | 20 | 53 | 15 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
 | roguelike | 23 | 48 | 15 |
@@ -1341,12 +1341,12 @@ value 7/11 · type 5/16 · examples: minecraft · tests: 5 · other: —
 
 ### `@pierre/ecs/modules/worker-pool`
 
-value 2/2 · type 0/4 · examples: worker-offload · tests: 1 · other: —
+value 2/2 · type 0/4 · examples: minecraft, worker-offload · tests: 1 · other: —
 
-- **`handleJobs`** _(fn)_ — examples: worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
+- **`handleJobs`** _(fn)_ — examples: minecraft, worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
 - **`HandleJobsOptions`** _(interface)_ — no external consumer
 - **`RunOptions`** _(interface)_ — no external consumer
 - **`WorkerLike`** _(interface)_ — examples: — · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
-- **`WorkerPool`** _(class)_ — examples: worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
+- **`WorkerPool`** _(class)_ — examples: minecraft, worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
 - **`WorkerPoolOptions`** _(interface)_ — no external consumer
 

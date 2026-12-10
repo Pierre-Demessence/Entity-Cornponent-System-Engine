@@ -20453,6 +20453,7 @@
     {
       "coveredByExample": true,
       "examples": [
+        "minecraft",
         "worker-offload"
       ],
       "importPath": "@pierre/ecs/modules/worker-pool",
@@ -20464,6 +20465,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "minecraft",
               "worker-offload"
             ],
             "typeOnly": false
@@ -20546,6 +20548,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "minecraft",
               "worker-offload"
             ],
             "typeOnly": false
@@ -21935,9 +21938,9 @@
     },
     {
       "name": "minecraft",
-      "entries": 19,
+      "entries": 20,
       "type": 15,
-      "value": 51
+      "value": 53
     },
     {
       "name": "starfighter",

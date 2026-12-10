@@ -10,9 +10,10 @@ import { createViewport } from '@pierre/ecs/modules/viewport';
 import { BLOCK_COLOR, BLOCK_NAME, HOTBAR } from './blocks';
 import { CameraTag, PlayerTag, Position3DDef } from './components';
 import { projectPoint, updateView } from './frame';
-import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, respawn, RESPAWN_Y, VIEW_H, VIEW_W } from './game';
+import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, respawn, RESPAWN_Y, VIEW_H, VIEW_W, WORLD_SEED } from './game';
 import { makeRenderer } from './render';
 import { inputSystem, interactSystem, movementSystem, streamingSystem } from './systems';
+import { workerJobs } from './worker-jobs';
 
 const LOGIC_TICK_MS = 1000 / 60;
 
@@ -55,7 +56,9 @@ export function start(container: HTMLElement): () => void {
     return slot;
   });
 
-  const world = makeWorld();
+  // One pool serves both streamers: generation takes all its workers but one, meshing the last, so an edit's re-mesh never waits behind generation.
+  const jobs = workerJobs(WORLD_SEED);
+  const world = makeWorld({ data: { maxInFlight: jobs.size - 1 }, jobs, mesh: { maxInFlight: 1 } });
   const events = new EventBus<MinecraftEvent>();
 
   const keyboard = new KeyboardProvider({
@@ -168,7 +171,7 @@ export function start(container: HTMLElement): () => void {
     const visible = updateView(state);
     renderer.render(state);
 
-    stats.textContent = `chunks ${visible}/${world.chunkEntities.size} drawn · loading ${world.dataStreamer.pendingCount + world.meshStreamer.pendingCount} · broken ${broken} · placed ${placed}`;
+    stats.textContent = `${visible} drawn / ${world.chunkEntities.size} meshed · ${world.dataStreamer.pendingCount + world.meshStreamer.pendingCount} jobs · broken ${broken} · placed ${placed}`;
     if (state.spawning)
       hint.textContent = 'Generating world…';
     else
@@ -196,6 +199,7 @@ export function start(container: HTMLElement): () => void {
     renderTickSource.stop();
     tickRunner.stop();
     renderer.dispose();
+    jobs.dispose();
     vp.dispose();
     container.innerHTML = '';
   };

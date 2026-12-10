@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: items 1 to 6 done; next open item is 7 (workers).
+Status: items 1 to 7 done; next open item is 8 (finish).
 
 ## Goal
 
@@ -277,11 +277,23 @@ screenshot (the camera does not need pointer lock).
     overwrites it. Why: it is saved again at its next unload with later edits,
     and a copy is 12 KB per edited chunk. Alternative: drop the copy on load.
     To change: `makeDataStreamer` in `data-streamer.ts`.
-- [ ] **Item 7 — workers.** `terrain.worker.ts`, worker `TerrainJobs` in
+- [x] **Item 7 — workers.** `terrain.worker.ts`, worker `TerrainJobs` in
   `main.ts`, pool split, fog, manifest summary and modules (AC11).
   - Visible after: the endless world streams without stutter.
   - Needs you: play test in the hub: sprint far one way, edit on chunk borders,
     walk back to an edit (at the end).
+  - Decided during the run: one `WorkerPool` serves both streamers and its
+    factory is `workerJobs` in `worker-jobs.ts` (the protocol types sit in
+    `terrain-jobs.ts`), called from `main.ts`, not inline in it. `main.ts`
+    passes `maxInFlight` per streamer (data `size - 1`, mesh 1) and the
+    `MESH_IN_FLIGHT` default stays 2 for the in-process tests. Why: keeps
+    `main.ts` short and tests on the defaults. Alternative: define the jobs in
+    `main.ts`. To change: `workerJobs`, `makeWorld` call in `main.ts`.
+  - Decided during the run: the stats line reads "63 drawn / 228 meshed · 0
+    jobs · broken 0 · placed 0". Why: the full "chunks drawn, chunks meshed,
+    jobs pending" wording wrapped over the hint at 390 px, and a bare "63/228"
+    left the 228 unlabelled. Alternative: separate, longer labels. To change:
+    `main.ts` stats line.
 - [ ] **Item 8 — finish.** Decisions (the streamer owns ordering and its job cap;
   data and meshes are two streamers), backlog (replace the entry with "Chunked
   saves for large worlds", Speculative), delete this plan.

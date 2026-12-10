@@ -26,6 +26,16 @@ export interface TerrainJobs {
   mesh: (cx: number, cz: number, padded: Uint8Array) => MeshData | PromiseLike<MeshData>;
 }
 
+/** What the main thread asks a terrain worker for; `padded` is moved to the worker, not copied. */
+export type TerrainRequest
+  = | { type: 'generate'; cx: number; cz: number; seed: number }
+    | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array };
+
+/** What a terrain worker answers; the arrays' buffers are moved back, not copied. */
+export type TerrainResponse
+  = | { type: 'generate'; cells: Uint8Array }
+    | { type: 'mesh'; mesh: MeshData };
+
 /** Cells a mesh job reads per axis: the column and one cell of its neighbours on each side. */
 export const PADDED_SIZE = { x: CHUNK + 2, y: HEIGHT + 2, z: CHUNK + 2 } as const;
 
