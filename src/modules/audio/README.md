@@ -96,6 +96,16 @@ class WebAudioProvider implements AudioProvider {
     masterVolume?: number;
   });
 }
+
+const DEFAULT_UNLOCK_EVENTS: readonly string[];
+
+interface UnlockAudioContextOptions {
+  events?: readonly string[];
+  onUnlock?: () => void;
+  target?: EventTarget;
+}
+
+function unlockAudioContext(context: AudioContext, options?: UnlockAudioContextOptions): () => void;
 ```
 
 ## Usage
@@ -131,6 +141,31 @@ world.getStore(AudioSourceDef).set(music, {
   volume: 0.5,
 });
 ```
+
+## Unlocking the context
+
+Browsers create an `AudioContext` suspended and only start it from a user
+gesture, so a game stays silent until the player first presses something.
+`unlockAudioContext` resumes the context on the first such input:
+
+```ts
+import { unlockAudioContext } from '@pierre/ecs/modules/audio';
+
+const context = new AudioContext();
+const stopUnlocking = unlockAudioContext(context);
+
+// On teardown, if the player never pressed anything:
+stopUnlocking();
+```
+
+- The listeners go on `window` and watch `keydown`, `pointerdown`, `pointerup`
+  and `touchend`. Pass `target` or `events` to listen elsewhere, for instance
+  `{ target: canvas, events: ['click'] }`.
+- They stay until the context is `running`, so an input the browser does not
+  accept as a gesture is retried on the next one. A context that is already
+  running, or closed, gets none.
+- `onUnlock` fires once the context is running, including when something else
+  resumed it first. The returned function detaches the listeners early.
 
 ## Spatial listener
 

@@ -8,6 +8,7 @@ import {
 import {
   AudioQueue,
   makeAudioSystem,
+  unlockAudioContext,
   WebAudioProvider,
 } from '@pierre/ecs/modules/audio';
 import { makeCooldownSystem } from '@pierre/ecs/modules/cooldown';
@@ -274,14 +275,7 @@ export function start(container: HTMLElement): () => void {
 
   resetGame(state);
 
-  const resumeAudio = (): void => {
-    if (!audioContext || audioContext.state === 'running')
-      return;
-    void audioContext.resume().catch(() => undefined);
-  };
-
-  canvas.addEventListener('pointerdown', resumeAudio);
-  window.addEventListener('keydown', resumeAudio);
+  const stopUnlockingAudio = audioContext ? unlockAudioContext(audioContext) : undefined;
 
   const tickRunner = new TickRunner<GameState>({
     scheduler,
@@ -312,8 +306,7 @@ export function start(container: HTMLElement): () => void {
     input.dispose();
     unsubscribeEnemyKilled();
     unsubscribePlayerHit();
-    canvas.removeEventListener('pointerdown', resumeAudio);
-    window.removeEventListener('keydown', resumeAudio);
+    stopUnlockingAudio?.();
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();

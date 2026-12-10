@@ -68,10 +68,10 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
-`modules/tween` V2, `modules/timeline`;
-`modules/scene` V2; the atlas formats and `modules/ldtk`;
-`modules/render-three`. Other Ready entries are unranked.
+Order by value: canvas hit-testing; `modules/debug`;
+`modules/timeline`;
+`modules/scene` V2; the atlas formats and `modules/ldtk`. Other Ready entries
+are unranked.
 
 ### 2D module extensions
 
@@ -121,12 +121,6 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 - **`modules/camera-3d` — blending + active-camera priority** — **Deferred**:
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
-- **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
-  `Camera3D` + `CameraPose` onto a three.js camera, and applying
-  `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
-  an optional peer. doom, portal, platformer-3d and starfighter repeat the same
-  eight-line camera copy. Gate: build slot.
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
@@ -325,10 +319,6 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   and conflict detection are settled canon (Godot `InputMap`, Unity Input
   System); the modifier-chord model is not, and no example remaps. Gate: a
   remapping consumer plus a chord model.
-- **`modules/audio` — unlock on first input** — **Ready**: resume a suspended
-  `AudioContext` on the first user gesture, as Phaser and Howler do; browsers
-  start it suspended. pacman, rhythm, solitaire, spacewar and top-down-shooter
-  each hand-roll the `resume()`. Gate: build slot.
 - **`modules/render-canvas2d` — pointer hit-testing** — **Ready**: the entity
   under a canvas point — camera-aware, topmost by `RenderOrderDef`, tested
   against each `Renderable`'s shape — plus enter/leave tracking for hover
@@ -341,11 +331,6 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
   `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
   Gate: build slot.
-- **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
-  the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
-  Godot `Tween`). A sequence chains tweens one after another; placing clips on
-  parallel tracks is `modules/timeline`. The component form stays in the
-  `modules/animation` V2 entry. Gate: build slot.
 - **`modules/render-canvas2d` — stroke width in the cull bound** — **Ready**:
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
@@ -387,6 +372,10 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   Code docs give for reliable adherence, and every request loads it whole: move
   how parts behave into the docs it points to, keeping where things are,
   commands, conventions and invariants.
+- **`engine-api.test.ts` times out in a full `npm test` run** — the catalog sync
+  test builds a TypeScript program and passes alone in ~2 s, but exceeds
+  Vitest's 5 s default when the whole suite runs in parallel (seen on `main` and
+  on branches). Give it its own timeout.
 
 ## Examples
 

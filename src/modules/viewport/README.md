@@ -169,9 +169,9 @@ await app.init({ autoDensity: false, canvas: vp.canvas, height: vp.height, resol
 vp.onResize(() => app.renderer.resize(vp.width, vp.height, vp.resolution));
 ```
 
-For three.js, call `renderer.setPixelRatio(vp.pixelRatio)` and
-`renderer.setSize(vp.width * vp.scale, vp.height * vp.scale, false)`; the
-`false` leaves the CSS size to the viewport.
+For three.js, [`modules/render-three`](../render-three/README.md)'s
+`resizeThreeRenderer(renderer, vp, { updateStyle: false })` takes the viewport as
+it is; the `false` leaves the CSS size to the viewport.
 
 ## Pointer
 
