@@ -41,6 +41,12 @@ export {
   type JointMotor3D,
 } from './joint';
 export {
+  RapierPhysics3D,
+  type RapierPhysics3DOptions,
+  type RapierPhysics3DSystemOptions,
+  type RapierPhysics3DTickCtx,
+} from './rapier-physics';
+export {
   type RigidBody3D,
   RigidBody3DDef,
   type RigidBodyType3D,

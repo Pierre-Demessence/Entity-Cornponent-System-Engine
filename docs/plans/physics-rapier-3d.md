@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: approved; item 1 done. Next open item: 2.
+Status: approved; items 1–2 done. Next open item: 3.
 
 ## Goal
 
@@ -156,10 +156,36 @@ on its entities and running one system, as a 2D game does with
   (`@dimforge/rapier2d` for `physics-rapier/`, `@dimforge/rapier3d` for
   `physics-rapier-3d/`), so neither module's tests may import the other's
   package.
-- [ ] **Item 2 — Bodies and colliders.** `RapierPhysics3D`, system,
+- [x] **Item 2 — Bodies and colliders.** `RapierPhysics3D`, system,
   reconcile, edits, write-back, `positionIndexed`, `reset` / `dispose`;
   README usage; tests mirroring `rapier-physics*.test.ts`. Verify AC1 (its
   part), AC2–AC5, AC10.
+  Decided during the run: a `Collider3DDef` with `parent` and no body of its
+  own is `waiting` (no Rapier collider) until item 4 ships parent colliders,
+  rather than being built as a fixed collider at the entity's pose; the
+  README says the step does not read forces, joints and events yet and that a
+  collider with a `parent` and no body is not built yet; items 3 and 4 delete
+  those sentences, and item 4 restores the README's guidance on `parent`
+  (several shapes or a sensor on one body). Alternative: build it as a fixed
+  collider meanwhile; change in `attachmentOf`.
+  Decided during the run: Rapier's 3D `heightfield(nrows, ncols, …)` counts
+  the cells between samples, so the module passes `rows - 1`, `cols - 1`, and
+  its heights are column-major; both were confirmed by a ray test (the test
+  `reads heights row-major with rows along z…`), and `shapes.ts` converts the
+  plan's row-major array.
+  Decided during the run: the record of big shapes is a `snapshot` that keeps
+  the arrays under the keys `points`, `vertices`, `indices` and `heights` by
+  reference and compares them by identity, at any depth (so a compound part's
+  hull is covered too); every other field is deep-copied and compared by
+  value. Alternative: per-shape-kind code; change in `snapshot.ts`.
+  Decided during the run: a ray cannot reliably hit a segment or a polyline
+  (a line has no area), so those two kinds are checked in AC4 through the
+  Rapier shape's own `a` / `b` / `vertices`, the other kinds by a ray down.
+  Decided during the run: a rounded `cylinder` / `cone` stays inside its
+  stated `height` and `radius` like the box (core shrunk by the border,
+  clamped to the radius and half the height), as the plan's Shapes line says.
+  Decided during the run: `RapierApi3D` needed no new member for this item,
+  and `RapierPhysics3DOptions` has no `events` yet (item 4 adds it).
 - [ ] **Item 3 — Joints.** Mirroring `rapier-joints.test.ts`. Verify AC1 (its
   part), AC6, AC10.
 - [ ] **Item 4 — Events, parent colliders, forces.** Mirroring

@@ -18,6 +18,82 @@ shape and its own components, so one world can hold both.
   rotation types of every field below. A `Quat` is `{ w, x, y, z }`; it need
   not be a unit quaternion.
 
+## Running the simulation
+
+```ts
+import * as RAPIER from '@dimforge/rapier3d-compat';
+import { RapierPhysics3D } from '@pierre/ecs/modules/physics-rapier-3d';
+
+await RAPIER.init();
+const physics = new RapierPhysics3D(RAPIER, { lengthUnit: 1 });
+scheduler.add(physics.system({ phase: 'physics' }));
+```
+
+`RapierPhysics3D` owns one Rapier world. Each `step(world, dtMs)` builds Rapier
+bodies and colliders from the components, pushes what game code changed,
+steps Rapier, then writes poses and velocities back. `system()` does the same
+from a scheduler's tick context (`dtMs`, `world`). Run it under a fixed tick:
+Rapier is steadier with a constant, short timestep.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `gravity` | `{ x: 0, y: -9.81 * lengthUnit, z: 0 }` | Units per second squared; −y is down. |
+| `lengthUnit` | `1` | Game units per metre. Rapier's default tolerances follow it, so set it to roughly the size of one metre in your game. |
+| `positionIndexed` | `false` | Write positions through `world.move(Position3DDef, …)`, so a spatial index enabled on `Position3DDef` stays correct. |
+
+What the step does for each entity:
+
+- **Created.** An entity with `Position3DDef` and `RigidBody3DDef` gets a body
+  at its pose, with `Rotation3DDef` as its orientation and `BodyVelocity3DDef`
+  as its velocity. `Collider3DDef` adds a collider to that body. A collider
+  without `RigidBody3DDef` and without `parent` is a fixed collider at the
+  entity's pose, shifted and turned by its `offset`. A body may have no collider.
+- **Written back.** After the step, every awake `dynamic` or `kinematic` body
+  writes its position into `Position3DDef`, its orientation into
+  `Rotation3DDef` and its velocity into `BodyVelocity3DDef`, for the
+  components the entity has. Add `Rotation3DDef` to see a body turn. Fixed and
+  sleeping bodies are not written, so a stack at rest changes nothing.
+- **Edited.** Set `Position3DDef`, `Rotation3DDef` or `BodyVelocity3DDef`
+  between steps, with `set` or in place through `get`, and the body takes the
+  new value: a teleport for dynamic and fixed bodies, a pushing move for
+  `kinematic-position`, the driving velocity for `kinematic-velocity`. Values
+  the step wrote itself count as unedited, and so does a `Rotation3DDef` or
+  `BodyVelocity3DDef` added to a body that already moves: it starts from the
+  body's state instead of snapping the body to its first value.
+- **Changed.** Editing a `RigidBody3DDef` updates the body in place, with its
+  colliders; changing `canSleep` rebuilds the body, keeping its motion.
+  Editing a `Collider3DDef` rebuilds the collider. Removing `RigidBody3DDef`
+  leaves its collider as a fixed one. Removing a component or the entity
+  removes the Rapier objects.
+- **Refused.** A shape Rapier cannot build, such as a convex hull whose points
+  coincide, is skipped with one console warning and the entity keeps its body.
+
+A `Rotation3DDef` need not be a unit quaternion: Rapier gets it normalised,
+and an all-zero one counts as the identity. The step writes Rapier's own unit
+quaternion back, and never reads it as an edit.
+
+The geometry of a `convex-hull`, `trimesh`, `polyline` or `heightfield` is
+checked by array identity, never element by element, so a step costs nothing
+for a big mesh. Changing a point or a height in place is not seen: replace the
+array (`shape.vertices = [...]`, or set a new `Collider3DDef`) to rebuild the
+collider.
+
+After `clearAll()` or `loadJSON()` replace the entities, call `reset()`: it
+drops every Rapier object, and the next step rebuilds them from the
+components. Stepping a different `EcsWorld` does the same. `dispose()` frees
+the Rapier world.
+
+`physics.world` is the Rapier `World`, `physics.body(id)` and
+`physics.collider(id)` an entity's Rapier objects, all typed as your Rapier
+build, and `physics.entityOfCollider(handle)` maps a collider handle back to
+its entity. Read `physics.world` again after `reset()`: it is a new object.
+
+The step does not read `ExternalForce3DDef`, `ExternalImpulse3DDef` or
+`Joint3DDef` yet, nor the `collisionEvents` and `contactForceThreshold` fields
+of `Collider3DDef`. A collider with a `parent` and no body of its own is not
+built yet, and one with a body of its own ignores `parent`. For several shapes
+with different materials on one body, use a `compound` shape for now.
+
 ## Components
 
 ```ts
@@ -37,7 +113,7 @@ world.getStore(Collider3DDef).set(crate, { friction: 0.6, shape: { d: 1, h: 1, k
 | Component | Value | Purpose |
 | --- | --- | --- |
 | `RigidBody3DDef` | `RigidBody3D` | How the entity moves: `type`, damping, gravity scale, locks per axis. Requires `Position3DDef`. |
-| `Collider3DDef` | `Collider3D` | The shape and material. One per entity. Requires `Position3DDef`. With no `RigidBody3DDef` it is a fixed collider. |
+| `Collider3DDef` | `Collider3D` | The shape and material. One per entity. Requires `Position3DDef`. With no `RigidBody3DDef` and no `parent` it is a fixed collider. |
 | `BodyVelocity3DDef` | `BodyVelocity3D` | `vx`, `vy`, `vz` in units per second and `angularX`, `angularY`, `angularZ` in radians per second. Not `Velocity3DDef`, which the `motion-3d` integrator also moves. |
 | `ExternalForce3DDef` | `ExternalLoad3D` | A force `x`, `y`, `z` and a torque `torqueX`, `torqueY`, `torqueZ`, applied on every step while present. |
 | `ExternalImpulse3DDef` | `ExternalLoad3D` | A force and torque applied once, at the next step. |
@@ -108,9 +184,7 @@ row by row with the rows along z, spread over `width` (x) and `depth` (z) and
 scaled by `height`. Deserializing rejects every one of these when it is
 violated.
 
-Parts of a `compound` do not nest. For several shapes with different
-materials, or a sensor riding on a body, give each its own entity and set
-`parent` on its `Collider3DDef`.
+Parts of a `compound` do not nest.
 
 ### Joints
 

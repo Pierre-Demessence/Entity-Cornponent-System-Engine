@@ -637,6 +637,10 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`RapierEventQueue3D`** _(interface)_ — Rapier's `EventQueue`, limited to the calls the module makes.
 - **`RapierJoint3D`** _(interface)_ — Rapier's impulse and multibody joints, limited to the calls the module makes. The limit and motor members exist only on revolute and pris...
 - **`RapierJointData3D`** _(interface)_ — Rapier's `JointData`: the description of a joint, built by its static factories.
+- **`RapierPhysics3D`** _(class)_ `new <R extends RapierApi3D>(rapier: R, options?: RapierPhysics3DOptions): RapierPhysics3D<R>` — Runs Rapier's 3D physics over the entities of an EcsWorld: bodies and colliders are described by components, and the step writes poses an...
+- **`RapierPhysics3DOptions`** _(interface)_ — Options for RapierPhysics3D.
+- **`RapierPhysics3DSystemOptions`** _(interface)_ — Options for RapierPhysics3D.system.
+- **`RapierPhysics3DTickCtx`** _(interface)_ — What RapierPhysics3D.system reads from the tick context.
 - **`RapierRigidBody3D`** _(interface)_ — Rapier's `RigidBody`, limited to the calls the module makes.
 - **`RapierRigidBodyDesc3D`** _(interface)_ — Rapier's `RigidBodyDesc`, limited to the builder calls the module makes.
 - **`RapierRotation3D`** _(interface)_ — A unit quaternion, as Rapier takes and returns a rotation.
