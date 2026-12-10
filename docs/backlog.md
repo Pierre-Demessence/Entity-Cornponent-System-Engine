@@ -129,6 +129,37 @@ are unranked.
   separate data model and module from `modules/voxel`; one library ships the
   pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
   consumer.
+- **`modules/voxel` — block LOD** — **Ready**: a level pyramid of the grid (each
+  level keeps the most common solid id of every 2×2×2 group) meshed at 2×, 4×,
+  8× scale for distant chunks, with the seams between levels hidden. Distant
+  Horizons does this for Minecraft and sparse-voxel-octree LOD is the textbook
+  form; Unity `LODGroup`, Godot `visibility_range_*` and Unreal HLOD ship the
+  distance-to-level switch for meshes. No major engine ships it for block grids:
+  godot_voxel's `VoxelLodTerrain` lists blocky LOD as unsupported. Gate: after
+  the world-streaming plan, whose `modules/chunk-streaming` picks each chunk's
+  level by distance; the endless minecraft is the consumer.
+- **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
+  light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
+  undimmed through open cells and loses one level per sideways step, emitting
+  ids seed block light, and an edit runs a removal pass before refilling. Which
+  ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
+  reads the result per vertex, as it reads ambient occlusion. Minecraft and
+  Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
+  lighting" describes it. Gate: after the world-streaming plan, since light
+  crosses into neighbour chunks that may not be loaded; minecraft, with a torch
+  block, is the consumer.
+- **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
+  walking rays through it on the GPU instead of meshing it. Chunks are copied to
+  GPU textures and re-copied when their version changes, the shader walks the
+  grid like `traverseVoxels`, a callback gives each id its colour and material,
+  and lighting sits on top: sun shadows, sky light, ambient occlusion, frame
+  accumulation, tone mapping. It draws into a three.js frame beside ordinary
+  meshes, so it extends three.js rather than replacing it, and no library does
+  it (THREE.js-PathTracing-Renderer traces shapes and meshes, not grids), so the
+  adapter decision does not rule it out. Teardown and MagicaVoxel ship the
+  technique as products; no major engine ships an API for it. Gate: a second
+  voxel consumer with a different look, so the lighting options are not fixed
+  to minecraft's.
 
 ### Rigid-body physics
 
