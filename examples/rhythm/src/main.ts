@@ -2,6 +2,7 @@ import type { GameState, Lane, RhythmEvent } from './game';
 import type { RenderFeedback } from './render';
 
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
+import { unlockAudioContext } from '@pierre/ecs/modules/audio';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { createViewport } from '@pierre/ecs/modules/viewport';
 
@@ -115,14 +116,11 @@ export function start(container: HTMLElement): () => void {
     laneFlashUntilS[lane] = timeS + 0.12;
   });
 
-  // Browsers block AudioContext until a user gesture. Click to resume.
-  const onClick = (): void => {
-    void audio.resume();
-  };
-  canvas.addEventListener('click', onClick);
+  // The audio clock is the game clock, and the browser keeps it stopped until the first input.
+  const stopUnlockingAudio = unlockAudioContext(audio.ctx);
 
   return (): void => {
-    canvas.removeEventListener('click', onClick);
+    stopUnlockingAudio();
     unsubscribeKeys();
     input.dispose();
     unsubscribeRender();

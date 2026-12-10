@@ -15,6 +15,11 @@ export {
   type SpatialDefaults,
 } from './audio-system';
 export {
+  DEFAULT_UNLOCK_EVENTS,
+  unlockAudioContext,
+  type UnlockAudioContextOptions,
+} from './unlock-audio-context';
+export {
   WebAudioProvider,
   type WebAudioProviderOptions,
 } from './web-audio-provider';
