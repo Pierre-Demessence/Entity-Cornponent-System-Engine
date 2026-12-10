@@ -2,10 +2,11 @@
 
 Read [LDtk](https://ldtk.io/) projects (`.ldtk`, JSON major version 1) into
 plain data: worlds, levels, layers, tiles, IntGrid values, entities with their
-editor-set fields, and the tileset, layer, entity and enum definitions. Pure,
-synchronous and DOM-free, so it runs unchanged in the browser and under
-`jsdom`. Beside [`modules/tmx`](../tmx/README.md), which does the same for
-Tiled maps.
+editor-set fields, and the tileset, layer, entity and enum definitions. Then
+slice the tileset images into an atlas and spawn a level as sprite and entity
+components. Parsing is pure, synchronous and DOM-free, so it runs unchanged in
+the browser and under `jsdom`. Beside [`modules/tmx`](../tmx/README.md) and
+[`modules/tilemap`](../tilemap/README.md), which do the same for Tiled maps.
 
 Editor-only data is not parsed: auto-layer rule definitions, saved tile
 selections and cached pixel data.
@@ -134,3 +135,125 @@ const found = target && findLdtkEntity(project, target); // { entity, layer, lev
 - `findLdtkLayer` returns `undefined` for an unknown identifier and throws when
   the level's layers are not loaded.
 - `ldtkIntGridAt` throws on a layer that is not an IntGrid layer.
+
+## Atlas
+
+`buildLdtkAtlas` registers one atlas per tileset in a `TextureAtlasRegistry`,
+named by the tileset's identifier, with one frame per tile id (`'0'`, `'1'`, …)
+cut from the file's width and height, spacing and padding included, so each
+frame equals the `srcX` / `srcY` of the tiles placed from it. Load the images
+yourself and pass them by the tileset's `relPath`:
+
+```ts
+import { buildLdtkAtlas, ldtkTileSprite } from '@pierre/ecs/modules/ldtk';
+
+const atlases = buildLdtkAtlas({
+  project,
+  images: { 'tiles/dungeon.png': dungeonImage }, // keyed by tileset.relPath
+});
+```
+
+- **Other rectangles.** Every tileset rectangle the project names also has a
+  frame: entity tiles, enum icons and IntGrid value tiles from the definitions,
+  and the `Tile` fields of the loaded levels. `ldtkTileSprite(project, rect)`
+  returns the `{ atlas, frame }` to draw one with a `sprite` renderable:
+
+  ```ts
+  const chest = findLdtkEntity(project, 'chest-iid')!.entity;
+  const sprite = chest.tile && ldtkTileSprite(project, chest.tile); // { atlas, frame }
+  ```
+
+- **Missing images.** `images` must hold the image of every tileset a layer
+  draws from; otherwise it throws, naming the tileset and the path. A tileset no
+  layer uses, one with no image path, and LDtk's built-in icons are skipped and
+  get no atlas.
+- **More levels.** Pass `registry` to add to an existing one. After loading
+  another level with `parseLdtkLevel`, build again into the same registry: each
+  atlas is replaced by one that also holds the new level's `Tile` field
+  rectangles.
+
+## Spawn
+
+`spawnLdtkLevel` spawns one level into an `EcsWorld` and returns
+`{ ids, tiles }`: the ECS entity of each LDtk entity by iid, and the number of
+tile entities.
+
+- **Tiles.** Every tile of every visible layer becomes a `top-left` sprite of
+  the layer's tileset atlas, sized to the tileset's grid, at the level's origin
+  plus the layer offset plus the tile's pixel position, flipped as the tile is.
+  `RenderOrderDef` is the layer's index in `level.layers` (bottom-most first),
+  so upper layers draw on top. A tile whose alpha times the layer's opacity is
+  below 1 also gets `OpacityDef`, which must be registered in the world; the call
+  throws, naming it, before spawning anything otherwise.
+- **Entities.** Every entity instance, in a visible layer or a hidden one, gets
+  `PositionDef` at the origin plus the layer offset plus its pivot point. Then
+  the handler of its identifier runs. All entities of the call exist before the
+  first handler runs, so `ctx.resolve(ref)` finds one that comes later in the
+  file. It takes an iid or an `EntityRef` field value, and returns `undefined`
+  for an entity that is not part of the call.
+- **Nothing is tagged for you.** No component records an LDtk identifier or iid;
+  a handler adds the tags and components it needs. `onTile` does the same for
+  tiles.
+- **Origin.** It defaults to the level's world position (`worldX`, `worldY`);
+  pass `origin` to place the level elsewhere.
+- **Not drawn.** The level background, entity tiles (draw one with
+  `ldtkTileSprite` in a handler) and parallax.
+- **Errors.** A level whose `layers` is `null` (separate file not loaded)
+  throws, as does a layer that places tiles with a tileset the project does not
+  define.
+
+```ts
+import { ldtkField, spawnLdtkLevel } from '@pierre/ecs/modules/ldtk';
+
+const { ids, tiles } = spawnLdtkLevel({
+  world,
+  project,
+  level,
+  entities: {
+    Player: (id, entity, ctx) => {
+      world.getTag(PlayerTag).add(id);
+    },
+    Portal: (id, entity, ctx) => {
+      const target = ldtkField(entity.fields, 'target', 'EntityRef');
+      const destination = target ? ctx.resolve(target) : undefined; // an ECS id, or undefined
+      if (destination !== undefined)
+        links.set(id, destination);
+    },
+  },
+  onTile: (id, tile, layer) => {
+    if (layer.identifier === 'Walls')
+      world.getTag(SolidTag).add(id);
+  },
+});
+```
+
+### End to end
+
+```ts
+import { buildLdtkAtlas, findLdtkLevel, parseLdtk, spawnLdtkLevel } from '@pierre/ecs/modules/ldtk';
+import { OpacityDef, RenderableDef, RenderOrderDef } from '@pierre/ecs/modules/render-canvas2d';
+import { PositionDef } from '@pierre/ecs/modules/transform';
+
+const project = parseLdtk(ldtkText);
+const atlases = buildLdtkAtlas({ project, images: { 'tiles/dungeon.png': dungeonImage } });
+
+world.registerComponent(PositionDef);
+world.registerComponent(RenderableDef);
+world.registerComponent(RenderOrderDef);
+world.registerComponent(OpacityDef);
+
+spawnLdtkLevel({ world, project, level: findLdtkLevel(project, 'Level_0')! });
+// `atlases` goes to Canvas2DRenderContext.atlases; the Canvas2DRenderer draws the level.
+```
+
+### Size
+
+One entity is spawned per tile, as `spawnTilemap` does, so a very large level
+costs that many entities and sprite draws. For levels of that size, bake the
+layers to an offscreen canvas instead, as the `tilemap` example does.
+
+## Dependencies
+
+- `modules/texture-atlas`: `TextureAtlasRegistry`, `sliceGrid`
+- `modules/render-canvas2d`: `RenderableDef`, `RenderOrderDef`, `OpacityDef`
+- `modules/transform`: `PositionDef`

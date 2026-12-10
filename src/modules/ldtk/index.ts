@@ -1,4 +1,10 @@
 export {
+  buildLdtkAtlas,
+  type BuildLdtkAtlasOptions,
+  ldtkTileSprite,
+  type LdtkTileSprite,
+} from './atlas';
+export {
   ldtkArrayField,
   ldtkField,
   type LdtkFieldKind,
@@ -36,3 +42,10 @@ export {
   parseLdtkLevel,
   type ParseLdtkOptions,
 } from './ldtk';
+export {
+  type LdtkEntityContext,
+  type LdtkEntityHandler,
+  spawnLdtkLevel,
+  type SpawnLdtkLevelOptions,
+  type SpawnLdtkLevelResult,
+} from './spawn';

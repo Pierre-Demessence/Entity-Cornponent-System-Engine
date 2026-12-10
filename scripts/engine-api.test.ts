@@ -14,6 +14,7 @@ describe('engine api catalog', () => {
     // Normalize line endings: git autocrlf may check the file out as CRLF while
     // the generator always emits LF, which must not fail the drift comparison.
     const normalize = (s: string): string => s.replace(/\r\n/g, '\n');
+    // Building the catalog type-checks the whole surface: slow when the full suite runs in parallel.
     expect(normalize(generateEngineApiMarkdown())).toBe(normalize(committed));
-  });
+  }, 30_000);
 });

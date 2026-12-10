@@ -841,6 +841,7 @@
         "entity-allocator.ts",
         "kinematics",
         "kinematics-3d",
+        "ldtk",
         "lifecycle.ts",
         "lifetime",
         "motion",
@@ -1020,6 +1021,7 @@
               "entity-allocator.ts",
               "kinematics",
               "kinematics-3d",
+              "ldtk",
               "lifecycle.ts",
               "lifetime",
               "motion",
@@ -1059,6 +1061,7 @@
               "src/modules/cooldown/cooldown.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/lifetime/lifetime.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
@@ -1203,6 +1206,7 @@
         "src/modules/cooldown/cooldown.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/lifetime/lifetime.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
@@ -8433,6 +8437,46 @@
       "other": [],
       "symbols": [
         {
+          "name": "buildLdtkAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "BuildLdtkAtlasOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "findLdtkEntity",
           "coveredByExample": false,
           "example": {
@@ -8526,6 +8570,27 @@
           },
           "isValue": false,
           "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "LdtkEntityContext",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
           "noExternalConsumer": true,
           "other": {
             "consumers": [],
@@ -8545,6 +8610,25 @@
           },
           "isValue": false,
           "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEntityHandler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
           "noExternalConsumer": true,
           "other": {
             "consumers": [],
@@ -8761,14 +8845,16 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -8962,6 +9048,46 @@
           }
         },
         {
+          "name": "LdtkTileSprite",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ldtkTileSprite",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "LdtkTocEntry",
           "coveredByExample": false,
           "example": {
@@ -9053,6 +9179,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/atlas.test.ts",
               "src/modules/ldtk/ldtk.test.ts"
             ],
             "typeOnly": false
@@ -9097,15 +9224,76 @@
             "consumers": [],
             "typeOnly": false
           }
+        },
+        {
+          "name": "spawnLdtkLevel",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SpawnLdtkLevelOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SpawnLdtkLevelResult",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
         }
       ],
       "tests": [
+        "src/modules/ldtk/atlas.test.ts",
         "src/modules/ldtk/fields.test.ts",
-        "src/modules/ldtk/ldtk.test.ts"
+        "src/modules/ldtk/ldtk.test.ts",
+        "src/modules/ldtk/spawn.test.ts"
       ],
-      "typeTotal": 26,
+      "typeTotal": 32,
       "typeUsedByExample": 0,
-      "valueTotal": 8,
+      "valueTotal": 11,
       "valueUsedByExample": 0
     },
     {
@@ -14389,6 +14577,7 @@
       "importPath": "@pierre/ecs/modules/render-canvas2d",
       "isModule": true,
       "other": [
+        "ldtk",
         "particles",
         "render-dom",
         "render-pixi",
@@ -14531,6 +14720,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-pixi"
             ],
@@ -14538,6 +14728,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-pixi/pixi-renderer.test.ts",
@@ -14649,6 +14840,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-pixi",
               "tilemap"
@@ -14659,6 +14851,7 @@
             "consumers": [
               "src/modules/animation/sprite-animation.test.ts",
               "src/modules/animation/sprite-clip.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-pixi/pixi-renderer.test.ts",
@@ -14718,6 +14911,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-dom",
               "render-pixi",
@@ -14727,6 +14921,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
@@ -14855,6 +15050,7 @@
       "tests": [
         "src/modules/animation/sprite-animation.test.ts",
         "src/modules/animation/sprite-clip.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
@@ -17244,6 +17440,7 @@
       "importPath": "@pierre/ecs/modules/texture-atlas",
       "isModule": true,
       "other": [
+        "ldtk",
         "tilemap"
       ],
       "symbols": [
@@ -17256,10 +17453,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -17401,6 +17600,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": false
@@ -17450,12 +17650,14 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/atlas.test.ts",
               "src/modules/render-pixi/texture-source.test.ts",
               "src/modules/texture-atlas/texture-atlas.test.ts"
             ],
@@ -17464,6 +17666,7 @@
         }
       ],
       "tests": [
+        "src/modules/ldtk/atlas.test.ts",
         "src/modules/render-pixi/texture-source.test.ts",
         "src/modules/texture-atlas/grid.test.ts",
         "src/modules/texture-atlas/json-atlas.test.ts",
@@ -18622,6 +18825,7 @@
       "other": [
         "attach",
         "kinematics",
+        "ldtk",
         "motion",
         "particles",
         "physics-rapier",
@@ -18700,6 +18904,7 @@
             "consumers": [
               "attach",
               "kinematics",
+              "ldtk",
               "motion",
               "particles",
               "physics-rapier",
@@ -18716,6 +18921,7 @@
               "src/modules/camera/camera.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
@@ -18929,6 +19135,7 @@
         "src/modules/camera/camera.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
@@ -21119,6 +21326,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/test-utils.test.ts",
@@ -21231,6 +21439,7 @@
         "src/column-store.test.ts",
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
@@ -21734,6 +21943,7 @@
         "cooldown",
         "kinematics",
         "kinematics-3d",
+        "ldtk",
         "lifetime",
         "motion",
         "motion-3d",
@@ -21811,6 +22021,7 @@
               "cooldown",
               "kinematics",
               "kinematics-3d",
+              "ldtk",
               "lifetime",
               "motion",
               "motion-3d",
@@ -22181,8 +22392,8 @@
     },
     {
       "importPath": "@pierre/ecs/modules/ldtk",
-      "missing": 8,
-      "total": 8
+      "missing": 11,
+      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/turn-based",
@@ -22326,11 +22537,11 @@
     "entriesWithExample": 61,
     "entriesWithoutExample": 9,
     "modules": 54,
-    "noExternalConsumer": 286,
-    "symbols": 848,
-    "typeSymbols": 413,
-    "valueSymbols": 435,
+    "noExternalConsumer": 289,
+    "symbols": 857,
+    "typeSymbols": 419,
+    "valueSymbols": 438,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 178
+    "valueWithoutExample": 181
   }
 }

@@ -4,7 +4,7 @@ Delivers the Ready backlog entry `modules/ldtk`: an [LDtk](https://ldtk.io/)
 project importer beside [`modules/tmx`](../../src/modules/tmx/README.md). The
 entry has no ID, so items and commits say "item n", as earlier module plans did.
 
-Status: approved; next open item: 2.
+Status: approved; next open item: 3.
 
 ## Goal
 
@@ -46,7 +46,7 @@ editor-set fields the game reads with their types.
   loaded levels and the definitions name (entity tiles, enum icons, Tile
   fields, IntGrid value tiles) gets a frame that `ldtkTileSprite` returns.
   WHEN `images` has no entry for the `relPath` of a tileset a layer definition
-  uses, it throws naming the tileset and path; any other tileset without an
+  or a loaded layer's tiles use, it throws naming the tileset and path; any other tileset without an
   image (unused, or LDtk's built-in icons) is skipped. Check: unit tests.
 - **AC6 Spawn.** `spawnLdtkLevel` creates one sprite entity per tile of each
   visible layer at origin + layer offset + tile `px`, with flips and a render
@@ -147,7 +147,7 @@ editor-set fields the game reads with their types.
   lookups incl. `ldtkIntGridAt`), `fields.ts`, tests and fixtures beside them,
   `index.ts`, README (parse, fields, lookups), `MODULE_CATEGORIES` in
   `scripts/manual.ts`. Record the baseline first. Verify AC1–AC4, AC7, AC9.
-- [ ] **Item 2 — Atlas and spawn.** `atlas.ts`, `spawn.ts`, tests, README
+- [x] **Item 2 — Atlas and spawn.** `atlas.ts`, `spawn.ts`, tests, README
   (atlas, spawn, end-to-end, dependencies, size note). Verify AC5, AC6, AC9.
 - [ ] **Item 3 — Example.** Level file, `game.ts` + `game.test.ts`, `main.ts`,
   `index.html`, Vite setup as `tilemap`; manifest (modules exactly those

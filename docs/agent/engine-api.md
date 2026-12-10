@@ -453,12 +453,16 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`makeKinematics3DSystem`** _(fn)_ `<TCtx extends Kinematics3DTickCtx>(options: Kinematics3DSystemOptions<TCtx>): SchedulableSystem<TCtx>` — Builds a schedulable system that advances every dynamic body by one physics tick: gravity → X-axis resolve → Z-axis resolve → Y-axis reso...
 
 ### `@pierre/ecs/modules/ldtk`
+- **`buildLdtkAtlas`** _(fn)_ `(options: BuildLdtkAtlasOptions): TextureAtlasRegistry` — Slices each tileset image of the project into frames and registers one atlas per tileset, named by the tileset's identifier, in a Texture...
+- **`BuildLdtkAtlasOptions`** _(interface)_ — Options for buildLdtkAtlas.
 - **`findLdtkEntity`** _(fn)_ `(project: LdtkProject, iidOrRef: LdtkEntityRef | string): { entity: LdtkEntity; layer: LdtkLayer; level: LdtkLevel; } |…` — Finds an entity of the loaded levels by iid or by the LdtkEntityRef an `EntityRef` field holds, with the layer and level that contain it....
 - **`findLdtkLayer`** _(fn)_ `(level: LdtkLevel, identifier: string): LdtkLayer | undefined` — Finds a layer of a level by identifier; `undefined` when there is none.
 - **`findLdtkLevel`** _(fn)_ `(project: LdtkProject, identifierOrIid: string): LdtkLevel | undefined` — Finds a level of the project by identifier or by iid; `undefined` when there is none.
 - **`ldtkArrayField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): (LdtkFieldValues[K] | null)[] | null` — Reads an `Array<...>` field of a level or an entity whose elements are `kind`, or `null` when the editor left it empty; an array with no ...
 - **`LdtkEntity`** _(interface)_ — One entity placed in an Entities layer.
+- **`LdtkEntityContext`** _(interface)_ — What an LdtkEntityHandler is told about the entity's surroundings.
 - **`LdtkEntityDef`** _(interface)_ — An entity definition.
+- **`LdtkEntityHandler`** _(type)_ `(id: EntityId, entity: LdtkEntity, ctx: LdtkEntityContext) => void` — Called for each entity instance of one identifier, once every entity of the call exists.
 - **`LdtkEntityRef`** _(interface)_ — A reference to an entity instance, as an `EntityRef` field holds it.
 - **`LdtkEnumDef`** _(interface)_ — An enum definition; the project's own enums and those of external files are merged.
 - **`LdtkEnumValue`** _(interface)_ — One value of an enum definition.
@@ -480,6 +484,8 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`LdtkTile`** _(interface)_ — One tile of a Tiles layer or of an auto-layer's generated tiles.
 - **`LdtkTileRect`** _(interface)_ — A rectangle of a tileset image, in pixels.
 - **`LdtkTileset`** _(interface)_ — A tileset definition.
+- **`LdtkTileSprite`** _(interface)_ — Where a tile rectangle's frame lives: the atlas and the frame name `RenderableDef` takes.
+- **`ldtkTileSprite`** _(fn)_ `(project: LdtkProject, rect: LdtkTileRect): LdtkTileSprite` — The atlas and frame name to draw a tileset rectangle with: an entity's `tile`, an enum icon, an IntGrid value tile or a `Tile` field valu...
 - **`LdtkTocEntry`** _(interface)_ — Table-of-contents entry: every instance of an entity that is exported to it.
 - **`LdtkTocInstance`** _(interface)_ — One instance listed in the table of contents.
 - **`LdtkWorld`** _(interface)_ — One world: a set of levels and how they are laid out.
@@ -487,6 +493,9 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`parseLdtk`** _(fn)_ `(json: object | string, options?: ParseLdtkOptions): LdtkProject` — Parses an LDtk project (`.ldtk`) into plain data. `json` is the file's text or its already parsed object. A project saved with "Save leve...
 - **`parseLdtkLevel`** _(fn)_ `(project: LdtkProject, json: object | string): LdtkLevel` — Fills in the layers of a level saved in its own file, in place, and returns that level. The level is the one of `project` whose `iid` mat...
 - **`ParseLdtkOptions`** _(interface)_ — Options of parseLdtk.
+- **`spawnLdtkLevel`** _(fn)_ `(options: SpawnLdtkLevelOptions): SpawnLdtkLevelResult` — Spawns one level into the world: a sprite entity for each tile of every visible layer, and an entity for each entity instance of every la...
+- **`SpawnLdtkLevelOptions`** _(interface)_ — Options for spawnLdtkLevel.
+- **`SpawnLdtkLevelResult`** _(interface)_ — What spawnLdtkLevel created.
 
 ### `@pierre/ecs/modules/lifetime`
 - **`Lifetime`** _(type)_ `Timer` — A countdown-to-destroy timer. A `'once'` Timer.
