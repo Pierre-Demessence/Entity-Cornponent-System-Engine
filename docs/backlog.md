@@ -148,9 +148,9 @@ are unranked.
   ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
   reads the result per vertex, as it reads ambient occlusion. Minecraft and
   Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
-  lighting" describes it. Gate: after the world-streaming plan, since light
-  crosses into neighbour chunks that may not be loaded; minecraft, with a torch
-  block, is the consumer.
+  lighting" describes it. Plan: [voxel-light](plans/voxel-light.md). Gate: after
+  the world-streaming plan, since light crosses into neighbour chunks that may
+  not be loaded; minecraft, with a torch block, is the consumer.
 - **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
   walking rays through it on the GPU instead of meshing it. Chunks are copied to
   GPU textures and re-copied when their version changes, the shader walks the
