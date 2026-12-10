@@ -1,10 +1,11 @@
 import type { EcsWorld, TagDef } from '@pierre/ecs';
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
 
 import type { GameState } from './game';
 
 import { vec3RandomUnit } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
-import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 
 import { BulletTag, Position3DDef, Rotation3DDef, ShapeSphere3Def, TargetTag } from './components';
@@ -15,7 +16,7 @@ export interface Renderer3D {
   dispose: () => void;
   render: (state: GameState) => void;
   /** Resize the drawing buffer. The aspect follows the camera's `Camera3D` viewport — update that too. */
-  resize: (w: number, h: number) => void;
+  resize: (size: RenderSize) => void;
 }
 
 const DUST_COUNT = 900;
@@ -29,15 +30,14 @@ const DUST_RANGE = 60; // half-extent of the wrap cube around the camera
  * presentation (no ECS entities) and give the otherwise-empty void enough
  * parallax landmarks to read the ship's motion and position.
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(0x05070D, 1);
 
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 1200);
+  const camera = new THREE.PerspectiveCamera(65, size.width / size.height, 0.1, 1200);
   scene.add(camera);
 
   scene.add(new THREE.AmbientLight(0x8090B0, 0.7));
@@ -209,8 +209,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       updateDust();
       renderer.render(scene, camera);
     },
-    resize(w, h) {
-      renderer.setSize(w, h);
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

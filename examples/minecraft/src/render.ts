@@ -1,7 +1,9 @@
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
+
 import type { GameState } from './game';
 
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
-import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 
 import { ChunkDef, ChunkTag } from './components';
@@ -13,6 +15,8 @@ export interface Renderer3D {
   render: (state: GameState) => void;
   /** Drop every chunk mesh; call after `resetGame`, whose entity ids restart. */
   reset: () => void;
+  /** Resize the drawing buffer to the viewport's size. The aspect follows the camera's `Camera3D` viewport. */
+  resize: (size: RenderSize) => void;
 }
 
 const SKY = 0x8EC5F0;
@@ -22,15 +26,14 @@ const SKY = 0x8EC5F0;
  * rebuilt only when the entity's `Chunk.version` moves past the version last
  * meshed, and the mesh is hidden when the frustum cull marked it out of view.
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(SKY, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(SKY, 50, 130);
-  const camera = new THREE.PerspectiveCamera(70, width / height, 0.05, 220);
+  const camera = new THREE.PerspectiveCamera(70, size.width / size.height, 0.05, 220);
 
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });
   const meshVersion = new WeakMap<THREE.Mesh, number>();
@@ -86,6 +89,9 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     },
     reset() {
       chunks.dispose(scene);
+    },
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

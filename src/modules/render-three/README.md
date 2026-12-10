@@ -25,7 +25,7 @@ the parts of three.js it touches structurally, so it adds nothing to your bundle
 function copyCamera3DToThree(camera: ThreeCamera, lens: Camera3D, pose: CameraPose): void;
 function syncThreeCamera(world: EcsWorld, entity: EntityId, camera: ThreeCamera): boolean;
 
-interface RenderSize { width: number; height: number; pixelRatio: number } // CSS pixels
+interface RenderSize { width: number; height: number; pixelRatio: number; scale?: number } // scale: CSS px per unit, default 1
 interface ResizeThreeRendererOptions { updateStyle?: boolean }              // default true
 function resizeThreeRenderer(
   renderer: ThreeRenderer,
@@ -55,9 +55,11 @@ fields and methods the calls use. `THREE.PerspectiveCamera`,
   its pose and copies them. It returns `false`, changing nothing, when the entity
   has no `Camera3D`. A missing `Position3D` or `Rotation3D` means the origin or
   unrotated.
-- `resizeThreeRenderer` sets the pixel ratio, then the size. The size is in CSS
-  pixels: the drawing buffer is `width × pixelRatio` wide, and the canvas keeps
-  its on-page size. By default it also writes the canvas's CSS size, as three.js
+- `resizeThreeRenderer` sets the pixel ratio, then the size. The size is
+  `width × scale` CSS pixels (`scale` defaults to 1): the drawing buffer is that
+  times `pixelRatio` wide, and the canvas keeps its on-page size. A
+  [`modules/viewport`](../viewport/README.md) `Viewport` has these fields, so
+  pass it as it is. By default it also writes the canvas's CSS size, as three.js
   does, so a canvas never ends up `pixelRatio` times too large on a high-DPI
   screen. Pass `{ updateStyle: false }` when your layout owns the canvas's CSS
   size.
@@ -88,6 +90,30 @@ renderer.render(scene, camera);
 When the size changes, call `resizeThreeRenderer` and update the lens's
 `viewportW` / `viewportH` from the same size; the next copy carries the new
 aspect across.
+
+## With the viewport
+
+Let a `Viewport` own the canvas's CSS size, and give three.js that canvas. Pass
+`updateStyle: false` so three.js leaves the CSS size to the viewport, and call
+it again on every resize, which includes a change of pixel ratio. three.js sets
+the backing store itself, rounding down where the viewport rounds to nearest, so
+the two can differ by one device pixel:
+
+```ts
+import { resizeThreeRenderer } from '@pierre/ecs/modules/render-three';
+import { createViewport } from '@pierre/ecs/modules/viewport';
+import { WebGLRenderer } from 'three';
+
+declare const stage: HTMLElement;
+
+const vp = createViewport({ parent: stage, width: 800, height: 600, mode: 'resize' });
+const renderer = new WebGLRenderer({ canvas: vp.canvas });
+resizeThreeRenderer(renderer, vp, { updateStyle: false });
+vp.onResize(() => {
+  resizeThreeRenderer(renderer, vp, { updateStyle: false });
+  // Also set the camera lens's viewportW / viewportH to vp.width / vp.height.
+});
+```
 
 ## Left to you
 

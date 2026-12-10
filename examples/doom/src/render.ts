@@ -1,7 +1,9 @@
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
+
 import type { GameState } from './game';
 
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
-import { syncThreeCamera } from '@pierre/ecs/modules/render-three';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -18,7 +20,7 @@ export interface Renderer3D {
   dispose: () => void;
   render: (state: GameState) => void;
   /** Resize the drawing buffer. The aspect follows the camera's `Camera3D` viewport — update that too. */
-  resize: (w: number, h: number) => void;
+  resize: (size: RenderSize) => void;
 }
 
 /** Dispose every geometry/material/texture under a loaded model. */
@@ -42,16 +44,15 @@ function disposeModel(root: THREE.Object3D): void {
  * `THREE.Mesh`, and copy the camera entity's pose and `Camera3D` lens onto the
  * three.js camera. The player's own body is not drawn (we're inside it).
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(0x14171E, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x14171E, 32, 90);
 
-  const camera = new THREE.PerspectiveCamera(75, width / height, 0.05, 300);
+  const camera = new THREE.PerspectiveCamera(75, size.width / size.height, 0.05, 300);
   scene.add(camera); // so the first-person gun viewmodel (a camera child) renders
   let disposed = false;
 
@@ -243,8 +244,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
         syncThreeCamera(state.world, state.cameraId, camera);
       renderer.render(scene, camera);
     },
-    resize(w, h) {
-      renderer.setSize(w, h);
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

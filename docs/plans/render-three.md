@@ -3,8 +3,8 @@
 Delivers the Ready backlog entry `modules/render-three`, built on the adapter
 rules in [decisions.md](../decisions.md#standard-libraries-are-wrapped-by-adapter-modules-not-rebuilt).
 
-Status: items 1–3 are done. Item 4 waits until `modules/viewport` is on `main`;
-next step: merge `main`, read viewport's API, then start item 4.
+Status: items 1–4 are done (`modules/viewport` is on `main` and merged here).
+Next step: item 5, the finish.
 
 ## Goal
 
@@ -152,14 +152,19 @@ size comes from `modules/viewport`.
   - Visible after: nothing, unless three.js changed a default; any difference
     goes in the report.
   - Needs you: nothing.
-- [ ] **4. Examples: sizing from `modules/viewport`.** Depends on: viewport on
+- [x] **4. Examples: sizing from `modules/viewport`.** Depends on: viewport on
   `main`. Merge `main`, read viewport's API, adjust `RenderSize` and this
   item's wiring to it if they differ, then size the five examples as in
   Design. Verify AC9, AC10, AC11, AC12.
   - Visible after: starfighter resizes through the engine; the others look
     the same.
-  - Needs you: viewport merged into `main` (stops the run); play starfighter
-    and resize the window (at the end).
+  - Needs you: play starfighter and resize the window (at the end).
+  - Done as: `RenderSize` gained an optional `scale` (CSS px per unit, default
+    1) because viewport's `width` / `height` are game units, so a `Viewport`
+    is passed as it is. All five `Renderer3D`s keep a `resize(size)`, now
+    called from `vp.onResize`: a pixel-ratio change (browser zoom, another
+    screen) resizes a fixed viewport too. Each example's manifest row gained
+    `viewport`.
 - [ ] **5. Finish.** Depends on: 4. Delete the backlog entry and its name in
   the Modules "Order by value" line; update viewport's entry if it still
   names render-three's part; add render-three to the structural-typing

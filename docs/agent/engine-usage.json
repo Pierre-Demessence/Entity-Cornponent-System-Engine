@@ -13313,14 +13313,20 @@
         },
         {
           "name": "RenderSize",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -13332,9 +13338,15 @@
         },
         {
           "name": "resizeThreeRenderer",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -13486,9 +13498,9 @@
         "src/modules/render-three/three-types.test.ts"
       ],
       "typeTotal": 6,
-      "typeUsedByExample": 0,
+      "typeUsedByExample": 1,
       "valueTotal": 3,
-      "valueUsedByExample": 1
+      "valueUsedByExample": 2
     },
     {
       "coveredByExample": true,
@@ -17364,6 +17376,7 @@
         "boids",
         "breakout",
         "critters",
+        "doom",
         "flappy",
         "frogger",
         "game-of-life",
@@ -17371,10 +17384,13 @@
         "jetpack",
         "local-pong",
         "lunar-lander",
+        "minecraft",
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
         "platformer",
+        "platformer-3d",
+        "portal",
         "render-pixi",
         "rhythm",
         "river-raid",
@@ -17384,6 +17400,7 @@
         "solitaire",
         "space-invaders",
         "spacewar",
+        "starfighter",
         "stealth-guard",
         "stress-storage",
         "tilemap",
@@ -17404,6 +17421,7 @@
               "boids",
               "breakout",
               "critters",
+              "doom",
               "flappy",
               "frogger",
               "game-of-life",
@@ -17411,10 +17429,13 @@
               "jetpack",
               "local-pong",
               "lunar-lander",
+              "minecraft",
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
               "platformer",
+              "platformer-3d",
+              "portal",
               "render-pixi",
               "rhythm",
               "river-raid",
@@ -17424,6 +17445,7 @@
               "solitaire",
               "space-invaders",
               "spacewar",
+              "starfighter",
               "stealth-guard",
               "stress-storage",
               "tilemap",
@@ -17504,6 +17526,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/render-three/three-renderer.test.ts",
               "src/modules/viewport/viewport.test.ts"
             ],
             "typeOnly": true
@@ -17532,6 +17555,7 @@
         }
       ],
       "tests": [
+        "src/modules/render-three/three-renderer.test.ts",
         "src/modules/viewport/viewport.test.ts"
       ],
       "typeTotal": 4,
@@ -18893,6 +18917,12 @@
       "value": 63
     },
     {
+      "name": "starfighter",
+      "entries": 20,
+      "type": 9,
+      "value": 55
+    },
+    {
       "name": "lunar-lander",
       "entries": 21,
       "type": 8,
@@ -18905,14 +18935,14 @@
       "value": 51
     },
     {
-      "name": "starfighter",
-      "entries": 19,
-      "type": 8,
-      "value": 53
+      "name": "minecraft",
+      "entries": 18,
+      "type": 11,
+      "value": 46
     },
     {
-      "name": "minecraft",
-      "entries": 17,
+      "name": "doom",
+      "entries": 20,
       "type": 10,
       "value": 44
     },
@@ -18927,12 +18957,6 @@
       "entries": 21,
       "type": 7,
       "value": 46
-    },
-    {
-      "name": "doom",
-      "entries": 19,
-      "type": 9,
-      "value": 42
     },
     {
       "name": "spacewar",
@@ -18953,6 +18977,12 @@
       "value": 37
     },
     {
+      "name": "portal",
+      "entries": 17,
+      "type": 12,
+      "value": 32
+    },
+    {
       "name": "frogger",
       "entries": 17,
       "type": 9,
@@ -18963,12 +18993,6 @@
       "entries": 17,
       "type": 6,
       "value": 35
-    },
-    {
-      "name": "portal",
-      "entries": 16,
-      "type": 11,
-      "value": 30
     },
     {
       "name": "river-raid",
@@ -18984,9 +19008,9 @@
     },
     {
       "name": "platformer-3d",
-      "entries": 17,
-      "type": 8,
-      "value": 27
+      "entries": 18,
+      "type": 9,
+      "value": 29
     },
     {
       "name": "card-battler",
@@ -19180,11 +19204,6 @@
       "total": 6
     },
     {
-      "importPath": "@pierre/ecs/modules/render-three",
-      "missing": 2,
-      "total": 3
-    },
-    {
       "importPath": "@pierre/ecs/modules/save",
       "missing": 2,
       "total": 7
@@ -19208,6 +19227,11 @@
       "importPath": "@pierre/ecs/modules/kinematics-3d",
       "missing": 1,
       "total": 2
+    },
+    {
+      "importPath": "@pierre/ecs/modules/render-three",
+      "missing": 1,
+      "total": 3
     },
     {
       "importPath": "@pierre/ecs/modules/rng",
@@ -19246,11 +19270,11 @@
     "entriesWithExample": 59,
     "entriesWithoutExample": 8,
     "modules": 51,
-    "noExternalConsumer": 208,
+    "noExternalConsumer": 207,
     "symbols": 713,
     "typeSymbols": 318,
     "valueSymbols": 395,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 156
+    "valueWithoutExample": 155
   }
 }

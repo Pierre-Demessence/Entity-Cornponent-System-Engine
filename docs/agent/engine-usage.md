@@ -43,8 +43,8 @@ references it.
 
 - 67 public entries (16 core, 51 modules) · 713 symbols (395 value, 318 type)
 - 59 entries referenced by at least one example · 8 with none
-- 156 value symbols referenced by no example (5 of them with no external consumer at all)
-- 208 symbols with no external consumer
+- 155 value symbols referenced by no example (5 of them with no external consumer at all)
+- 207 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -82,12 +82,12 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
-- `@pierre/ecs/modules/render-three` — 2 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/spatial` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/steering` — 2 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 1 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/kinematics-3d` — 1 of 2 value exports unreferenced by any example
+- `@pierre/ecs/modules/render-three` — 1 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/rng` — 1 of 5 value exports unreferenced by any example
 - `@pierre/ecs/modules/stats` — 1 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/tick` — 1 of 4 value exports unreferenced by any example
@@ -104,22 +104,22 @@ symbols.
 | example | entries | value | type |
 |---|---|---|---|
 | pacman | 29 | 63 | 8 |
+| starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
 | roguelike | 22 | 51 | 12 |
-| starfighter | 19 | 53 | 8 |
-| minecraft | 17 | 44 | 10 |
+| minecraft | 18 | 46 | 11 |
+| doom | 20 | 44 | 10 |
 | game-of-life | 22 | 44 | 9 |
 | top-down-shooter | 21 | 46 | 7 |
-| doom | 19 | 42 | 9 |
 | spacewar | 21 | 42 | 5 |
 | asteroids | 19 | 40 | 6 |
 | space-invaders | 18 | 37 | 9 |
+| portal | 17 | 32 | 12 |
 | frogger | 17 | 34 | 9 |
 | jetpack | 17 | 35 | 6 |
-| portal | 16 | 30 | 11 |
 | river-raid | 17 | 31 | 9 |
 | rpg | 16 | 33 | 6 |
-| platformer-3d | 17 | 27 | 8 |
+| platformer-3d | 18 | 29 | 9 |
 | card-battler | 13 | 26 | 7 |
 | breakout | 14 | 24 | 7 |
 | flappy | 14 | 23 | 7 |
@@ -943,11 +943,11 @@ value 1/1 · type 1/4 · examples: doom, minecraft, platformer-3d, portal, starf
 
 ### `@pierre/ecs/modules/render-three`
 
-value 1/3 · type 0/6 · examples: doom, minecraft, platformer-3d, portal, starfighter · tests: 3 · other: —
+value 2/3 · type 1/6 · examples: doom, minecraft, platformer-3d, portal, starfighter · tests: 3 · other: —
 
 - **`copyCamera3DToThree`** _(fn)_ — examples: — · tests: src/modules/render-three/three-camera.test.ts · other: —
-- **`RenderSize`** _(interface)_ — no external consumer
-- **`resizeThreeRenderer`** _(fn)_ — examples: — · tests: src/modules/render-three/three-renderer.test.ts · other: —
+- **`RenderSize`** _(interface)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: — · other: —
+- **`resizeThreeRenderer`** _(fn)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/render-three/three-renderer.test.ts · other: —
 - **`ResizeThreeRendererOptions`** _(interface)_ — no external consumer
 - **`syncThreeCamera`** _(fn)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/render-three/three-camera.test.ts · other: —
 - **`ThreeCamera`** _(type)_ — no external consumer
@@ -1179,12 +1179,12 @@ value 4/5 · type 1/1 · examples: roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/viewport`
 
-value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, flappy, frogger, game-of-life, indy-500 +22 more · tests: 1 · other: —
+value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +27 more · tests: 2 · other: —
 
-- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, flappy, frogger, game-of-life, indy-500 +22 more · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +27 more · tests: src/modules/viewport/viewport.test.ts · other: —
 - **`ExpandAxis`** _(type)_ — no external consumer
 - **`ScaleMode`** _(type)_ — no external consumer
-- **`Viewport`** _(interface)_ — examples: physics-sandbox, tilemap · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`Viewport`** _(interface)_ — examples: physics-sandbox, tilemap · tests: src/modules/render-three/three-renderer.test.ts, src/modules/viewport/viewport.test.ts · other: —
 - **`ViewportOptions`** _(interface)_ — examples: — · tests: src/modules/viewport/viewport.test.ts · other: —
 
 ### `@pierre/ecs/modules/worker-pool`

@@ -9,6 +9,7 @@ import { makeVelocityIntegration3DSystem } from '@pierre/ecs/modules/motion-3d';
 import { makeSeededRng } from '@pierre/ecs/modules/rng';
 import { makeSpawner } from '@pierre/ecs/modules/spawner';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { CameraTag, ShipTag, TargetTag } from './components';
 import { AIM_DEADZONE, makeWorld, resetGame, resizeView, TARGET_CAP, TARGET_SPAWN_MS } from './game';
@@ -17,13 +18,9 @@ import { bulletSystem, shipBoundsSystem, shipSystem, targetSystem, weaponSystem 
 
 const LOGIC_TICK_MS = 1000 / 60;
 
-// The canvas is a replaced element: `inset:0` alone does not stretch it, and
-// assigning `cssText` discards the explicit width/height `renderer.setSize`
-// writes — so it falls back to its intrinsic size (the drawing buffer, which
-// is device-pixel-ratio scaled), overflows the container, and drags the scene
-// centre (where the nose points) off the centred reticle. Sizing it in CSS
-// keeps the two aligned at any DPR.
-const CANVAS_STYLE = 'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;';
+/** Design size, game units: what the viewport shows until the container has a size of its own. */
+const DESIGN_W = 1280;
+const DESIGN_H = 720;
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
@@ -31,15 +28,13 @@ export function start(container: HTMLElement): () => void {
   container.style.overflow = 'hidden';
   container.style.background = '#05070d';
 
-  const sizeOf = (): { h: number; w: number } => ({
-    h: container.clientHeight || window.innerHeight,
-    w: container.clientWidth || window.innerWidth,
-  });
-  let { h, w } = sizeOf();
-
-  const renderer = makeRenderer(w, h);
-  renderer.domElement.style.cssText = CANVAS_STYLE;
-  container.append(renderer.domElement);
+  // `resize` mode makes the canvas fill the container at one CSS pixel per unit
+  // and keeps its CSS size, so the scene centre (where the nose points) stays
+  // under the centred reticle at any pixel ratio.
+  const vp = createViewport({ height: DESIGN_H, mode: 'resize', parent: container, width: DESIGN_W });
+  const renderer = makeRenderer(vp.canvas, vp);
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.cursor = 'none';
 
   // Top HUD bar (score + controls hint), overlaid on the scene.
   const hud = document.createElement('div');
@@ -67,7 +62,7 @@ export function start(container: HTMLElement): () => void {
       + 'border-radius:50%;pointer-events:none;box-sizing:border-box;';
   const reticle = document.createElement('div');
   reticle.style.cssText
-    = 'position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;'
+    = 'position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-9px 0 0 -9px;'
       + 'border:2px solid #9cf6ff;border-radius:50%;pointer-events:none;box-shadow:0 0 6px #37e0ff;';
   const crosshair = document.createElement('div');
   crosshair.textContent = '+';
@@ -76,7 +71,7 @@ export function start(container: HTMLElement): () => void {
       + 'font:22px/1 monospace;pointer-events:none;';
   container.append(ring, deadzone, reticle, crosshair);
 
-  let ringRadius = Math.min(w, h) * 0.16;
+  let ringRadius = Math.min(vp.width, vp.height) * 0.16;
   const layoutRing = (): void => {
     const d = ringRadius * 2;
     ring.style.width = `${d}px`;
@@ -128,7 +123,7 @@ export function start(container: HTMLElement): () => void {
     rng: makeSeededRng(0x5EED),
     score: 0,
     speed: 0,
-    viewport: { h, w },
+    viewport: { h: vp.height, w: vp.width },
     world,
     targetSpawner: makeSpawner(() => TARGET_SPAWN_MS, {
       active: () => state.world.getTag(TargetTag).size < TARGET_CAP,
@@ -149,15 +144,12 @@ export function start(container: HTMLElement): () => void {
     state.aimX = dx / ringRadius;
     state.aimY = -dy / ringRadius; // screen-down is +Y; invert so up = +
   };
-  const onResize = (): void => {
-    ({ h, w } = sizeOf());
-    renderer.resize(w, h);
-    resizeView(state, w, h);
-    renderer.domElement.style.cssText = CANVAS_STYLE;
-    ringRadius = Math.min(w, h) * 0.16;
+  vp.onResize(() => {
+    renderer.resize(vp);
+    resizeView(state, vp.width, vp.height);
+    ringRadius = Math.min(vp.width, vp.height) * 0.16;
     layoutRing();
-  };
-  window.addEventListener('resize', onResize);
+  });
 
   const scheduler = new Scheduler<GameState>()
     .add(makeCooldownSystem<GameState>())
@@ -201,13 +193,13 @@ export function start(container: HTMLElement): () => void {
   renderTickSource.start();
 
   return (): void => {
-    window.removeEventListener('resize', onResize);
     unsubScore();
     unsubRender();
     renderTickSource.stop();
     tickRunner.stop();
     input.dispose();
     renderer.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }
