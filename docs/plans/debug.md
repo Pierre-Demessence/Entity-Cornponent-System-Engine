@@ -151,8 +151,8 @@ hitboxes and physics bodies, without any of it reaching a production build.
 
 ## Checklist
 
-Status: items 1–4 are committed; the user chose look A (side dock) at item 3
-and item 4 built it. Next is item 5.
+Status: items 1–5 are committed; the user chose look A (side dock) at item 3
+and item 4 built it. Next is item 6.
 
 - [x] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
   `componentNames`, `tagNames`, `inspectEntity`, tests, `src/scheduler.md`
@@ -204,10 +204,17 @@ and item 4 built it. Next is item 5.
     `drawColliderShapes` unless the `colliders` group is on. The Systems total
     sums only systems still in the scheduler. "A run allocates nothing" has no
     test; it rests on the preallocated ring in `system-profiler.ts`.
-- [ ] **5. Physics debug draw in the sandbox.** Wiring, the feed test,
+- [x] **5. Physics debug draw in the sandbox.** Wiring, the feed test,
   manifest. Verify AC13, AC15.
   - Visible after: F3 in the physics sandbox outlines every collider and joint.
   - Needs you: press F3 in the physics sandbox in the hub (at the end).
+  - Decided: the feed is `physicsDebugSystem` in `examples/physics-sandbox/src/debug.ts`
+    (type-only import of the module, so it stays out of a production bundle),
+    added by the same guarded dynamic import as the platformer. It calls
+    `advance` every tick, so lines clear when the group goes off. `GameState.physics`
+    is now typed with the real `@dimforge/rapier2d-compat` namespace, which is
+    what gives `physics.world` its `debugRender`. A `vite build` of the sandbox
+    holds no debug code.
 - [ ] **6. Finish.** Delete the backlog entry and its name in the modules
   "Order by value" line; add a Deferred backlog entry for contact debug draw;
   log the hand-rolled frame graphs of `stress-storage`, `parallel-kernel` and

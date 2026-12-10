@@ -8,6 +8,7 @@ import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
 import { createViewport } from '@pierre/ecs/modules/viewport';
 
+import { physicsDebugSystem } from './debug';
 import { makeState, resetScene, VIEW_H, VIEW_W } from './game';
 import { render } from './render';
 import { flashSystem, onContactForce, pointerSystem, ropeSystem } from './systems';
@@ -77,15 +78,36 @@ function run(container: HTMLElement, vp: Viewport, hud: HTMLElement): () => void
   });
   tickRunner.start();
 
+  // F3 opens the debug overlay and outlines every collider and joint. Development only: the dynamic import keeps the module out of a production bundle.
+  let drawDebug: ((ctx: CanvasRenderingContext2D) => void) | undefined;
+  let disposeDebug: (() => void) | undefined;
+  let stopped = false;
+  if (import.meta.env.DEV) {
+    void import('@pierre/ecs/modules/debug').then(({ createDebugOverlay, drawGizmos, Gizmos }) => {
+      if (stopped)
+        return;
+      const gizmos = new Gizmos();
+      scheduler.add(physicsDebugSystem(gizmos));
+      const overlay = createDebugOverlay({ gizmos, scheduler, getWorld: () => state.world });
+      drawDebug = ctx => drawGizmos(ctx, gizmos);
+      disposeDebug = () => {
+        overlay.dispose();
+        scheduler.remove('debug-physics');
+      };
+    });
+  }
+
   const ctx2d = canvas.getContext('2d')!;
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
     ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
-    render(ctx2d, hud, state);
+    render(ctx2d, hud, state, drawDebug);
   });
   renderTickSource.start();
 
   return (): void => {
+    stopped = true;
+    disposeDebug?.();
     canvas.removeEventListener('pointerdown', onDown);
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerup', onUp);

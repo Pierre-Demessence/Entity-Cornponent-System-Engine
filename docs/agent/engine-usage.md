@@ -42,8 +42,8 @@ references it.
 ## Headline
 
 - 69 public entries (16 core, 53 modules) · 788 symbols (426 value, 362 type)
-- 60 entries referenced by at least one example · 9 with none
-- 181 value symbols referenced by no example (5 of them with no external consumer at all)
+- 61 entries referenced by at least one example · 8 with none
+- 180 value symbols referenced by no example (5 of them with no external consumer at all)
 - 239 symbols with no external consumer
 
 ## Entries with no example reference
@@ -55,7 +55,6 @@ only by another module.
 - `@pierre/ecs/audio-provider` — tests: 1 · other: audio
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
-- `@pierre/ecs/modules/debug` — tests: 6 · other: —
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
@@ -75,8 +74,8 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 7 of 10 value exports unreferenced by any example
-- `@pierre/ecs/modules/debug` — 6 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 5 of 13 value exports unreferenced by any example
+- `@pierre/ecs/modules/debug` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/voxel` — 5 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
@@ -132,7 +131,7 @@ symbols.
 | indy-500 | 14 | 21 | 9 |
 | stealth-guard | 13 | 23 | 7 |
 | boids | 12 | 21 | 7 |
-| physics-sandbox | 12 | 19 | 9 |
+| physics-sandbox | 13 | 20 | 8 |
 | platformer | 14 | 22 | 6 |
 | critters | 13 | 18 | 7 |
 | local-pong | 14 | 19 | 5 |
@@ -544,7 +543,7 @@ value 5/5 · type 0/3 · examples: asteroids, doom, minecraft, river-raid, space
 
 ### `@pierre/ecs/modules/debug`
 
-value 0/6 · type 0/13 · examples: — · tests: 6 · other: —
+value 1/6 · type 0/13 · examples: physics-sandbox · tests: 6 · other: —
 
 - **`createDebugOverlay`** _(fn)_ — examples: — · tests: src/modules/debug/overlay.test.ts · other: —
 - **`DebugOverlay`** _(interface)_ — no external consumer
@@ -557,7 +556,7 @@ value 0/6 · type 0/13 · examples: — · tests: 6 · other: —
 - **`GizmoEntry`** _(type)_ — no external consumer
 - **`GizmoLineBuffers`** _(interface)_ — no external consumer
 - **`GizmoRect`** _(interface)_ — no external consumer
-- **`Gizmos`** _(class)_ — examples: — · tests: src/modules/debug/collider-shapes.test.ts, src/modules/debug/draw-gizmos.test.ts, src/modules/debug/gizmos.test.ts, src/modules/debug/overlay.test.ts, src/modules/physics-rapier/rapier-debug-draw.test.ts · other: —
+- **`Gizmos`** _(class)_ — examples: physics-sandbox · tests: src/modules/debug/collider-shapes.test.ts, src/modules/debug/draw-gizmos.test.ts, src/modules/debug/gizmos.test.ts, src/modules/debug/overlay.test.ts, src/modules/physics-rapier/rapier-debug-draw.test.ts · other: —
 - **`GizmosOptions`** _(interface)_ — no external consumer
 - **`GizmoStyle`** _(interface)_ — no external consumer
 - **`LineBufferOptions`** _(interface)_ — no external consumer
@@ -855,7 +854,7 @@ value 1/1 · type 1/2 · examples: pacman, roguelike · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/physics-rapier`
 
-value 4/7 · type 4/40 · examples: physics-sandbox · tests: 8 · other: —
+value 4/7 · type 3/40 · examples: physics-sandbox · tests: 8 · other: —
 
 - **`BodyVelocity`** _(interface)_ — no external consumer
 - **`BodyVelocityDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-physics-edges.test.ts, src/modules/physics-rapier/rapier-physics.test.ts · other: —
@@ -884,7 +883,7 @@ value 4/7 · type 4/40 · examples: physics-sandbox · tests: 8 · other: —
 - **`PhysicsRayHit`** _(interface)_ — no external consumer
 - **`PhysicsShapeHit`** _(interface)_ — no external consumer
 - **`PhysicsShapePose`** _(interface)_ — no external consumer
-- **`RapierApi2D`** _(interface)_ — examples: physics-sandbox · tests: src/modules/physics-rapier/rapier-api.test.ts · other: —
+- **`RapierApi2D`** _(interface)_ — examples: — · tests: src/modules/physics-rapier/rapier-api.test.ts · other: —
 - **`RapierCollider`** _(interface)_ — no external consumer
 - **`RapierColliderDesc`** _(interface)_ — no external consumer
 - **`RapierContactForceEvent`** _(interface)_ — no external consumer

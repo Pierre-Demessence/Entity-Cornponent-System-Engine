@@ -5969,8 +5969,10 @@
       "valueUsedByExample": 5
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox"
+      ],
       "importPath": "@pierre/ecs/modules/debug",
       "isModule": true,
       "other": [],
@@ -6194,9 +6196,11 @@
         },
         {
           "name": "Gizmos",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -6364,7 +6368,7 @@
       "typeTotal": 13,
       "typeUsedByExample": 0,
       "valueTotal": 6,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -12154,12 +12158,10 @@
         },
         {
           "name": "RapierApi2D",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "physics-sandbox"
-            ],
-            "typeOnly": true
+            "consumers": [],
+            "typeOnly": false
           },
           "isValue": false,
           "kind": "interface",
@@ -12571,7 +12573,7 @@
         "src/modules/physics-rapier/rapier-queries.test.ts"
       ],
       "typeTotal": 40,
-      "typeUsedByExample": 4,
+      "typeUsedByExample": 3,
       "valueTotal": 7,
       "valueUsedByExample": 4
     },
@@ -20777,9 +20779,9 @@
     },
     {
       "name": "physics-sandbox",
-      "entries": 12,
-      "type": 9,
-      "value": 19
+      "entries": 13,
+      "type": 8,
+      "value": 20
     },
     {
       "name": "platformer",
@@ -20885,14 +20887,14 @@
       "total": 10
     },
     {
-      "importPath": "@pierre/ecs/modules/debug",
-      "missing": 6,
-      "total": 6
-    },
-    {
       "importPath": "@pierre/ecs/modules/camera",
       "missing": 5,
       "total": 13
+    },
+    {
+      "importPath": "@pierre/ecs/modules/debug",
+      "missing": 5,
+      "total": 6
     },
     {
       "importPath": "@pierre/ecs/modules/tmx",
@@ -21008,14 +21010,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 69,
-    "entriesWithExample": 60,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 61,
+    "entriesWithoutExample": 8,
     "modules": 53,
     "noExternalConsumer": 239,
     "symbols": 788,
     "typeSymbols": 362,
     "valueSymbols": 426,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 181
+    "valueWithoutExample": 180
   }
 }
