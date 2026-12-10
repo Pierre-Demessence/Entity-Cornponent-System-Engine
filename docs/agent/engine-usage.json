@@ -133,6 +133,7 @@
         "collision-3d",
         "column-store.ts",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
         "lifetime",
@@ -146,6 +147,7 @@
         "render-canvas2d",
         "render-dom",
         "render-pixi",
+        "scene",
         "test-utils.ts",
         "timer",
         "transform",
@@ -253,6 +255,7 @@
               "render-canvas2d",
               "render-dom",
               "render-pixi",
+              "scene",
               "test-utils.ts",
               "transform",
               "transform-3d",
@@ -265,6 +268,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/component-store.test.ts",
+              "src/modules/debug/inspector.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -334,6 +338,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "physics-rapier",
               "physics-rapier-3d",
               "pile",
@@ -524,6 +529,7 @@
               "physics-rapier",
               "physics-rapier-3d",
               "render-canvas2d",
+              "scene",
               "transform",
               "transform-3d"
             ],
@@ -533,9 +539,11 @@
             "consumers": [
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
               "src/simple-component.test.ts",
@@ -715,6 +723,7 @@
               "motion",
               "motion-3d",
               "particles",
+              "scene",
               "test-utils.ts",
               "turn-based",
               "world.ts"
@@ -727,9 +736,12 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/camera/camera.test.ts",
               "src/modules/camera/wash.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/world.test.ts"
             ],
@@ -770,6 +782,8 @@
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/camera/camera.test.ts",
         "src/modules/camera/wash.test.ts",
+        "src/modules/debug/inspector.test.ts",
+        "src/modules/debug/overlay.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
@@ -777,7 +791,8 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/modules/turn-based/turn-cycler.test.ts",
@@ -842,6 +857,7 @@
         "collision",
         "column-store.ts",
         "component-store.ts",
+        "debug",
         "entity-allocator.ts",
         "kinematics",
         "kinematics-3d",
@@ -860,7 +876,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
-        "scene-transition",
+        "scene",
         "spatial",
         "spatial-structure.ts",
         "test-utils.ts",
@@ -882,6 +898,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -954,6 +971,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -1023,6 +1041,7 @@
               "collision",
               "column-store.ts",
               "component-store.ts",
+              "debug",
               "entity-allocator.ts",
               "kinematics",
               "kinematics-3d",
@@ -1041,7 +1060,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
-              "scene-transition",
+              "scene",
               "spatial",
               "spatial-structure.ts",
               "test-utils.ts",
@@ -1064,6 +1083,7 @@
               "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
+              "src/modules/debug/panel-view.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/ldtk/spawn.test.ts",
@@ -1080,6 +1100,7 @@
               "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
               "src/world.test.ts"
@@ -1102,6 +1123,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -1130,6 +1152,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "physics-rapier",
               "physics-rapier-3d",
               "world.ts"
@@ -1181,6 +1204,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts",
               "test-utils.ts"
             ],
@@ -1209,6 +1233,7 @@
         "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
+        "src/modules/debug/panel-view.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/ldtk/spawn.test.ts",
@@ -1225,6 +1250,7 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+        "src/modules/scene/fade.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/spatial-structure.test.ts",
@@ -3037,7 +3063,9 @@
       ],
       "importPath": "@pierre/ecs/modules/camera",
       "isModule": true,
-      "other": [],
+      "other": [
+        "scene"
+      ],
       "symbols": [
         {
           "name": "Camera",
@@ -3088,6 +3116,7 @@
           "example": {
             "consumers": [
               "lunar-lander",
+              "pacman",
               "roguelike",
               "rpg"
             ],
@@ -3295,21 +3324,27 @@
         },
         {
           "name": "CameraWashDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3435,7 +3470,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3461,16 +3498,20 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
         },
         {
           "name": "makeCameraWashSystem",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3482,7 +3523,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3562,12 +3604,13 @@
       ],
       "tests": [
         "src/modules/camera/camera.test.ts",
-        "src/modules/camera/wash.test.ts"
+        "src/modules/camera/wash.test.ts",
+        "src/modules/scene/fade.test.ts"
       ],
       "typeTotal": 11,
       "typeUsedByExample": 1,
       "valueTotal": 13,
-      "valueUsedByExample": 8
+      "valueUsedByExample": 10
     },
     {
       "coveredByExample": true,
@@ -4649,6 +4692,7 @@
       "importPath": "@pierre/ecs/modules/collision",
       "isModule": true,
       "other": [
+        "debug",
         "drag-drop",
         "kinematics",
         "steering",
@@ -4988,10 +5032,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5017,6 +5063,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "kinematics"
             ],
             "typeOnly": false
@@ -5025,6 +5072,7 @@
             "consumers": [
               "src/modules/collision/shapes.test.ts",
               "src/modules/collision/trigger.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts"
             ],
             "typeOnly": false
@@ -5039,10 +5087,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5064,12 +5114,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/collision/shapes.test.ts"
+              "src/modules/collision/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts"
             ],
             "typeOnly": false
           }
@@ -5130,6 +5183,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "drag-drop",
               "steering",
               "tween"
@@ -5150,6 +5204,7 @@
         "src/modules/collision/narrowphase.test.ts",
         "src/modules/collision/shapes.test.ts",
         "src/modules/collision/trigger.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/drag-drop/drag-drop.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/steering/steering.test.ts",
@@ -5173,6 +5228,7 @@
       "isModule": true,
       "other": [
         "camera-3d",
+        "debug",
         "kinematics-3d",
         "voxel"
       ],
@@ -5567,10 +5623,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5589,6 +5647,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "kinematics-3d"
             ],
             "typeOnly": false
@@ -5596,6 +5655,7 @@
           "test": {
             "consumers": [
               "src/modules/collision-3d/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts"
             ],
             "typeOnly": false
@@ -5610,10 +5670,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5633,12 +5695,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/collision-3d/shapes.test.ts"
+              "src/modules/collision-3d/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts"
             ],
             "typeOnly": false
           }
@@ -5735,6 +5800,7 @@
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",
         "src/modules/collision-3d/shapes.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts"
@@ -5975,6 +6041,408 @@
       "typeUsedByExample": 0,
       "valueTotal": 5,
       "valueUsedByExample": 5
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox"
+      ],
+      "importPath": "@pierre/ecs/modules/debug",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "createDebugOverlay",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/overlay.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlay",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlayOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlayScheduler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawColliderShapes",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawColliderShapes3",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawGizmos",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/draw-gizmos.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoBox3",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoEntry",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoLineBuffers",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoRect",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Gizmos",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
+              "src/modules/debug/gizmos.test.ts",
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/physics-rapier/rapier-debug-draw.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmosOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoStyle",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LineBufferOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LineBuffers",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemProfiler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/system-profiler.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemProfilerOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemTiming",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
+        "src/modules/debug/gizmos.test.ts",
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/system-profiler.test.ts",
+        "src/modules/physics-rapier/rapier-debug-draw.test.ts"
+      ],
+      "typeTotal": 13,
+      "typeUsedByExample": 0,
+      "valueTotal": 6,
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -9568,6 +10036,7 @@
         "camera-3d",
         "collision",
         "collision-3d",
+        "debug",
         "drag-drop",
         "kinematics-3d",
         "particles",
@@ -10457,6 +10926,7 @@
           "other": {
             "consumers": [
               "collision",
+              "debug",
               "drag-drop",
               "steering",
               "tween"
@@ -10567,6 +11037,7 @@
             "consumers": [
               "camera-3d",
               "collision-3d",
+              "debug",
               "kinematics-3d",
               "physics-rapier-3d",
               "transform-3d",
@@ -12719,12 +13190,10 @@
         },
         {
           "name": "RapierApi2D",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "physics-sandbox"
-            ],
-            "typeOnly": true
+            "consumers": [],
+            "typeOnly": false
           },
           "isValue": false,
           "kind": "interface",
@@ -13138,7 +13607,7 @@
         "src/modules/physics-rapier/rapier-queries.test.ts"
       ],
       "typeTotal": 40,
-      "typeUsedByExample": 4,
+      "typeUsedByExample": 3,
       "valueTotal": 7,
       "valueUsedByExample": 4
     },
@@ -14622,6 +15091,7 @@
       "importPath": "@pierre/ecs/modules/render-canvas2d",
       "isModule": true,
       "other": [
+        "debug",
         "ldtk",
         "particles",
         "render-dom",
@@ -14699,6 +15169,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/debug/draw-gizmos.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts"
             ],
             "typeOnly": false
@@ -14898,6 +15369,7 @@
             "consumers": [
               "src/modules/animation/sprite-animation.test.ts",
               "src/modules/animation/sprite-clip.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
               "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -14993,6 +15465,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "render-pixi"
             ],
             "typeOnly": true
@@ -15098,6 +15571,7 @@
       "tests": [
         "src/modules/animation/sprite-animation.test.ts",
         "src/modules/animation/sprite-clip.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
         "src/modules/ldtk/spawn.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -16316,12 +16790,214 @@
         "pacman",
         "roguelike"
       ],
-      "importPath": "@pierre/ecs/modules/scene-transition",
+      "importPath": "@pierre/ecs/modules/scene",
       "isModule": true,
       "other": [],
       "symbols": [
         {
-          "name": "SceneTransitionQueue",
+          "name": "FadeTransitionOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeFadeTransition",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/fade.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneBelow",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneMap",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestArgs",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScoped",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScopedDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStack",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -16339,9 +17015,73 @@
           },
           "test": {
             "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts"
             ],
             "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStackOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneTransition",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneTransitionPhase",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -16362,38 +17102,21 @@
           },
           "test": {
             "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
+              "src/modules/scene/transfer.test.ts"
             ],
-            "typeOnly": false
-          }
-        },
-        {
-          "name": "TransitionApplier",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "type",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
             "typeOnly": false
           }
         }
       ],
       "tests": [
-        "src/modules/scene-transition/scene-transition.test.ts"
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts"
       ],
-      "typeTotal": 1,
-      "typeUsedByExample": 0,
-      "valueTotal": 2,
-      "valueUsedByExample": 2
+      "typeTotal": 11,
+      "typeUsedByExample": 1,
+      "valueTotal": 4,
+      "valueUsedByExample": 4
     },
     {
       "coveredByExample": true,
@@ -16843,7 +17566,9 @@
       ],
       "importPath": "@pierre/ecs/modules/stats",
       "isModule": true,
-      "other": [],
+      "other": [
+        "debug"
+      ],
       "symbols": [
         {
           "name": "drawStatsOverlay",
@@ -16858,7 +17583,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -16882,11 +17609,15 @@
           "kind": "class",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/debug/panel-view.test.ts",
               "src/modules/stats/draw-stats-overlay.test.ts",
               "src/modules/stats/frame-stats.test.ts",
               "src/modules/stats/timed-tick-source.test.ts"
@@ -16955,6 +17686,8 @@
         }
       ],
       "tests": [
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/panel-view.test.ts",
         "src/modules/stats/draw-stats-overlay.test.ts",
         "src/modules/stats/frame-stats.test.ts",
         "src/modules/stats/timed-tick-source.test.ts"
@@ -18873,6 +19606,7 @@
       "isModule": true,
       "other": [
         "attach",
+        "debug",
         "kinematics",
         "ldtk",
         "motion",
@@ -18899,6 +19633,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "motion",
               "render-pixi"
             ],
@@ -18953,6 +19688,7 @@
           "other": {
             "consumers": [
               "attach",
+              "debug",
               "kinematics",
               "ldtk",
               "motion",
@@ -18970,6 +19706,8 @@
               "src/modules/attach/attach.test.ts",
               "src/modules/camera/camera.test.ts",
               "src/modules/collision/trigger.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/ldtk/spawn.test.ts",
               "src/modules/motion/motion.test.ts",
@@ -19184,6 +19922,8 @@
         "src/modules/attach/attach.test.ts",
         "src/modules/camera/camera.test.ts",
         "src/modules/collision/trigger.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/ldtk/spawn.test.ts",
         "src/modules/motion/motion.test.ts",
@@ -19221,6 +19961,7 @@
       "isModule": true,
       "other": [
         "camera-3d",
+        "debug",
         "motion-3d",
         "physics-rapier-3d"
       ],
@@ -19269,6 +20010,7 @@
           "other": {
             "consumers": [
               "camera-3d",
+              "debug",
               "motion-3d",
               "physics-rapier-3d"
             ],
@@ -19278,6 +20020,7 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
@@ -19443,6 +20186,7 @@
       "tests": [
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
@@ -21054,6 +21798,7 @@
         "camera-3d",
         "collision",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
         "lifetime",
@@ -21201,6 +21946,8 @@
           },
           "test": {
             "consumers": [
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/debug/system-profiler.test.ts",
               "src/scheduler.test.ts",
               "src/tick-runner.test.ts"
             ],
@@ -21225,13 +21972,38 @@
             "consumers": [],
             "typeOnly": false
           }
+        },
+        {
+          "name": "SchedulerProfiler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
+          },
+          "test": {
+            "consumers": [
+              "src/scheduler.test.ts"
+            ],
+            "typeOnly": true
+          }
         }
       ],
       "tests": [
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/system-profiler.test.ts",
         "src/scheduler.test.ts",
         "src/tick-runner.test.ts"
       ],
-      "typeTotal": 3,
+      "typeTotal": 4,
       "typeUsedByExample": 1,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -21998,6 +22770,7 @@
         "camera",
         "camera-3d",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
         "ldtk",
@@ -22014,7 +22787,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
-        "scene-transition",
+        "scene",
         "test-utils.ts",
         "tick-runner.ts",
         "tilemap",
@@ -22077,6 +22850,7 @@
               "camera",
               "camera-3d",
               "cooldown",
+              "debug",
               "kinematics",
               "kinematics-3d",
               "ldtk",
@@ -22093,7 +22867,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
-              "scene-transition",
+              "scene",
               "test-utils.ts",
               "tick-runner.ts",
               "tilemap",
@@ -22114,6 +22888,10 @@
               "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/lifetime/lifetime.test.ts",
@@ -22131,13 +22909,34 @@
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/render-three/three-camera.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
               "src/world.test.ts"
             ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "EntityInspection",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
             "typeOnly": false
           }
         },
@@ -22173,6 +22972,10 @@
         "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
+        "src/modules/debug/inspector.test.ts",
+        "src/modules/debug/overlay.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/lifetime/lifetime.test.ts",
@@ -22190,14 +22993,16 @@
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/render-three/three-camera.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/plugin.test.ts",
         "src/query.test.ts",
         "src/world.test.ts"
       ],
-      "typeTotal": 1,
+      "typeTotal": 2,
       "typeUsedByExample": 0,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -22207,8 +23012,14 @@
     {
       "name": "pacman",
       "entries": 29,
-      "type": 8,
-      "value": 64
+      "type": 9,
+      "value": 69
+    },
+    {
+      "name": "roguelike",
+      "entries": 23,
+      "type": 15,
+      "value": 51
     },
     {
       "name": "starfighter",
@@ -22227,12 +23038,6 @@
       "entries": 19,
       "type": 13,
       "value": 50
-    },
-    {
-      "name": "roguelike",
-      "entries": 23,
-      "type": 15,
-      "value": 48
     },
     {
       "name": "doom",
@@ -22362,9 +23167,9 @@
     },
     {
       "name": "physics-sandbox",
-      "entries": 12,
-      "type": 9,
-      "value": 19
+      "entries": 13,
+      "type": 8,
+      "value": 20
     },
     {
       "name": "platformer",
@@ -22470,9 +23275,9 @@
       "total": 10
     },
     {
-      "importPath": "@pierre/ecs/modules/camera",
+      "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
-      "total": 13
+      "total": 6
     },
     {
       "importPath": "@pierre/ecs/modules/tmx",
@@ -22493,6 +23298,11 @@
       "importPath": "@pierre/ecs/modules/animation",
       "missing": 3,
       "total": 12
+    },
+    {
+      "importPath": "@pierre/ecs/modules/camera",
+      "missing": 3,
+      "total": 13
     },
     {
       "importPath": "@pierre/ecs/modules/collision",
@@ -22597,15 +23407,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 70,
-    "entriesWithExample": 63,
+    "entries": 71,
+    "entriesWithExample": 64,
     "entriesWithoutExample": 7,
-    "modules": 54,
-    "noExternalConsumer": 286,
-    "symbols": 857,
-    "typeSymbols": 419,
-    "valueSymbols": 438,
+    "modules": 55,
+    "noExternalConsumer": 303,
+    "symbols": 890,
+    "typeSymbols": 444,
+    "valueSymbols": 446,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 172
+    "valueWithoutExample": 175
   }
 }

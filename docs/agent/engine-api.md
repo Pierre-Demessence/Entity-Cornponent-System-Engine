@@ -83,6 +83,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SchedulableSystem`** _(interface)_ — Contract for a system that can be scheduled with dependency ordering.
 - **`Scheduler`** _(class)_ `new <TCtx>(options?: SchedulerOptions): Scheduler<TCtx>` — Topologically sorts systems by their declared dependencies and runs them in order. Uses Kahn's algorithm with stable insertion-order tieb...
 - **`SchedulerOptions`** _(interface)_ — Construction options for Scheduler: an optional ordered `phases` list that switches it into phase mode.
+- **`SchedulerProfiler`** _(interface)_ — Receives a call around each system the scheduler runs: `begin(name)` just before `run`, `end(name)` just after, including when `run` thro...
 
 ### `@pierre/ecs/spatial-structure`
 - **`SpatialStructure`** _(interface)_ — Generic spatial index contract. Every spatial backend — hash-grid, quadtree, octree, R-tree, BVH, brute-force — implements this minimum s...
@@ -117,6 +118,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 
 ### `@pierre/ecs/world`
 - **`EcsWorld`** _(class)_ `new (): EcsWorld` — Generic, project-agnostic ECS registry: entity id allocation, component/tag stores, queries, template spawn, serialization, and opt-in sp...
+- **`EntityInspection`** _(interface)_ — What EcsWorld.inspectEntity reports: the names of the components and tags a live entity holds, each in registration order.
 - **`SpatialOptions`** _(interface)_ — Options for EcsWorld.enableSpatial.
 
 ---
@@ -334,6 +336,27 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`makeCooldownSystem`** _(fn)_ `<TCtx extends CooldownTickCtx>(options?: CooldownSystemOptions): SchedulableSystem<TCtx>` — Build a schedulable system that advances every CooldownDef each tick. Consumers poll ready and re-arm with trigger.
 - **`ready`** _(fn)_ `(c: Cooldown): boolean` — Whether the cooldown has elapsed and the gated action may fire.
 - **`trigger`** _(fn)_ `(c: Cooldown, durationMs?: number): void` — Re-arm the cooldown after firing (optionally changing its duration).
+
+### `@pierre/ecs/modules/debug`
+- **`createDebugOverlay`** _(fn)_ `(options: DebugOverlayOptions): DebugOverlay` — Builds the debug panel: frame time, the cost of each system, the gizmo groups and a read-only entity inspector. It starts hidden; the tog...
+- **`DebugOverlay`** _(interface)_ — The overlay's controls.
+- **`DebugOverlayOptions`** _(interface)_ — Options for createDebugOverlay.
+- **`DebugOverlayScheduler`** _(interface)_ — The part of a `Scheduler` the overlay reads and hooks.
+- **`drawColliderShapes`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — Outline the collision shapes of `world` into `gizmos`: each entity with `PositionDef` and `ShapeAabbDef` as a rectangle with its top-left...
+- **`drawColliderShapes3`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — The 3D version of drawColliderShapes: each entity with `Position3DDef` and `ShapeAabb3Def` as a box centred on the position, and each wit...
+- **`drawGizmos`** _(fn)_ `(ctx2d: CanvasRenderingContext2D, gizmos: Gizmos, view?: RenderView): void` — Draw the 2D shapes `gizmos` holds into `ctx2d`. Pass the same `view` the scene was drawn with (see `Canvas2DRenderer`) and a world point ...
+- **`GizmoBox3`** _(interface)_ — An axis-aligned 3D box: centre plus half extents.
+- **`GizmoEntry`** _(type)_ `(EntryBase & { readonly kind: 'arc'; readonly end: number; readonly radius: number; readonly start: number; readonly x:…` — A recorded shape. drawGizmos and Gizmos.toLineBuffers read these.
+- **`GizmoLineBuffers`** _(interface)_ — The buffers Gizmos.toLineBuffers returns.
+- **`GizmoRect`** _(interface)_ — An axis-aligned 2D box: top-left `x` / `y`, width `w`, height `h`.
+- **`Gizmos`** _(class)_ `new (options?: GizmosOptions): Gizmos` — Debug shapes recorded now and drawn later. A game calls `line`, `circle`, `rect`… from its systems, draws the recorded Gizmos.entries eac...
+- **`GizmosOptions`** _(interface)_ — Construction options for Gizmos.
+- **`GizmoStyle`** _(interface)_ — Options every Gizmos call takes last.
+- **`LineBufferOptions`** _(interface)_ — Options of Gizmos.lineBuffers: the buffers' dimension, plus the common style (its `color` is unused, the buffers carry their own).
+- **`LineBuffers`** _(interface)_ — Line-list buffers: every two vertices make one segment, `colors` holds RGBA floats 0–1 per vertex.
+- **`SystemProfiler`** _(class)_ `new (options?: SystemProfilerOptions): SystemProfiler` — Times each system a Scheduler runs: attach it with `scheduler.setProfiler(profiler)`. It keeps, per system, the last, average and maximum...
+- **`SystemProfilerOptions`** _(interface)_ — Options for SystemProfiler.
+- **`SystemTiming`** _(interface)_ — One system's duration over its recent runs, in ms.
 
 ### `@pierre/ecs/modules/drag-drop`
 - **`DragDrop`** _(class)_ `new <TPayload, TTarget>(options: DragDropOptions<TPayload, TTarget>): DragDrop<TPayload, TTarget>` — One drag-and-drop interaction at a time: grab a payload, follow the pointer, find the target under it that accepts the payload, drop ther...
@@ -815,10 +838,22 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SaveStorage`** _(class)_ `new (): SaveStorage` — Abstract save store with integrity checks, backup rotation, and orphan recovery, backed by a key-value implementation.
 - **`verifyEnvelope`** _(fn)_ `(envelope: SaveEnvelope): Promise<boolean>` — `true` when the envelope's payload still matches its stored checksum.
 
-### `@pierre/ecs/modules/scene-transition`
-- **`SceneTransitionQueue`** _(class)_ `new (): SceneTransitionQueue` — Tick-boundary transition queue. Game code enqueues world swaps during a tick, then applies them between ticks via applyNext().
-- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics.
-- **`TransitionApplier`** _(type)_ `() => void` — A zero-arg callback that performs the scene swap at the transition's midpoint.
+### `@pierre/ecs/modules/scene`
+- **`FadeTransitionOptions`** _(interface)_ — Options for makeFadeTransition.
+- **`makeFadeTransition`** _(fn)_ `(options: FadeTransitionOptions): SceneTransition` — A scene transition that fades every `cameraTag` camera to a colour before the change and back after it, with `modules/camera`'s fade. The...
+- **`SceneBelow`** _(type)_ `'pause' | 'run' | 'sleep'` — How the scenes beneath a scene behave while it is on top of them.
+- **`SceneCtx`** _(interface)_ — What SceneStack needs from the game's context: its world.
+- **`SceneDef`** _(interface)_ — One screen of a game: a title, a level, a pause menu, a dialog. Every hook is optional. `TData` is what the scene is entered with, the se...
+- **`SceneMap`** _(type)_ `<TCtx>Record<string, SceneDef<TCtx, any>>` — The scenes a SceneStack is built from, by key.
+- **`SceneRequestArgs`** _(type)_ `<TData>[ undefined ] extends [ TData ] ? [ data?: TData, options?: SceneRequestOptions ] : [ data: TData, options?:…` — The `data` and options arguments of a request; `data` may be left out when the scene's `enter` takes none.
+- **`SceneRequestOptions`** _(interface)_ — Options every SceneStack request accepts.
+- **`SceneScoped`** _(interface)_ — Ties an entity to a scene: the SceneStack destroys it when that scene exits.
+- **`SceneScopedDef`** _(const)_ — Component def for SceneScoped; registered under `'sceneScoped'`.
+- **`SceneStack`** _(class)_ `new <TCtx extends SceneCtx, TScenes extends SceneMap<TCtx>>(scenes: TScenes, options?: SceneStackOptions):…` — A stack of scenes. A game declares its screens as SceneDefs and moves between them with `push`, `pop`, `replace`, `popTo`, `remove` and `...
+- **`SceneStackOptions`** _(interface)_ — Options for SceneStack.
+- **`SceneTransition`** _(interface)_ — A visual cover for a stack change: it plays out before the hooks run and in after them. The SceneStack polls `isDone` at each `apply`; it...
+- **`SceneTransitionPhase`** _(type)_ `'in' | 'out'` — Which half of a change a SceneTransition is asked about.
+- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics: each keeps its id, values are...
 
 ### `@pierre/ecs/modules/spatial`
 - **`CellKey`** _(interface)_ — World-space → grid-cell projection helpers. These are pure functions: they project continuous coordinates onto an integer cell grid of a ...

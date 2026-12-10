@@ -15,12 +15,14 @@ function drawHud(ctx2d: CanvasRenderingContext2D, state: GameState): void {
   ctx2d.fillText(`Score: ${state.score}`, 12, 22);
 }
 
-export function render(ctx2d: CanvasRenderingContext2D, state: GameState): void {
+/** Draws the scene; `drawOverlay` runs over the bodies, under the HUD. */
+export function render(ctx2d: CanvasRenderingContext2D, state: GameState, drawOverlay?: (ctx: CanvasRenderingContext2D) => void): void {
   ctx2d.fillStyle = '#1a1d28';
   ctx2d.fillRect(0, 0, SCREEN_W, SCREEN_H);
 
   const renderCtx: Canvas2DRenderContext = { ctx2d, world: state.world };
   canvas2d.render(renderCtx);
+  drawOverlay?.(ctx2d);
 
   drawHud(ctx2d, state);
 }

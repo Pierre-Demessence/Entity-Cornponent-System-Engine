@@ -100,10 +100,11 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
   {
     title: 'World, saves and services',
     modules: [
+      'debug',
       'ldtk',
       'pile',
       'save',
-      'scene-transition',
+      'scene',
       'spawner',
       'stats',
       'tilemap',

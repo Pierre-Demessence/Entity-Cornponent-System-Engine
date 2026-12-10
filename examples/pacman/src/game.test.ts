@@ -3,16 +3,15 @@ import type { LEFT } from './maze';
 
 import { Scheduler, TickRunner } from '@pierre/ecs';
 import { AudioQueue } from '@pierre/ecs/modules/audio';
-import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { makeSeededRng } from '@pierre/ecs/modules/rng';
 import { ManualTickSource } from '@pierre/ecs/modules/tick';
 import { describe, expect, it } from 'vitest';
 
-import { BrainDef, GhostDef, HeadingDef, PositionDef, WantDef } from './components';
+import { BrainDef, CameraTag, CameraWashDef, GhostDef, HeadingDef, LifetimeDef, OpacityDef, PositionDef, RenderableDef, WantDef } from './components';
 import { wireEvents } from './events';
-import { makeState, READY_MS, startFright } from './game';
+import { FADE_MS, makeState, READY_MS, restartAfterGameOver, spawnFruit, spawnPopup, startFright, togglePause } from './game';
 import { DOWN, RIGHT, UP } from './maze';
-import { RULE_SYSTEMS } from './systems';
+import { motionSystems, RULE_SYSTEMS } from './systems';
 
 const DT = 1000 / 60;
 
@@ -23,14 +22,15 @@ function harness(seed = 1): { g: GameState; tick: (n?: number) => void } {
   const scheduler = new Scheduler<GameState>();
   for (const system of RULE_SYSTEMS)
     scheduler.add(system);
-  scheduler.add(makeLifetimeSystem<GameState>({ runAfter: ['hud'] }));
+  for (const system of motionSystems())
+    scheduler.add(system);
   const source = new ManualTickSource();
   const runner = new TickRunner<GameState>({
     scheduler,
     source,
     getEvents: ctx => ctx.events,
     getWorld: () => g.world,
-    onTickComplete: () => g.transitions.applyNext(),
+    onTickComplete: () => g.scenes.apply(g),
     contextFactory: () => {
       g.dtMs = DT;
       return g;
@@ -180,15 +180,116 @@ describe('dying', () => {
 });
 
 describe('clearing the board', () => {
-  it('rebuilds the maze for the next level, keeping the score', () => {
+  it('fades out, then rebuilds the maze for the next level, keeping the score', () => {
     const t = harness();
     ready(t);
     t.g.score = 1230;
     t.g.pelletsLeft = 0;
-    t.tick(Math.ceil(2300 / DT) + 5);
+    // The clear phase lasts 2200 ms; the level stays until the fade-out has run its 400 ms.
+    t.tick(Math.ceil(2200 / DT) + 5);
+    expect(t.g.phase.current).toBe('clear');
+    expect(t.g.level).toBe(1);
+    expect(t.g.scenes.transitioning).toBe('out');
+    t.tick(Math.ceil(FADE_MS / DT) - 5);
+    expect(t.g.level).toBe(1);
+    t.tick(10);
     expect(t.g.level).toBe(2);
     expect(t.g.pelletsLeft).toBe(244);
     expect(t.g.score).toBe(1230);
     expect(t.g.phase.current).toBe('ready');
+    expect(t.g.scenes.transitioning).toBe('in');
+    t.tick(Math.ceil(FADE_MS / DT) + 5);
+    expect(t.g.scenes.busy).toBe(false);
+    const cameraId = [...t.g.world.getTag(CameraTag)][0]!;
+    expect(t.g.world.getStore(CameraWashDef).has(cameraId)).toBe(false);
+  });
+});
+
+describe('pausing', () => {
+  const pausedText = (g: GameState): boolean =>
+    [...g.world.getStore(RenderableDef)].some(([, r]) => r.kind === 'text' && r.text === 'PAUSED');
+
+  it('freezes ghosts, the frightened timer, fruit and popups, and resumes on pop', () => {
+    const t = harness();
+    ready(t);
+    startFright(t.g);
+    spawnFruit(t.g);
+    spawnPopup(t.g, 5, 5, '200', '#fff');
+    t.tick(3);
+    const popup = [...t.g.world.getStore(LifetimeDef)].find(([id]) => id !== t.g.fruitId)![0];
+    const snapshot = (): unknown => ({
+      clock: t.g.clockMs,
+      fright: t.g.fright.remainingMs,
+      fruit: t.g.world.getStore(LifetimeDef).get(t.g.fruitId!)!.remainingMs,
+      ghosts: t.g.ghostIds.map(id => ({ ...t.g.world.getStore(PositionDef).get(id)! })),
+      pac: { ...pacPos(t.g) },
+      popup: t.g.world.getStore(OpacityDef).get(popup)!.value,
+      popupLife: t.g.world.getStore(LifetimeDef).get(popup)!.remainingMs,
+      popupPos: { ...t.g.world.getStore(PositionDef).get(popup)! },
+    });
+
+    t.g.scenes.push('pause');
+    t.tick(1);
+    expect(t.g.scenes.top).toBe('pause');
+    expect(pausedText(t.g)).toBe(true);
+    const frozen = snapshot();
+    t.tick(60);
+    expect(snapshot()).toEqual(frozen);
+
+    t.g.scenes.pop();
+    t.tick(1);
+    expect(pausedText(t.g)).toBe(false);
+    t.tick(30);
+    expect(snapshot()).not.toEqual(frozen);
+    expect(t.g.fright.remainingMs).toBeLessThan((frozen as { fright: number }).fright);
+  });
+
+  it('holds the READY countdown while paused', () => {
+    const t = harness();
+    t.tick(10);
+    t.g.scenes.push('pause');
+    t.tick(1);
+    const elapsed = t.g.phase.elapsedMs;
+    t.tick(Math.ceil(READY_MS / DT));
+    expect(t.g.phase.current).toBe('ready');
+    expect(t.g.phase.elapsedMs).toBe(elapsed);
+  });
+});
+
+describe('the pause and restart keys', () => {
+  it('toggles the pause, and ignores P while a scene change is under way', () => {
+    const t = harness();
+    ready(t);
+    togglePause(t.g);
+    t.tick(1);
+    expect(t.g.scenes.top).toBe('pause');
+    togglePause(t.g);
+    togglePause(t.g);
+    t.tick(1);
+    expect(t.g.scenes.top).toBe('level');
+    // A queued request keeps `busy` true: the second toggle above was ignored, not queued behind the first.
+    expect(t.g.scenes.keys).toEqual(['level']);
+  });
+
+  it('restarts only from the game-over screen, and fades into level 1 with the score and lives reset', () => {
+    const t = harness();
+    ready(t);
+    restartAfterGameOver(t.g);
+    expect(t.g.scenes.busy).toBe(false);
+
+    t.g.level = 3;
+    t.g.score = 500;
+    t.g.lives = 0;
+    t.g.pelletsLeft = 100;
+    t.g.phase.current = 'over';
+    restartAfterGameOver(t.g);
+    expect(t.g.score).toBe(0);
+    expect(t.g.lives).toBe(3);
+    expect(t.g.level).toBe(3);
+    t.tick(Math.ceil(FADE_MS / DT) + 5);
+    expect(t.g.level).toBe(1);
+    expect(t.g.pelletsLeft).toBe(244);
+    expect(t.g.phase.current).toBe('ready');
+    expect(t.g.scenes.transitioning).toBe('in');
   });
 });

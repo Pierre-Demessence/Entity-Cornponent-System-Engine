@@ -27,6 +27,22 @@ not a `PositionSoADef` beside it.
 - **Not reached by this model:** gather-free multi-component iteration, which
   needs archetype tables (backlog: core 3.5).
 
+### Scenes share the game's world
+
+`modules/scene` is a stack of hook bundles (`enter`, `exit`, `cover`, `uncover`)
+over the game's one world and scheduler, not a world per scene. Systems opt in
+with `runIf: () => scenes.isUpdating('level')`; a scene's entities are tied to it
+with `SceneScopedDef` and destroyed when it exits. A scene that needs a new world
+builds it in `enter` and tells the stack through `getWorld`.
+
+- **Why:** every example runs one world and one scheduler and gated systems on a
+  phase string or a `dead` flag; the stack replaces that flag. Both consumers fit
+  (pacman's pause over a frozen level; roguelike's per-floor world swap).
+- **Rejected:** a world and scheduler per scene, as in Phaser: it duplicates
+  registration of every component and system for each screen, and the pause menu
+  over a live level then needs two worlds drawn together.
+- **Revisit when:** a game needs two scenes updating different worlds at once.
+
 ### Task parallelism and data parallelism are separate tools
 
 `modules/worker-pool` offloads whole jobs to workers by message passing
@@ -269,6 +285,20 @@ floor, open sky) in the game instead of in the grid.
 - **Rejected:** a block registry (id → solid / opaque / texture) owned by the
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
+
+### The profiler is a scheduler hook, not a wrapper per system
+
+`Scheduler.setProfiler({ begin, end })` is called around each system that runs,
+so `modules/debug` times systems added after it was attached and costs one null
+check per system when unset. The module's `SystemProfiler` implements it.
+
+- **Why:** wrapping each system at `add` time would miss later additions and
+  change what `scheduler.order` and the system objects are; a hook leaves both
+  alone. Loops that call `shouldRun` themselves are not timed (documented in
+  `src/scheduler.md`).
+- **Rejected:** a timing wrapper per system, and a profiler built into the
+  scheduler: the scheduler would own a clock and a ring buffer that only a dev
+  tool wants.
 
 ### LDtk is one importer module, and its layers are stored bottom-first
 

@@ -2,9 +2,11 @@ import type { GameState } from './game';
 
 import * as RAPIER from '@dimforge/rapier2d-compat';
 import { Scheduler } from '@pierre/ecs';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { Gizmos } from '@pierre/ecs/modules/debug';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { CrateTag, PositionDef } from './components';
+import { physicsDebugSystem } from './debug';
 import { addCrate, makeState, resetScene } from './game';
 import { countInBasket, countMoving, flashSystem, onContactForce, pointerSystem, ropeSystem } from './systems';
 
@@ -170,5 +172,68 @@ describe('physics sandbox', () => {
     state.pointer.down = false;
     tick(10);
     expect(crateCount(state)).toBe(6);
+  });
+
+  describe('debug physics feed (debug AC13)', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function withFeed(gizmos: Gizmos): { state: GameState; tick: () => void } {
+      const state = makeState(RAPIER, DT);
+      live = state;
+      const scheduler = new Scheduler<GameState>()
+        .add(state.physics.system())
+        .add(physicsDebugSystem(gizmos));
+      return { state, tick: () => scheduler.run(state) };
+    }
+
+    it('records every line Rapier draws, colliders and joints included', () => {
+      const gizmos = new Gizmos({ enabled: true });
+      const { state, tick } = withFeed(gizmos);
+      tick();
+      const drawn = state.physics.world.debugRender().vertices.length;
+      expect(drawn).toBeGreaterThan(0);
+      expect(gizmos.toLineBuffers(2).vertices.length).toBe(drawn);
+      expect(gizmos.groups()).toContain('physics');
+    });
+
+    it('replaces the lines each tick instead of piling them up', () => {
+      const gizmos = new Gizmos({ enabled: true });
+      const { tick } = withFeed(gizmos);
+      tick();
+      const count = gizmos.entries.length;
+      tick();
+      tick();
+      expect(gizmos.entries).toHaveLength(count);
+    });
+
+    it('clears the lines when the group is switched off', () => {
+      const gizmos = new Gizmos({ enabled: true });
+      const { tick } = withFeed(gizmos);
+      tick();
+      expect(gizmos.entries.length).toBeGreaterThan(0);
+      gizmos.setGroupEnabled('physics', false);
+      tick();
+      expect(gizmos.entries).toHaveLength(0);
+    });
+
+    it('does not call debugRender while the group is off', () => {
+      const gizmos = new Gizmos({ enabled: true });
+      gizmos.setGroupEnabled('physics', false);
+      const { state, tick } = withFeed(gizmos);
+      const spy = vi.spyOn(state.physics.world, 'debugRender');
+      tick();
+      expect(spy).not.toHaveBeenCalled();
+      expect(gizmos.entries).toHaveLength(0);
+    });
+
+    it('does not call debugRender while the gizmos are disabled', () => {
+      const gizmos = new Gizmos({ enabled: false });
+      const { state, tick } = withFeed(gizmos);
+      const spy = vi.spyOn(state.physics.world, 'debugRender');
+      tick();
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 });

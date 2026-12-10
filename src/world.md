@@ -43,6 +43,8 @@ not in this package.
 | `entityCount()` | Number of live entities. |
 | `liveEntities()` | Iterate the live entity ids (order unspecified). |
 | `endOfTick()` | End-of-tick convenience: runs `flushCommands()` then `lifecycle.flush()` so subscribers see the final entity set in one pass. Prefer over calling both manually. (`TickRunner` already does this internally.) |
+| `componentNames()` / `tagNames()` | The registered component / tag names, in registration order. |
+| `inspectEntity(id)` | The `EntityInspection` of a live entity: `{ components, tags }`, the names it holds, each in registration order. `undefined` for a destroyed or stale id. Names only; read a value with `getStoreByName(name)?.get(id)`. |
 | `registerComponent(def)` | Register a `ComponentDef<T>`; returns the store. Throws on duplicate name. |
 | `registerTag(def)` | Register a `TagDef`; returns the store. Throws on duplicate name. |
 | `getStore(def)` | Typed store lookup by def (throws if unregistered). |

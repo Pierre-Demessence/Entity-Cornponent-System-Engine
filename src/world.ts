@@ -20,6 +20,12 @@ interface ComponentEntry { def: ComponentDef<unknown>; store: ComponentStoreLike
 interface TagEntry { def: TagDef; store: TagStore }
 interface SpatialBinding { structure: SpatialStructure<unknown>; tag: TagStore | undefined }
 
+/** What {@link EcsWorld.inspectEntity} reports: the names of the components and tags a live entity holds, each in registration order. */
+export interface EntityInspection {
+  readonly components: readonly string[];
+  readonly tags: readonly string[];
+}
+
 /** Options for {@link EcsWorld.enableSpatial}. */
 export interface SpatialOptions {
   /**
@@ -76,6 +82,8 @@ export class EcsWorld {
   private readonly spatialBindings = new Map<string, SpatialBinding[]>();
   private spawning = false;
   private storeByName = new Map<string, ComponentStoreLike<unknown>>();
+  /** Name and kind of each registered store, for {@link inspectEntity}. */
+  private readonly storeNames = new Map<object, { name: string; tag: boolean }>();
   private tagByName = new Map<string, TagStore>();
   private tagRegistry: TagEntry[] = [];
 
@@ -160,6 +168,11 @@ export class EcsWorld {
     }
     this.lifecycle.clear();
     this.entities.clear();
+  }
+
+  /** Names of the registered components, in registration order. */
+  componentNames(): string[] {
+    return this.componentRegistry.map(entry => entry.def.name);
   }
 
   /**
@@ -376,6 +389,24 @@ export class EcsWorld {
     return this.installedPlugins.has(name);
   }
 
+  /**
+   * The names of the components and tags a live entity holds, each in
+   * registration order, or `undefined` for a destroyed or stale id. Reads
+   * only which stores hold the entity; use {@link getStoreByName} for values.
+   */
+  inspectEntity(id: EntityId): EntityInspection | undefined {
+    if (!this.entities.isAlive(id))
+      return undefined;
+    const components: string[] = [];
+    const tags: string[] = [];
+    this.archetypes.forEachStoreOf(id, (store) => {
+      const entry = this.storeNames.get(store);
+      if (entry)
+        (entry.tag ? tags : components).push(entry.name);
+    });
+    return { components, tags };
+  }
+
   /** Whether `id` refers to a live entity — created and not yet destroyed. */
   isAlive(id: EntityId): boolean {
     return this.entities.isAlive(id);
@@ -532,6 +563,7 @@ export class EcsWorld {
       : new ComponentStore<T>(this.clock);
     this.componentRegistry.push({ def: def as ComponentDef<unknown>, store: store as ComponentStoreLike<unknown> });
     this.storeByName.set(def.name, store as ComponentStoreLike<unknown>);
+    this.storeNames.set(store, { name: def.name, tag: false });
 
     const bit = this.archetypes.registerStore(store);
     store.subscribe('set', (id, value) => {
@@ -570,6 +602,7 @@ export class EcsWorld {
     const store = new TagStore(this.clock);
     this.tagRegistry.push({ def, store });
     this.tagByName.set(def.name, store);
+    this.storeNames.set(store, { name: def.name, tag: true });
 
     const bit = this.archetypes.registerStore(store);
     store.subscribe('add', (id) => {
@@ -625,6 +658,11 @@ export class EcsWorld {
     }
     for (const id of ids) this._validateEntity(id);
     return ids;
+  }
+
+  /** Names of the registered tags, in registration order. */
+  tagNames(): string[] {
+    return this.tagRegistry.map(entry => entry.def.name);
   }
 
   toJSON(): Record<string, unknown> {

@@ -69,9 +69,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: canvas hit-testing; `modules/debug`;
-`modules/timeline`;
-`modules/scene` V2. Other Ready entries
+Order by value: canvas hit-testing; `modules/timeline`. Other Ready entries
 are unranked.
 
 ### 2D module extensions
@@ -132,6 +130,39 @@ are unranked.
   separate data model and module from `modules/voxel`; one library ships the
   pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
   consumer.
+- **`modules/voxel` — block LOD** — **Ready**: a level pyramid of the grid (each
+  level halves every 2×2×2 group into one cell, the most common block when at
+  least half is filled) meshed at 2×, 4×,
+  8× scale for distant chunks, with the seams between levels hidden. Distant
+  Horizons does this for Minecraft (most common block per merged slice, walls
+  against cracks) and bevy_voxel_world ships it (`chunk_lod`, coarser chunks
+  covering more ground); Unity `LODGroup`, Godot `visibility_range_*` and Unreal
+  HLOD ship the distance-to-level switch for meshes; godot_voxel gives blocky
+  meshers only limited LOD support. Plan: [voxel-lod](plans/voxel-lod.md). Gate:
+  after the world-streaming plan, whose `modules/chunk-streaming` picks each
+  chunk's level by distance; the endless minecraft is the consumer.
+- **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
+  light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
+  undimmed through open cells and loses one level per sideways step, emitting
+  ids seed block light, and an edit runs a removal pass before refilling. Which
+  ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
+  reads the result per vertex, as it reads ambient occlusion. Minecraft and
+  Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
+  lighting" describes it. Gate: after the world-streaming plan, since light
+  crosses into neighbour chunks that may not be loaded; minecraft, with a torch
+  block, is the consumer.
+- **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
+  walking rays through it on the GPU instead of meshing it. Chunks are copied to
+  GPU textures and re-copied when their version changes, the shader walks the
+  grid like `traverseVoxels`, a callback gives each id its colour and material,
+  and lighting sits on top: sun shadows, sky light, ambient occlusion, frame
+  accumulation, tone mapping. It draws into a three.js frame beside ordinary
+  meshes, so it extends three.js rather than replacing it, and no library does
+  it (THREE.js-PathTracing-Renderer traces shapes and meshes, not grids), so the
+  adapter decision does not rule it out. Teardown and MagicaVoxel ship the
+  technique as products; no major engine ships an API for it. Gate: a second
+  voxel consumer with a different look, so the lighting options are not fixed
+  to minecraft's.
 
 ### Rigid-body physics
 
@@ -168,6 +199,11 @@ are unranked.
   split into convex parts, and a voxel grid needs a collider of its own (Rapier's
   voxel shape or merged boxes). Gate: a concave dynamic body, or a voxel game
   that collides through Rapier.
+
+- **`modules/debug` — physics contacts** — **Deferred**: the physics debug draw
+  has no contact points or normals, because rapier.js's `debugRender` takes no
+  mode flags (Rapier's Rust `DebugRenderMode` does). Gate: rapier.js exposing the
+  mode, or a consumer drawing contacts from `contactPair` itself.
 
 ### Standard engine modules
 
@@ -216,9 +252,6 @@ are unranked.
   (Godot `Light2D` + `LightOccluder2D`, Unity 2D Lights, Phaser `Light2D`);
   ship Godot's surface (texture, energy, colour, shadows, occluder polygons).
   Gate: a game about light or darkness.
-- **`modules/scene` V2** — **Ready**: scene stack with push/pop, pause/modal
-  layers and transitions (Unity `SceneManager`, Godot scenes, Bevy `States`).
-  Gate: build slot.
 - **`modules/timeline`** — **Ready**: sequenced multi-track playback (Unity
   Timeline, Godot `AnimationPlayer`, Unreal Sequencer). Gate: a prototype with
   a scripted sequence.
@@ -246,17 +279,13 @@ are unranked.
 - **`modules/navmesh` (2D)** — **Deferred**: Godot ships a 2D variant
   (`NavigationPolygon`, `NavigationRegion2D`), Unity's is 3D only. Gate: a 2D
   game whose obstacles are not grid-aligned.
-- **`modules/noise` V3** — **Deferred**: ridged / ping-pong fractals,
-  cellular, value-cubic, domain warp (Godot `FastNoiseLite`, `noise-rs`). Gate:
-  one consumer needing one.
+- **`modules/noise` V3** — **Ready**: ridged / ping-pong fractals,
+  cellular, value-cubic, domain warp (Godot `FastNoiseLite` ships all five,
+  `noise-rs` ridged, Worley and turbulence, Unity.Mathematics `noise.cellular`).
+  Gate: build slot; minecraft's mountains are the consumer.
 - **`modules/grid-based` V2** — **Deferred**: permissive FOV, directional cones,
   richer visibility states; the set depends on the game. Gate: a second consumer
   needing one.
-- **`modules/debug`** — **Ready**: gizmos, a diagnose-only entity inspector,
-  frame and system timing graphs, dev builds only (Unity `Gizmos`, Godot
-  debugger, Unreal `DrawDebugHelpers`), and a physics debug draw (Rapier's
-  `debugRender` buffers: collider outlines, joints, contacts) for
-  `modules/physics-rapier`. Gate: build slot.
 - **`modules/steering` — `SteeringAgentDef` component** — **Deferred**: the
   pure-function surface is the proven shape. Gate: a consumer wanting the
   component form (see the steering-integration gap below).
@@ -397,6 +426,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **indy-500** — replace the `phase: 'menu' | …` string and its menu, race and
+  results flow with `modules/scene` scenes, as pacman and roguelike do.
 - **examples** — fill the hub stage in fullscreen (`fit` mode of
   `modules/viewport`).
 
@@ -417,6 +448,7 @@ deletes it. Rules: [extending-the-engine.md](extending-the-engine.md#how-gaps-re
 | `Vec2` lacks `vec2Length`/`vec2Distance`/`vec2ClampLength`, so 2D code inlines `Math.hypot`. | boids, critters, stealth-guard, woodcutter, asteroids, spacewar, local-pong, pacman | ABSENT: `math/vec2.ts:9,22,40`, while `vec3.ts` ships all three. stealth-guard `states.ts:19`, woodcutter `actions.ts:49`, spacewar `input.ts:35` | |
 | Circle-vs-AABB push-out and avoidance of box obstacles are hand-rolled. | stealth-guard | ABSENT: `collision/narrowphase.ts:63` `aabbVsCircle` is boolean; `steering/steering.ts:233` avoids circles. stealth-guard `systems.ts:105,160` | One consumer. |
 | A rAF tick source on a non-wall clock (`AudioContext.currentTime`) had to be written from scratch. | rhythm | ABSENT: `tick/animation-frame-tick-source.ts:8` injects `raf`/`cancelRaf` only. rhythm `audio.ts:87` | One consumer. |
+| Frame-time graphs are hand-drawn per example instead of using `modules/stats` or the debug overlay. | stress-storage, parallel-kernel, worker-offload | `stats/draw-stats-overlay.ts` `drawStatsOverlay`; `debug/overlay.ts` `createDebugOverlay`. stress-storage `main.ts:192` `drawGraph`, parallel-kernel `main.ts:109` `drawGraph`, worker-offload `main.ts:142` (own panel rows) | Each plots its own signal (sim vs render, kernel vs frame), which `FrameStats` does not split. Triage: adopt, or record why not. |
 | A tiny synchronous persisted value (a high score) is a copied `try { localStorage… }` pair. | breakout, space-invaders, frogger, river-raid, jetpack; pacman uses `LocalStorageBackend` (async, checksummed) | Wrong shape: `save/save-storage.ts:57,83,135` is a whole-save store. breakout `main.ts:22`, space-invaders `main.ts:36`, frogger `main.ts:33`, river-raid `main.ts:30`, jetpack `main.ts:27` | |
 | Grid-cell movement, more shapes: roguelike keeps a cell per actor and tweens to the centre (turn-driven); pacman moves continuously between centres with a `decide(tile)` callback. | roguelike, pacman | ABSENT: no grid-movement module. roguelike `defs.ts` (`GridPosDef`), `rules.ts` (`moveTo`, `actorAt`); pacman `movement.ts` (`stepMover`) | Kept local. Evidence for the `modules/grid-movement` entry. |
 | No way to keep entities out of a save; HUD and camera entities are serialized and rebuilt after load. | roguelike, game-of-life | ABSENT: `world.ts:584` `toJSON()` has no entity filter. roguelike `main.ts` (`adopt`), game-of-life `main.ts:219` | Kept local. |

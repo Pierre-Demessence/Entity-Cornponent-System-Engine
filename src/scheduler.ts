@@ -42,6 +42,16 @@ export interface SchedulableSystem<TCtx> {
   readonly runIf?: (ctx: TCtx) => boolean;
 }
 
+/**
+ * Receives a call around each system the scheduler runs: `begin(name)` just
+ * before `run`, `end(name)` just after, including when `run` throws. Attach
+ * one with {@link Scheduler.setProfiler}.
+ */
+export interface SchedulerProfiler {
+  begin: (name: string) => void;
+  end: (name: string) => void;
+}
+
 /** Construction options for {@link Scheduler}: an optional ordered `phases` list that switches it into phase mode. */
 export interface SchedulerOptions {
   /**
@@ -84,6 +94,7 @@ export class Scheduler<TCtx> {
   private initialized = new Set<string>();
   private pendingDispose: SchedulableSystem<TCtx>[] = [];
   private readonly phaseIndex: ReadonlyMap<string, number>;
+  private profiler: SchedulerProfiler | null = null;
 
   private sorted: SchedulableSystem<TCtx>[] | null = null;
 
@@ -294,8 +305,21 @@ export class Scheduler<TCtx> {
         this.initialized.add(sys.name);
         sys.init?.(ctx);
       }
-      if (this.shouldRun(sys, ctx))
+      if (!this.shouldRun(sys, ctx))
+        continue;
+      // Read once per system so a profiler detached by `run` still gets its `end`.
+      const profiler = this.profiler;
+      if (profiler === null) {
         sys.run(ctx);
+        continue;
+      }
+      profiler.begin(sys.name);
+      try {
+        sys.run(ctx);
+      }
+      finally {
+        profiler.end(sys.name);
+      }
     }
   }
 
@@ -316,6 +340,15 @@ export class Scheduler<TCtx> {
       this.disabledPhases.delete(phase);
     else
       this.disabledPhases.add(phase);
+    return this;
+  }
+
+  /**
+   * Attach a {@link SchedulerProfiler} that times every system `run` call, or
+   * detach it with `null`. Applies to systems added later too.
+   */
+  setProfiler(profiler: SchedulerProfiler | null): this {
+    this.profiler = profiler;
     return this;
   }
 

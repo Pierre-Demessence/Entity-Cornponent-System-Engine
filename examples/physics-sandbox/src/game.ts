@@ -1,5 +1,6 @@
+import type * as Rapier from '@dimforge/rapier2d-compat';
 import type { EntityId } from '@pierre/ecs';
-import type { Collider, PhysicsEvent, RapierApi2D, RigidBody } from '@pierre/ecs/modules/physics-rapier';
+import type { Collider, PhysicsEvent, RigidBody } from '@pierre/ecs/modules/physics-rapier';
 
 import { EcsWorld, EventBus } from '@pierre/ecs';
 import { RapierPhysics } from '@pierre/ecs/modules/physics-rapier';
@@ -15,6 +16,9 @@ import {
   RotationDef,
 } from './components';
 import { FlashDef } from './flash';
+
+/** The Rapier build the sandbox runs on, so `physics.world` keeps its own types (the debug draw reads `debugRender`). */
+type RapierNamespace = typeof Rapier;
 
 export const VIEW_W = 800;
 export const VIEW_H = 500;
@@ -64,7 +68,7 @@ export interface GameState {
   dtMs: number;
   events: EventBus<PhysicsEvent>;
   impacts: number;
-  physics: RapierPhysics<RapierApi2D>;
+  physics: RapierPhysics<RapierNamespace>;
   pointer: Pointer;
   ropes: Rope[];
   world: EcsWorld;
@@ -217,7 +221,7 @@ function buildCursor(state: GameState): void {
 }
 
 /** A sandbox ready to step: its world built, its physics over the given (initialised) Rapier namespace. */
-export function makeState(rapier: RapierApi2D, tickMs: number): GameState {
+export function makeState(rapier: RapierNamespace, tickMs: number): GameState {
   const events = new EventBus<PhysicsEvent>();
   const state: GameState = {
     basket: null,
