@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 73 public entries (16 core, 57 modules) · 922 symbols (465 value, 457 type)
+- 73 public entries (16 core, 57 modules) · 931 symbols (471 value, 460 type)
 - 66 entries referenced by at least one example · 7 with none
-- 178 value symbols referenced by no example (5 of them with no external consumer at all)
-- 306 symbols with no external consumer
+- 184 value symbols referenced by no example (5 of them with no external consumer at all)
+- 309 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -71,6 +71,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/camera-3d` — 16 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 10 of 14 value exports unreferenced by any example
+- `@pierre/ecs/modules/noise` — 8 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/debug` — 5 of 6 value exports unreferenced by any example
@@ -86,7 +87,6 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/texture-atlas` — 3 of 5 value exports unreferenced by any example
 - `@pierre/ecs/modules/timeline` — 3 of 14 value exports unreferenced by any example
-- `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier-3d` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
@@ -866,20 +866,29 @@ value 1/1 · type 0/4 · examples: doom, starfighter · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/noise`
 
-value 9/11 · type 0/6 · examples: lunar-lander, minecraft, roguelike · tests: 1 · other: —
+value 9/17 · type 0/9 · examples: lunar-lander, minecraft, roguelike · tests: 1 · other: —
 
 - **`fbm1D`** _(fn)_ — examples: lunar-lander · tests: src/modules/noise/noise.test.ts · other: —
-- **`Fbm1DOptions`** _(interface)_ — no external consumer
 - **`fbm2D`** _(fn)_ — examples: minecraft, roguelike · tests: src/modules/noise/noise.test.ts · other: —
-- **`Fbm2DOptions`** _(interface)_ — no external consumer
 - **`fbm3D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —
-- **`Fbm3DOptions`** _(interface)_ — no external consumer
+- **`Fractal1DOptions`** _(interface)_ — no external consumer
+- **`Fractal2DOptions`** _(interface)_ — no external consumer
+- **`Fractal3DOptions`** _(interface)_ — no external consumer
 - **`Noise1D`** _(type)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`Noise2D`** _(type)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`Noise3D`** _(type)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`perlin1D`** _(fn)_ — examples: lunar-lander · tests: src/modules/noise/noise.test.ts · other: —
 - **`perlin2D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —
 - **`perlin3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`pingPong1D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`PingPong1DOptions`** _(interface)_ — no external consumer
+- **`pingPong2D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`PingPong2DOptions`** _(interface)_ — no external consumer
+- **`pingPong3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`PingPong3DOptions`** _(interface)_ — no external consumer
+- **`ridged1D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`ridged2D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`ridged3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`simplex2D`** _(fn)_ — examples: roguelike · tests: src/modules/noise/noise.test.ts · other: —
 - **`simplex3D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —
 - **`valueNoise1D`** _(fn)_ — examples: lunar-lander · tests: src/modules/noise/noise.test.ts · other: —

@@ -9,6 +9,12 @@ import {
   perlin1D,
   perlin2D,
   perlin3D,
+  pingPong1D,
+  pingPong2D,
+  pingPong3D,
+  ridged1D,
+  ridged2D,
+  ridged3D,
   simplex2D,
   simplex3D,
   valueNoise1D,
@@ -25,6 +31,8 @@ const SAMPLERS_1D: Array<[string, Noise1D]> = [
   ['valueNoise1D', valueNoise1D],
   ['perlin1D', perlin1D],
   ['fbm1D', (x, seed) => fbm1D(x, { seed })],
+  ['ridged1D', (x, seed) => ridged1D(x, { seed })],
+  ['pingPong1D', (x, seed) => pingPong1D(x, { seed })],
 ];
 
 const SAMPLERS_2D: Array<[string, Noise2D]> = [
@@ -32,6 +40,8 @@ const SAMPLERS_2D: Array<[string, Noise2D]> = [
   ['perlin2D', perlin2D],
   ['simplex2D', simplex2D],
   ['fbm2D', (x, y, seed) => fbm2D(x, y, { seed })],
+  ['ridged2D', (x, y, seed) => ridged2D(x, y, { seed })],
+  ['pingPong2D', (x, y, seed) => pingPong2D(x, y, { seed })],
 ];
 
 const SAMPLERS_3D: Array<[string, Noise3D]> = [
@@ -39,7 +49,16 @@ const SAMPLERS_3D: Array<[string, Noise3D]> = [
   ['perlin3D', perlin3D],
   ['simplex3D', simplex3D],
   ['fbm3D', (x, y, z, seed) => fbm3D(x, y, z, { seed })],
+  ['ridged3D', (x, y, z, seed) => ridged3D(x, y, z, { seed })],
+  ['pingPong3D', (x, y, z, seed) => pingPong3D(x, y, z, { seed })],
 ];
+
+/**
+ * Samplers that do not fill the range by design: ridged is mostly crests (its
+ * -1 needs the source at ±1), and 1D ping-pong's four octaves rarely align
+ * over its sweep. Ridged gets its own range check below.
+ */
+const NARROW_RANGE = /^(?:ridged|pingPong1D)/;
 
 const CELLS_1D = 64;
 const CELLS_2D = 8;
@@ -118,13 +137,13 @@ describe('coherent-noise contracts (all samplers)', () => {
     }
   });
 
-  it.each(SAMPLERS_1D)('%s uses most of the range, not a narrow band', (_name, fn) => {
+  it.each(SAMPLERS_1D.filter(([name]) => !NARROW_RANGE.test(name)))('%s uses most of the range, not a narrow band', (_name, fn) => {
     const { max, min } = minMax(sweep1D(fn));
     expect(max).toBeGreaterThan(0.5);
     expect(min).toBeLessThan(-0.5);
   });
 
-  it.each(SAMPLERS_2D)('%s uses most of the range, not a narrow band', (_name, fn) => {
+  it.each(SAMPLERS_2D.filter(([name]) => !NARROW_RANGE.test(name)))('%s uses most of the range, not a narrow band', (_name, fn) => {
     const { max, min } = minMax(sweep2D(fn));
     expect(max).toBeGreaterThan(0.5);
     expect(min).toBeLessThan(-0.5);
@@ -176,7 +195,7 @@ describe('coherent-noise contracts (all samplers)', () => {
     expect(max).toBeLessThanOrEqual(1 + 1e-12);
   });
 
-  it.each(SAMPLERS_3D)('%s uses most of the range, not a narrow band', (_name, fn) => {
+  it.each(SAMPLERS_3D.filter(([name]) => !NARROW_RANGE.test(name)))('%s uses most of the range, not a narrow band', (_name, fn) => {
     const { max, min } = minMax(sweep3D(fn));
     expect(max).toBeGreaterThan(0.5);
     expect(min).toBeLessThan(-0.5);
@@ -596,5 +615,347 @@ describe('edge-case inputs', () => {
     }
     for (const v of sweep1D(x => fbm1D(x - 50, { octaves: 6, seed: -4 })))
       expect(Math.abs(v)).toBeLessThanOrEqual(1);
+  });
+});
+
+/** Options a fractal accepts, dimension-free, for the reference loop below. */
+interface ReferenceOptions {
+  frequency?: number;
+  gain?: number;
+  lacunarity?: number;
+  octaves?: number;
+  seed?: number;
+  strength?: number;
+  weightedStrength?: number;
+}
+
+/**
+ * A hand-written reference loop of the fractal formulas, built differently from
+ * the implementation on purpose: amplitudes come from `gain ** i`, the weight
+ * from a clamped `lerp`, the triangle wave from a modulo.
+ */
+function referenceFractal(
+  kind: 'fbm' | 'pingPong' | 'ridged',
+  sample: (freq: number, seed: number) => number,
+  options: ReferenceOptions = {},
+): number {
+  const {
+    frequency = 1,
+    gain = 0.5,
+    lacunarity = 2,
+    octaves = 4,
+    seed = 0,
+    strength = 2,
+    weightedStrength = 0,
+  } = options;
+  const w = Math.min(Math.max(weightedStrength, 0), 1);
+  let total = 0;
+  for (let i = 0; i < octaves; i++)
+    total += Math.abs(gain) ** i;
+  let amplitude = 1 / total;
+  let sum = 0;
+  for (let i = 0; i < octaves; i++) {
+    const n = sample(frequency * lacunarity ** i, seed + i);
+    let term: number;
+    let weight: number;
+    if (kind === 'ridged') {
+      term = 1 - 2 * Math.abs(n);
+      weight = 1 - Math.abs(n);
+    }
+    else if (kind === 'pingPong') {
+      const t = (((n + 1) * strength) % 2 + 2) % 2;
+      const pp = t < 1 ? t : 2 - t;
+      term = (pp - 0.5) * 2;
+      weight = pp;
+    }
+    else {
+      term = n;
+      weight = (n + 1) / 2;
+    }
+    sum += term * amplitude;
+    amplitude *= (1 + (Math.min(Math.max(weight, 0), 1) - 1) * w) * gain;
+  }
+  return Math.min(Math.max(sum, -1), 1);
+}
+
+const FRACTAL_OPTION_SETS: ReferenceOptions[] = [
+  {},
+  { frequency: 3.7, octaves: 5, seed: 4 },
+  { gain: 0.8, lacunarity: 2.3, octaves: 6 },
+  { gain: -0.6, octaves: 4 },
+  { gain: 1, octaves: 3 },
+  { octaves: 5, weightedStrength: 1 },
+  { octaves: 5, seed: 9, weightedStrength: 0.4 },
+  { octaves: 4, strength: 3.5 },
+  { octaves: 4, strength: -1.5, weightedStrength: 0.7 },
+  { octaves: 1 },
+];
+
+const REFERENCE_POINTS: Array<[number, number, number]> = [
+  [0.3, 1.7, 2.9],
+  [-4.25, 0.6, -1.1],
+  [7.77, -3.3, 5.55],
+  [12.1, 8.8, -9.4],
+];
+
+describe('ridged and ping-pong fractals', () => {
+  it.each(FRACTAL_OPTION_SETS)('ridged matches the reference loop for %j', (options) => {
+    for (const [x, y, z] of REFERENCE_POINTS) {
+      expect(ridged1D(x, options))
+        .toBeCloseTo(referenceFractal('ridged', (f, s) => perlin1D(x * f, s), options), 12);
+      expect(ridged2D(x, y, options))
+        .toBeCloseTo(referenceFractal('ridged', (f, s) => perlin2D(x * f, y * f, s), options), 12);
+      expect(ridged3D(x, y, z, options))
+        .toBeCloseTo(
+          referenceFractal('ridged', (f, s) => perlin3D(x * f, y * f, z * f, s), options),
+          12,
+        );
+    }
+  });
+
+  it.each(FRACTAL_OPTION_SETS)('ping-pong matches the reference loop for %j', (options) => {
+    for (const [x, y, z] of REFERENCE_POINTS) {
+      expect(pingPong1D(x, options))
+        .toBeCloseTo(referenceFractal('pingPong', (f, s) => perlin1D(x * f, s), options), 12);
+      expect(pingPong2D(x, y, options))
+        .toBeCloseTo(referenceFractal('pingPong', (f, s) => perlin2D(x * f, y * f, s), options), 12);
+      expect(pingPong3D(x, y, z, options))
+        .toBeCloseTo(
+          referenceFractal('pingPong', (f, s) => perlin3D(x * f, y * f, z * f, s), options),
+          12,
+        );
+    }
+  });
+
+  it('is 1 - 2|source| at one octave, for any source and frequency', () => {
+    for (const x of [0.4, 2.6, 7.1]) {
+      expect(ridged1D(x, { octaves: 1, seed: 3 })).toBeCloseTo(1 - 2 * Math.abs(perlin1D(x, 3)), 12);
+      expect(ridged1D(x, { frequency: 4, octaves: 1, source: valueNoise1D }))
+        .toBeCloseTo(1 - 2 * Math.abs(valueNoise1D(x * 4, 0)), 12);
+      expect(ridged2D(x, 1.3, { octaves: 1, seed: 5, source: simplex2D }))
+        .toBeCloseTo(1 - 2 * Math.abs(simplex2D(x, 1.3, 5)), 12);
+      expect(ridged3D(x, 1.3, 0.9, { octaves: 1, seed: 5 }))
+        .toBeCloseTo(1 - 2 * Math.abs(perlin3D(x, 1.3, 0.9, 5)), 12);
+    }
+  });
+
+  it('puts the crests on the source\'s zero crossings', () => {
+    // perlin is exactly 0 at integers, so ridged is exactly 1 there.
+    expect(ridged1D(3, { octaves: 1 })).toBe(1);
+    expect(ridged2D(3, 4, { octaves: 1 })).toBe(1);
+    expect(ridged3D(3, 4, 5, { octaves: 1 })).toBe(1);
+  });
+
+  it('ping-pong strength defaults to 2', () => {
+    for (const [x, y, z] of REFERENCE_POINTS) {
+      expect(pingPong1D(x)).toBe(pingPong1D(x, { strength: 2 }));
+      expect(pingPong2D(x, y)).toBe(pingPong2D(x, y, { strength: 2 }));
+      expect(pingPong3D(x, y, z)).toBe(pingPong3D(x, y, z, { strength: 2 }));
+    }
+  });
+
+  it('ping-pong folds with a triangle wave, negative arguments included', () => {
+    // A constant source makes the wave visible: the argument is
+    // `(n + 1) * strength`, and the one-octave result is `(wave - 0.5) * 2`.
+    const at = (n: number, strength: number) =>
+      pingPong1D(0, { octaves: 1, strength, source: () => n });
+    expect(at(-1, 2)).toBeCloseTo(-1, 12); // t = 0 -> wave 0
+    expect(at(-0.5, 1)).toBeCloseTo(0, 12); // t = 0.5 -> wave 0.5
+    expect(at(0, 1)).toBeCloseTo(1, 12); // t = 1 -> wave 1
+    expect(at(0.5, 1)).toBeCloseTo(0, 12); // t = 1.5 -> wave 0.5
+    expect(at(1, 1)).toBeCloseTo(-1, 12); // t = 2 -> wave 0
+    // Negative arguments keep folding inside [0, 1] instead of leaving it.
+    expect(at(-2, 1)).toBeCloseTo(1, 12); // t = -1 -> wave 1
+    expect(at(-1.75, 1)).toBeCloseTo(0.5, 12); // t = -0.75 -> wave 0.75
+  });
+
+  it.each([
+    ['default', {}],
+    ['a negative gain', { gain: -0.7 }],
+    ['gain 1', { gain: 1 }],
+    ['an amplifying gain', { gain: 2 }],
+    ['a huge strength', { strength: 1e9 }],
+    ['a negative strength', { strength: -7.3 }],
+    ['strength 0', { strength: 0 }],
+    ['full weighting', { weightedStrength: 1 }],
+    ['an over-range weighting', { weightedStrength: 5 }],
+    ['a negative weighting', { weightedStrength: -2 }],
+    ['frequency 0', { frequency: 0 }],
+  ])('stays in [-1, 1] for %s', (_name, cases) => {
+    // `strength` only means something to ping-pong; ridged ignores it.
+    const options: ReferenceOptions = cases;
+    const samplers: Array<(x: number, y: number, z: number) => number> = [
+      (x, y) => ridged1D(x + y, options),
+      (x, y) => ridged2D(x, y, options),
+      (x, y, z) => ridged3D(x, y, z, options),
+      (x, y) => pingPong1D(x + y, options),
+      (x, y) => pingPong2D(x, y, options),
+      (x, y, z) => pingPong3D(x, y, z, options),
+    ];
+    for (const fn of samplers) {
+      for (let i = 0; i < 24; i++) {
+        for (let j = 0; j < 24; j++) {
+          const v = fn(i * 0.37 - 4, j * 0.53 - 6, i * 0.11 + j * 0.07);
+          expect(Number.isFinite(v)).toBe(true);
+          expect(Math.abs(v)).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it('floors and caps octaves like fbm', () => {
+    for (const x of [0.7, 3.3]) {
+      expect(ridged2D(x, x, { octaves: 2.9 })).toBe(ridged2D(x, x, { octaves: 2 }));
+      expect(pingPong2D(x, x, { octaves: 2.9 })).toBe(pingPong2D(x, x, { octaves: 2 }));
+      expect(ridged1D(x, { octaves: 10_000 })).toBe(ridged1D(x, { octaves: 32 }));
+      expect(pingPong3D(x, x, x, { octaves: 10_000 })).toBe(pingPong3D(x, x, x, { octaves: 32 }));
+      expect(ridged1D(x, { octaves: 32 })).not.toBe(ridged1D(x, { octaves: 31 }));
+      expect(pingPong1D(x, { octaves: 33 })).toBe(pingPong1D(x, { octaves: 32 }));
+    }
+  });
+
+  it.each([
+    ['Infinity', Infinity],
+    ['NaN', Number.NaN],
+    ['zero', 0],
+    ['negative', -3],
+  ])('returns 0 for a %s octave count', (_name, octaves) => {
+    expect(ridged1D(1.5, { octaves })).toBe(0);
+    expect(ridged2D(1.5, 2.5, { octaves })).toBe(0);
+    expect(ridged3D(1.5, 2.5, 3.5, { octaves })).toBe(0);
+    expect(pingPong1D(1.5, { octaves })).toBe(0);
+    expect(pingPong2D(1.5, 2.5, { octaves })).toBe(0);
+    expect(pingPong3D(1.5, 2.5, 3.5, { octaves })).toBe(0);
+  });
+
+  it.each([
+    ['an amplifying gain', { gain: 1e12, octaves: 32 }, 0.7],
+    ['a runaway lacunarity', { lacunarity: 1e300 }, 0.7],
+    ['an infinite frequency', { frequency: Infinity }, 3.3],
+    ['a NaN frequency', { frequency: Number.NaN }, 3.3],
+    ['an overflowing coordinate', { octaves: 32 }, 1e300],
+    ['an infinite coordinate', {}, Infinity],
+    ['a NaN coordinate', { weightedStrength: 1 }, Number.NaN],
+  ])('falls back to 0 for %s instead of NaN', (_name, options, x) => {
+    for (const v of [
+      ridged1D(x, options),
+      ridged2D(x, x, options),
+      ridged3D(x, x, x, options),
+      pingPong1D(x, options),
+      pingPong2D(x, x, options),
+      pingPong3D(x, x, x, options),
+    ])
+      expect(v).toBe(0);
+  });
+
+  it.each([Infinity, -Infinity, Number.NaN])('ping-pong falls back to 0 for strength %s', (strength) => {
+    expect(pingPong1D(0.7, { strength })).toBe(0);
+    expect(pingPong2D(0.7, 1.3, { strength })).toBe(0);
+    expect(pingPong3D(0.7, 1.3, 2.9, { strength })).toBe(0);
+  });
+
+  it('ridged reaches crests near 1 and valleys below 0, but its valleys are rare', () => {
+    // `1 - 2|source|` only reaches -1 where `source` reaches ±1, which gradient
+    // noise barely does, so the shape is mostly crests.
+    const values = sweep2D((x, y, _s) => ridged2D(x, y));
+    const { max, min } = minMax(values);
+    expect(max).toBeGreaterThan(0.8);
+    expect(min).toBeLessThan(0);
+    expect(values.filter(v => v > 0).length).toBeGreaterThan(values.length / 2);
+  });
+
+  it('1D ping-pong at one octave still spans most of the range', () => {
+    // The shared range sweep skips pingPong1D (four octaves rarely align), so
+    // this keeps a flattened shape from passing unnoticed.
+    const { max, min } = minMax(sweep1D(x => pingPong1D(x, { octaves: 1 })));
+    expect(max).toBeGreaterThan(0.5);
+    expect(min).toBeLessThan(-0.5);
+  });
+
+  it('offsets the seed per octave', () => {
+    // lacunarity 1, gain -1: without a per-octave seed the two octaves cancel.
+    expect(sweep1D(x => ridged1D(x, { gain: -1, lacunarity: 1, octaves: 2 })).some(v => v !== 0))
+      .toBe(true);
+    expect(sweep1D(x => pingPong1D(x, { gain: -1, lacunarity: 1, octaves: 2 })).some(v => v !== 0))
+      .toBe(true);
+  });
+
+  it('accepts a different base sampler', () => {
+    expect(ridged3D(1.5, 2.5, 3.5, { octaves: 1, seed: 2, source: valueNoise3D }))
+      .toBeCloseTo(1 - 2 * Math.abs(valueNoise3D(1.5, 2.5, 3.5, 2)), 12);
+    expect(pingPong2D(1.5, 2.5, { octaves: 3, seed: 2, source: simplex2D }))
+      .toBeCloseTo(
+        referenceFractal('pingPong', (f, s) => simplex2D(1.5 * f, 2.5 * f, s), { octaves: 3, seed: 2 }),
+        12,
+      );
+  });
+
+  it('weighting keeps the first octave and changes the later ones', () => {
+    for (const [x, y] of REFERENCE_POINTS) {
+      expect(ridged2D(x, y, { octaves: 1, weightedStrength: 1 })).toBe(ridged2D(x, y, { octaves: 1 }));
+      expect(pingPong2D(x, y, { octaves: 1, weightedStrength: 1 }))
+        .toBe(pingPong2D(x, y, { octaves: 1 }));
+    }
+    expect(sweep2D((x, y, _s) => ridged2D(x, y, { weightedStrength: 1 })))
+      .not
+      .toEqual(sweep2D((x, y, _s) => ridged2D(x, y)));
+  });
+
+  it('never returns a signed zero', () => {
+    const zero = () => 0.5;
+    const quarter = () => -0.75;
+    for (const gain of [0.5, -0.5, -1]) {
+      expect(Object.is(ridged1D(1, { gain, source: zero }), 0)).toBe(true);
+      expect(Object.is(ridged2D(1, 1, { gain, source: zero, weightedStrength: 1 }), 0)).toBe(true);
+      expect(Object.is(ridged3D(1, 1, 1, { gain, source: zero }), 0)).toBe(true);
+      expect(Object.is(pingPong1D(1, { gain, source: quarter }), 0)).toBe(true);
+      expect(Object.is(pingPong2D(1, 1, { gain, source: quarter }), 0)).toBe(true);
+      expect(Object.is(pingPong3D(1, 1, 1, { gain, source: quarter }), 0)).toBe(true);
+    }
+  });
+});
+
+describe('weightedStrength on fbm', () => {
+  it.each([undefined, 0, -1, Number.NaN])(
+    'weightedStrength %s is bit-identical to omitting it',
+    (weightedStrength) => {
+      for (const [x, y, z] of REFERENCE_POINTS) {
+        expect(fbm1D(x, { octaves: 5, weightedStrength })).toBe(fbm1D(x, { octaves: 5 }));
+        expect(fbm2D(x, y, { gain: 0.6, octaves: 5, weightedStrength }))
+          .toBe(fbm2D(x, y, { gain: 0.6, octaves: 5 }));
+        expect(fbm3D(x, y, z, { octaves: 5, weightedStrength })).toBe(fbm3D(x, y, z, { octaves: 5 }));
+      }
+    },
+  );
+
+  it.each(FRACTAL_OPTION_SETS)('matches the reference loop for %j', (options) => {
+    const weighted = { ...options, weightedStrength: 0.6 };
+    for (const [x, y, z] of REFERENCE_POINTS) {
+      expect(fbm1D(x, weighted))
+        .toBeCloseTo(referenceFractal('fbm', (f, s) => perlin1D(x * f, s), weighted), 12);
+      expect(fbm2D(x, y, weighted))
+        .toBeCloseTo(referenceFractal('fbm', (f, s) => perlin2D(x * f, y * f, s), weighted), 12);
+      expect(fbm3D(x, y, z, weighted))
+        .toBeCloseTo(
+          referenceFractal('fbm', (f, s) => perlin3D(x * f, y * f, z * f, s), weighted),
+          12,
+        );
+    }
+  });
+
+  it('changes the result, stays in range, and clamps above 1', () => {
+    const plain = sweep2D((x, y, _s) => fbm2D(x, y, { octaves: 5 }));
+    const weighted = sweep2D((x, y, _s) => fbm2D(x, y, { octaves: 5, weightedStrength: 1 }));
+    expect(weighted).not.toEqual(plain);
+    for (const v of weighted)
+      expect(Math.abs(v)).toBeLessThanOrEqual(1);
+    expect(fbm2D(1.3, 2.7, { weightedStrength: 3 })).toBe(fbm2D(1.3, 2.7, { weightedStrength: 1 }));
+  });
+
+  it('is a no-op at one octave, and returns 0 for non-finite input', () => {
+    expect(fbm2D(1.3, 2.7, { octaves: 1, weightedStrength: 1 }))
+      .toBeCloseTo(fbm2D(1.3, 2.7, { octaves: 1 }), 12);
+    expect(fbm1D(Infinity, { weightedStrength: 1 })).toBe(0);
+    expect(fbm3D(1, 2, 3, { octaves: 0, weightedStrength: 1 })).toBe(0);
   });
 });

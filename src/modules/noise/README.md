@@ -21,14 +21,21 @@ perlin1D(x, seed = 0)       perlin2D(x, y, seed = 0)       perlin3D(x, y, z, see
                             simplex2D(x, y, seed = 0)      simplex3D(x, y, z, seed = 0)
 
 fbm1D(x, options?)          fbm2D(x, y, options?)          fbm3D(x, y, z, options?)
+ridged1D(x, options?)       ridged2D(x, y, options?)       ridged3D(x, y, z, options?)
+pingPong1D(x, options?)     pingPong2D(x, y, options?)     pingPong3D(x, y, z, options?)
 
-interface Fbm1DOptions {   // Fbm2DOptions / Fbm3DOptions are the same shape
-  frequency?: number;      // input multiplier                     default 1
-  gain?: number;           // amplitude per octave; higher=rougher  default 0.5
-  lacunarity?: number;     // frequency growth per octave         default 2
-  octaves?: number;        // summed octaves, floored, max 32      default 4
-  seed?: number;           // offset per octave                   default 0
-  source?: Noise1D;        // base sampler                        default perlin1D
+interface Fractal1DOptions {  // Fractal2DOptions / Fractal3DOptions are the same shape
+  frequency?: number;         // input multiplier                     default 1
+  gain?: number;              // amplitude per octave; higher=rougher  default 0.5
+  lacunarity?: number;        // frequency growth per octave         default 2
+  octaves?: number;           // summed octaves, floored, max 32      default 4
+  seed?: number;              // offset per octave                   default 0
+  source?: Noise1D;           // base sampler                        default perlin1D
+  weightedStrength?: number;  // detail follows earlier octaves, [0, 1]  default 0
+}
+
+interface PingPong1DOptions extends Fractal1DOptions {  // PingPong2D/3DOptions likewise
+  strength?: number;          // folds across the sample's range      default 2
 }
 ```
 
@@ -48,6 +55,16 @@ family.
   The usual pick for organic terrain.
 - **`fbm`** — octave-summed `source`; the shape terrain, water and clouds
   actually sample.
+- **`ridged`** — each octave is `1 − 2|source|`, which turns the source's zero
+  crossings into sharp crests: mountain ridges, veins, lightning. Mostly
+  positive, since the source rarely reaches `±1`. With the default
+  `weightedStrength`, negate it (`-ridged2D(…)`) for a *billow*: round hills
+  split by sharp creases.
+- **`pingPong`** — each octave folds the source back and forth with a triangle
+  wave, `strength` times: banded, contour-line shapes.
+- **`weightedStrength`** (on `fbm`, `ridged` and `pingPong`) — scales each
+  octave's amplitude by the value of the octave before it, so fine detail
+  gathers on the crests (ridged) or highs (fbm) and the valleys stay smooth.
 
 ## Notes
 
@@ -61,8 +78,8 @@ family.
   gradients all align lands one ulp outside, and a rare gradient configuration
   reaches `1.0364`. Scale by amplitude when you need the full swing.
 - **Non-finite coordinates propagate as `NaN`** from `valueNoise*`, `perlin*`
-  and `simplex*`, as with any JS math function. `fbm` is the exception — see
-  its bullet below.
+  and `simplex*`, as with any JS math function. The fractals (`fbm`, `ridged`,
+  `pingPong`) are the exception — see their bullets below.
 - **`perlin1D` / `perlin2D` / `perlin3D` are exactly `0` at integer
   coordinates** — a byproduct of gradient noise, and the property that makes
   scrolling worlds behave at cell seams. `valueNoise` and `simplex` do not have
@@ -80,6 +97,14 @@ family.
   overflow (an amplifying `gain`, a runaway `lacunarity` or `frequency`, a
   non-finite coordinate), it returns `0` rather than `NaN`: finite and in range,
   but a flat field — so keep `gain` and `lacunarity` in normal ranges.
+- **`ridged` and `pingPong` share `fbm`'s options, normalization and fallback**,
+  so they stay in `[-1, 1]` for any finite options (a negative `gain` or
+  `strength` included) and return `0` on overflow. `pingPong` also returns `0`
+  for a non-finite `strength`. `ridged` at `octaves: 1` is exactly
+  `1 − 2|source|`.
+- **`weightedStrength` is clamped to `[0, 1]`.** It only ever shrinks an octave's
+  amplitude, so the range bound holds. At its default `0`, `fbm` is the plain
+  octave sum, bit for bit.
 - **`octaves` is floored and capped at 32**, and a non-finite or non-positive
   `octaves` returns `0` rather than throwing or spinning the octave loop. The
   cap is a safety bound, not a precision floor: with the default `gain` a 33rd
@@ -96,25 +121,26 @@ family.
 - **Other algorithm families** — **cellular / Worley** (Voronoi),
   **value-cubic**, and **domain warp** (turbulence). Not yet implemented; each
   waits for a consumer that needs it.
-- **Ridged / ping-pong fractal types.** Not yet implemented; they wait for a
-  consumer that needs them.
 - **1D simplex.** The simplex construction degenerates in 1D to a gradient
   noise indistinguishable in shape from `perlin1D`.
 
-The first two are tracked in the
+The first is tracked in the
 [backlog](../../../docs/backlog.md); 1D simplex is
 excluded permanently rather than deferred.
 
 ## Usage
 
 ```ts
-import { fbm2D, fbm3D, perlin1D, simplex2D } from '@pierre/ecs/modules/noise';
+import { fbm2D, fbm3D, perlin1D, ridged2D, simplex2D } from '@pierre/ecs/modules/noise';
 
 // Scrolling water: a wide, gentle band that varies along the track.
 const width = 90 + perlin1D(travel * 0.002, seed) * 30;
 
 // Terrain: the same seed always builds the same world.
 const height = fbm2D(col * 0.05, 0, { seed: 1337, octaves: 5 });
+
+// Mountain ridges: sharp crests, with fine detail gathered on them.
+const ridge = ridged2D(x * 0.02, y * 0.02, { octaves: 5, weightedStrength: 1 });
 
 // Organic 2D detail with no axis-aligned bias.
 const moisture = simplex2D(x * 0.1, y * 0.1, 7);

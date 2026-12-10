@@ -447,8 +447,8 @@ export function simplex3D(x: number, y: number, z: number, seed = 0): number {
   return zeroSafe(n * 32);
 }
 
-/** Fractal options for `fbm1D`. */
-export interface Fbm1DOptions {
+/** Fractal options for `fbm1D`, `ridged1D` and `pingPong1D`. */
+export interface Fractal1DOptions {
   /** Base frequency multiplier on `x`. Default `1`. */
   frequency?: number;
   /**
@@ -464,10 +464,17 @@ export interface Fbm1DOptions {
   seed?: number;
   /** Base sampler. Default `perlin1D`. */
   source?: Noise1D;
+  /**
+   * How strongly each octave's value scales the amplitude of the octaves after
+   * it, clamped to `[0, 1]`. `0` is the plain sum; `1` lets detail pile up
+   * where the earlier octaves are high (the crests of `ridged`) and fade out
+   * where they are low. Default `0`.
+   */
+  weightedStrength?: number;
 }
 
-/** Fractal options for `fbm2D`. */
-export interface Fbm2DOptions {
+/** Fractal options for `fbm2D`, `ridged2D` and `pingPong2D`. */
+export interface Fractal2DOptions {
   /** Base frequency multiplier on the input coordinates. Default `1`. */
   frequency?: number;
   /**
@@ -483,10 +490,17 @@ export interface Fbm2DOptions {
   seed?: number;
   /** Base sampler. Default `perlin2D`. */
   source?: Noise2D;
+  /**
+   * How strongly each octave's value scales the amplitude of the octaves after
+   * it, clamped to `[0, 1]`. `0` is the plain sum; `1` lets detail pile up
+   * where the earlier octaves are high (the crests of `ridged`) and fade out
+   * where they are low. Default `0`.
+   */
+  weightedStrength?: number;
 }
 
-/** Fractal options for `fbm3D`. */
-export interface Fbm3DOptions {
+/** Fractal options for `fbm3D`, `ridged3D` and `pingPong3D`. */
+export interface Fractal3DOptions {
   /** Base frequency multiplier on the input coordinates. Default `1`. */
   frequency?: number;
   /**
@@ -502,6 +516,132 @@ export interface Fbm3DOptions {
   seed?: number;
   /** Base sampler. Default `perlin3D`. */
   source?: Noise3D;
+  /**
+   * How strongly each octave's value scales the amplitude of the octaves after
+   * it, clamped to `[0, 1]`. `0` is the plain sum; `1` lets detail pile up
+   * where the earlier octaves are high (the crests of `ridged`) and fade out
+   * where they are low. Default `0`.
+   */
+  weightedStrength?: number;
+}
+
+/** Options for `pingPong1D`: the fractal options plus the fold `strength`. */
+export interface PingPong1DOptions extends Fractal1DOptions {
+  /**
+   * How many times a sample folds back and forth over its range. Higher gives
+   * more, tighter bands. Default `2`.
+   */
+  strength?: number;
+}
+
+/** Options for `pingPong2D`: the fractal options plus the fold `strength`. */
+export interface PingPong2DOptions extends Fractal2DOptions {
+  /**
+   * How many times a sample folds back and forth over its range. Higher gives
+   * more, tighter bands. Default `2`.
+   */
+  strength?: number;
+}
+
+/** Options for `pingPong3D`: the fractal options plus the fold `strength`. */
+export interface PingPong3DOptions extends Fractal3DOptions {
+  /**
+   * How many times a sample folds back and forth over its range. Higher gives
+   * more, tighter bands. Default `2`.
+   */
+  strength?: number;
+}
+
+const DEFAULT_PING_PONG_STRENGTH = 2;
+
+/** The dimension-independent part of every fractal option bag. */
+interface FractalParams {
+  frequency?: number;
+  gain?: number;
+  lacunarity?: number;
+  octaves?: number;
+  seed?: number;
+  weightedStrength?: number;
+}
+
+const FRACTAL_FBM = 0;
+const FRACTAL_RIDGED = 1;
+const FRACTAL_PING_PONG = 2;
+type FractalKind = typeof FRACTAL_FBM | typeof FRACTAL_RIDGED | typeof FRACTAL_PING_PONG;
+
+/**
+ * Period-2 triangle wave onto `[0, 1]`: rises `0 → 1` over `[0, 1]`, falls back
+ * over `[1, 2]`. Built on `Math.floor` so a negative argument stays in range
+ * (a truncating remainder would leave `[0, 1]`).
+ */
+function triangle(t: number): number {
+  const r = t - Math.floor(t / 2) * 2;
+  return r < 1 ? r : 2 - r;
+}
+
+/**
+ * Octave loop shared by the weighted `fbm` and every `ridged` / `pingPong`.
+ * `sample(freq, seed)` reads the base noise at the octave's frequency. The
+ * amplitude starts at `1 / Σ|gain|^i`, so the unweighted sum is bounded by
+ * `[-1, 1]`; the weight only ever shrinks it (`lerp(1, w, weightedStrength)`
+ * with `w` clamped to `[0, 1]`), so the weighted sum stays bounded too.
+ */
+function fractal(
+  kind: FractalKind,
+  sample: (freq: number, seed: number) => number,
+  params: FractalParams,
+  strength: number,
+): number {
+  const {
+    frequency = 1,
+    gain = DEFAULT_GAIN,
+    lacunarity = DEFAULT_LACUNARITY,
+    octaves = DEFAULT_OCTAVES,
+    seed = 0,
+    weightedStrength = 0,
+  } = params;
+
+  const count = clampOctaves(octaves);
+  if (count < 1)
+    return 0;
+  // `> 0` also maps NaN to the unweighted path.
+  const weighted = weightedStrength > 0 ? Math.min(weightedStrength, 1) : 0;
+
+  let total = 0;
+  let step = 1;
+  for (let o = 0; o < count; o++) {
+    total += Math.abs(step);
+    step *= gain;
+  }
+
+  let amplitude = 1 / total;
+  let freq = frequency;
+  let sum = 0;
+  for (let o = 0; o < count; o++) {
+    const n = sample(freq, seed + o);
+    let term: number;
+    let w: number;
+    if (kind === FRACTAL_RIDGED) {
+      term = 1 - 2 * Math.abs(n);
+      w = 1 - Math.abs(n);
+    }
+    else if (kind === FRACTAL_PING_PONG) {
+      w = triangle((n + 1) * strength);
+      term = (w - 0.5) * 2;
+    }
+    else {
+      term = n;
+      w = (n + 1) / 2;
+    }
+    sum += term * amplitude;
+    if (weighted > 0)
+      amplitude *= 1 + (Math.min(Math.max(w, 0), 1) - 1) * weighted;
+    amplitude *= gain;
+    freq *= lacunarity;
+  }
+  // A source a hair outside `[-1, 1]` (`perlin3D`'s rounding) or a runaway
+  // option lands here: clamp the first, and treat a non-finite sum as `0`.
+  return Number.isFinite(sum) ? zeroSafe(Math.min(Math.max(sum, -1), 1)) : 0;
 }
 
 /**
@@ -511,10 +651,11 @@ export interface Fbm3DOptions {
  * — including a negative `gain`, which yields a difference-of-octaves texture.
  * `octaves` is floored and capped at 32, and an overflow on any axis (runaway
  * `gain` / `lacunarity` / `frequency`, non-finite coordinate) yields `0` rather
- * than `NaN`.
+ * than `NaN`. A `weightedStrength` above `0` scales each octave's amplitude by
+ * the previous octave's value, so detail gathers on the highs.
  * This is the shape terrain, water and clouds actually sample.
  */
-export function fbm1D(x: number, options: Fbm1DOptions = {}): number {
+export function fbm1D(x: number, options: Fractal1DOptions = {}): number {
   const {
     frequency = 1,
     gain = DEFAULT_GAIN,
@@ -522,7 +663,11 @@ export function fbm1D(x: number, options: Fbm1DOptions = {}): number {
     octaves = DEFAULT_OCTAVES,
     seed = 0,
     source = perlin1D,
+    weightedStrength = 0,
   } = options;
+
+  if (weightedStrength > 0)
+    return fractal(FRACTAL_FBM, (freq, s) => source(x * freq, s), options, 0);
 
   const count = clampOctaves(octaves);
   if (count < 1)
@@ -546,7 +691,7 @@ export function fbm1D(x: number, options: Fbm1DOptions = {}): number {
 }
 
 /** Fractal Brownian motion, 2D — the 2D sibling of `fbm1D`. */
-export function fbm2D(x: number, y: number, options: Fbm2DOptions = {}): number {
+export function fbm2D(x: number, y: number, options: Fractal2DOptions = {}): number {
   const {
     frequency = 1,
     gain = DEFAULT_GAIN,
@@ -554,7 +699,11 @@ export function fbm2D(x: number, y: number, options: Fbm2DOptions = {}): number 
     octaves = DEFAULT_OCTAVES,
     seed = 0,
     source = perlin2D,
+    weightedStrength = 0,
   } = options;
+
+  if (weightedStrength > 0)
+    return fractal(FRACTAL_FBM, (freq, s) => source(x * freq, y * freq, s), options, 0);
 
   const count = clampOctaves(octaves);
   if (count < 1)
@@ -576,7 +725,7 @@ export function fbm2D(x: number, y: number, options: Fbm2DOptions = {}): number 
 }
 
 /** Fractal Brownian motion, 3D — the 3D sibling of `fbm1D` / `fbm2D`. */
-export function fbm3D(x: number, y: number, z: number, options: Fbm3DOptions = {}): number {
+export function fbm3D(x: number, y: number, z: number, options: Fractal3DOptions = {}): number {
   const {
     frequency = 1,
     gain = DEFAULT_GAIN,
@@ -584,7 +733,11 @@ export function fbm3D(x: number, y: number, z: number, options: Fbm3DOptions = {
     octaves = DEFAULT_OCTAVES,
     seed = 0,
     source = perlin3D,
+    weightedStrength = 0,
   } = options;
+
+  if (weightedStrength > 0)
+    return fractal(FRACTAL_FBM, (freq, s) => source(x * freq, y * freq, z * freq, s), options, 0);
 
   const count = clampOctaves(octaves);
   if (count < 1)
@@ -603,4 +756,57 @@ export function fbm3D(x: number, y: number, z: number, options: Fbm3DOptions = {
   // See `fbm1D`: any non-finite intermediate falls back to the safe value.
   const result = sum / total;
   return Number.isFinite(result) ? zeroSafe(result) : 0;
+}
+
+/**
+ * Ridged fractal, 1D: each octave is `1 − 2|source|`, so the zero crossings of
+ * `source` become sharp crests (`+1`) and its extremes become smooth valleys
+ * (`-1`). Octaves are summed and normalized like `fbm1D`, so the result stays
+ * in `[-1, 1]` for any finite options. With `weightedStrength` above `0`, the
+ * detail octaves gather on the crests. `-ridged1D(…)` is the billow shape
+ * (round hills, sharp creases).
+ */
+export function ridged1D(x: number, options: Fractal1DOptions = {}): number {
+  const { source = perlin1D } = options;
+  return fractal(FRACTAL_RIDGED, (freq, s) => source(x * freq, s), options, 0);
+}
+
+/** Ridged fractal, 2D — the 2D sibling of `ridged1D`. */
+export function ridged2D(x: number, y: number, options: Fractal2DOptions = {}): number {
+  const { source = perlin2D } = options;
+  return fractal(FRACTAL_RIDGED, (freq, s) => source(x * freq, y * freq, s), options, 0);
+}
+
+/** Ridged fractal, 3D — the 3D sibling of `ridged1D` / `ridged2D`. */
+export function ridged3D(x: number, y: number, z: number, options: Fractal3DOptions = {}): number {
+  const { source = perlin3D } = options;
+  return fractal(FRACTAL_RIDGED, (freq, s) => source(x * freq, y * freq, z * freq, s), options, 0);
+}
+
+/**
+ * Ping-pong fractal, 1D: each octave folds `source` back and forth with a
+ * triangle wave (`strength` times over its range), giving banded, contour-like
+ * shapes. Octaves are summed and normalized like `fbm1D`, so the result stays
+ * in `[-1, 1]` for any finite options, `strength` included.
+ */
+export function pingPong1D(x: number, options: PingPong1DOptions = {}): number {
+  const { source = perlin1D, strength = DEFAULT_PING_PONG_STRENGTH } = options;
+  return fractal(FRACTAL_PING_PONG, (freq, s) => source(x * freq, s), options, strength);
+}
+
+/** Ping-pong fractal, 2D — the 2D sibling of `pingPong1D`. */
+export function pingPong2D(x: number, y: number, options: PingPong2DOptions = {}): number {
+  const { source = perlin2D, strength = DEFAULT_PING_PONG_STRENGTH } = options;
+  return fractal(FRACTAL_PING_PONG, (freq, s) => source(x * freq, y * freq, s), options, strength);
+}
+
+/** Ping-pong fractal, 3D — the 3D sibling of `pingPong1D` / `pingPong2D`. */
+export function pingPong3D(x: number, y: number, z: number, options: PingPong3DOptions = {}): number {
+  const { source = perlin3D, strength = DEFAULT_PING_PONG_STRENGTH } = options;
+  return fractal(
+    FRACTAL_PING_PONG,
+    (freq, s) => source(x * freq, y * freq, z * freq, s),
+    options,
+    strength,
+  );
 }

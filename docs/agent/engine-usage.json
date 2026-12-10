@@ -11956,25 +11956,6 @@
           }
         },
         {
-          "name": "Fbm1DOptions",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "interface",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
-            "typeOnly": false
-          }
-        },
-        {
           "name": "fbm2D",
           "coveredByExample": true,
           "example": {
@@ -11995,25 +11976,6 @@
             "consumers": [
               "src/modules/noise/noise.test.ts"
             ],
-            "typeOnly": false
-          }
-        },
-        {
-          "name": "Fbm2DOptions",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "interface",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
             "typeOnly": false
           }
         },
@@ -12041,7 +12003,45 @@
           }
         },
         {
-          "name": "Fbm3DOptions",
+          "name": "Fractal1DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Fractal2DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Fractal3DOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -12190,6 +12190,189 @@
           }
         },
         {
+          "name": "pingPong1D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PingPong1DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "pingPong2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PingPong2DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "pingPong3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PingPong3DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ridged1D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ridged2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ridged3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "simplex2D",
           "coveredByExample": true,
           "example": {
@@ -12306,9 +12489,9 @@
       "tests": [
         "src/modules/noise/noise.test.ts"
       ],
-      "typeTotal": 6,
+      "typeTotal": 9,
       "typeUsedByExample": 0,
-      "valueTotal": 11,
+      "valueTotal": 17,
       "valueUsedByExample": 9
     },
     {
@@ -24084,6 +24267,11 @@
       "total": 14
     },
     {
+      "importPath": "@pierre/ecs/modules/noise",
+      "missing": 8,
+      "total": 17
+    },
+    {
       "importPath": "@pierre/ecs/modules/turn-based",
       "missing": 8,
       "total": 9
@@ -24159,11 +24347,6 @@
       "total": 14
     },
     {
-      "importPath": "@pierre/ecs/modules/noise",
-      "missing": 2,
-      "total": 11
-    },
-    {
       "importPath": "@pierre/ecs/modules/particles",
       "missing": 2,
       "total": 6
@@ -24235,11 +24418,11 @@
     "entriesWithExample": 66,
     "entriesWithoutExample": 7,
     "modules": 57,
-    "noExternalConsumer": 306,
-    "symbols": 922,
-    "typeSymbols": 457,
-    "valueSymbols": 465,
+    "noExternalConsumer": 309,
+    "symbols": 931,
+    "typeSymbols": 460,
+    "valueSymbols": 471,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 178
+    "valueWithoutExample": 184
   }
 }

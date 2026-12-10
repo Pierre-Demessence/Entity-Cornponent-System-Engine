@@ -608,18 +608,27 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`VelocityIntegration3DTickCtx`** _(interface)_ — The tick-context fields makeVelocityIntegration3DSystem reads: `world` and `dtMs`.
 
 ### `@pierre/ecs/modules/noise`
-- **`fbm1D`** _(fn)_ `(x: number, options?: Fbm1DOptions): number` — Fractal Brownian motion, 1D: octaves of `source` summed at growing frequency and shrinking amplitude, normalized by the summed **absolute...
-- **`Fbm1DOptions`** _(interface)_ — Fractal options for `fbm1D`.
-- **`fbm2D`** _(fn)_ `(x: number, y: number, options?: Fbm2DOptions): number` — Fractal Brownian motion, 2D — the 2D sibling of `fbm1D`.
-- **`Fbm2DOptions`** _(interface)_ — Fractal options for `fbm2D`.
-- **`fbm3D`** _(fn)_ `(x: number, y: number, z: number, options?: Fbm3DOptions): number` — Fractal Brownian motion, 3D — the 3D sibling of `fbm1D` / `fbm2D`.
-- **`Fbm3DOptions`** _(interface)_ — Fractal options for `fbm3D`.
+- **`fbm1D`** _(fn)_ `(x: number, options?: Fractal1DOptions): number` — Fractal Brownian motion, 1D: octaves of `source` summed at growing frequency and shrinking amplitude, normalized by the summed **absolute...
+- **`fbm2D`** _(fn)_ `(x: number, y: number, options?: Fractal2DOptions): number` — Fractal Brownian motion, 2D — the 2D sibling of `fbm1D`.
+- **`fbm3D`** _(fn)_ `(x: number, y: number, z: number, options?: Fractal3DOptions): number` — Fractal Brownian motion, 3D — the 3D sibling of `fbm1D` / `fbm2D`.
+- **`Fractal1DOptions`** _(interface)_ — Fractal options for `fbm1D`, `ridged1D` and `pingPong1D`.
+- **`Fractal2DOptions`** _(interface)_ — Fractal options for `fbm2D`, `ridged2D` and `pingPong2D`.
+- **`Fractal3DOptions`** _(interface)_ — Fractal options for `fbm3D`, `ridged3D` and `pingPong3D`.
 - **`Noise1D`** _(type)_ `(x: number, seed: number) => number` — 1D coherent-noise sampler over a seed. Returns a value in `[-1, 1]` for finite input.
 - **`Noise2D`** _(type)_ `(x: number, y: number, seed: number) => number` — 2D coherent-noise sampler over a seed. Returns a value in `[-1, 1]` for finite input.
 - **`Noise3D`** _(type)_ `(x: number, y: number, z: number, seed: number) => number` — 3D coherent-noise sampler over a seed. Returns a value in `[-1, 1]` for finite input, up to `perlin3D`'s two caveats (see its doc).
 - **`perlin1D`** _(fn)_ `(x: number, seed?: number): number` — Perlin gradient noise, 1D. Exactly `0` at every integer coordinate — the property that makes it well-behaved when a scrolling world sampl...
 - **`perlin2D`** _(fn)_ `(x: number, y: number, seed?: number): number` — Perlin gradient noise, 2D. Exactly `0` at every integer lattice point. Gradients are unit-length, so the theoretical peak is `sqrt(2)/2` ...
 - **`perlin3D`** _(fn)_ `(x: number, y: number, z: number, seed?: number): number` — Perlin gradient noise, 3D — the canonical construction, and exactly `0` at every integer lattice point. The gradients are the 12 canonica...
+- **`pingPong1D`** _(fn)_ `(x: number, options?: PingPong1DOptions): number` — Ping-pong fractal, 1D: each octave folds `source` back and forth with a triangle wave (`strength` times over its range), giving banded, c...
+- **`PingPong1DOptions`** _(interface)_ — Options for `pingPong1D`: the fractal options plus the fold `strength`.
+- **`pingPong2D`** _(fn)_ `(x: number, y: number, options?: PingPong2DOptions): number` — Ping-pong fractal, 2D — the 2D sibling of `pingPong1D`.
+- **`PingPong2DOptions`** _(interface)_ — Options for `pingPong2D`: the fractal options plus the fold `strength`.
+- **`pingPong3D`** _(fn)_ `(x: number, y: number, z: number, options?: PingPong3DOptions): number` — Ping-pong fractal, 3D — the 3D sibling of `pingPong1D` / `pingPong2D`.
+- **`PingPong3DOptions`** _(interface)_ — Options for `pingPong3D`: the fractal options plus the fold `strength`.
+- **`ridged1D`** _(fn)_ `(x: number, options?: Fractal1DOptions): number` — Ridged fractal, 1D: each octave is `1 − 2|source|`, so the zero crossings of `source` become sharp crests (`+1`) and its extremes become ...
+- **`ridged2D`** _(fn)_ `(x: number, y: number, options?: Fractal2DOptions): number` — Ridged fractal, 2D — the 2D sibling of `ridged1D`.
+- **`ridged3D`** _(fn)_ `(x: number, y: number, z: number, options?: Fractal3DOptions): number` — Ridged fractal, 3D — the 3D sibling of `ridged1D` / `ridged2D`.
 - **`simplex2D`** _(fn)_ `(x: number, y: number, seed?: number): number` — Ken Perlin's simplex noise, 2D — gradient noise on a triangular lattice, so it has less directional bias than `perlin2D` and no axis-alig...
 - **`simplex3D`** _(fn)_ `(x: number, y: number, z: number, seed?: number): number` — Ken Perlin's simplex noise, 3D — gradient noise on a tetrahedral lattice, the 3D sibling of `simplex2D` and the usual pick for volumetric...
 - **`valueNoise1D`** _(fn)_ `(x: number, seed?: number): number` — Value noise, 1D: lattice values interpolated with the quintic fade. The cheapest family and the most "blocky" — good for cheap variation,...
