@@ -198,8 +198,49 @@ grid, collision, picking and mesher deleted.
     `(…) => boolean | undefined`.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **3. Meshers.** `mesher.ts`, `geometry.ts`, tests, README sections with
+- [x] **3. Meshers.** `mesher.ts`, `geometry.ts`, tests, README sections with
   the three.js recipe. Verify AC5, AC6, AC10 (module side), AC11.
+  - Decided during the run: `VoxelFace` is an `as const` object in a fixed order
+    (`PosX` 0, `NegX` 1, `PosY` 2, `NegY` 3, `PosZ` 4, `NegZ` 5) with
+    `VOXEL_FACE_NORMALS` in that order. A face along axis `a` has in-plane axes
+    `u = (a + 1) % 3`, `v = (a + 2) % 3` (`u × v = +a`); a quad's `origin` is its
+    region-local corner nearest the region's minimum corner, the plane coordinate
+    being the cell plus one for a positive face and the cell for a negative one;
+    `size` is `w` along `u`, `h` along `v`. Vertices run counter-clockwise from
+    outside from `origin`: `origin, +u, +u+v, +v` for a positive face,
+    `origin, +v, +u+v, +u` for a negative one. Alternative: another axis or vertex
+    order. Change it in `mesher.ts` (`Scan.aoOf`, the `origin` rule) and `geometry.ts`
+    (`CORNERS`), and the README "The quads" section.
+  - Decided during the run: ambient occlusion is a count `0…3` per vertex (both
+    side cells opaque gives 3, else sides plus corner), sampled on the outside
+    layer of the face; only opaque cells occlude. `aoLevels` (default
+    `[1, 0.8, 0.6, 0.45]`) maps it to a brightness multiplier. `VoxelQuads` carries
+    an `ambientOcclusion` flag: with it off every `ao` is 0 and the mesh gets no
+    `occlusion` attribute. The quad diagonal flips to `1–3` when
+    `ao[0] + ao[2] < ao[1] + ao[3]`. Alternative: always emit `occlusion`.
+  - Decided during the run: `meshGreedyQuads` merges only cells of the same face,
+    id and a flat occlusion tuple (the four values of a cell equal each other and
+    the neighbour's); cells with uneven values stay single-cell quads, and with
+    ambient occlusion off everything merges freely. Alternative: merge by exact
+    four-value equality (more merges, same shading). Change it in `Scan.greedy`.
+  - Decided during the run: both meshers read the region plus a one-cell border once
+    (`source.readRegion` when present, else `get` per cell) into a padded id array
+    and resolve `visibility` once per distinct id (a table for ids below 65,536, a
+    `Map` above), never per cell; quads live in growable typed arrays trimmed to
+    `count`. `color(id, face, x, y, z)` gets the world cell of the quad's first
+    cell and is called once per quad; `colors` are `byte / 255`. `size` must be
+    non-negative integers and `visibility` must answer the three words, else a
+    `RangeError`; a fractional `min` is floored. Measured against the old
+    per-cell mesher on a 96×48×96 heightmap terrain (about 19% solid), 36 chunks:
+    new/old time ratio 1.07–1.18 (AC9 bound 1.5).
+  - Decided during the run: `VoxelGeometryOptions.brightness(id, face, x, y, z)`
+    multiplies a quad's colour channels in floating point (byte / 255 times the
+    multiplier, no rounding or clamping), so per-face shades and per-cell jitter
+    keep the exactness of the old float colours that a packed `0xRRGGBB` would
+    lose. It applies only when `color` is given (without `color` there are no
+    colours and `brightness` is not called) and never touches `occlusion`.
+    Alternative: grey colours from `brightness` alone. Change it in
+    `voxelQuadsToMesh`.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
 - [ ] **4. Minecraft logic.** First, on the current code, record the terrain

@@ -1,0 +1,151 @@
+import type { VoxelQuads } from './mesher';
+
+/** Renderer-neutral triangle data for a set of {@link VoxelQuads}. */
+export interface VoxelMesh {
+  /** Per vertex, three: red, green, blue in `0…1`. Present when `color` was given. */
+  colors?: Float32Array;
+  /** Three per triangle, indices into the vertices; six per quad. */
+  indices: Uint32Array;
+  /** Per vertex, three: the unit normal of its face. */
+  normals: Float32Array;
+  /**
+   * Per vertex, one: the brightness multiplier `aoLevels` gives its occlusion
+   * count. Present only when the quads carry ambient occlusion.
+   */
+  occlusion?: Float32Array;
+  /** Per vertex, three: x, y, z in cells, relative to the region's minimum corner. */
+  positions: Float32Array;
+  /** Per vertex, two: `0…w` along the quad's `u` axis and `0…h` along `v`, in cells. */
+  uvs: Float32Array;
+}
+
+/** Options for {@link voxelQuadsToMesh}. */
+export interface VoxelGeometryOptions {
+  /**
+   * Brightness multiplier for an occlusion count of `0`, `1`, `2` and `3`. Default
+   * `[1, 0.8, 0.6, 0.45]`. Needs at least four entries.
+   */
+  aoLevels?: readonly number[];
+  /**
+   * A multiplier for the colour channels of a quad, applied in floating point
+   * after the byte is divided by 255 (no rounding, no clamping): per-face shading
+   * or per-block variation that a packed `0xRRGGBB` would round to bytes. Asked once
+   * per quad with the same arguments as `color`, and used only when `color` is
+   * given; without `color` there are no colours. It does not touch `occlusion`.
+   */
+  brightness?: (id: number, face: number, x: number, y: number, z: number) => number;
+  /**
+   * Colour of a quad as `0xRRGGBB`, asked once per quad (its four vertices share
+   * it). `x`, `y` and `z` are the world cell coordinates of the quad's first cell
+   * (the region's `min` plus the cell at its `origin`). Without it the mesh has no
+   * `colors`.
+   */
+  color?: (id: number, face: number, x: number, y: number, z: number) => number;
+}
+
+const DEFAULT_AO_LEVELS: readonly number[] = [1, 0.8, 0.6, 0.45];
+
+/** Each vertex's offset along `u` and `v`, as 0 or 1: positive faces, then negative faces. */
+const CORNERS: readonly (readonly [number, number])[][] = [
+  [[0, 0], [1, 0], [1, 1], [0, 1]],
+  [[0, 0], [0, 1], [1, 1], [1, 0]],
+];
+
+/**
+ * Turns quads into vertex and index arrays a renderer can upload. Each quad
+ * becomes four vertices (counter-clockwise seen from outside, in the order of
+ * {@link VoxelQuads}) and two triangles: `0, 1, 2` and `0, 2, 3`, or `0, 1, 3`
+ * and `1, 2, 3` when the occlusion of vertices 0 and 2 adds up to less than that
+ * of vertices 1 and 3, so the seam between the triangles follows the darker
+ * diagonal.
+ *
+ * Positions are relative to the region's minimum corner: place the mesh at the
+ * region's `min`. Only the `color` callback sees world cell coordinates.
+ *
+ * @throws RangeError when `aoLevels` has fewer than four entries.
+ */
+export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOptions = {}): VoxelMesh {
+  const levels = options.aoLevels ?? DEFAULT_AO_LEVELS;
+  if (levels.length < 4)
+    throw new RangeError(`voxelQuadsToMesh: aoLevels needs 4 entries, got ${levels.length}`);
+  const color = options.color;
+  const n = quads.count;
+  const positions = new Float32Array(n * 12);
+  const normals = new Float32Array(n * 12);
+  const uvs = new Float32Array(n * 8);
+  const indices = new Uint32Array(n * 6);
+  const brightness = options.brightness;
+  const colors = color === undefined ? undefined : new Float32Array(n * 12);
+  const occlusion = quads.ambientOcclusion ? new Float32Array(n * 4) : undefined;
+  const { x: mx, y: my, z: mz } = quads.min;
+  const origin = [0, 0, 0];
+  for (let q = 0; q < n; q++) {
+    const f = quads.face[q]!;
+    const axis = f >> 1;
+    const ua = (axis + 1) % 3;
+    const va = (axis + 2) % 3;
+    const positive = (f & 1) === 0;
+    const w = quads.size[q * 2]!;
+    const h = quads.size[q * 2 + 1]!;
+    origin[0] = quads.origin[q * 3]!;
+    origin[1] = quads.origin[q * 3 + 1]!;
+    origin[2] = quads.origin[q * 3 + 2]!;
+    const corners = CORNERS[positive ? 0 : 1]!;
+    const nx = axis === 0 ? (positive ? 1 : -1) : 0;
+    const ny = axis === 1 ? (positive ? 1 : -1) : 0;
+    const nz = axis === 2 ? (positive ? 1 : -1) : 0;
+    const a = q * 4;
+    for (let k = 0; k < 4; k++) {
+      const [cu, cv] = corners[k]!;
+      const vertex = (a + k) * 3;
+      for (let t = 0; t < 3; t++)
+        positions[vertex + t] = origin[t]! + (t === ua ? cu * w : 0) + (t === va ? cv * h : 0);
+      normals[vertex] = nx;
+      normals[vertex + 1] = ny;
+      normals[vertex + 2] = nz;
+      uvs[(a + k) * 2] = cu * w;
+      uvs[(a + k) * 2 + 1] = cv * h;
+      if (occlusion !== undefined)
+        occlusion[a + k] = levels[quads.ao[a + k]!]!;
+    }
+    if (colors !== undefined) {
+      const cx = mx + origin[0]! - (axis === 0 && positive ? 1 : 0);
+      const cy = my + origin[1]! - (axis === 1 && positive ? 1 : 0);
+      const cz = mz + origin[2]! - (axis === 2 && positive ? 1 : 0);
+      const rgb = color!(quads.id[q]!, f, cx, cy, cz);
+      const scale = brightness === undefined ? 1 : brightness(quads.id[q]!, f, cx, cy, cz);
+      const r = ((rgb >> 16) & 255) / 255 * scale;
+      const g = ((rgb >> 8) & 255) / 255 * scale;
+      const b = (rgb & 255) / 255 * scale;
+      for (let k = 0; k < 4; k++) {
+        const c = (a + k) * 3;
+        colors[c] = r;
+        colors[c + 1] = g;
+        colors[c + 2] = b;
+      }
+    }
+    const i = q * 6;
+    if (quads.ao[a]! + quads.ao[a + 2]! < quads.ao[a + 1]! + quads.ao[a + 3]!) {
+      indices[i] = a;
+      indices[i + 1] = a + 1;
+      indices[i + 2] = a + 3;
+      indices[i + 3] = a + 1;
+      indices[i + 4] = a + 2;
+      indices[i + 5] = a + 3;
+    }
+    else {
+      indices[i] = a;
+      indices[i + 1] = a + 1;
+      indices[i + 2] = a + 2;
+      indices[i + 3] = a;
+      indices[i + 4] = a + 2;
+      indices[i + 5] = a + 3;
+    }
+  }
+  const mesh: VoxelMesh = { indices, normals, positions, uvs };
+  if (colors !== undefined)
+    mesh.colors = colors;
+  if (occlusion !== undefined)
+    mesh.occlusion = occlusion;
+  return mesh;
+}

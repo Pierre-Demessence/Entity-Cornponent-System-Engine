@@ -1,11 +1,12 @@
 # `@pierre/ecs/modules/voxel`
 
 A block world: a sparse 3D grid of integer cell ids kept in chunks, with a
-version on every chunk so a renderer knows which ones to rebuild, plus the two
-queries a game asks of it: which block a ray points at, and how far a box can
-move before it hits one. It holds plain data and functions and works without a
-world or any entities; a game decides what each id means, and which ids are
-solid.
+version on every chunk so a renderer knows which ones to rebuild, plus the
+queries a game asks of it: which block a ray points at, how far a box can move
+before it hits one, and the faces of a region as quads and as renderer-ready
+arrays. It holds plain data and functions and works without a world or any
+entities; a game decides what each id means, which ids are solid and how each
+looks.
 
 ## Storage
 
@@ -302,10 +303,262 @@ function voxelCellBox(x: number, y: number, z: number): Aabb3;
   `sweepVoxelBox` reports the one on the earlier axis (x, then y, then z);
   `moveVoxelBox` resolves both.
 
+## Meshing
+
+```ts
+import type { VoxelVisibility } from '@pierre/ecs/modules/voxel';
+
+import { meshGreedyQuads, meshVisibleFaces, VoxelGrid } from '@pierre/ecs/modules/voxel';
+
+const grid = new VoxelGrid({ idType: 'uint8' });
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 16, y: 1, z: 16 }, 1);   // a slab of stone
+grid.set(4, 1, 4, 2);                                          // a block of glass on it
+
+const region = { min: { x: 0, y: 0, z: 0 }, size: { x: 16, y: 4, z: 16 } };
+const visibility = (id: number): VoxelVisibility => (id === 0 ? 'empty' : id === 2 ? 'translucent' : 'opaque');
+
+const faces = meshVisibleFaces(grid, region, { visibility });                            // one quad per face
+const merged = meshGreedyQuads(grid, region, { visibility, ambientOcclusion: true });   // fewer, larger quads
+console.log(faces.count, merged.count);
+```
+
+A mesher turns a box of cells (a region, as in `readRegion`) into quads, the
+flat faces a renderer draws. It reads the region and a one-cell border around
+it once, so a cell on the region's edge is judged by its real neighbour: mesh a
+chunk and the faces on its borders come out right, with no seam. Quads are made
+only for cells inside the region.
+
+Block rules are callbacks, as for rays: `visibility(id)` answers `'empty'`,
+`'translucent'` or `'opaque'` for an id (default: `0` is empty, any other id is
+opaque). It is asked once for each distinct id, not once per cell, so a
+`switch` or a table lookup is fine. A cell's face toward a neighbour is drawn
+when the cell is not empty and the neighbour is empty, or is translucent with a
+different id:
+
+| Cell | Neighbour | Face of the cell |
+| --- | --- | --- |
+| any non-empty | empty | drawn |
+| opaque | translucent | drawn |
+| translucent | translucent, other id | drawn |
+| translucent | translucent, same id | hidden (no face inside a lake) |
+| any non-empty | opaque | hidden |
+
+```ts
+type VoxelVisibility = 'empty' | 'opaque' | 'translucent';
+
+interface VoxelSource {
+  get: (x: number, y: number, z: number) => number;
+  readRegion?: (min: Vec3, size: Vec3) => ArrayLike<number>;   // x fastest, then y, then z
+}
+
+interface VoxelRegion { min: Vec3; size: Vec3 }                // [min, min + size), integers
+
+interface VoxelMeshOptions {
+  ambientOcclusion?: boolean;                                  // default false
+  visibility?: (id: number) => VoxelVisibility;
+}
+
+function meshVisibleFaces(source: VoxelSource, region: VoxelRegion, options?: VoxelMeshOptions): VoxelQuads;
+function meshGreedyQuads(source: VoxelSource, region: VoxelRegion, options?: VoxelMeshOptions): VoxelQuads;
+```
+
+A `VoxelGrid` is a source as it stands. Any other store works with a `get`; give
+it a `readRegion` too when it can copy a box faster than the mesher can ask for
+cells one by one.
+
+- `meshVisibleFaces` makes one quad of one cell for every drawn face.
+- `meshGreedyQuads` draws the same faces and merges neighbouring ones of the same
+  direction and id into larger rectangles: a flat 16 × 16 slab is six quads. It
+  never merges across ids.
+- Both throw a `RangeError` for a `size` that is not non-negative integers or a
+  `visibility` that answers something else than the three words. A fractional
+  `min` is floored.
+
+### Ambient occlusion
+
+With `ambientOcclusion: true` every quad vertex gets a count from `0` (open) to
+`3` (fully occluded), from the opaque cells beside it on the layer the face looks
+into: two opaque side cells give `3`, otherwise the count is the two sides plus
+the corner cell. Empty and translucent cells do not occlude. A greedy quad only
+merges cells whose four vertices all share one count, and only with neighbours
+that share it too, so shading never smears across a merged quad; cells with
+uneven counts stay single quads. With it off every count is `0` and cells merge
+freely.
+
+### The quads
+
+```ts
+interface VoxelQuads {
+  ambientOcclusion: boolean;   // false: every `ao` is 0 and meshes get no occlusion attribute
+  ao: Uint8Array;              // 4 per quad, one per vertex, 0..3
+  count: number;
+  face: Uint8Array;            // a VoxelFace per quad
+  id: Uint32Array;             // the cell id each quad shows
+  min: Vec3;                   // the region's minimum corner, in world cells
+  origin: Int32Array;          // 3 per quad: x, y, z, region-local
+  size: Int32Array;            // 2 per quad: width along u, height along v
+}
+```
+
+`VoxelFace` is a const object: `PosX` 0, `NegX` 1, `PosY` 2, `NegY` 3, `PosZ` 4,
+`NegZ` 5, and `VOXEL_FACE_NORMALS[face]` is the unit normal of each. A quad lies
+on the plane of one face of its cells. For a face along axis `a` (x, y, z = 0,
+1, 2) its in-plane axes are `u = (a + 1) % 3` and `v = (a + 2) % 3`, so
+`u × v` points along `+a`: for `PosY`, `u` is z and `v` is x. `origin` is the
+quad's corner nearest the region's minimum corner, in region-local cells
+(add `min` for world cells): on the face's own axis it is the plane the quad lies
+on, the cell's coordinate plus one for a positive face and the cell's own
+coordinate for a negative one. `size` is its extent along `u` then `v`.
+
+The four vertices run counter-clockwise seen from outside, starting at `origin`:
+for a positive face `origin`, `+u`, `+u+v`, `+v`; for a negative face `origin`,
+`+v`, `+u+v`, `+u`. `ao` follows the same order. The arrays hold exactly `count`
+entries per quad.
+
+## Geometry
+
+```ts
+import { meshVisibleFaces, VoxelGrid, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+
+const grid = new VoxelGrid({ idType: 'uint8' });
+grid.set(0, 0, 0, 1);
+const quads = meshVisibleFaces(grid, { min: { x: 0, y: 0, z: 0 }, size: { x: 1, y: 1, z: 1 } });
+
+const mesh = voxelQuadsToMesh(quads, {
+  color: id => (id === 1 ? 0x7D8086 : 0xFF00FF),                    // 0xRRGGBB
+});
+console.log(mesh.positions.length, mesh.indices.length);            // 72 and 36: 24 vertices, 12 triangles
+```
+
+`voxelQuadsToMesh` turns quads into the arrays a renderer uploads. Each quad
+becomes four vertices and two triangles.
+
+```ts
+interface VoxelMesh {
+  colors?: Float32Array;       // 3 per vertex, 0..1; with `color`
+  indices: Uint32Array;        // 6 per quad
+  normals: Float32Array;       // 3 per vertex
+  occlusion?: Float32Array;    // 1 per vertex: a brightness multiplier; with ambient occlusion
+  positions: Float32Array;     // 3 per vertex, region-local cells
+  uvs: Float32Array;           // 2 per vertex
+}
+
+interface VoxelGeometryOptions {
+  aoLevels?: readonly number[];                                                   // default [1, 0.8, 0.6, 0.45]
+  brightness?: (id: number, face: number, x: number, y: number, z: number) => number;  // multiplies the colour, once per quad
+  color?: (id: number, face: number, x: number, y: number, z: number) => number;  // 0xRRGGBB, once per quad
+}
+
+function voxelQuadsToMesh(quads: VoxelQuads, options?: VoxelGeometryOptions): VoxelMesh;
+```
+
+- **Winding.** Triangles are counter-clockwise seen from outside, so their
+  cross-product normal points along the face normal, and `normals` carries it on
+  every vertex.
+- **Positions** are in cells relative to the region's minimum corner: place the
+  mesh at `min` (a chunk's origin) in the scene, so the arrays stay small and
+  exact whatever the world coordinates.
+- **UVs** run `0…w` along `u` and `0…h` along `v` for a quad of `w × h` cells, so
+  a repeating texture tiles once per cell, merged quads included.
+- **Colour.** `color` is called once per quad with the cell id, the face and the
+  world coordinates of the quad's first cell (its minimum-corner cell: the
+  region's `min` plus the cell at its `origin`). Each channel is the byte divided
+  by 255. Without `color` the mesh has no `colors`.
+- **Brightness.** `brightness` takes the same arguments as `color` and returns a
+  multiplier for that quad's colour channels: shade each face direction
+  differently, or vary blocks slightly from cell to cell. It is applied in
+  floating point after the byte is divided by 255, with no rounding and no
+  clamping, so a shade never steps to the nearest byte as a packed `0xRRGGBB`
+  would. It needs `color` (without it there are no colours) and leaves
+  `occlusion` alone.
+- **Occlusion.** Present only when the quads carry ambient occlusion: per vertex,
+  `aoLevels[count]`, a multiplier to darken the vertex colour or to feed a
+  shader. `aoLevels` needs at least four entries.
+- **The diagonal** between the two triangles flips from `0–2` to `1–3` when
+  `ao[0] + ao[2] < ao[1] + ao[3]`, so the seam follows the darker corners and the
+  shading stays even.
+
+### Driving three.js
+
+Mesh a chunk again when its `version` moves. Build a `BufferGeometry` from the
+arrays, bake the occlusion into the vertex colours (or read `occlusion` in a
+shader), and place the mesh at the region's `min`:
+
+```ts
+import { meshGreedyQuads, VoxelGrid, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+
+// Stand-ins for `THREE.BufferGeometry`, `THREE.BufferAttribute` and `THREE.Mesh`.
+interface BufferAttribute { readonly itemSize: number }
+interface BufferGeometry {
+  dispose: () => void;
+  setAttribute: (name: string, attribute: BufferAttribute) => void;
+  setIndex: (attribute: BufferAttribute) => void;
+}
+interface Mesh {
+  geometry: BufferGeometry;
+  position: { set: (x: number, y: number, z: number) => void };
+}
+declare function newAttribute(array: Float32Array | Uint32Array, itemSize: number): BufferAttribute;
+declare function newGeometry(): BufferGeometry;
+declare function newMesh(geometry: BufferGeometry): Mesh;   // with a vertex-coloured material
+declare function removeMesh(mesh: Mesh): void;               // takes it out of the scene
+
+const FACE_SHADE = [0.8, 0.8, 1, 0.5, 0.65, 0.65];           // by VoxelFace: sides, top, bottom, sides
+
+const grid = new VoxelGrid({ chunkSize: { x: 16, y: 48, z: 16 }, idType: 'uint8' });
+const meshes = new Map<string, { mesh: Mesh; version: number }>();
+
+function rebuild(cx: number, cy: number, cz: number): void {
+  const chunk = grid.getChunk(cx, cy, cz);
+  const key = `${cx},${cy},${cz}`;
+  const built = meshes.get(key);
+  if (chunk === undefined) {                                // deleted with deleteChunk or clear
+    if (built !== undefined) {
+      built.mesh.geometry.dispose();
+      removeMesh(built.mesh);
+      meshes.delete(key);
+    }
+    return;
+  }
+  if (built?.version === chunk.version)
+    return;                                                // nothing changed since the last build
+
+  const min = grid.chunkOrigin(cx, cy, cz);
+  const quads = meshGreedyQuads(grid, { min, size: grid.chunkSize }, { ambientOcclusion: true });
+  const data = voxelQuadsToMesh(quads, {
+    brightness: (_id, face) => FACE_SHADE[face]!,
+    color: id => (id === 1 ? 0x5DA13E : 0x86603D),
+  });
+
+  const { colors, occlusion } = data;
+  for (let v = 0; colors !== undefined && occlusion !== undefined && v < occlusion.length; v++) {
+    for (let c = 0; c < 3; c++)
+      colors[v * 3 + c] = colors[v * 3 + c]! * occlusion[v]!;
+  }
+
+  const geometry = newGeometry();
+  geometry.setAttribute('position', newAttribute(data.positions, 3));
+  geometry.setAttribute('normal', newAttribute(data.normals, 3));
+  geometry.setAttribute('uv', newAttribute(data.uvs, 2));
+  geometry.setAttribute('color', newAttribute(data.colors!, 3));
+  geometry.setIndex(newAttribute(data.indices, 1));
+
+  built?.mesh.geometry.dispose();
+  const mesh = built?.mesh ?? newMesh(geometry);
+  mesh.geometry = geometry;
+  mesh.position.set(min.x, min.y, min.z);
+  meshes.set(key, { mesh, version: chunk.version });
+}
+```
+
+A write beside a chunk's border changes the faces of the chunk next to it, which
+is why it gives that chunk a new version too (see [Versions](#versions)). The
+winding is the one three.js treats as front-facing.
+
 ## Dependencies
 
 - [`modules/math`](../math/README.md) — the `Vec3` type for chunk sizes, region
-  corners, rays and motions.
+  corners, rays, motions and meshing regions.
 - [`modules/collision-3d`](../collision-3d/README.md) — the `Aabb3` type of a
   moving box and of `voxelCellBox`.
 
