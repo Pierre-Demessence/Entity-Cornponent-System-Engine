@@ -106,6 +106,8 @@ are unranked.
 - **`modules/camera` V3 — rotation + parallax layers** — **Ready**: Godot
   `Camera2D.rotation`, Phaser `Camera.rotation`, Unity; per-layer scroll
   factors in all three. Gate: a scrolling prototype that needs either.
+  LDtk layer definitions carry parallax factors too (`modules/ldtk` parses
+  them, nothing applies them).
   - Rotation needs a full affine view and a conservative rotated-AABB cull (the
     cull is axis-aligned today). Parallax is a layer list with scroll factors
     that the renderer reads beside `view`, not a camera flag.
@@ -226,6 +228,12 @@ are unranked.
   `modules/tmx` — levels, layers, IntGrid and entities with their fields
   (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
   shape, as Tiled's does for `tmx`. Gate: build slot.
+- **`modules/ldtk` V2 — backgrounds, entity tiles, IntGrid cells** —
+  **Deferred**: drawing a level's background colour and image, drawing an
+  entity's tile by LDtk's render modes (cover, fit, repeat, nine-slice), and an
+  optional ECS entity per IntGrid cell (`bevy_ecs_ldtk` `IntGridCell`); the
+  Godot and Unity importers draw the first two. The parser keeps the data.
+  Gate: a consumer that wants the importer to draw them.
 - **`modules/save` V2** — **Deferred**: slot policy and metadata schemas; no two
   engines agree. Gate: a second consumer needing a shared convention.
 - **`modules/asset-loader` V2** — **Deferred**: manifest grouping, per-byte
@@ -234,7 +242,8 @@ are unranked.
 - **`modules/tilemap` V2 — batched renderable** — **Ready**: a `TilemapDef` and
   a renderer pass drawing a layer in one go (Unity `Tilemap`, Godot `TileMap`,
   Phaser `Tilemap`). Gate: a grid large enough that per-cell entities hurt
-  (`examples/tilemap` bakes to a bitmap as a workaround).
+  (`examples/tilemap` bakes to a bitmap as a workaround). `modules/ldtk`'s
+  spawner has the same one-entity-per-tile cost.
 - **`modules/pathfinding` V2** — **Deferred**: JPS, flow fields,
   bidirectional, D\* Lite, smoothing, a heap open-set; engines leave these to
   libraries. Gate: per algorithm (many simultaneous pathers; a profile).
@@ -331,6 +340,10 @@ are unranked.
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
   geometry only. Pad the bound by that amount.
+- **`modules/tilemap` — hidden layers are spawned** — **Ready**: the README
+  says `spawnTilemap` spawns every visible layer, but `spawn.ts` never reads
+  `TmxLayer.visible`, so a layer hidden in Tiled is drawn. Skip it (or take an
+  option), with a test.
 - **`modules/spatial` — `QuadTree` / `BVH` backends** — **Deferred**: solid
   canon, but `HashGrid2D` serves every consumer. Gate: one consumer a uniform
   grid cannot serve. An `Octree` waits for a 3D consumer.
@@ -361,6 +374,10 @@ are unranked.
 - **Stale orientation claim in `collision-3d`** — its README says the engine has
   no orientation component for a `ShapeObb3Def` to pair with, but
   `modules/transform-3d` ships `Rotation3DDef`.
+- **Stale scope in the `tmx` README** — its Scope section says `csv`, `gzip`,
+  several tilesets, external `.tsx` files, object layers and flip flags are
+  unsupported or masked; `tmx.ts` parses all of them and exposes
+  `TmxLayer.flags`, `objectGroups` and `resolveGid`, which the README omits.
 - **Backlog status in consumer docs** — the `input`, `motion-3d`, `noise`,
   `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
   entries and their status, which `AGENTS.md` forbids in Manual pages.
