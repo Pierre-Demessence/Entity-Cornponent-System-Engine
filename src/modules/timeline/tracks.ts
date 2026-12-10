@@ -1,8 +1,11 @@
 /**
  * Tracks for a {@link Timeline}. A track is anything that follows the playhead
  * through the {@link TimelineTrack} seam; this file holds the seam itself and the
- * built-in cue and span tracks.
+ * built-in cue and span tracks, and the clip that nests a timeline in a span track.
  */
+import type { Timeline } from './timeline';
+
+import { timelineDuration } from './timeline';
 
 /** Which way the playhead is moving: `1` forward, `-1` backward. */
 export type TimelineDirection = 1 | -1;
@@ -82,8 +85,12 @@ export interface SpanClip {
   durationMs: number;
   /** When the clip starts, in timeline milliseconds. */
   startMs: number;
-  /** Called when the clip becomes active. `seeking` is true when the playhead jumped there. */
-  enter?: (direction: TimelineDirection, seeking: boolean) => void;
+  /**
+   * Called when the clip becomes active. `seeking` is true when the playhead
+   * jumped there; `fresh` is true when it has not been played since a jump, so a
+   * cue under it has not fired yet (false at a yoyo turnaround).
+   */
+  enter?: (direction: TimelineDirection, seeking: boolean, fresh: boolean) => void;
   /** Called when the clip stops being active, after a last `update` at the edge it left by (none when a jump ends it). */
   exit?: (direction: TimelineDirection, seeking: boolean) => void;
   /** Called with the playhead's time inside the clip, `0` to `durationMs`, as it moves or jumps. */
@@ -152,9 +159,9 @@ export function makeSpanTrack(clips: readonly SpanClip[]): TimelineTrack {
     direction > 0 ? slot.startMs <= ms && ms < slot.endMs : slot.startMs < ms && ms <= slot.endMs;
 
   /** Returns false when a callback moved the timeline, so the caller stops. */
-  const enterSlot = (slot: SpanSlot, direction: TimelineDirection, seeking: boolean, mine: number): boolean => {
+  const enterSlot = (slot: SpanSlot, direction: TimelineDirection, seeking: boolean, fresh: boolean, mine: number): boolean => {
     slot.active = true;
-    slot.clip.enter?.(direction, seeking);
+    slot.clip.enter?.(direction, seeking, fresh);
     return epoch === mine;
   };
 
@@ -181,7 +188,7 @@ export function makeSpanTrack(clips: readonly SpanClip[]): TimelineTrack {
           return;
       }
       for (const slot of slots) {
-        if (!slot.active && insideFacing(slot, fromMs, direction) && !enterSlot(slot, direction, false, mine))
+        if (!slot.active && insideFacing(slot, fromMs, direction) && !enterSlot(slot, direction, false, fresh, mine))
           return;
       }
       const events: SpanEvent[] = [];
@@ -221,14 +228,14 @@ export function makeSpanTrack(clips: readonly SpanClip[]): TimelineTrack {
       for (const event of events) {
         const slot = slots[event.index]!;
         if (event.kind === 'enter') {
-          if (!slot.active && !enterSlot(slot, direction, false, mine))
+          if (!slot.active && !enterSlot(slot, direction, false, fresh, mine))
             return;
         }
         else if (event.kind === 'exit') {
           if (slot.active && !leaveSlot(slot, event.ms, direction, mine))
             return;
         }
-        else if (!enterSlot(slot, direction, false, mine) || !leaveSlot(slot, event.ms, direction, mine)) {
+        else if (!enterSlot(slot, direction, false, fresh, mine) || !leaveSlot(slot, event.ms, direction, mine)) {
           return;
         }
       }
@@ -256,12 +263,110 @@ export function makeSpanTrack(clips: readonly SpanClip[]): TimelineTrack {
         const slot = slots[i]!;
         if (!settled[i])
           continue;
-        if (!slot.active && !enterSlot(slot, facing, true, mine))
+        if (!slot.active && !enterSlot(slot, facing, true, true, mine))
           return;
         slot.clip.update?.(localAt(slot, toMs), facing, true);
         if (epoch !== mine)
           return;
       }
+    },
+  };
+}
+
+/**
+ * Create a {@link SpanClip} that plays one pass of `child` inside a span track,
+ * starting at `startMs` and lasting `timelineDuration(child)` (read once, now).
+ * The child's tracks follow the parent's playhead step for step: its cues fire
+ * with the parent's direction, and stay silent when the parent jumps (a silent
+ * seek, a loop restart). The child's own `speed`, `playing`, `repeat` and `yoyo`
+ * are not used, and it is not ticked; `child.timeMs` mirrors the clip's local
+ * time while the clip is active. Entering the clip seeks the child to its first
+ * frame (its last, playing backward), and the cue exactly there fires.
+ *
+ * A child belongs to one clip, since the clip moves its tracks. A control call
+ * made on the parent from a child's cue stops the rest of that update.
+ */
+export function makeTimelineClip(child: Timeline, startMs: number): SpanClip {
+  const durationMs = timelineDuration(child);
+  // Where the child's tracks stand, in clip milliseconds; unset while the clip is not active.
+  let cursor: number | undefined;
+  let fresh = true;
+  // Where the last played (not jumped) exit left the child, to tell a turnaround from a new entry.
+  let leftAt: number | undefined;
+  // Bumped by every call into the clip, so a parent seek made by a child's cue
+  // (which re-enters the clip) tells the call still running to stop.
+  let generation = 0;
+
+  /** Calls `visit` on each unmuted child track, stopping when a re-entry made `mine` stale. */
+  const visitChild = (mine: number, resumeMs: number | undefined, visit: (track: TimelineTrack) => void): void => {
+    // A track taken out of the list while it waited must not stay referenced.
+    for (const waiting of child.needsSeek) {
+      if (!child.tracks.includes(waiting))
+        child.needsSeek.delete(waiting);
+    }
+    for (let i = 0; i < child.tracks.length; i++) {
+      const track = child.tracks[i]!;
+      if (track.muted) {
+        child.needsSeek.add(track);
+        continue;
+      }
+      if (child.needsSeek.delete(track) && resumeMs !== undefined) {
+        track.seek(resumeMs);
+        if (generation !== mine)
+          return;
+      }
+      visit(track);
+      if (generation !== mine)
+        return;
+    }
+  };
+
+  const jumpTo = (ms: number): void => {
+    const mine = ++generation;
+    cursor = ms;
+    fresh = true;
+    child.timeMs = ms;
+    visitChild(mine, undefined, track => track.seek(ms));
+  };
+
+  return {
+    durationMs,
+    startMs,
+    enter(direction, seeking, isFresh) {
+      // A silent seek calls `update` right after, which jumps the child straight to its time.
+      if (seeking)
+        return;
+      const edge = direction > 0 ? 0 : durationMs;
+      const turnaround = !isFresh && leftAt === edge;
+      leftAt = undefined;
+      if (!turnaround) {
+        jumpTo(edge);
+        return;
+      }
+      // A yoyo turnaround re-enters the edge the clip just left: the child's tracks
+      // already stand there and its cue at the edge has fired, so nothing replays.
+      generation++;
+      cursor = edge;
+      fresh = false;
+      child.timeMs = edge;
+    },
+    exit(_direction, seeking) {
+      generation++;
+      leftAt = seeking ? undefined : cursor;
+      cursor = undefined;
+    },
+    update(localMs, direction, seeking) {
+      if (seeking || cursor === undefined) {
+        jumpTo(localMs);
+        return;
+      }
+      const mine = ++generation;
+      const from = cursor;
+      const first = fresh;
+      cursor = localMs;
+      fresh = false;
+      child.timeMs = localMs;
+      visitChild(mine, from, track => track.play(from, localMs, first, direction));
     },
   };
 }

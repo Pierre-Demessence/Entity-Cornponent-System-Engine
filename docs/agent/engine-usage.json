@@ -5091,6 +5091,7 @@
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
               "src/modules/steering/steering.test.ts",
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
@@ -5104,6 +5105,7 @@
         "src/modules/drag-drop/drag-drop.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/steering/steering.test.ts",
+        "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 9,
@@ -6427,6 +6429,7 @@
             "consumers": [
               "src/modules/camera/wash.test.ts",
               "src/modules/easing/easing.test.ts",
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": false
@@ -6743,7 +6746,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/easing/easing.test.ts"
+              "src/modules/easing/easing.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": true
           }
@@ -6768,7 +6772,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/easing/easing.test.ts"
+              "src/modules/easing/easing.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -6778,6 +6783,7 @@
         "src/modules/camera/wash.test.ts",
         "src/modules/easing/easing.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 1,
@@ -9483,6 +9489,7 @@
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
               "src/modules/steering/steering.test.ts",
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
@@ -10040,6 +10047,7 @@
         "src/modules/math/vec3.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/steering/steering.test.ts",
+        "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
@@ -13882,7 +13890,8 @@
               "src/modules/particles/particles.test.ts",
               "src/modules/pile/pile.test.ts",
               "src/modules/rng/rng.test.ts",
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -14045,7 +14054,8 @@
         "src/modules/particles/particles.test.ts",
         "src/modules/pile/pile.test.ts",
         "src/modules/rng/rng.test.ts",
-        "src/modules/timeline/timeline.test.ts"
+        "src/modules/timeline/timeline.test.ts",
+        "src/modules/timeline/tween-track.test.ts"
       ],
       "typeTotal": 2,
       "typeUsedByExample": 1,
@@ -16240,7 +16250,51 @@
           "test": {
             "consumers": [
               "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeTimelineClip",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
               "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeTweenTrack",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -16262,7 +16316,8 @@
           "test": {
             "consumers": [
               "src/modules/timeline/timeline.test.ts",
-              "src/modules/timeline/tracks.test.ts"
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -16306,7 +16361,8 @@
           "test": {
             "consumers": [
               "src/modules/timeline/timeline.test.ts",
-              "src/modules/timeline/tracks.test.ts"
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -16389,7 +16445,8 @@
           "test": {
             "consumers": [
               "src/modules/timeline/timeline.test.ts",
-              "src/modules/timeline/tracks.test.ts"
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts"
             ],
             "typeOnly": false
           }
@@ -16560,15 +16617,37 @@
             ],
             "typeOnly": true
           }
+        },
+        {
+          "name": "TweenClip",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tween-track.test.ts"
+            ],
+            "typeOnly": true
+          }
         }
       ],
       "tests": [
         "src/modules/timeline/timeline.test.ts",
-        "src/modules/timeline/tracks.test.ts"
+        "src/modules/timeline/tracks.test.ts",
+        "src/modules/timeline/tween-track.test.ts"
       ],
-      "typeTotal": 7,
+      "typeTotal": 8,
       "typeUsedByExample": 0,
-      "valueTotal": 12,
+      "valueTotal": 14,
       "valueUsedByExample": 0
     },
     {
@@ -18078,7 +18157,9 @@
       ],
       "importPath": "@pierre/ecs/modules/tween",
       "isModule": true,
-      "other": [],
+      "other": [
+        "timeline"
+      ],
       "symbols": [
         {
           "name": "makeTween",
@@ -18098,6 +18179,8 @@
           },
           "test": {
             "consumers": [
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": false
@@ -18119,6 +18202,8 @@
           },
           "test": {
             "consumers": [
+              "src/modules/timeline/tracks.test.ts",
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": false
@@ -18198,11 +18283,14 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "timeline"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": false
@@ -18242,7 +18330,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "timeline"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -18347,10 +18437,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "timeline"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -18389,11 +18481,14 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "timeline"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/timeline/tween-track.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": false
@@ -18410,7 +18505,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "timeline"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -18429,14 +18526,18 @@
           },
           "isValue": false,
           "kind": "type",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "timeline"
+            ],
+            "typeOnly": true
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/timeline/tween-track.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -18462,6 +18563,8 @@
         }
       ],
       "tests": [
+        "src/modules/timeline/tracks.test.ts",
+        "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 4,
@@ -20846,14 +20949,14 @@
       "total": 33
     },
     {
+      "importPath": "@pierre/ecs/modules/timeline",
+      "missing": 14,
+      "total": 14
+    },
+    {
       "importPath": "@pierre/ecs/modules/collision-3d",
       "missing": 12,
       "total": 17
-    },
-    {
-      "importPath": "@pierre/ecs/modules/timeline",
-      "missing": 12,
-      "total": 12
     },
     {
       "importPath": "@pierre/ecs/modules/tween",
@@ -20992,11 +21095,11 @@
     "entriesWithExample": 60,
     "entriesWithoutExample": 9,
     "modules": 53,
-    "noExternalConsumer": 231,
-    "symbols": 790,
-    "typeSymbols": 354,
-    "valueSymbols": 436,
+    "noExternalConsumer": 229,
+    "symbols": 793,
+    "typeSymbols": 355,
+    "valueSymbols": 438,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 191
+    "valueWithoutExample": 193
   }
 }

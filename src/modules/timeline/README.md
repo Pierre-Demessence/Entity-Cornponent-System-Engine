@@ -10,7 +10,8 @@ signature. Call `tickTimeline` from whatever updates your game.
 
 The timeline knows only time. What happens at a time is the track's business:
 this module ships the clock, the track interface, a **cue track** for one-off
-events and a **span track** for stretches of time. Write a track of your own (a
+events, a **span track** for stretches of time, a **tween track** that animates a
+value, and a clip that plays a **nested timeline**. Write a track of your own (a
 camera mode, a dialogue runner) by returning an object with the four
 `TimelineTrack` members.
 
@@ -60,11 +61,15 @@ makeCueTrack(cues): TimelineTrack
 interface SpanClip {
   startMs: number;
   durationMs: number;
-  enter?(direction: 1 | -1, seeking: boolean): void;
+  enter?(direction: 1 | -1, seeking: boolean, fresh: boolean): void;   // fresh: not played since a jump
   update?(localMs: number, direction: 1 | -1, seeking: boolean): void;   // localMs: 0 to durationMs
   exit?(direction: 1 | -1, seeking: boolean): void;
 }
 makeSpanTrack(clips): TimelineTrack
+makeTimelineClip(child: Timeline, startMs): SpanClip   // a nested timeline as a span clip
+
+interface TweenClip<V> { startMs: number; sequence: TweenSequence<V>; durationMs?: number }
+makeTweenTrack(apply: (value: V) => void, clips, out?: V): TimelineTrack
 ```
 
 - **Length.** One pass lasts `durationMs` when set, else the latest end among
@@ -139,6 +144,52 @@ callbacks, all optional:
   call, since the clips already stand at the new time; each clip is entered
   and exited consistently.
 
+### Tween track
+
+`makeTweenTrack(apply, clips, out?)` animates a value with
+[`modules/tween`](../tween/README.md) sequences. Each clip places a
+`TweenSequence` at `startMs`; `apply` receives the value on every call the
+timeline makes to the track: once per stretch of a tick, once per jump, and
+once on unmute.
+
+- **Which clip.** The clip that started latest at or before the playhead (the
+  later one in `clips` when two start together) supplies the value, read at the
+  playhead's time inside that clip. Overlapping clips do not blend.
+- **Outside a clip.** Before the first clip the track writes that clip's value
+  at `0`. After a clip it holds the clip's end value, until a later clip starts.
+- **Length.** A clip lasts the whole sequence by default, and `durationMs`
+  overrides it: shorter cuts the sequence off, longer holds its end value. A
+  sequence that repeats forever needs a `durationMs`.
+- **Exact.** The value is the one `seekTweenSequence` gives at that time, so
+  scrubbing and reversing land on the same values as playing. Moving forward
+  inside a clip costs the distance moved, and any other move costs one seek.
+- **Vectors.** A `Vec2` / `Vec3` track fills `out` on every call when given one;
+  without it, each call allocates a new object.
+- A sequence belongs to one clip, since the track moves it. `clips` is copied
+  and sorted by start.
+
+### Nested timeline
+
+`makeTimelineClip(child, startMs)` returns a span clip that plays one pass of
+`child` inside a span track. It lasts `timelineDuration(child)`, read when the
+clip is made.
+
+- The child follows the parent's playhead step for step and is not ticked: its
+  own `speed`, `playing`, `repeat` and `yoyo` are ignored, and `child.timeMs`
+  mirrors the clip's local time while the clip is active.
+- Entering the clip seeks the child silently to its first frame (its last when
+  the parent plays backward), and the cue exactly there fires on the next call.
+- The child's cues fire with the parent's direction. A silent parent seek or a
+  loop restart jumps the child with no cue; the cue at the
+  new playhead fires when playback next runs, as for the parent's own cues.
+  With `fireCues: true` the parent's seek plays the child's stretch too.
+- At a yoyo turnaround on the clip's edge the child stays where it stands, so
+  its cue at the edge fires once, on arrival.
+- A muted child track gets no calls and a `seek` to the clip time once unmuted.
+- A control call on the parent made from a child's cue stops the rest of that
+  update, since the parent's jump has already moved the clip.
+- A child belongs to one clip, since the clip moves its tracks.
+
 ### Writing a track
 
 The timeline splits a tick into stretches of continuous movement, one per pass,
@@ -211,6 +262,26 @@ const tracer = {
 scene.tracks.push(tracer);
 ```
 
+```ts
+import { makeCueTrack, makeSpanTrack, makeTimeline, makeTimelineClip, makeTweenTrack } from '@pierre/ecs/modules/timeline';
+import { easeInOutQuad } from '@pierre/ecs/modules/easing';
+import { makeTween, makeTweenSequence } from '@pierre/ecs/modules/tween';
+
+// A camera that pans right, and a hero position that fills one `out` object.
+const cameraX = makeTweenTrack(x => { camera.x = x; }, [
+  { startMs: 0, sequence: makeTweenSequence(makeTween(4000, 0, 800, easeInOutQuad)) },
+]);
+const heroOut = { x: 0, y: 0 };
+const heroPosition = makeTweenTrack(position => { sprite.position = position; }, [
+  { startMs: 1000, sequence: makeTweenSequence(makeTween(3000, { x: 0, y: 0 }, { x: 300, y: 40 })) },
+], heroOut);
+
+// A short timeline played twice as clips of the scene: a hop with a sound cue.
+const makeHop = () => makeTimeline([makeCueTrack([{ atMs: 200, fire: playLandSound }])], { durationMs: 400, paused: true });
+const hops = makeSpanTrack([makeTimelineClip(makeHop(), 2000), makeTimelineClip(makeHop(), 6000)]);
+const scene = makeTimeline([cameraX, heroPosition, hops], { durationMs: 8000 });
+```
+
 ## Not included
 
 - **Blending overlapping clips, playing a range between two labels, a
@@ -219,4 +290,6 @@ scene.tracks.push(tracer);
 - **Per-track speed and start offset** — the playhead is one clock. Scale the
   time inside a track instead.
 
-Import via `@pierre/ecs/modules/timeline`. Depends on no other module.
+Import via `@pierre/ecs/modules/timeline`. Depends on
+[`modules/tween`](../tween/README.md) (the tween track's sequences; `Vec2` and
+`Vec3` values come from [`modules/math`](../math/README.md)).

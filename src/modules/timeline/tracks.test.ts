@@ -2,8 +2,10 @@ import type { Cue, SpanClip, TimelineDirection, TimelineTrack } from './tracks';
 
 import { describe, expect, it } from 'vitest';
 
+import { makeTween, makeTweenSequence } from '../tween';
 import { makeTimeline, pauseTimeline, playTimeline, seekTimeline, tickTimeline } from './timeline';
-import { makeCueTrack, makeSpanTrack } from './tracks';
+import { makeCueTrack, makeSpanTrack, makeTimelineClip } from './tracks';
+import { makeTweenTrack } from './tween-track';
 
 function cues(times: number[]): { log: string[]; track: ReturnType<typeof makeCueTrack> } {
   const log: string[] = [];
@@ -403,8 +405,8 @@ describe('makeSpanTrack on a timeline', () => {
     const timeline = makeTimeline([made.track, after.track], { durationMs: 30 });
     const logEnter = made.clips[1]!.enter;
     let acted = false;
-    made.clips[1]!.enter = (direction, seeking) => {
-      logEnter?.(direction, seeking);
+    made.clips[1]!.enter = (direction, seeking, fresh) => {
+      logEnter?.(direction, seeking, fresh);
       // Only the first entry acts: a seek back over B would enter it again.
       if (!acted) {
         acted = true;
@@ -467,5 +469,200 @@ describe('makeSpanTrack on a timeline', () => {
     playTimeline(timeline);
     tickTimeline(timeline, 5);
     expect(after.log).toEqual(['seek 15', 'play 15 20 false 1']);
+  });
+});
+
+describe('makeTimelineClip', () => {
+  /** A 1000 ms child with a cue at 0, 500 and 1000 that logs `c<time><direction>`; extras ride in `tracks`. */
+  function nested(options: { childTracks?: TimelineTrack[]; parent?: Parameters<typeof makeTimeline>[1] } = {}): {
+    child: ReturnType<typeof makeTimeline>;
+    log: string[];
+    parent: ReturnType<typeof makeTimeline>;
+  } {
+    const log: string[] = [];
+    const cue = (atMs: number): Cue => ({ atMs, fire: direction => log.push(`c${atMs}${direction > 0 ? '>' : '<'}`) });
+    const child = makeTimeline([makeCueTrack([cue(0), cue(500), cue(1000)]), ...(options.childTracks ?? [])], { paused: true });
+    const parent = makeTimeline([makeSpanTrack([makeTimelineClip(child, 2000)])], { durationMs: 4000, ...options.parent });
+    return { child, log, parent };
+  }
+
+  it('lasts as long as the child and starts where it is told', () => {
+    const { child } = nested();
+    const clip = makeTimelineClip(child, 300);
+    expect(clip.startMs).toBe(300);
+    expect(clip.durationMs).toBe(1000);
+    child.durationMs = 250;
+    expect(makeTimelineClip(child, 0).durationMs).toBe(250);
+  });
+
+  it('fires the child cues in step with the parent, whatever the tick size', () => {
+    const run = (dtMs: number): string[] => {
+      const { log, parent } = nested();
+      for (let t = 0; t < 4000; t += dtMs)
+        tickTimeline(parent, Math.min(dtMs, 4000 - t));
+      return log;
+    };
+    expect(run(4000)).toEqual(['c0>', 'c500>', 'c1000>']);
+    expect(run(1)).toEqual(['c0>', 'c500>', 'c1000>']);
+    expect(run(333)).toEqual(['c0>', 'c500>', 'c1000>']);
+  });
+
+  it('fires the cues backward with the parent moving backward', () => {
+    const { log, parent } = nested({ parent: { speed: -1 } });
+    seekTimeline(parent, 4000);
+    tickTimeline(parent, 4000);
+    expect(log).toEqual(['c1000<', 'c500<', 'c0<']);
+  });
+
+  it('ignores the child speed, paused state, repeat and yoyo, and mirrors its time', () => {
+    const { child, log, parent } = nested();
+    Object.assign(child, { playing: false, repeat: 3, speed: -4, yoyo: true });
+    tickTimeline(parent, 2250);
+    expect(log).toEqual(['c0>']);
+    expect(child.timeMs).toBe(250);
+    tickTimeline(parent, 1000);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>']);
+    expect(child.cycle).toBe(0);
+  });
+
+  it('stays silent on a silent parent seek, then fires the cue at the playhead once', () => {
+    const { log, parent } = nested();
+    seekTimeline(parent, 2500);
+    expect(log).toEqual([]);
+    tickTimeline(parent, 100);
+    expect(log).toEqual(['c500>']);
+    seekTimeline(parent, 2400);
+    tickTimeline(parent, 200);
+    expect(log).toEqual(['c500>', 'c500>']);
+  });
+
+  it('does not fire the cue under the playhead again when resumed from a pause', () => {
+    const { log, parent } = nested();
+    tickTimeline(parent, 2500);
+    pauseTimeline(parent);
+    playTimeline(parent);
+    tickTimeline(parent, 100);
+    expect(log).toEqual(['c0>', 'c500>']);
+  });
+
+  it('plays the stretch of a parent seek with fireCues', () => {
+    const { log, parent } = nested();
+    seekTimeline(parent, 2700, { fireCues: true });
+    expect(log).toEqual(['c0>', 'c500>']);
+    seekTimeline(parent, 2400, { fireCues: true });
+    expect(log).toEqual(['c0>', 'c500>', 'c500<']);
+  });
+
+  it('plays the child again on the next pass after a loop restart', () => {
+    const { log, parent } = nested({ parent: { durationMs: 3000, repeat: 1 } });
+    tickTimeline(parent, 2999);
+    tickTimeline(parent, 2);
+    // The second pass restarts at 0, and the clip is reached again at 2000.
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>']);
+    tickTimeline(parent, 2500);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>', 'c0>', 'c500>']);
+  });
+
+  it('seeks the child to the end when entered backward, firing the cue there', () => {
+    const { log, parent } = nested({ parent: { speed: -1 } });
+    seekTimeline(parent, 3500);
+    tickTimeline(parent, 600);
+    expect(log).toEqual(['c1000<']);
+    tickTimeline(parent, 500);
+    expect(log).toEqual(['c1000<', 'c500<']);
+    seekTimeline(parent, 3000);
+    tickTimeline(parent, 1);
+    expect(log).toEqual(['c1000<', 'c500<', 'c1000<']);
+  });
+
+  it('drives the child tween track to the clip time', () => {
+    const writes: number[] = [];
+    const sequence = makeTweenSequence(makeTween(1000, 0, 1000));
+    const { parent } = nested({ childTracks: [makeTweenTrack(value => writes.push(value), [{ sequence, startMs: 0 }])] });
+    seekTimeline(parent, 2250);
+    expect(writes).toEqual([250]);
+    tickTimeline(parent, 2500);
+    expect(writes.at(-1)).toBe(1000);
+    seekTimeline(parent, 1000);
+    expect(writes.at(-1)).toBe(1000);
+    seekTimeline(parent, 2600);
+    expect(writes.at(-1)).toBe(600);
+  });
+
+  it('gives a muted child track no calls and a seek to the clip time once unmuted', () => {
+    const log: string[] = [];
+    const tracer: TimelineTrack = {
+      muted: true,
+      endMs: () => 0,
+      play: (fromMs, toMs) => log.push(`play ${fromMs} ${toMs}`),
+      seek: toMs => log.push(`seek ${toMs}`),
+    };
+    const { parent } = nested({ childTracks: [tracer] });
+    tickTimeline(parent, 2100);
+    expect(log).toEqual([]);
+    tracer.muted = false;
+    tickTimeline(parent, 100);
+    expect(log).toEqual(['seek 100', 'play 100 200']);
+  });
+
+  it('fires the cue at a clip edge once at a yoyo turnaround', () => {
+    const { log, parent } = nested({ parent: { durationMs: 3000, repeat: 1, yoyo: true } });
+    tickTimeline(parent, 3000);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>']);
+    tickTimeline(parent, 1000);
+    // The pass turned around at the clip's end: c1000 fired on arrival, not again.
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>', 'c500<', 'c0<']);
+    tickTimeline(parent, 500);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>', 'c500<', 'c0<']);
+  });
+
+  it('fires the cue at the clip start once when the backward pass turns around there', () => {
+    const { child, log } = nested();
+    const parent = makeTimeline([makeSpanTrack([makeTimelineClip(child, 0)])], { durationMs: 1000, repeat: 2, yoyo: true });
+    tickTimeline(parent, 1000);
+    tickTimeline(parent, 1000);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>', 'c500<', 'c0<']);
+    tickTimeline(parent, 1000);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>', 'c500<', 'c0<', 'c500>', 'c1000>']);
+  });
+
+  it('fires the cue under the playhead again after a silent seek to the clip edge', () => {
+    const { log, parent } = nested();
+    tickTimeline(parent, 3500);
+    expect(log).toEqual(['c0>', 'c500>', 'c1000>']);
+    log.length = 0;
+    parent.speed = -1;
+    seekTimeline(parent, 3000);
+    tickTimeline(parent, 1);
+    expect(log).toEqual(['c1000<']);
+  });
+
+  it('forgets a child track taken out of the list while it waited', () => {
+    const tracer: TimelineTrack = { muted: true, endMs: () => 0, play: () => {}, seek: () => {} };
+    const { child, parent } = nested({ childTracks: [tracer] });
+    tickTimeline(parent, 2100);
+    expect(child.needsSeek.has(tracer)).toBe(true);
+    child.tracks.splice(child.tracks.indexOf(tracer), 1);
+    tickTimeline(parent, 100);
+    expect(child.needsSeek.size).toBe(0);
+  });
+
+  it('stops the rest of the update when a child cue moves the parent', () => {
+    const log: string[] = [];
+    const after: TimelineTrack = {
+      muted: false,
+      endMs: () => 0,
+      play: (fromMs, toMs) => log.push(`play ${fromMs} ${toMs}`),
+      seek: toMs => log.push(`seek ${toMs}`),
+    };
+    let jump: (() => void) | undefined;
+    const mover = makeCueTrack([{ atMs: 500, fire: () => jump?.() }]);
+    const { parent } = nested({ childTracks: [mover, after] });
+    jump = () => seekTimeline(parent, 0);
+    tickTimeline(parent, 2600);
+    // The seek left the clip, so the track after the mover never saw the stale stretch.
+    expect(log).not.toContain('play 0 600');
+    expect(parent.timeMs).toBe(0);
+    expect(log.some(entry => entry.startsWith('play'))).toBe(false);
   });
 });

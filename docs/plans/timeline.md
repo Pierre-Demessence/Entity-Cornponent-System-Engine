@@ -14,7 +14,7 @@ rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
 labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
 autoplay).
 
-Status: approved; items 1 to 3 done, next is item 4.
+Status: approved; items 1 to 4 done, next is item 5.
 
 ## Goal
 
@@ -71,7 +71,9 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   startMs, durationMs)`; before its first clip it writes that clip's value at
   `0`; after a clip it holds its end value. It matches `seekTweenSequence` on
   200 seeded seeks and tick runs, both directions. `apply` is called once per
-  track per tick, with the same `out` object for a `Vec2` / `Vec3` track.
+  call the timeline makes to the track (a tick can make two or three: an unmute's
+  catch-up seek, a loop restart), with the same `out` object for a `Vec2` /
+  `Vec3` track.
   Check: tests.
 - **AC8** A nested timeline clip lasts `timelineDuration(child)` and plays one
   pass of the child in step with the parent; the child's `speed`, `playing`,
@@ -222,9 +224,25 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   zero-length timeline work (the same reading as AC2 and AC5 for cues).
   Alternative: crossing only, as AC4's text reads, which never fires a clip at
   time 0. Change: drop the `fresh && start === fromMs` terms in `play`.
-- [ ] **4. Tween track and nested timelines.** `tween-track.ts`, the nested
+- [x] **4. Tween track and nested timelines.** `tween-track.ts`, the nested
   clip in `tracks.ts`, README sections. Verify AC7, AC8, AC12.
   Visible after: nothing: API only. Needs you: nothing.
+  Decided during the run: the nested clip does not seek the child on an `enter`
+  made by a silent parent seek, since the span track calls `update(local,
+  seeking: true)` right after, which jumps the child straight to its time; the
+  entry seek would only make a tween track write a second value. Alternative:
+  always seek on enter, as the plan's text reads. Change: the `seeking` guard in
+  `enter` of `makeTimelineClip` in `tracks.ts`.
+  Decided during the run: a call into a nested clip (`enter`, `update`, `exit`)
+  bumps a counter, and a clip update still walking the child's tracks stops when
+  a child cue's control call on the parent re-enters the clip (a seek). A pause
+  or play from a child cue does not re-enter, so the update runs on, as a cue
+  track does at the top level. Alternative: let it run on over stale ranges.
+  Change: the `generation` checks in `makeTimelineClip`.
+  Decided during the run: a tween track writes on every `play` and `seek` call
+  (an unmute's catch-up `seek` included), once per call, and a `Vec2` / `Vec3`
+  track allocates a new object per call unless given `out`. Alternative: reuse
+  one internal object. Change: `sample` in `tween-track.ts`.
 - [ ] **5. Cutscene example.** `examples/cutscene` with `game.test.ts`; manifest
   entry whose `modules` equal its imports (`scripts/examples.test.ts`), loader,
   hub dependency, `npm install` for the workspace link and lockfile,
