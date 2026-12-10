@@ -62,7 +62,8 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
   - Id-valued fields are found through an `'entity'` field type in
     `simpleComponent` schemas or a per-def `remapRefs(value, map)` hook;
     `PileDef.items`, `InPileDef.pile`, `AttachDef.parent`, `JointDef.a` /
-    `JointDef.b` and `ColliderDef.parent` need it. A
+    `JointDef.b`, `Joint3DDef.a` / `Joint3DDef.b`, `ColliderDef.parent` and
+    `Collider3DDef.parent` need it. A
     reference to an entity absent from the payload maps to a dead id.
     `EntityAllocator.claim` serves an explicit mapping.
 
@@ -131,34 +132,39 @@ are unranked.
 
 ### Rigid-body physics
 
-- **`modules/physics-rapier-3d`** — **Ready**: the 3D sibling of the shipped
-  `modules/physics-rapier`: rigid bodies, colliders, joints, collision events
-  and spatial queries over Rapier 3D, with the same component and system shape
-  (`bevy_rapier` and `avian` for Bevy, Unity `Rigidbody` + `Collider`, Godot
-  `RigidBody3D` + `CollisionShape3D`). Gate: build slot.
-  - The consumer passes its initialized Rapier namespace in, so any build works
-    (`-compat`, `-simd`, `-deterministic` for lockstep or replays); the module
-    types it structurally and imports nothing from `@dimforge/*`, with
-    `@dimforge/rapier3d-compat` as its optional peer.
-- **`modules/physics-rapier` — character controller** — **Ready**: Rapier's
+- **`modules/physics-rapier` and `-3d` — character controller** — **Ready**: Rapier's
   `KinematicCharacterController` (slopes, steps, snap to ground) as a component
-  and system; Godot `CharacterBody2D`, Unity `CharacterController`. Gate: build
-  slot, proven by a platformer on Rapier.
-- **`modules/physics-rapier` — render interpolation** — **Deferred**: blending a
+  and system; Godot `CharacterBody2D` / `CharacterBody3D`, Unity
+  `CharacterController`. Gate: build slot, proven by a platformer on Rapier.
+- **`modules/physics-rapier` and `-3d` — render interpolation** — **Deferred**: blending a
   drawn pose between two fixed steps needs a previous-pose primitive the engine
   lacks. Gate: a previous-pose primitive, and a consumer whose fixed step
   visibly stutters against its frame rate.
-- **`modules/physics-rapier` — physics hooks, one-way platforms** — **Deferred**:
+- **`modules/physics-rapier` and `-3d` — physics hooks, one-way platforms** — **Deferred**:
   Rapier's contact-filtering and contact-modification hooks run per pair across
   the wasm boundary, so the shape of a component form is open. Gate: a consumer
   needing one-way platforms or per-pair filtering.
-- **`modules/physics-rapier` — joint break limits** — **Deferred**: Rapier has
+- **`modules/physics-rapier` and `-3d` — joint break limits** — **Deferred**: Rapier has
   none built in, so the module would watch joint forces itself. Gate: a consumer
   with breakable joints.
-- **`modules/physics-rapier` — multibody joint limits and motors** — **Deferred**:
+- **`modules/physics-rapier` and `-3d` — multibody joint limits and motors** — **Deferred**:
   Rapier's multibody joints expose no `setLimits` or `configureMotor`, so a
   revolute multibody joint ignores `limits` and `motor` (with a warning). Gate: a
   consumer needing a limited or motorized multibody joint.
+- **`modules/physics-rapier` — big-shape change detection** — **Deferred**:
+  `RapierPhysics.reconcileColliders` deep-compares, and the record deep-copies,
+  every `ColliderDef` each step, so a long `polyline` or `heightfield` costs
+  time on every idle step. The 3D sibling keeps such arrays by reference.
+  Gate: a 2D level with a polyline or heightfield in the thousands of points.
+- **`modules/physics-rapier-3d` — spherical joint limits and motors, generic
+  joint** — **Deferred**: Rapier 0.21 exposes per-axis motors on a spherical
+  joint but no limits, and a generic joint (six freely configured axes) has no
+  component shape yet. Gate: a ragdoll or vehicle consumer.
+- **`modules/physics-rapier-3d` — convex decomposition and voxel colliders** —
+  **Deferred**: a `trimesh` is hollow, so a concave dynamic body needs the mesh
+  split into convex parts, and a voxel grid needs a collider of its own (Rapier's
+  voxel shape or merged boxes). Gate: a concave dynamic body, or a voxel game
+  that collides through Rapier.
 
 - **`modules/debug` — physics contacts** — **Deferred**: the physics debug draw
   has no contact points or normals, because rapier.js's `debugRender` takes no

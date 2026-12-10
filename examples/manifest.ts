@@ -404,6 +404,14 @@ export const EXAMPLES = [
     title: 'Physics sandbox (Rapier)',
   },
   {
+    id: 'physics-sandbox-3d',
+    controls: 'Click to fire a ball · drag to orbit · wheel to zoom · R reset',
+    group: 'subsystem',
+    modules: ['camera-3d', 'input', 'math', 'physics-rapier-3d', 'render-scene-graph', 'tick', 'transform-3d', 'viewport'],
+    summary: 'The Rapier playground in 3D: a crate tower to knock over with fired balls, a door on a revolute hinge, a wrecking ball on a spherical joint, a sensor zone that counts what lies in it, a heightfield hill, and crates that flash on hard hits — drawn with three.js through the scene-graph renderer and an orbit camera.',
+    title: 'Physics sandbox 3D (Rapier)',
+  },
+  {
     id: 'woodcutter',
     controls: 'Watch — no input',
     group: 'subsystem',

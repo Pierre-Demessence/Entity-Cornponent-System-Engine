@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Physics sandbox 3D (Rapier) — @pierre/ecs example</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #10141f; color: #eee; font-family: system-ui, sans-serif; }
+      body { display: grid; place-items: center; }
+      #root { width: min(100vw, 960px); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { start } from './src/main.ts';
+      const teardown = start(document.getElementById('root'));
+      window.addEventListener('beforeunload', teardown);
+    </script>
+  </body>
+</html>

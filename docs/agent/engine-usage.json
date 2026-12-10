@@ -105,6 +105,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -139,6 +140,7 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "query.ts",
         "render-canvas2d",
@@ -217,6 +219,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "river-raid",
@@ -245,6 +248,7 @@
               "lifetime",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "render-dom",
@@ -333,6 +337,7 @@
               "column-store.ts",
               "debug",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "query.ts",
               "render-canvas2d",
@@ -490,6 +495,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "rhythm",
@@ -517,6 +523,7 @@
               "lifetime",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "transform",
               "transform-3d"
@@ -682,6 +689,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -810,6 +818,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -848,6 +857,7 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "query.ts",
         "render-canvas2d",
@@ -986,6 +996,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -1028,6 +1039,7 @@
               "motion-3d",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "query.ts",
               "render-canvas2d",
@@ -1064,6 +1076,9 @@
               "src/modules/lifetime/lifetime.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-queries-edges.test.ts",
               "src/modules/physics-rapier/rapier-queries.test.ts",
@@ -1124,6 +1139,7 @@
               "column-store.ts",
               "debug",
               "physics-rapier",
+              "physics-rapier-3d",
               "world.ts"
             ],
             "typeOnly": false
@@ -1208,6 +1224,9 @@
         "src/modules/lifetime/lifetime.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
         "src/modules/physics-rapier/rapier-queries-edges.test.ts",
         "src/modules/physics-rapier/rapier-queries.test.ts",
@@ -1243,6 +1262,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -1279,6 +1299,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -3555,6 +3576,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -3572,6 +3594,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal"
             ],
@@ -3593,9 +3616,11 @@
         },
         {
           "name": "addOrbitZoom",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3663,6 +3688,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4198,7 +4224,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "minecraft"
+              "minecraft",
+              "physics-sandbox-3d"
             ],
             "typeOnly": false
           },
@@ -4246,6 +4273,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4276,6 +4304,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4349,6 +4378,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4393,6 +4423,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": true
@@ -4414,6 +4445,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4494,7 +4526,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "minecraft"
+              "minecraft",
+              "physics-sandbox-3d"
             ],
             "typeOnly": false
           },
@@ -4590,7 +4623,7 @@
       "typeTotal": 13,
       "typeUsedByExample": 2,
       "valueTotal": 33,
-      "valueUsedByExample": 16
+      "valueUsedByExample": 17
     },
     {
       "coveredByExample": true,
@@ -7775,6 +7808,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -7837,6 +7871,7 @@
               "lunar-lander",
               "minecraft",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -8104,6 +8139,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -8190,6 +8226,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -9037,6 +9074,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "rhythm",
@@ -9062,6 +9100,7 @@
         "drag-drop",
         "kinematics-3d",
         "particles",
+        "physics-rapier-3d",
         "render-three",
         "steering",
         "transform-3d",
@@ -9169,6 +9208,7 @@
               "breakout",
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -9569,6 +9609,7 @@
             "consumers": [
               "camera-3d",
               "collision-3d",
+              "physics-rapier-3d",
               "transform-3d"
             ],
             "typeOnly": true
@@ -9576,7 +9617,12 @@
           "test": {
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
-              "src/modules/collision-3d/obb3.test.ts"
+              "src/modules/collision-3d/obb3.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts"
             ],
             "typeOnly": true
           }
@@ -9594,7 +9640,9 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "physics-rapier-3d"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9682,6 +9730,12 @@
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
               "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts",
               "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
@@ -9689,9 +9743,11 @@
         },
         {
           "name": "quatLookRotation",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9724,14 +9780,18 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "camera-3d"
+              "camera-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
             "typeOnly": false
           }
@@ -9749,7 +9809,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "physics-rapier-3d"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9761,9 +9823,11 @@
         },
         {
           "name": "quatRotate",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9772,7 +9836,8 @@
           "other": {
             "consumers": [
               "camera-3d",
-              "collision-3d"
+              "collision-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -9780,7 +9845,9 @@
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
             ],
             "typeOnly": false
           }
@@ -9831,9 +9898,11 @@
         },
         {
           "name": "radToDeg",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10015,6 +10084,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "portal",
               "starfighter"
             ],
@@ -10029,6 +10099,7 @@
               "collision-3d",
               "debug",
               "kinematics-3d",
+              "physics-rapier-3d",
               "transform-3d",
               "tween",
               "voxel"
@@ -10043,6 +10114,9 @@
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
@@ -10054,9 +10128,11 @@
         },
         {
           "name": "vec3Add",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10198,6 +10274,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "starfighter"
             ],
             "typeOnly": false
@@ -10383,9 +10460,11 @@
         },
         {
           "name": "vec3Scale",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10425,9 +10504,11 @@
         },
         {
           "name": "vec3Sub",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10484,6 +10565,12 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/steering/steering.test.ts",
         "src/modules/tween/tween.test.ts",
@@ -10495,7 +10582,7 @@
       "typeTotal": 4,
       "typeUsedByExample": 2,
       "valueTotal": 53,
-      "valueUsedByExample": 26
+      "valueUsedByExample": 32
     },
     {
       "coveredByExample": true,
@@ -11639,6 +11726,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts"
@@ -11687,6 +11775,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -11870,6 +11959,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts"
             ],
@@ -11892,6 +11982,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts"
             ],
@@ -11975,6 +12066,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts"
             ],
@@ -12514,6 +12606,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
@@ -12563,6 +12656,7 @@
         }
       ],
       "tests": [
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-api.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
@@ -12576,6 +12670,997 @@
       "typeUsedByExample": 3,
       "valueTotal": 7,
       "valueUsedByExample": 4
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox-3d"
+      ],
+      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "BodyVelocity3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "BodyVelocity3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Collider3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "Collider3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderGroups3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderOffset3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "CollisionEnded3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CollisionStarted3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CompoundPart3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CompoundShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ContactForce3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ExternalForce3DDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExternalImpulse3DDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExternalLoad3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Joint3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "Joint3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointBase3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointLimits3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointMotor3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsEvent3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "PhysicsEventSink3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsQueryOptions3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsRayHit3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsShapeHit3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsShapePose3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierApi3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-api.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RapierCollider3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierColliderDesc3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierContactForceEvent3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierEventQueue3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJoint3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJointData3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RapierPhysics3DSystemOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3DTickCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRigidBody3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRigidBodyDesc3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRotation3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierVector3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierWorld3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RigidBody3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RigidBody3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RigidBodyType3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SimpleShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-api.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts"
+      ],
+      "typeTotal": 40,
+      "typeUsedByExample": 4,
+      "valueTotal": 7,
+      "valueUsedByExample": 5
     },
     {
       "coveredByExample": true,
@@ -13917,6 +15002,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -14002,6 +15088,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -15042,6 +16129,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts"
             ],
@@ -15095,6 +16183,7 @@
         }
       ],
       "tests": [
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
         "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
@@ -16180,6 +17269,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -16219,6 +17309,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -16327,6 +17418,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17407,6 +18499,7 @@
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -17474,6 +18567,7 @@
             "consumers": [
               "src/modules/attach/attach.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts",
@@ -17620,6 +18714,7 @@
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -17643,6 +18738,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -17652,7 +18748,8 @@
       "other": [
         "camera-3d",
         "debug",
-        "motion-3d"
+        "motion-3d",
+        "physics-rapier-3d"
       ],
       "symbols": [
         {
@@ -17686,6 +18783,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -17699,7 +18797,8 @@
             "consumers": [
               "camera-3d",
               "debug",
-              "motion-3d"
+              "motion-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -17709,6 +18808,12 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/debug/collider-shapes.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
@@ -17741,6 +18846,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -17752,7 +18858,8 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "camera-3d"
+              "camera-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -17760,6 +18867,10 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
@@ -17863,6 +18974,12 @@
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/debug/collider-shapes.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/transform-3d/transform-3d.test.ts"
       ],
@@ -18452,6 +19569,7 @@
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -18497,6 +19615,7 @@
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -18577,6 +19696,7 @@
           "example": {
             "consumers": [
               "physics-sandbox",
+              "physics-sandbox-3d",
               "tilemap"
             ],
             "typeOnly": true
@@ -19437,6 +20557,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -19469,6 +20590,7 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "tick-runner.ts"
       ],
       "symbols": [
@@ -19512,6 +20634,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19546,7 +20669,8 @@
               "motion",
               "motion-3d",
               "particles",
-              "physics-rapier"
+              "physics-rapier",
+              "physics-rapier-3d"
             ],
             "typeOnly": true
           },
@@ -19578,6 +20702,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19837,6 +20962,8 @@
               "src/column-store.test.ts",
               "src/component-store.test.ts",
               "src/modules/attach/attach.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -19919,6 +21046,8 @@
         "src/column-store.test.ts",
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -19957,6 +21086,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -20015,6 +21145,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -20169,6 +21300,7 @@
         "component-store.ts",
         "entity-allocator.ts",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "render-canvas2d",
         "render-dom",
@@ -20193,6 +21325,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "texture-atlas"
@@ -20222,6 +21355,7 @@
               "audio",
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "render-dom"
             ],
@@ -20248,6 +21382,7 @@
             "consumers": [
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile"
             ],
             "typeOnly": false
@@ -20276,6 +21411,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "texture-atlas"
             ],
@@ -20305,6 +21441,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "render-dom",
@@ -20337,6 +21474,7 @@
               "audio",
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "render-dom",
               "render-pixi",
@@ -20380,6 +21518,7 @@
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -20416,6 +21555,7 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "plugin.ts",
         "render-canvas2d",
@@ -20452,6 +21592,7 @@
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -20492,6 +21633,7 @@
               "motion-3d",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "plugin.ts",
               "render-canvas2d",
@@ -20530,6 +21672,8 @@
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/pile/pile.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -20610,6 +21754,8 @@
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
         "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/pile/pile.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -20686,6 +21832,12 @@
       "entries": 21,
       "type": 5,
       "value": 43
+    },
+    {
+      "name": "physics-sandbox-3d",
+      "entries": 14,
+      "type": 11,
+      "value": 36
     },
     {
       "name": "asteroids",
@@ -20852,18 +22004,18 @@
   ],
   "candidates": [
     {
-      "importPath": "@pierre/ecs/modules/math",
-      "missing": 27,
-      "total": 53
-    },
-    {
       "importPath": "@pierre/ecs/modules/easing",
       "missing": 23,
       "total": 31
     },
     {
+      "importPath": "@pierre/ecs/modules/math",
+      "missing": 21,
+      "total": 53
+    },
+    {
       "importPath": "@pierre/ecs/modules/camera-3d",
-      "missing": 17,
+      "missing": 16,
       "total": 33
     },
     {
@@ -20952,6 +22104,11 @@
       "total": 6
     },
     {
+      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
+      "missing": 2,
+      "total": 7
+    },
+    {
       "importPath": "@pierre/ecs/modules/save",
       "missing": 2,
       "total": 7
@@ -21009,15 +22166,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 69,
-    "entriesWithExample": 61,
+    "entries": 70,
+    "entriesWithExample": 62,
     "entriesWithoutExample": 8,
-    "modules": 53,
-    "noExternalConsumer": 239,
-    "symbols": 788,
-    "typeSymbols": 362,
-    "valueSymbols": 426,
+    "modules": 54,
+    "noExternalConsumer": 271,
+    "symbols": 835,
+    "typeSymbols": 402,
+    "valueSymbols": 433,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 180
+    "valueWithoutExample": 175
   }
 }
