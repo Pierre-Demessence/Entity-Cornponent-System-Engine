@@ -149,6 +149,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
 
 ## Checklist
 
+Status: items 1 and 2 are committed. Next is item 3 (panel look): it ends at
+the user's choice from screenshots, so stop after it.
+
 - [x] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
   `componentNames`, `tagNames`, `inspectEntity`, tests, `src/scheduler.md`
   and `src/world.md` sections, regenerated docs. Verify AC1, AC2, AC15.
