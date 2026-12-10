@@ -1,0 +1,221 @@
+# Voxel block LOD (`modules/voxel`, `modules/chunk-streaming`)
+
+Delivers the backlog entry **`modules/voxel` — block LOD**, proven by giving the
+endless `examples/minecraft` a far view distance.
+
+Canon (checked against sources, 2026-12): Distant Horizons (quadtree of
+sections, each detail level halves the resolution; a merged slice keeps the
+most common value of its 2×2 columns and the top block's colour; cracks hidden
+by vertical column walls and overdraw), godot_voxel `VoxelLodTerrain` (grids of
+blocks twice the size per level, `lod_distance` doubling per level, a parent
+kept until its children are ready and the reverse, `generate_block(…, lod)`;
+blocky meshers have limited LOD support), bevy_voxel_world (`chunk_lod` per
+chunk, a level-L chunk spans `32 << L` voxels at the same sample count, old
+chunks despawned once the new ones cover them, seams left to the game, its
+example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
+`LODGroup`, Unreal HLOD.
+
+Status: plan awaiting approval. Implementation starts once
+`docs/plans/world-streaming.md` is finished (deleted); Item 1 then re-reads
+`src/modules/chunk-streaming/README.md` and adapts the names below to what
+shipped.
+
+## Goal
+
+Far terrain is drawn as coarser blocks (2, 4, then 8 blocks wide) so minecraft
+shows land out to 1,024 blocks instead of 128, with no holes where two levels of
+detail meet. The engine gains the pieces any block game needs for this:
+shrinking a block grid, meshing it without cracks, and choosing each area's
+level by distance in the chunk streamer.
+
+## Acceptance criteria
+
+- **AC1** `downsampleVoxels(source, region, level, { visibility?, out? })` returns
+  the region's ids at `2^level`-cell resolution, size `ceil(size / 2^level)` per
+  axis, x fastest, built by `level` halvings. A 2×2×2 group (fewer cells on an odd
+  edge) is non-empty when at least half its cells are; its id is then the most
+  common non-empty id of its upper layer, or of its lower layer when the upper one
+  is empty; ties go to the smaller id. Translucent ids count as non-empty. Level 0
+  copies. A non-integer level, a level above 16 or a bad `size` throw
+  `RangeError`. `voxelArraySource(data, min, size)` is a `VoxelSource` over such an
+  array (`0` outside the box). Check: unit tests per rule.
+- **AC2** `VoxelMeshOptions.emptySides: readonly VoxelFace[]` makes both meshers
+  read the one-cell border slab on each listed side as empty, its edge and corner
+  cells included: the cells along it draw their faces toward it, and ambient
+  occlusion treats it as open. Unlisted sides are unchanged; an invalid face throws
+  `RangeError`. Check: unit tests.
+- **AC3** Seams close: for each level pair 0/1, 0/3, 1/2 and 2/3 and each of the
+  ±x and ±z sides, over terrain with a slope, a fine-higher cliff and a
+  coarse-higher cliff on the border, the finer region meshed with that side open
+  and the coarser one (downsampled, from an array source, `scale` `2^level`) cover
+  every unit square of the shared border plane between the two surfaces with a
+  quad facing the lower side. Check: `lod-seams.test.ts` in `modules/voxel`.
+- **AC4** `VoxelGeometryOptions.scale` (default 1) multiplies positions and UVs,
+  and `color` / `brightness` receive world cells `(min + origin) × scale`. A
+  non-positive or non-finite scale throws `RangeError`. Check: unit tests.
+- **AC5** With `lodRadii` (strictly ascending, each below `loadRadius`) the
+  streamer's wanted layout is: top-level nodes (level `lodRadii.length`) within
+  `loadRadius`; a level-k node split into its children while a source is nearer
+  than `lodRadii[k-1]`, merged back once every source is at least
+  `lodRadii[k-1] + lodMargin` away. A level-k node `(x, y, z)` covers chunks
+  `x·2^k … (x+1)·2^k − 1` per axis, clipped to `bounds`. `levelOf(cx, cy, cz)` gives
+  the wanted layout's level over a chunk. Without `lodRadii` every existing
+  streamer test passes unchanged. Bad radii or a negative margin throw
+  `RangeError`. Check: unit tests.
+- **AC6** Swaps leave no hole and no overlap: the nodes replacing a shown area are
+  applied in one `update`, once all are loaded (new nodes' `onLoad`, then the
+  replaced nodes' `onUnload`). A failing member calls `onError` and the old nodes
+  stay until a `reload` of that member succeeds or the layout abandons the swap; an
+  abandoned swap drops its pending nodes without `onLoad`; moving back and forth
+  inside the margin swaps nothing. Check: unit tests plus a seeded random walk
+  asserting, after every `update`, that shown nodes are disjoint and cover every
+  chunk they covered before that is still within `unloadRadius`.
+- **AC7** Loads run nearest first across levels. A settled member waiting for the
+  rest of its swap holds no `maxInFlight` slot, so a group larger than
+  `maxInFlight` completes (test with `maxInFlight` 1 and an 8-node split). A swap
+  group counts its size against `maxAppliedPerUpdate` and is never split (it may
+  exceed the budget when it is the first thing applied in that `update`). Check:
+  unit tests.
+- **AC8** Minecraft's coarse job: a level-k node's mesh equals meshing
+  `downsampleVoxels` of its chunks generated one by one, with edited chunks taken
+  from the grid when their data is loaded and from the session edits otherwise.
+  Check: `terrain-jobs.test.ts`.
+- **AC9** In minecraft (radii a `createGame` option; tests run with `lodRadii`
+  `[32, 64]` and `loadRadius` 128), after the spawn area settles the shown nodes
+  cover every chunk within `loadRadius` without overlap, and every level-0 node in
+  the wanted layout has its 9 data chunks inside the data load radius; a level-0
+  chunk beside a coarser node is meshed with that side open and re-meshed when the
+  neighbour's level changes; walking moves the rings; `R` reloads every node that
+  held an edit. Check: `game.test.ts`, in-process jobs.
+- **AC10** One chunk entity per shown node with its level; the frustum cull uses
+  the node's box. With fog off and a magenta clear colour, a headless frame from a
+  hilltop looking 30° down across the level-0/1 and level-1/2 rings has no run of
+  more than 2 magenta pixels in any row below the terrain's silhouette. Check:
+  `game.test.ts` and a scratch Playwright script.
+- **AC11** At full radius in the hub: during a 30 s headless sprint the longest
+  streaming tick on the main thread stays under 4 ms, and the first full layout is
+  loaded within 30 s of spawn on the dev machine (numbers in the commit body).
+  Check: scratch Playwright script.
+- **AC12** Gate green after every item: lint, `typecheck`, `typecheck:examples`,
+  `test`, `docs:api`, `docs:usage`, `docs:manual`, `docs:examples` regenerated
+  when their input changes; both READMEs describe without justifying and their
+  samples compile. Check: the commands.
+
+## Design
+
+**Downsampling.** A pure function over a `VoxelSource`, so it works on a grid, a
+chunk copy or a worker array. The half-full rule keeps volume: a coarse surface
+is on average as high as the real one, not raised by up to `2^level − 1` as an
+"any solid" rule would (which turns forests into plateaus at 8×). Its cost: a
+feature thinner than half a coarse cell (a one-block bridge, a lone trunk)
+disappears at that level. The upper-layer rule picks the block seen from above
+(grass over dirt), close to Distant Horizons' top-block colour.
+
+**Seams: open sides.** A side listed in `emptySides` draws vertical walls along
+the region's edge, as Distant Horizons does. On a solid heightfield, walls between
+two areas sit inside the other area's ground except where the surface steps,
+where they are the step's real face; since a coarse surface can be higher or
+lower than the fine one, both sides of a level change are open. Coarse nodes are
+meshed from an array source with nothing around it, so all their sides are open
+(bottom faces included: a few merged quads) and they need no neighbour data.
+Known costs: a cave or overhang crossing a coarse border is walled off, seen only
+from far; a crack can show for the frames between a neighbour's swap and a
+level-0 chunk's re-mesh, which the minecraft side rule below keeps rare.
+
+**Streamer layout.**
+
+```ts
+interface ChunkStreamerOptions<T> {
+  // existing options …
+  lodRadii?: readonly number[];      // lodRadii[k]: how far level k reaches
+  lodMargin?: number;                // default 0
+}
+// Every callback gains a trailing `level`: load(coord, level), ready(coord, level),
+// onLoad(coord, value, previous, level), onUnload(coord, value, level),
+// onError(coord, error, level). get / has / status / reload / unload take an
+// optional trailing level (default 0); entries() yields it; levelOf(cx, cy, cz).
+```
+
+Node coordinates align to a global `2^k` grid, so they do not move with the
+player. Distance is box distance to the node's clipped box. A swap group is a set
+of shown nodes and the wanted nodes covering the same chunks; it may span several
+levels after a teleport. A `reload` of a shown node is a group of one.
+
+**Minecraft.**
+
+```mermaid
+flowchart LR
+  P[player] --> D[data streamer<br/>level 0, radius 192]
+  P --> M[mesh streamer<br/>levels 0–3, radius 1024]
+  D -- grid --> M0[level-0 job, mesh worker<br/>padded chunk, open sides]
+  M --> M0
+  M --> MK[coarse job, coarse workers<br/>generate or edited copy → downsample → greedy mesh, scale 2^k]
+  M0 --> R[chunk entity per node]
+  MK --> R
+```
+
+- **Levels.** `lodRadii` `[128, 256, 512]`, `loadRadius` 1,024, `unloadRadius`
+  1,088, `lodMargin` 16; levels 0–3, coarse cells 2, 4, 8 blocks (48 is divisible
+  by 8).
+- **Data radius.** A level-0 chunk can sit 144 + 22.6 (half a level-1 node's
+  diagonal) from the player while its parent is not yet merged, and needs a
+  neighbour one more chunk out: data load 192 (was 168) and unload 224.
+- **Pools.** Three `WorkerPool`s from `n = max(3, hardwareConcurrency − 1)`: mesh 1
+  (level-0 jobs, so an edit's re-mesh never waits behind a coarse job), data
+  `max(1, floor((n − 1) / 2))`, coarse the rest. The data streamer's `maxInFlight`
+  is its pool size; the mesh streamer's is `1 + coarse` and its `load` routes by
+  level. `ready` is true for coarse nodes.
+- **Coarse job.** Input `{ x, z, level, edits: { cx, cz, cells }[] }` (cells
+  transferred); it generates each other chunk of the node with `generateChunk`,
+  downsamples chunk by chunk into a 16 × (48 >> k) × 16 array (equal to
+  downsampling the node, since chunks align with groups) and returns the mesh,
+  buffers transferred. Filling to 1,024 generates about 13,000 chunks; the old
+  whole-map generator costs 4.7 ms per chunk, so Item 4 re-measures `generateChunk`
+  first. A coarse generator (godot_voxel's `lod` argument) is left out: far terrain
+  would differ from the downsampled near terrain.
+- **Level-0 sides.** A side is open when the neighbour chunk is coarse in the
+  wanted layout (`levelOf`) or in the shown nodes (the game's node map); the
+  version scan also reloads a chunk whose side set changed.
+- **Edits.** Only level-0 chunks are within reach. A merge abandoned because the
+  player came back discards its result; `R` reloads every node that held an edit.
+  World-streaming's safety net (a data unload unloads meshed neighbours) is
+  dropped: a level-0 mesh stays drawn without its data, and its re-mesh waits on
+  `ready`.
+- **Look.** Fog from 600 to 1,000, camera near 0.1 (was 0.05, for depth
+  precision) and far 1,100; the stats line counts nodes per level.
+
+## Checklist
+
+- [ ] **Item 1 — downsampling.** `src/modules/voxel/downsample.ts`
+  (`downsampleVoxels`, `voxelArraySource`), tests, index export, README "Level of
+  detail" section with a runnable sample (AC1).
+  - Visible after: nothing: engine API only.
+  - Needs you: nothing.
+- [ ] **Item 2 — open sides and scale.** `mesher.ts` `emptySides`, `geometry.ts`
+  `scale`, `lod-seams.test.ts`, README (AC2–AC4).
+  - Visible after: nothing: engine API only.
+  - Needs you: nothing.
+- [ ] **Item 3 — streamer levels.** `chunk-streamer.ts` layout, swaps, slot rule,
+  `levelOf`, tests including the random walk, README "Level of detail" section
+  (AC5–AC7).
+  - Visible after: a new section on the Manual's Chunk streaming page.
+  - Needs you: nothing.
+- [ ] **Item 4 — coarse jobs.** Measure `generateChunk`; `terrain-jobs.ts` coarse
+  job, worker message, inline version, the three pools (AC8).
+  - Visible after: nothing: the jobs are not called yet.
+  - Needs you: nothing.
+- [ ] **Item 5 — minecraft levels.** Radii options, data radius, mesh streamer
+  levels, level-0 side sets, `ChunkDef.level`, cull and renderer by node box, `R`
+  reload, safety net removed; `game.test.ts` (AC9, AC10).
+  - Visible after: land reaches the horizon as coarser blocks.
+  - Needs you: nothing.
+- [ ] **Item 6 — view distance.** Fog, camera near and far, stats line, AC11
+  measurements.
+  - Visible after: the far view in the hub, with fog only at the very edge.
+  - Needs you: play test in the hub: look out from a hill, sprint, watch the
+    ring edges for holes or popping (at the end).
+- [ ] **Item 7 — finish.** Decisions (open sides instead of transition meshes;
+  downsampled full generation instead of a coarse generator; the half-full
+  rule), delete the backlog entry and this plan.
+  - Visible after: nothing: docs only.
+  - Needs you: "finish" after the play test (stops the run).
