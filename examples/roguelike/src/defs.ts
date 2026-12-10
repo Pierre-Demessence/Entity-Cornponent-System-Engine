@@ -1,7 +1,7 @@
 import type { EntityTemplate, TagDef } from '@pierre/ecs';
 
 import { composeTemplates, EcsWorld, simpleComponent } from '@pierre/ecs';
-import { CameraDef } from '@pierre/ecs/modules/camera';
+import { CameraDef, CameraWashDef } from '@pierre/ecs/modules/camera';
 import {
   OpacityDef,
   RenderableDef,
@@ -75,6 +75,7 @@ export function makeWorld(): EcsWorld {
     OpacityDef,
     ScreenSpaceDef,
     CameraDef,
+    CameraWashDef,
     GridPosDef,
     FighterDef,
     AiDef,

@@ -83,6 +83,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SchedulableSystem`** _(interface)_ — Contract for a system that can be scheduled with dependency ordering.
 - **`Scheduler`** _(class)_ `new <TCtx>(options?: SchedulerOptions): Scheduler<TCtx>` — Topologically sorts systems by their declared dependencies and runs them in order. Uses Kahn's algorithm with stable insertion-order tieb...
 - **`SchedulerOptions`** _(interface)_ — Construction options for Scheduler: an optional ordered `phases` list that switches it into phase mode.
+- **`SchedulerProfiler`** _(interface)_ — Receives a call around each system the scheduler runs: `begin(name)` just before `run`, `end(name)` just after, including when `run` thro...
 
 ### `@pierre/ecs/spatial-structure`
 - **`SpatialStructure`** _(interface)_ — Generic spatial index contract. Every spatial backend — hash-grid, quadtree, octree, R-tree, BVH, brute-force — implements this minimum s...
@@ -117,6 +118,7 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 
 ### `@pierre/ecs/world`
 - **`EcsWorld`** _(class)_ `new (): EcsWorld` — Generic, project-agnostic ECS registry: entity id allocation, component/tag stores, queries, template spawn, serialization, and opt-in sp...
+- **`EntityInspection`** _(interface)_ — What EcsWorld.inspectEntity reports: the names of the components and tags a live entity holds, each in registration order.
 - **`SpatialOptions`** _(interface)_ — Options for EcsWorld.enableSpatial.
 
 ---
@@ -335,6 +337,27 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`ready`** _(fn)_ `(c: Cooldown): boolean` — Whether the cooldown has elapsed and the gated action may fire.
 - **`trigger`** _(fn)_ `(c: Cooldown, durationMs?: number): void` — Re-arm the cooldown after firing (optionally changing its duration).
 
+### `@pierre/ecs/modules/debug`
+- **`createDebugOverlay`** _(fn)_ `(options: DebugOverlayOptions): DebugOverlay` — Builds the debug panel: frame time, the cost of each system, the gizmo groups and a read-only entity inspector. It starts hidden; the tog...
+- **`DebugOverlay`** _(interface)_ — The overlay's controls.
+- **`DebugOverlayOptions`** _(interface)_ — Options for createDebugOverlay.
+- **`DebugOverlayScheduler`** _(interface)_ — The part of a `Scheduler` the overlay reads and hooks.
+- **`drawColliderShapes`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — Outline the collision shapes of `world` into `gizmos`: each entity with `PositionDef` and `ShapeAabbDef` as a rectangle with its top-left...
+- **`drawColliderShapes3`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — The 3D version of drawColliderShapes: each entity with `Position3DDef` and `ShapeAabb3Def` as a box centred on the position, and each wit...
+- **`drawGizmos`** _(fn)_ `(ctx2d: CanvasRenderingContext2D, gizmos: Gizmos, view?: RenderView): void` — Draw the 2D shapes `gizmos` holds into `ctx2d`. Pass the same `view` the scene was drawn with (see `Canvas2DRenderer`) and a world point ...
+- **`GizmoBox3`** _(interface)_ — An axis-aligned 3D box: centre plus half extents.
+- **`GizmoEntry`** _(type)_ `(EntryBase & { readonly kind: 'arc'; readonly end: number; readonly radius: number; readonly start: number; readonly x:…` — A recorded shape. drawGizmos and Gizmos.toLineBuffers read these.
+- **`GizmoLineBuffers`** _(interface)_ — The buffers Gizmos.toLineBuffers returns.
+- **`GizmoRect`** _(interface)_ — An axis-aligned 2D box: top-left `x` / `y`, width `w`, height `h`.
+- **`Gizmos`** _(class)_ `new (options?: GizmosOptions): Gizmos` — Debug shapes recorded now and drawn later. A game calls `line`, `circle`, `rect`… from its systems, draws the recorded Gizmos.entries eac...
+- **`GizmosOptions`** _(interface)_ — Construction options for Gizmos.
+- **`GizmoStyle`** _(interface)_ — Options every Gizmos call takes last.
+- **`LineBufferOptions`** _(interface)_ — Options of Gizmos.lineBuffers: the buffers' dimension, plus the common style (its `color` is unused, the buffers carry their own).
+- **`LineBuffers`** _(interface)_ — Line-list buffers: every two vertices make one segment, `colors` holds RGBA floats 0–1 per vertex.
+- **`SystemProfiler`** _(class)_ `new (options?: SystemProfilerOptions): SystemProfiler` — Times each system a Scheduler runs: attach it with `scheduler.setProfiler(profiler)`. It keeps, per system, the last, average and maximum...
+- **`SystemProfilerOptions`** _(interface)_ — Options for SystemProfiler.
+- **`SystemTiming`** _(interface)_ — One system's duration over its recent runs, in ms.
+
 ### `@pierre/ecs/modules/drag-drop`
 - **`DragDrop`** _(class)_ `new <TPayload, TTarget>(options: DragDropOptions<TPayload, TTarget>): DragDrop<TPayload, TTarget>` — One drag-and-drop interaction at a time: grab a payload, follow the pointer, find the target under it that accepts the payload, drop ther...
 - **`DragDropOptions`** _(interface)_ — Options for DragDrop.
@@ -451,6 +474,51 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`Kinematics3DSystemOptions`** _(interface)_ — Options for `makeKinematics3DSystem`, the 3D sibling of `makeKinematicsSystem`. The system iterates every entity carrying `dynamicTag` an...
 - **`Kinematics3DTickCtx`** _(interface)_ — The tick-context makeKinematics3DSystem reads: `dtMs` and `world`.
 - **`makeKinematics3DSystem`** _(fn)_ `<TCtx extends Kinematics3DTickCtx>(options: Kinematics3DSystemOptions<TCtx>): SchedulableSystem<TCtx>` — Builds a schedulable system that advances every dynamic body by one physics tick: gravity → X-axis resolve → Z-axis resolve → Y-axis reso...
+
+### `@pierre/ecs/modules/ldtk`
+- **`buildLdtkAtlas`** _(fn)_ `(options: BuildLdtkAtlasOptions): TextureAtlasRegistry` — Slices each tileset image of the project into frames and registers one atlas per tileset, named by the tileset's identifier, in a Texture...
+- **`BuildLdtkAtlasOptions`** _(interface)_ — Options for buildLdtkAtlas.
+- **`findLdtkEntity`** _(fn)_ `(project: LdtkProject, iidOrRef: LdtkEntityRef | string): { entity: LdtkEntity; layer: LdtkLayer; level: LdtkLevel; } |…` — Finds an entity of the loaded levels by iid or by the LdtkEntityRef an `EntityRef` field holds, with the layer and level that contain it....
+- **`findLdtkLayer`** _(fn)_ `(level: LdtkLevel, identifier: string): LdtkLayer | undefined` — Finds a layer of a level by identifier; `undefined` when there is none.
+- **`findLdtkLevel`** _(fn)_ `(project: LdtkProject, identifierOrIid: string): LdtkLevel | undefined` — Finds a level of the project by identifier or by iid; `undefined` when there is none.
+- **`ldtkArrayField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): (LdtkFieldValues[K] | null)[] | null` — Reads an `Array<...>` field of a level or an entity whose elements are `kind`, or `null` when the editor left it empty; an array with no ...
+- **`LdtkEntity`** _(interface)_ — One entity placed in an Entities layer.
+- **`LdtkEntityContext`** _(interface)_ — What an LdtkEntityHandler is told about the entity's surroundings.
+- **`LdtkEntityDef`** _(interface)_ — An entity definition.
+- **`LdtkEntityHandler`** _(type)_ `(id: EntityId, entity: LdtkEntity, ctx: LdtkEntityContext) => void` — Called for each entity instance of one identifier, once every entity of the call exists.
+- **`LdtkEntityRef`** _(interface)_ — A reference to an entity instance, as an `EntityRef` field holds it.
+- **`LdtkEnumDef`** _(interface)_ — An enum definition; the project's own enums and those of external files are merged.
+- **`LdtkEnumValue`** _(interface)_ — One value of an enum definition.
+- **`ldtkField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): LdtkFieldValues[K] | null` — Reads a field of a level or an entity as `kind`, or `null` when the editor left it empty. `kind` is `String` for single- and multi-line t...
+- **`LdtkFieldInstance`** _(interface)_ — The value of one field instance: its LDtk type name and its raw value.
+- **`LdtkFieldKind`** _(type)_ `keyof LdtkFieldValues` — The kinds of field value, as the editor names them (`Multilines` reads as `String`, `LocalEnum.*` and `ExternEnum.*` as `Enum`).
+- **`LdtkFields`** _(type)_ `Record<string, LdtkFieldInstance>` — Field instances of a level or an entity, by field identifier.
+- **`LdtkFieldValues`** _(interface)_ — The value `ldtkField` returns for each field kind.
+- **`ldtkIntGridAt`** _(fn)_ `(layer: LdtkLayer, cx: number, cy: number): number` — The IntGrid value at a grid cell, `0` (empty) for a cell outside the layer. Coordinates are rounded down, so a pixel position divided by ...
+- **`LdtkIntGridValueDef`** _(interface)_ — One value of an IntGrid layer definition.
+- **`LdtkLayer`** _(interface)_ — One layer of a level.
+- **`LdtkLayerDef`** _(interface)_ — A layer definition.
+- **`LdtkLayerType`** _(type)_ `'AutoLayer' | 'Entities' | 'IntGrid' | 'Tiles'` — The four layer types an LDtk layer can have.
+- **`LdtkLevel`** _(interface)_ — One level of a world.
+- **`LdtkLevelBackground`** _(interface)_ — The background image of a level, as the editor positions it.
+- **`LdtkNeighbour`** _(interface)_ — A level touching or overlapping another one on the world map.
+- **`LdtkPoint`** _(interface)_ — A grid cell, as a `Point` field holds it.
+- **`LdtkProject`** _(interface)_ — A parsed LDtk project.
+- **`LdtkTile`** _(interface)_ — One tile of a Tiles layer or of an auto-layer's generated tiles.
+- **`LdtkTileRect`** _(interface)_ — A rectangle of a tileset image, in pixels.
+- **`LdtkTileset`** _(interface)_ — A tileset definition.
+- **`LdtkTileSprite`** _(interface)_ — Where a tile rectangle's frame lives: the atlas and the frame name `RenderableDef` takes.
+- **`ldtkTileSprite`** _(fn)_ `(project: LdtkProject, rect: LdtkTileRect): LdtkTileSprite` — The atlas and frame name to draw a tileset rectangle with: an entity's `tile`, an enum icon, an IntGrid value tile or a `Tile` field valu...
+- **`LdtkTocEntry`** _(interface)_ — Table-of-contents entry: every instance of an entity that is exported to it.
+- **`LdtkTocInstance`** _(interface)_ — One instance listed in the table of contents.
+- **`LdtkWorld`** _(interface)_ — One world: a set of levels and how they are laid out.
+- **`LdtkWorldLayout`** _(type)_ `'Free' | 'GridVania' | 'LinearHorizontal' | 'LinearVertical'` — How an LDtk world arranges its levels.
+- **`parseLdtk`** _(fn)_ `(json: object | string, options?: ParseLdtkOptions): LdtkProject` — Parses an LDtk project (`.ldtk`) into plain data. `json` is the file's text or its already parsed object. A project saved with "Save leve...
+- **`parseLdtkLevel`** _(fn)_ `(project: LdtkProject, json: object | string): LdtkLevel` — Fills in the layers of a level saved in its own file, in place, and returns that level. The level is the one of `project` whose `iid` mat...
+- **`ParseLdtkOptions`** _(interface)_ — Options of parseLdtk.
+- **`spawnLdtkLevel`** _(fn)_ `(options: SpawnLdtkLevelOptions): SpawnLdtkLevelResult` — Spawns one level into the world: a sprite entity for each tile of every visible layer, and an entity for each entity instance of every la...
+- **`SpawnLdtkLevelOptions`** _(interface)_ — Options for spawnLdtkLevel.
+- **`SpawnLdtkLevelResult`** _(interface)_ — What spawnLdtkLevel created.
 
 ### `@pierre/ecs/modules/lifetime`
 - **`Lifetime`** _(type)_ `Timer` — A countdown-to-destroy timer. A `'once'` Timer.
@@ -623,6 +691,55 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`RigidBodyType`** _(type)_ `'dynamic' | 'fixed' | 'kinematic-position' | 'kinematic-velocity'` — How a body moves: - `dynamic` — solved by the simulation. - `fixed` — never moves. - `kinematic-position` — follows `PositionDef` / `Rota...
 - **`SimpleShape`** _(type)_ `{ kind: 'circle'; radius: number; } | { kind: 'box'; w: number; h: number; borderRadius?: number; } | { kind:…` — A shape that is not a CompoundShape. Circles, boxes, capsules and heightfields are centred on the entity's position (unlike `ShapeAabbDef...
 
+### `@pierre/ecs/modules/physics-rapier-3d`
+- **`BodyVelocity3D`** _(interface)_ — Velocity of a body: `vx` / `vy` / `vz` per second, and the angular velocity as `angularX` / `angularY` / `angularZ`, the axis-angle vecto...
+- **`BodyVelocity3DDef`** _(const)_ — Component def for BodyVelocity3D.
+- **`Collider3D`** _(interface)_ — Collider settings of an entity: its shape, material and filtering.
+- **`Collider3DDef`** _(const)_ — Component def for Collider3D. An entity with this component and a `Position3DDef` takes part in `RapierPhysics3D`, with or without a `Rig...
+- **`ColliderGroups3D`** _(interface)_ — Collision filtering, as two 16-bit masks: what the collider is, and what it collides with.
+- **`ColliderOffset3D`** _(interface)_ — Where a collider sits relative to its body, or to the entity's position when it has no body.
+- **`ColliderShape3D`** _(type)_ `SimpleShape3D | CompoundShape3D` — Every shape a collider can have.
+- **`CollisionEnded3D`** _(interface)_ — Two colliders stopped touching (or, for a sensor, overlapping).
+- **`CollisionStarted3D`** _(interface)_ — Two colliders started touching (or, for a sensor, overlapping). `a` and `b` are the colliders' entities.
+- **`CompoundPart3D`** _(interface)_ — One shape of a CompoundShape3D, placed relative to the entity's position.
+- **`CompoundShape3D`** _(interface)_ — Several shapes acting as one collider. Parts cannot be compounds themselves.
+- **`ContactForce3D`** _(interface)_ — The force between two colliders passed a collider's `contactForceThreshold` in one step.
+- **`ExternalForce3DDef`** _(const)_ — Component def for a force applied to the body on every step while the component is present: a constant push, not a one-off.
+- **`ExternalImpulse3DDef`** _(const)_ — Component def for an impulse applied to the body once, at the next step; the step then removes the component.
+- **`ExternalLoad3D`** _(interface)_ — A force `x` / `y` / `z` and a torque `torqueX` / `torqueY` / `torqueZ`, as applied by ExternalForce3DDef and ExternalImpulse3DDef.
+- **`Joint3D`** _(type)_ `(JointBase3D & { kind: 'fixed'; rotation?: Quat; }) | (JointBase3D & { kind: 'spherical'; }) | (JointBase3D & { kind:…` — A joint between the bodies of two entities, on an entity of its own. It exists while both bodies do; removing the joint's entity removes ...
+- **`Joint3DDef`** _(const)_ — Component def for Joint3D.
+- **`JointBase3D`** _(interface)_ — The fields every kind of Joint3D has: its two bodies, where it attaches on each, and how they interact.
+- **`JointLimits3D`** _(type)_ `readonly [ min: number, max: number ]` — The lower and upper bound of a joint's travel: `[min, max]`.
+- **`JointMotor3D`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
+- **`PhysicsEvent3D`** _(type)_ `CollisionEnded3D | CollisionStarted3D | ContactForce3D` — Everything `RapierPhysics3D` can emit.
+- **`PhysicsEventSink3D`** _(interface)_ — Where `RapierPhysics3D` sends its events: anything with an `emit`, such as an `EventBus<PhysicsEvent3D>` the game flushes itself.
+- **`PhysicsQueryOptions3D`** _(interface)_ — Filters shared by every spatial query of `RapierPhysics3D`.
+- **`PhysicsRayHit3D`** _(interface)_ — The nearest collider a ray hit.
+- **`PhysicsShapeHit3D`** _(interface)_ — The first collider a moving shape touched.
+- **`PhysicsShapePose3D`** _(interface)_ — Where a shape sits for a shape query.
+- **`RapierApi3D`** _(interface)_ — The Rapier 3D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier3d-compat'` gives once `await RAPIER.init()` has...
+- **`RapierCollider3D`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
+- **`RapierColliderDesc3D`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
+- **`RapierContactForceEvent3D`** _(interface)_ — Rapier's contact-force event, as read while draining the event queue.
+- **`RapierEventQueue3D`** _(interface)_ — Rapier's `EventQueue`, limited to the calls the module makes.
+- **`RapierJoint3D`** _(interface)_ — Rapier's impulse and multibody joints, limited to the calls the module makes. The limit and motor members exist only on revolute and pris...
+- **`RapierJointData3D`** _(interface)_ — Rapier's `JointData`: the description of a joint, built by its static factories.
+- **`RapierPhysics3D`** _(class)_ `new <R extends RapierApi3D>(rapier: R, options?: RapierPhysics3DOptions): RapierPhysics3D<R>` — Runs Rapier's 3D physics over the entities of an EcsWorld: bodies, colliders and joints are described by components, and the step writes ...
+- **`RapierPhysics3DOptions`** _(interface)_ — Options for RapierPhysics3D.
+- **`RapierPhysics3DSystemOptions`** _(interface)_ — Options for RapierPhysics3D.system.
+- **`RapierPhysics3DTickCtx`** _(interface)_ — What RapierPhysics3D.system reads from the tick context.
+- **`RapierRigidBody3D`** _(interface)_ — Rapier's `RigidBody`, limited to the calls the module makes.
+- **`RapierRigidBodyDesc3D`** _(interface)_ — Rapier's `RigidBodyDesc`, limited to the builder calls the module makes.
+- **`RapierRotation3D`** _(interface)_ — A unit quaternion, as Rapier takes and returns a rotation.
+- **`RapierShape3D`** _(type)_ `object` — A Rapier shape; the module only passes it from a collider description to a query.
+- **`RapierVector3D`** _(interface)_ — A 3D vector, as Rapier takes and returns it.
+- **`RapierWorld3D`** _(interface)_ — Rapier's `World`, limited to the calls the module makes.
+- **`RigidBody3D`** _(interface)_ — Rigid-body settings of an entity; the colliders carry its shape.
+- **`RigidBody3DDef`** _(const)_ — Component def for RigidBody3D. An entity with this component, a `Collider3DDef` and a `Position3DDef` is simulated by `RapierPhysics3D`.
+- **`RigidBodyType3D`** _(type)_ `'dynamic' | 'fixed' | 'kinematic-position' | 'kinematic-velocity'` — How a body moves: - `dynamic` — solved by the simulation. - `fixed` — never moves. - `kinematic-position` — follows `Position3DDef` / `Ro...
+- **`SimpleShape3D`** _(type)_ `{ kind: 'sphere'; radius: number; } | { kind: 'box'; w: number; h: number; d: number; borderRadius?: number; } | {…` — A shape that is not a CompoundShape3D. Every shape is centred on the entity's position (a `box` is centred, unlike a top-left-anchored AA...
+
 ### `@pierre/ecs/modules/pile`
 - **`addToPile`** _(fn)_ `(world: EcsWorld, pile: EntityId, item: EntityId, index?: number): void` — Put `item` into `pile` at `index` (default: on top). The item first leaves the pile it was in — the same pile included — so `index` count...
 - **`createPile`** _(fn)_ `(world: EcsWorld, items?: readonly EntityId[]): EntityId` — Create a pile entity holding `items` in order (bottom first). Each item leaves any pile it was in.
@@ -721,10 +838,22 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SaveStorage`** _(class)_ `new (): SaveStorage` — Abstract save store with integrity checks, backup rotation, and orphan recovery, backed by a key-value implementation.
 - **`verifyEnvelope`** _(fn)_ `(envelope: SaveEnvelope): Promise<boolean>` — `true` when the envelope's payload still matches its stored checksum.
 
-### `@pierre/ecs/modules/scene-transition`
-- **`SceneTransitionQueue`** _(class)_ `new (): SceneTransitionQueue` — Tick-boundary transition queue. Game code enqueues world swaps during a tick, then applies them between ticks via applyNext().
-- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics.
-- **`TransitionApplier`** _(type)_ `() => void` — A zero-arg callback that performs the scene swap at the transition's midpoint.
+### `@pierre/ecs/modules/scene`
+- **`FadeTransitionOptions`** _(interface)_ — Options for makeFadeTransition.
+- **`makeFadeTransition`** _(fn)_ `(options: FadeTransitionOptions): SceneTransition` — A scene transition that fades every `cameraTag` camera to a colour before the change and back after it, with `modules/camera`'s fade. The...
+- **`SceneBelow`** _(type)_ `'pause' | 'run' | 'sleep'` — How the scenes beneath a scene behave while it is on top of them.
+- **`SceneCtx`** _(interface)_ — What SceneStack needs from the game's context: its world.
+- **`SceneDef`** _(interface)_ — One screen of a game: a title, a level, a pause menu, a dialog. Every hook is optional. `TData` is what the scene is entered with, the se...
+- **`SceneMap`** _(type)_ `<TCtx>Record<string, SceneDef<TCtx, any>>` — The scenes a SceneStack is built from, by key.
+- **`SceneRequestArgs`** _(type)_ `<TData>[ undefined ] extends [ TData ] ? [ data?: TData, options?: SceneRequestOptions ] : [ data: TData, options?:…` — The `data` and options arguments of a request; `data` may be left out when the scene's `enter` takes none.
+- **`SceneRequestOptions`** _(interface)_ — Options every SceneStack request accepts.
+- **`SceneScoped`** _(interface)_ — Ties an entity to a scene: the SceneStack destroys it when that scene exits.
+- **`SceneScopedDef`** _(const)_ — Component def for SceneScoped; registered under `'sceneScoped'`.
+- **`SceneStack`** _(class)_ `new <TCtx extends SceneCtx, TScenes extends SceneMap<TCtx>>(scenes: TScenes, options?: SceneStackOptions):…` — A stack of scenes. A game declares its screens as SceneDefs and moves between them with `push`, `pop`, `replace`, `popTo`, `remove` and `...
+- **`SceneStackOptions`** _(interface)_ — Options for SceneStack.
+- **`SceneTransition`** _(interface)_ — A visual cover for a stack change: it plays out before the hooks run and in after them. The SceneStack polls `isDone` at each `apply`; it...
+- **`SceneTransitionPhase`** _(type)_ `'in' | 'out'` — Which half of a change a SceneTransition is asked about.
+- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics: each keeps its id, values are...
 
 ### `@pierre/ecs/modules/spatial`
 - **`CellKey`** _(interface)_ — World-space → grid-cell projection helpers. These are pure functions: they project continuous coordinates onto an integer cell grid of a ...

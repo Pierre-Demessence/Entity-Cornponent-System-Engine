@@ -180,11 +180,14 @@ function externalLibraryOffenders(
  *
  * A type import from `src/` resolves from the engine's folder, so a game that
  * links the engine by `file:` without installing the library would fail to
- * type-check. The tests are not shipped surface, and `RapierApi2D`'s compile
- * test needs the real namespace to pin the structural type against.
+ * type-check. The tests are not shipped surface, and the compile tests of
+ * `RapierApi2D` and `RapierApi3D` need the real namespaces to pin the
+ * structural types against.
  */
 const LIBRARY_IMPORT_ALLOWED: readonly (readonly [specifier: string, testDir: string])[] = [
-  ['@dimforge/[^\']*', 'modules/physics-rapier/'],
+  // One pattern per library, so neither physics module's tests may import the other's package.
+  ['@dimforge/rapier2d[^\']*', 'modules/physics-rapier/'],
+  ['@dimforge/rapier3d[^\']*', 'modules/physics-rapier-3d/'],
   // `three` or `three/…` only: a bare prefix would also match an unrelated `threeX` package.
   ['three(?:/[^\']*)?', 'modules/render-three/'],
 ];
@@ -261,15 +264,15 @@ describe('architecture boundaries', () => {
     expect(libraryImportOffenders(sourceTexts())).toEqual([]);
   });
 
-  it('@dimforge/rapier2d-compat is an optional peer, and a dev dependency for the tests', () => {
+  it.each(['@dimforge/rapier2d-compat', '@dimforge/rapier3d-compat'])('%s is an optional peer, and a dev dependency for the tests', (library) => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
       devDependencies?: Record<string, string>;
       peerDependencies?: Record<string, string>;
       peerDependenciesMeta?: Record<string, { optional?: boolean }>;
     };
-    expect(pkg.peerDependencies?.['@dimforge/rapier2d-compat']).toBeDefined();
-    expect(pkg.peerDependenciesMeta?.['@dimforge/rapier2d-compat']?.optional).toBe(true);
-    expect(pkg.devDependencies?.['@dimforge/rapier2d-compat']).toBeDefined();
+    expect(pkg.peerDependencies?.[library]).toBeDefined();
+    expect(pkg.peerDependenciesMeta?.[library]?.optional).toBe(true);
+    expect(pkg.devDependencies?.[library]).toBeDefined();
   });
 
   it('three is an optional peer, and a dev dependency for the tests', () => {
@@ -298,17 +301,24 @@ describe('architecture boundaries', () => {
     ]);
   });
 
-  it('rule 5 allows the physics-rapier tests and catches every other file', () => {
+  it('rule 5 allows each physics-rapier module its own tests and catches every other file', () => {
     expect(libraryImportOffenders([
       { rel: 'modules/physics-rapier/rapier-api.test.ts', text: 'import type * as R from \'@dimforge/rapier2d-compat\';' },
+      { rel: 'modules/physics-rapier-3d/rapier-api.test.ts', text: 'import type * as R from \'@dimforge/rapier3d-compat\';' },
       { rel: 'modules/physics-rapier/rapier-physics.ts', text: 'import R from \'@dimforge/rapier2d-compat\';' },
+      { rel: 'modules/physics-rapier-3d/rapier-physics.ts', text: 'import R from \'@dimforge/rapier3d-compat\';' },
       { rel: 'modules/physics-rapier/api.ts', text: 'type N = typeof import(\'@dimforge/rapier2d\');' },
-      { rel: 'modules/collision/collision.test.ts', text: 'await import(\'@dimforge/rapier2d\');' },
+      { rel: 'modules/physics-rapier-3d/api.test.ts', text: 'await import(\'@dimforge/rapier2d-compat\');' },
+      { rel: 'modules/physics-rapier/api.test.ts', text: 'await import(\'@dimforge/rapier3d\');' },
+      { rel: 'modules/collision/collision.test.ts', text: 'await import(\'@dimforge/rapier3d\');' },
       { rel: 'world.ts', text: 'import \'#entity-id\';' },
     ])).toEqual([
       'modules/physics-rapier/rapier-physics.ts → @dimforge/rapier2d-compat',
+      'modules/physics-rapier-3d/rapier-physics.ts → @dimforge/rapier3d-compat',
       'modules/physics-rapier/api.ts → @dimforge/rapier2d',
-      'modules/collision/collision.test.ts → @dimforge/rapier2d',
+      'modules/physics-rapier-3d/api.test.ts → @dimforge/rapier2d-compat',
+      'modules/physics-rapier/api.test.ts → @dimforge/rapier3d',
+      'modules/collision/collision.test.ts → @dimforge/rapier3d',
     ]);
   });
 

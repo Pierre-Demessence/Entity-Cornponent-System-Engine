@@ -27,6 +27,22 @@ not a `PositionSoADef` beside it.
 - **Not reached by this model:** gather-free multi-component iteration, which
   needs archetype tables (backlog: core 3.5).
 
+### Scenes share the game's world
+
+`modules/scene` is a stack of hook bundles (`enter`, `exit`, `cover`, `uncover`)
+over the game's one world and scheduler, not a world per scene. Systems opt in
+with `runIf: () => scenes.isUpdating('level')`; a scene's entities are tied to it
+with `SceneScopedDef` and destroyed when it exits. A scene that needs a new world
+builds it in `enter` and tells the stack through `getWorld`.
+
+- **Why:** every example runs one world and one scheduler and gated systems on a
+  phase string or a `dead` flag; the stack replaces that flag. Both consumers fit
+  (pacman's pause over a frozen level; roguelike's per-floor world swap).
+- **Rejected:** a world and scheduler per scene, as in Phaser: it duplicates
+  registration of every component and system for each screen, and the pause menu
+  over a live level then needs two worlds drawn together.
+- **Revisit when:** a game needs two scenes updating different worlds at once.
+
 ### Task parallelism and data parallelism are separate tools
 
 `modules/worker-pool` offloads whole jobs to workers by message passing
@@ -156,9 +172,9 @@ and a game installs only the libraries it uses.
 
 ### Adapter modules type their library structurally
 
-`modules/physics-rapier` declares `RapierApi2D`, a type of only the Rapier
-members it calls, and imports nothing from `@dimforge/*`. A game passes in its
-own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
+`modules/physics-rapier` declares `RapierApi2D` (and `physics-rapier-3d`
+`RapierApi3D`), a type of only the Rapier members it calls, and imports nothing
+from `@dimforge/*`. A game passes in its own initialized Rapier namespace; `RapierPhysics<R extends RapierApi2D>` keeps
 that namespace's type, so `world`, `body(id)` and the other escape hatches carry
 the full Rapier API of the build the game chose. A compile test pins
 `typeof import('@dimforge/rapier2d-compat')` to the structural type.
@@ -182,6 +198,21 @@ the full Rapier API of the build the game chose. A compile test pins
 It differs from `modules/render-pixi`, which imports `pixi.js` at runtime to
 build its display objects: render-three only calls methods on a camera and a
 renderer the game already made, so it has no runtime import of `three` at all.
+
+### Rapier 3D is a copy of the 2D module, not a shared core
+
+`modules/physics-rapier-3d` is the 2D module copied file by file and changed
+where the dimension changes, as every other 3D module is a sibling of its 2D
+one ([3D is a set of sibling modules](#3d-is-a-set-of-sibling-modules-not-a-z-on-the-2d-stack)).
+Nearly every method of `RapierPhysics` carries a pose, a vector or a rotation,
+so a shared core would be generic over all three and read worse than two plain
+modules.
+
+- **Cost:** a fix to the reconcile, write-back, joint or query code lands twice.
+  Port it in the same change, and keep the two test suites' titles in step: a
+  scratch comparison of `vitest list` titles (swapping `3D`, `sphere` for
+  `circle`, `rotation` for `angle`) found every 2D title matched in the 3D suite.
+- **Rejected:** a generic `RapierPhysics<Dim>` core with a 2D and a 3D skin.
 
 ### The canvas is the game area; renderers stay unaware of the viewport
 
@@ -285,6 +316,35 @@ cues.
 
 - **Rejected:** firing every pass's cues; a game that must see each one ticks in
   smaller steps.
+
+### The profiler is a scheduler hook, not a wrapper per system
+
+`Scheduler.setProfiler({ begin, end })` is called around each system that runs,
+so `modules/debug` times systems added after it was attached and costs one null
+check per system when unset. The module's `SystemProfiler` implements it.
+
+- **Why:** wrapping each system at `add` time would miss later additions and
+  change what `scheduler.order` and the system objects are; a hook leaves both
+  alone. Loops that call `shouldRun` themselves are not timed (documented in
+  `src/scheduler.md`).
+- **Rejected:** a timing wrapper per system, and a profiler built into the
+  scheduler: the scheduler would own a clock and a ring buffer that only a dev
+  tool wants.
+
+### LDtk is one importer module, and its layers are stored bottom-first
+
+`modules/ldtk` holds the parser, the atlas builder and the spawner together, as
+`bevy_ecs_ldtk` does, and `modules/tilemap` stays Tiled-shaped. LDtk places a
+tile by pixel and stacks several per cell, where `tilemap` holds one gid per
+grid cell. `LdtkLevel.layers` is bottom-most first although LDtk's file lists
+the top-most first, so a layer's index is its render order and a later layer
+draws above an earlier one, as everywhere else in the engine.
+
+- **Why one module:** the three parts share one model and are never used apart;
+  a second module would only re-export that model.
+- **Rejected:** folding LDtk into `tilemap` (its cell grid cannot hold stacked,
+  pixel-placed tiles); keeping the file's top-first order (every consumer would
+  reverse it to draw).
 
 ## Engine scope
 

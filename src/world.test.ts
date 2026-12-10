@@ -1519,4 +1519,88 @@ describe('ecsWorld', () => {
       expect(events.some(e => e.type === 'TagAdded' && e.id === eid && e.tag === 'flag')).toBe(true);
     });
   });
+
+  describe('introspection', () => {
+    function inspectable(): EcsWorld {
+      const w = new EcsWorld();
+      w.registerTag(FlagTag);
+      w.registerComponent(PosDef);
+      w.registerTag(MarkTag);
+      w.registerComponent(VelDef);
+      return w;
+    }
+
+    it('lists registered component and tag names in registration order', () => {
+      const w = inspectable();
+      expect(w.componentNames()).toEqual(['pos', 'vel']);
+      expect(w.tagNames()).toEqual(['flag', 'mark']);
+    });
+
+    it('lists nothing for a world with nothing registered', () => {
+      const w = new EcsWorld();
+      expect(w.componentNames()).toEqual([]);
+      expect(w.tagNames()).toEqual([]);
+    });
+
+    it('inspectEntity returns the held component and tag names in registration order', () => {
+      const w = inspectable();
+      const id = w.createEntity();
+      w.getStoreByName('vel')!.set(id, { dx: 1, dy: 2 });
+      w.getStoreByName('pos')!.set(id, { x: 1, y: 2 });
+      w.getTagByName('mark')!.add(id);
+      expect(w.inspectEntity(id)).toEqual({ components: ['pos', 'vel'], tags: ['mark'] });
+    });
+
+    it('inspectEntity reports empty lists for a live entity holding nothing', () => {
+      const w = inspectable();
+      expect(w.inspectEntity(w.createEntity())).toEqual({ components: [], tags: [] });
+    });
+
+    it('inspectEntity follows a component being removed', () => {
+      const w = inspectable();
+      const id = w.createEntity();
+      w.getStoreByName('pos')!.set(id, { x: 0, y: 0 });
+      w.getStoreByName('pos')!.delete(id);
+      expect(w.inspectEntity(id)?.components).toEqual([]);
+    });
+
+    it('inspectEntity follows a tag being removed', () => {
+      const w = inspectable();
+      const id = w.createEntity();
+      const mark = w.getTagByName('mark')!;
+      mark.add(id);
+      mark.delete(id);
+      expect(w.inspectEntity(id)?.tags).toEqual([]);
+    });
+
+    it('inspectEntity returns undefined after clearAll', () => {
+      const w = inspectable();
+      const id = w.createEntity();
+      w.getStoreByName('pos')!.set(id, { x: 0, y: 0 });
+      w.clearAll();
+      expect(w.inspectEntity(id)).toBeUndefined();
+    });
+
+    it('inspectEntity reflects the rows of a loaded save', () => {
+      const source = inspectable();
+      const id = source.createEntity();
+      source.getStoreByName('vel')!.set(id, { dx: 1, dy: 2 });
+      source.getTagByName('flag')!.add(id);
+
+      const loaded = inspectable();
+      loaded.loadJSON(JSON.parse(JSON.stringify(source.toJSON())));
+      expect(loaded.inspectEntity(id)).toEqual({ components: ['vel'], tags: ['flag'] });
+    });
+
+    it('inspectEntity returns undefined for a destroyed id and for a stale id after recycling', () => {
+      const w = inspectable();
+      const id = w.createEntity();
+      w.destroyEntity(id);
+      expect(w.inspectEntity(id)).toBeUndefined();
+      const recycled = w.createEntity();
+      expect(entityIndex(recycled)).toBe(entityIndex(id));
+      expect(w.inspectEntity(id)).toBeUndefined();
+      expect(w.inspectEntity(recycled)).toBeDefined();
+    });
+  });
 });

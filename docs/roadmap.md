@@ -48,7 +48,7 @@ Examples that reach engine surface no example touches, without a challenge rung:
 
 - **Match-3** — the honest consumer for `tween` + `easing` (swaps, falls,
   cascades), plus `timer`, `pingPong`, `drag-drop`, `save` and
-  `scene-transition`.
+  `scene`.
 - **3D picking / inspector sandbox** — `screenPointToRay` + `rayVsObb3` /
   `rayVsPlane3` selection, `worldToScreen` labels, an orbit camera with
   `addOrbitZoom`, and a frustum-culling visualiser; most of `camera-3d`'s

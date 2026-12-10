@@ -2,6 +2,7 @@ import type { EntityId } from '@pierre/ecs';
 import type { AudioQueue } from '@pierre/ecs/modules/audio';
 import type { Fsm } from '@pierre/ecs/modules/fsm';
 import type { RandomFn } from '@pierre/ecs/modules/rng';
+import type { SceneTransition } from '@pierre/ecs/modules/scene';
 import type { Timer } from '@pierre/ecs/modules/timer';
 
 import type { Ghost, GhostState, Mode } from './components';
@@ -18,13 +19,16 @@ import { makeFsm } from '@pierre/ecs/modules/fsm';
 import { LifetimeDef, makeLifetime } from '@pierre/ecs/modules/lifetime';
 import { ParticleDef, ParticleTag } from '@pierre/ecs/modules/particles';
 import { OpacityDef, RenderableDef, RenderOrderDef, ScreenSpaceDef } from '@pierre/ecs/modules/render-canvas2d';
-import { SceneTransitionQueue } from '@pierre/ecs/modules/scene-transition';
+import { makeFadeTransition, SceneStack } from '@pierre/ecs/modules/scene';
 import { HashGrid2D } from '@pierre/ecs/modules/spatial';
 import { finished, makeTimer, tickTimer } from '@pierre/ecs/modules/timer';
 import { PositionDef, RotationDef, ScaleDef, VelocityDef } from '@pierre/ecs/modules/transform';
 
 import {
   BrainDef,
+  CameraDef,
+  CameraTag,
+  CameraWashDef,
   DotTag,
   FruitTag,
   GhostDef,
@@ -33,6 +37,7 @@ import {
   PacTag,
   PopupTag,
   PowerTag,
+  SceneScopedDef,
   TileDef,
   WantDef,
 } from './components';
@@ -67,6 +72,7 @@ export const CLEAR_MS = 2200;
 export const FREEZE_MS = 900;
 export const IDLE_RELEASE_MS = 4000;
 export const FRUIT_MS = 9500;
+export const FADE_MS = 400;
 
 /** World-space text is scaled by the camera, so these sizes are in tiles, not pixels. */
 const WORLD_FONT = 'bold 0.9px "Courier New", monospace';
@@ -130,9 +136,9 @@ export interface GameState {
   pelletsLeft: number;
   phase: Fsm<Phase>;
   rand: RandomFn;
+  /** The game's screens: the level, and the pause over it. Applied between ticks. */
+  scenes: SceneStack<GameState, typeof SCENES>;
   score: number;
-  /** Applied between ticks; carries the rebuild that starts the next level. */
-  transitions: SceneTransitionQueue;
   world: PacWorld;
 }
 
@@ -168,7 +174,10 @@ export class PacWorld extends EcsWorld {
     this.registerComponent(WantDef);
     this.registerComponent(GhostDef);
     this.registerComponent(BrainDef);
-    for (const tag of [PacTag, GhostTag, DotTag, PowerTag, FruitTag, PopupTag, ParticleTag])
+    this.registerComponent(CameraDef);
+    this.registerComponent(CameraWashDef);
+    this.registerComponent(SceneScopedDef);
+    for (const tag of [PacTag, GhostTag, DotTag, PowerTag, FruitTag, PopupTag, ParticleTag, CameraTag])
       this.registerTag(tag);
     this.tiles = this.enableSpatial(TileDef, new HashGrid2D());
   }
@@ -343,9 +352,17 @@ function spawnHud(g: GameState): void {
   };
 }
 
-/** Builds level `level` from scratch: pellets, actors, HUD, and the schedule at its start. */
+/** The camera entity carries the fade wash; `clearAll` removes it, so every level spawns its own. */
+function spawnCamera(g: GameState): void {
+  const id = g.world.createEntity();
+  g.world.getStore(CameraDef).set(id, { ...CAMERA });
+  g.world.getTag(CameraTag).add(id);
+}
+
+/** Builds level `level` from scratch: the camera, pellets, actors, HUD, and the schedule at its start. */
 export function startLevel(g: GameState, level: number): void {
   g.world.clearAll();
+  spawnCamera(g);
   g.level = level;
   g.params = levelParams(level);
   g.pelletsLeft = 0;
@@ -364,10 +381,53 @@ export function startLevel(g: GameState, level: number): void {
   spawnHud(g);
 }
 
+/** Black, 400 ms each way: the cover for a level change and for a new game. */
+export function levelFade(): SceneTransition {
+  return makeFadeTransition({ cameraTag: CameraTag, durationMs: FADE_MS });
+}
+
+/** The pause scene's message, in the colour of READY!, where READY! shows. */
+function spawnPausedText(g: GameState): void {
+  const id = textEntity(g, FRUIT_SPOT.x, FRUIT_SPOT.y, '#ffe600', 'center', false, 'PAUSED');
+  g.world.getStore(SceneScopedDef).set(id, { scene: 'pause' });
+}
+
+export const SCENES = {
+  level: {
+    enter: (g: GameState, data: { level: number }) => startLevel(g, data.level),
+  },
+  pause: {
+    below: 'pause' as const,
+    enter: (g: GameState) => spawnPausedText(g),
+  },
+};
+
+/** Whether the level's systems advance: not while a pause or any other scene sits over it. */
+export function levelRuns(g: GameState): boolean {
+  return g.scenes.isUpdating('level');
+}
+
+/** P: pause the level, or resume it. Ignored while a level change or restart is under way. */
+export function togglePause(g: GameState): void {
+  if (g.scenes.busy)
+    return;
+  if (g.scenes.top === 'pause')
+    g.scenes.pop();
+  else if (g.scenes.top === 'level')
+    g.scenes.push('pause');
+}
+
+/** R: start over, but only from the game-over screen. */
+export function restartAfterGameOver(g: GameState): void {
+  if (!g.scenes.busy && g.scenes.top === 'level' && g.phase.current === 'over')
+    newGame(g);
+}
+
+/** After game over: zero the score and lives, and fade into a fresh game. */
 export function newGame(g: GameState): void {
   g.score = 0;
   g.lives = START_LIVES;
-  startLevel(g, 1);
+  g.scenes.reset('level', { level: 1 }, { transition: levelFade() });
 }
 
 export function makeState(audio: AudioQueue, best: number, rand: RandomFn): GameState {
@@ -400,10 +460,11 @@ export function makeState(audio: AudioQueue, best: number, rand: RandomFn): Game
     pelletsLeft: 0,
     phase: makeFsm<Phase>('ready'),
     rand,
+    scenes: new SceneStack<GameState, typeof SCENES>(SCENES),
     score: 0,
-    transitions: new SceneTransitionQueue(),
     world: makeWorld(),
   };
-  newGame(g);
+  g.scenes.push('level', { level: 1 });
+  g.scenes.apply(g);
   return g;
 }

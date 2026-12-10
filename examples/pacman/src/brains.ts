@@ -10,9 +10,9 @@ import { BrainDef, GhostDef, OpacityDef } from './components';
 import {
   CLEAR_MS,
   DEATH_MS,
+  levelFade,
   placeActors,
   READY_MS,
-  startLevel,
 } from './game';
 import { HOUSE_EXIT } from './maze';
 
@@ -137,9 +137,11 @@ export const PHASE_STATES: FsmStates<GameState, Phase> = {
     update(g, self) {
       if (self.elapsedMs < CLEAR_MS)
         return null;
-      // The world is rebuilt between ticks, once every system has finished with it.
-      g.transitions.replace(() => startLevel(g, g.level + 1));
-      return 'ready';
+      // The scene stack rebuilds the world between ticks, after the fade-out; it starts the next level's
+      // READY phase itself, so this one just waits. `busy` keeps the request to once.
+      if (!g.scenes.busy)
+        g.scenes.replace('level', { level: g.level + 1 }, { transition: levelFade() });
+      return null;
     },
   },
   dying: {

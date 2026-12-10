@@ -5,17 +5,21 @@ import type { GhostKind } from './ghosts';
 import type { Dir, Vec } from './maze';
 
 import { playClip, SpriteAnimatorDef } from '@pierre/ecs/modules/animation';
+import { makeCameraWashSystem } from '@pierre/ecs/modules/camera';
 import { circleVsCircle, makeTriggerSystem } from '@pierre/ecs/modules/collision';
 import { easeInOutSine, easeInQuad } from '@pierre/ecs/modules/easing';
 import { tickFsm } from '@pierre/ecs/modules/fsm';
-import { LifetimeDef } from '@pierre/ecs/modules/lifetime';
+import { LifetimeDef, makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { lerp, pingPong, vec2MoveToward } from '@pierre/ecs/modules/math';
+import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
+import { makeParticleSystem } from '@pierre/ecs/modules/particles';
 import { findPath } from '@pierre/ecs/modules/pathfinding';
 import { finished, fraction, restart, tickTimer } from '@pierre/ecs/modules/timer';
 
 import { ENTER_PATH, EXIT_PATH, GHOST_STATES, MODE_STATES, PHASE_STATES } from './brains';
 import {
   BrainDef,
+  CameraTag,
   DotTag,
   GhostDef,
   HeadingDef,
@@ -32,6 +36,7 @@ import {
   addScore,
   FREEZE_MS,
   isRunning,
+  levelRuns,
   spawnFruit,
   startFright,
 } from './game';
@@ -364,20 +369,44 @@ export const hudSystem: SchedulableSystem<GameState> = {
     hud.lives.forEach((id, i) => {
       world.getStore(OpacityDef).set(id, { value: i < g.lives - 1 ? 1 : 0 });
     });
-    const message = g.phase.current === 'ready' ? 'READY!' : g.phase.current === 'over' ? 'GAME  OVER' : '';
+    // The pause scene shows its own message in the same spot.
+    const message = !levelRuns(g) ? '' : g.phase.current === 'ready' ? 'READY!' : g.phase.current === 'over' ? 'GAME  OVER' : '';
     setText(hud.message, message, g.phase.current === 'over' ? '#ff2a2a' : '#ffe600');
   },
 };
 
+/**
+ * `system` held still unless the level scene is updating: a pause over the level
+ * freezes it, and so does any scene that hides it.
+ */
+export function whileLevelRuns(system: SchedulableSystem<GameState>): SchedulableSystem<GameState> {
+  return { ...system, runIf: levelRuns };
+}
+
+/** The engine's motion, particle and lifetime systems, held still with the level like the rules above. */
+export function motionSystems(): SchedulableSystem<GameState>[] {
+  return [
+    makeVelocityIntegrationSystem<GameState>({ name: 'motion' }),
+    makeParticleSystem<GameState>({ runAfter: ['motion'] }),
+    makeLifetimeSystem<GameState>({ runAfter: ['motion'] }),
+  ].map(whileLevelRuns);
+}
+
+/** The fade wash must keep advancing through a pause and a level change, so scenes do not gate it. */
+export const washSystem: SchedulableSystem<GameState> = makeCameraWashSystem<GameState>({ cameraTag: CameraTag });
+
 /** Every rule of the game, in the order they run (each also declares its own `runAfter`). */
 export const RULE_SYSTEMS: readonly SchedulableSystem<GameState>[] = [
-  phaseSystem,
-  timersSystem,
-  pacSystem,
-  ghostSystem,
-  eatSystem,
-  catchSystem,
-  animSystem,
-  popupSystem,
+  ...[
+    phaseSystem,
+    timersSystem,
+    pacSystem,
+    ghostSystem,
+    eatSystem,
+    catchSystem,
+    animSystem,
+    popupSystem,
+  ].map(whileLevelRuns),
   hudSystem,
+  washSystem,
 ];

@@ -100,11 +100,13 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -131,6 +133,7 @@
         "collision-3d",
         "column-store.ts",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
         "lifetime",
@@ -138,11 +141,13 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "query.ts",
         "render-canvas2d",
         "render-dom",
         "render-pixi",
+        "scene",
         "test-utils.ts",
         "timer",
         "transform",
@@ -216,6 +221,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "river-raid",
@@ -244,10 +250,12 @@
               "lifetime",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "render-dom",
               "render-pixi",
+              "scene",
               "test-utils.ts",
               "transform",
               "transform-3d",
@@ -260,6 +268,7 @@
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
               "src/component-store.test.ts",
+              "src/modules/debug/inspector.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -329,7 +338,9 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "query.ts",
               "render-canvas2d",
@@ -482,11 +493,13 @@
               "frogger",
               "game-of-life",
               "indy-500",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "rhythm",
@@ -514,7 +527,9 @@
               "lifetime",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
+              "scene",
               "transform",
               "transform-3d"
             ],
@@ -524,9 +539,11 @@
             "consumers": [
               "src/archetype-cache.test.ts",
               "src/column-store.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
               "src/simple-component.test.ts",
@@ -672,11 +689,13 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -704,6 +723,7 @@
               "motion",
               "motion-3d",
               "particles",
+              "scene",
               "test-utils.ts",
               "turn-based",
               "world.ts"
@@ -716,9 +736,12 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/camera/camera.test.ts",
               "src/modules/camera/wash.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/world.test.ts"
             ],
@@ -759,6 +782,8 @@
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/camera/camera.test.ts",
         "src/modules/camera/wash.test.ts",
+        "src/modules/debug/inspector.test.ts",
+        "src/modules/debug/overlay.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
@@ -766,7 +791,8 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/modules/turn-based/turn-cycler.test.ts",
@@ -796,11 +822,13 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -829,15 +857,18 @@
         "collision",
         "column-store.ts",
         "component-store.ts",
+        "debug",
         "entity-allocator.ts",
         "kinematics",
         "kinematics-3d",
+        "ldtk",
         "lifecycle.ts",
         "lifetime",
         "motion",
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "query.ts",
         "render-canvas2d",
@@ -845,7 +876,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
-        "scene-transition",
+        "scene",
         "spatial",
         "spatial-structure.ts",
         "test-utils.ts",
@@ -867,6 +898,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -939,6 +971,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -969,11 +1002,13 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -1006,15 +1041,18 @@
               "collision",
               "column-store.ts",
               "component-store.ts",
+              "debug",
               "entity-allocator.ts",
               "kinematics",
               "kinematics-3d",
+              "ldtk",
               "lifecycle.ts",
               "lifetime",
               "motion",
               "motion-3d",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "query.ts",
               "render-canvas2d",
@@ -1022,7 +1060,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
-              "scene-transition",
+              "scene",
               "spatial",
               "spatial-structure.ts",
               "test-utils.ts",
@@ -1045,11 +1083,16 @@
               "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
+              "src/modules/debug/panel-view.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/lifetime/lifetime.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-queries-edges.test.ts",
               "src/modules/physics-rapier/rapier-queries.test.ts",
@@ -1057,6 +1100,7 @@
               "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/scene/fade.test.ts",
               "src/modules/spatial/grid-sync.test.ts",
               "src/spatial-structure.test.ts",
               "src/world.test.ts"
@@ -1079,6 +1123,7 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "entity-allocator.ts"
             ],
             "typeOnly": false
@@ -1107,7 +1152,9 @@
           "other": {
             "consumers": [
               "column-store.ts",
+              "debug",
               "physics-rapier",
+              "physics-rapier-3d",
               "world.ts"
             ],
             "typeOnly": false
@@ -1157,6 +1204,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "entity-allocator.ts",
               "test-utils.ts"
             ],
@@ -1185,11 +1233,16 @@
         "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
+        "src/modules/debug/panel-view.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/lifetime/lifetime.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
         "src/modules/physics-rapier/rapier-queries-edges.test.ts",
         "src/modules/physics-rapier/rapier-queries.test.ts",
@@ -1197,6 +1250,7 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+        "src/modules/scene/fade.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/spatial-structure.test.ts",
@@ -1225,6 +1279,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -1261,6 +1316,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -1870,6 +1926,7 @@
     {
       "coveredByExample": true,
       "examples": [
+        "ldtk",
         "roguelike",
         "rpg",
         "solitaire",
@@ -2000,6 +2057,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "roguelike",
               "rpg",
               "solitaire",
@@ -2188,6 +2246,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "roguelike",
               "rpg",
               "solitaire",
@@ -2995,6 +3054,7 @@
       "coveredByExample": true,
       "examples": [
         "game-of-life",
+        "ldtk",
         "lunar-lander",
         "pacman",
         "roguelike",
@@ -3003,13 +3063,16 @@
       ],
       "importPath": "@pierre/ecs/modules/camera",
       "isModule": true,
-      "other": [],
+      "other": [
+        "scene"
+      ],
       "symbols": [
         {
           "name": "Camera",
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": true
@@ -3053,6 +3116,7 @@
           "example": {
             "consumers": [
               "lunar-lander",
+              "pacman",
               "roguelike",
               "rpg"
             ],
@@ -3192,6 +3256,7 @@
           "example": {
             "consumers": [
               "game-of-life",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "roguelike",
@@ -3259,21 +3324,27 @@
         },
         {
           "name": "CameraWashDef",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3365,6 +3436,7 @@
           "example": {
             "consumers": [
               "game-of-life",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "roguelike",
@@ -3398,7 +3470,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "scene"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3424,16 +3498,20 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
         },
         {
           "name": "makeCameraWashSystem",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3445,7 +3523,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera/wash.test.ts"
+              "src/modules/camera/wash.test.ts",
+              "src/modules/scene/fade.test.ts"
             ],
             "typeOnly": false
           }
@@ -3525,18 +3604,20 @@
       ],
       "tests": [
         "src/modules/camera/camera.test.ts",
-        "src/modules/camera/wash.test.ts"
+        "src/modules/camera/wash.test.ts",
+        "src/modules/scene/fade.test.ts"
       ],
       "typeTotal": 11,
       "typeUsedByExample": 1,
       "valueTotal": 13,
-      "valueUsedByExample": 8
+      "valueUsedByExample": 10
     },
     {
       "coveredByExample": true,
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -3554,6 +3635,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal"
             ],
@@ -3575,9 +3657,11 @@
         },
         {
           "name": "addOrbitZoom",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -3645,6 +3729,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4180,7 +4265,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "minecraft"
+              "minecraft",
+              "physics-sandbox-3d"
             ],
             "typeOnly": false
           },
@@ -4228,6 +4314,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4258,6 +4345,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -4331,6 +4419,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4375,6 +4464,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": true
@@ -4396,6 +4486,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "platformer-3d"
             ],
             "typeOnly": false
@@ -4476,7 +4567,8 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "minecraft"
+              "minecraft",
+              "physics-sandbox-3d"
             ],
             "typeOnly": false
           },
@@ -4572,7 +4664,7 @@
       "typeTotal": 13,
       "typeUsedByExample": 2,
       "valueTotal": 33,
-      "valueUsedByExample": 16
+      "valueUsedByExample": 17
     },
     {
       "coveredByExample": true,
@@ -4601,6 +4693,7 @@
       "importPath": "@pierre/ecs/modules/collision",
       "isModule": true,
       "other": [
+        "debug",
         "drag-drop",
         "kinematics",
         "steering",
@@ -4940,10 +5033,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -4969,6 +5064,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "kinematics"
             ],
             "typeOnly": false
@@ -4977,6 +5073,7 @@
             "consumers": [
               "src/modules/collision/shapes.test.ts",
               "src/modules/collision/trigger.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts"
             ],
             "typeOnly": false
@@ -4991,10 +5088,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5016,12 +5115,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/collision/shapes.test.ts"
+              "src/modules/collision/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts"
             ],
             "typeOnly": false
           }
@@ -5083,6 +5185,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "drag-drop",
               "steering",
               "tween"
@@ -5104,6 +5207,7 @@
         "src/modules/collision/narrowphase.test.ts",
         "src/modules/collision/shapes.test.ts",
         "src/modules/collision/trigger.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/drag-drop/drag-drop.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/steering/steering.test.ts",
@@ -5128,6 +5232,7 @@
       "isModule": true,
       "other": [
         "camera-3d",
+        "debug",
         "kinematics-3d",
         "voxel"
       ],
@@ -5522,10 +5627,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5544,6 +5651,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "kinematics-3d"
             ],
             "typeOnly": false
@@ -5551,6 +5659,7 @@
           "test": {
             "consumers": [
               "src/modules/collision-3d/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts"
             ],
             "typeOnly": false
@@ -5565,10 +5674,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -5588,12 +5699,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/collision-3d/shapes.test.ts"
+              "src/modules/collision-3d/shapes.test.ts",
+              "src/modules/debug/collider-shapes.test.ts"
             ],
             "typeOnly": false
           }
@@ -5690,6 +5804,7 @@
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",
         "src/modules/collision-3d/shapes.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts"
@@ -5930,6 +6045,408 @@
       "typeUsedByExample": 0,
       "valueTotal": 5,
       "valueUsedByExample": 5
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox"
+      ],
+      "importPath": "@pierre/ecs/modules/debug",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "createDebugOverlay",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/overlay.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlay",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlayOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DebugOverlayScheduler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawColliderShapes",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawColliderShapes3",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "drawGizmos",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/draw-gizmos.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoBox3",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoEntry",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoLineBuffers",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoRect",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Gizmos",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
+              "src/modules/debug/gizmos.test.ts",
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/physics-rapier/rapier-debug-draw.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmosOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "GizmoStyle",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LineBufferOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LineBuffers",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemProfiler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/debug/system-profiler.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemProfilerOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SystemTiming",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
+        "src/modules/debug/gizmos.test.ts",
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/system-profiler.test.ts",
+        "src/modules/physics-rapier/rapier-debug-draw.test.ts"
+      ],
+      "typeTotal": 13,
+      "typeUsedByExample": 0,
+      "valueTotal": 6,
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -7343,11 +7860,13 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -7372,6 +7891,7 @@
           "example": {
             "consumers": [
               "cutscene",
+              "ldtk",
               "pacman",
               "rhythm",
               "roguelike",
@@ -7411,6 +7931,7 @@
               "lunar-lander",
               "minecraft",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7674,11 +8195,13 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -7711,14 +8234,16 @@
         },
         {
           "name": "KeyboardCode",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "type",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -7761,11 +8286,13 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -8153,7 +8680,7 @@
         "src/modules/input/pointer-provider.test.ts"
       ],
       "typeTotal": 21,
-      "typeUsedByExample": 3,
+      "typeUsedByExample": 4,
       "valueTotal": 10,
       "valueUsedByExample": 7
     },
@@ -8410,6 +8937,899 @@
     {
       "coveredByExample": true,
       "examples": [
+        "ldtk"
+      ],
+      "importPath": "@pierre/ecs/modules/ldtk",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "buildLdtkAtlas",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "BuildLdtkAtlasOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "findLdtkEntity",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "findLdtkLayer",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "findLdtkLevel",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ldtkArrayField",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/fields.test.ts",
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEntity",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "LdtkEntityContext",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEntityDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEntityHandler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEntityRef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEnumDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkEnumValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ldtkField",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/fields.test.ts",
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkFieldInstance",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkFieldKind",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkFields",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/fields.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "LdtkFieldValues",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ldtkIntGridAt",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkIntGridValueDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkLayer",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "LdtkLayerDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkLayerType",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkLevel",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkLevelBackground",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkNeighbour",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkPoint",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkProject",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTile",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTileRect",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTileset",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTileSprite",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ldtkTileSprite",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTocEntry",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkTocInstance",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkWorld",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "LdtkWorldLayout",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "parseLdtk",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/atlas.test.ts",
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "parseLdtkLevel",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/ldtk.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ParseLdtkOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "spawnLdtkLevel",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/ldtk/spawn.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SpawnLdtkLevelOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SpawnLdtkLevelResult",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/ldtk/atlas.test.ts",
+        "src/modules/ldtk/fields.test.ts",
+        "src/modules/ldtk/ldtk.test.ts",
+        "src/modules/ldtk/spawn.test.ts"
+      ],
+      "typeTotal": 32,
+      "typeUsedByExample": 4,
+      "valueTotal": 11,
+      "valueUsedByExample": 8
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
         "asteroids",
         "doom",
         "frogger",
@@ -8614,6 +10034,7 @@
         "lunar-lander",
         "minecraft",
         "pacman",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "rhythm",
@@ -8635,9 +10056,11 @@
         "camera-3d",
         "collision",
         "collision-3d",
+        "debug",
         "drag-drop",
         "kinematics-3d",
         "particles",
+        "physics-rapier-3d",
         "render-three",
         "steering",
         "transform-3d",
@@ -8745,6 +10168,7 @@
               "breakout",
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -9145,6 +10569,7 @@
             "consumers": [
               "camera-3d",
               "collision-3d",
+              "physics-rapier-3d",
               "transform-3d"
             ],
             "typeOnly": true
@@ -9152,7 +10577,12 @@
           "test": {
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
-              "src/modules/collision-3d/obb3.test.ts"
+              "src/modules/collision-3d/obb3.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts"
             ],
             "typeOnly": true
           }
@@ -9170,7 +10600,9 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "physics-rapier-3d"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9258,6 +10690,12 @@
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
               "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts",
               "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
@@ -9265,9 +10703,11 @@
         },
         {
           "name": "quatLookRotation",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9300,14 +10740,18 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "camera-3d"
+              "camera-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
             "typeOnly": false
           }
@@ -9325,7 +10769,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "physics-rapier-3d"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9337,9 +10783,11 @@
         },
         {
           "name": "quatRotate",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9348,7 +10796,8 @@
           "other": {
             "consumers": [
               "camera-3d",
-              "collision-3d"
+              "collision-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -9356,7 +10805,9 @@
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
             ],
             "typeOnly": false
           }
@@ -9407,9 +10858,11 @@
         },
         {
           "name": "radToDeg",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9494,6 +10947,7 @@
           "other": {
             "consumers": [
               "collision",
+              "debug",
               "drag-drop",
               "steering",
               "tween"
@@ -9592,6 +11046,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "portal",
               "starfighter"
             ],
@@ -9604,7 +11059,9 @@
             "consumers": [
               "camera-3d",
               "collision-3d",
+              "debug",
               "kinematics-3d",
+              "physics-rapier-3d",
               "transform-3d",
               "tween",
               "voxel"
@@ -9619,6 +11076,9 @@
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
@@ -9630,9 +11090,11 @@
         },
         {
           "name": "vec3Add",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -9774,6 +11236,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
+              "physics-sandbox-3d",
               "starfighter"
             ],
             "typeOnly": false
@@ -9959,9 +11422,11 @@
         },
         {
           "name": "vec3Scale",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10001,9 +11466,11 @@
         },
         {
           "name": "vec3Sub",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -10060,6 +11527,12 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/steering/steering.test.ts",
         "src/modules/timeline/tween-track.test.ts",
@@ -10072,7 +11545,7 @@
       "typeTotal": 4,
       "typeUsedByExample": 2,
       "valueTotal": 53,
-      "valueUsedByExample": 26
+      "valueUsedByExample": 32
     },
     {
       "coveredByExample": true,
@@ -11216,6 +12689,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts"
@@ -11264,6 +12738,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -11447,6 +12922,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts"
             ],
@@ -11469,6 +12945,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts"
             ],
@@ -11552,6 +13029,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts"
             ],
@@ -11735,12 +13213,10 @@
         },
         {
           "name": "RapierApi2D",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "physics-sandbox"
-            ],
-            "typeOnly": true
+            "consumers": [],
+            "typeOnly": false
           },
           "isValue": false,
           "kind": "interface",
@@ -12093,6 +13569,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
@@ -12142,6 +13619,7 @@
         }
       ],
       "tests": [
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-api.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
@@ -12152,9 +13630,1000 @@
         "src/modules/physics-rapier/rapier-queries.test.ts"
       ],
       "typeTotal": 40,
-      "typeUsedByExample": 4,
+      "typeUsedByExample": 3,
       "valueTotal": 7,
       "valueUsedByExample": 4
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
+        "physics-sandbox-3d"
+      ],
+      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "BodyVelocity3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "BodyVelocity3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Collider3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "Collider3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderGroups3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderOffset3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ColliderShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "CollisionEnded3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CollisionStarted3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CompoundPart3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CompoundShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ContactForce3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ExternalForce3DDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExternalImpulse3DDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExternalLoad3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Joint3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "Joint3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointBase3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointLimits3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "JointMotor3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsEvent3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "PhysicsEventSink3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsQueryOptions3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsRayHit3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsShapeHit3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "PhysicsShapePose3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierApi3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-api.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RapierCollider3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierColliderDesc3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierContactForceEvent3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierEventQueue3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJoint3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierJointData3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RapierPhysics3DSystemOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierPhysics3DTickCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRigidBody3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRigidBodyDesc3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierRotation3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierVector3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RapierWorld3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RigidBody3D",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "RigidBody3DDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox-3d"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RigidBodyType3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SimpleShape3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-api.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries.test.ts"
+      ],
+      "typeTotal": 40,
+      "typeUsedByExample": 4,
+      "valueTotal": 7,
+      "valueUsedByExample": 5
     },
     {
       "coveredByExample": true,
@@ -12627,6 +15096,7 @@
         "frogger",
         "game-of-life",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "pacman",
@@ -12644,6 +15114,8 @@
       "importPath": "@pierre/ecs/modules/render-canvas2d",
       "isModule": true,
       "other": [
+        "debug",
+        "ldtk",
         "particles",
         "render-dom",
         "render-pixi",
@@ -12694,6 +15166,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -12719,6 +15192,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/debug/draw-gizmos.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts"
             ],
             "typeOnly": false
@@ -12786,6 +15260,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-pixi"
             ],
@@ -12793,6 +15268,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-pixi/pixi-renderer.test.ts",
@@ -12883,6 +15359,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -12904,6 +15381,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-pixi",
               "tilemap"
@@ -12914,6 +15392,8 @@
             "consumers": [
               "src/modules/animation/sprite-animation.test.ts",
               "src/modules/animation/sprite-clip.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-pixi/pixi-renderer.test.ts",
@@ -12955,6 +15435,7 @@
               "frogger",
               "game-of-life",
               "jetpack",
+              "ldtk",
               "lunar-lander",
               "pacman",
               "render-pixi",
@@ -12973,6 +15454,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "particles",
               "render-dom",
               "render-pixi",
@@ -12982,6 +15464,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
               "src/modules/render-dom/dom-renderer.test.ts",
@@ -13005,6 +15488,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "render-pixi"
             ],
             "typeOnly": true
@@ -13110,6 +15594,8 @@
       "tests": [
         "src/modules/animation/sprite-animation.test.ts",
         "src/modules/animation/sprite-clip.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
         "src/modules/render-dom/dom-renderer.test.ts",
@@ -13491,6 +15977,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -13576,6 +16063,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -14330,12 +16818,214 @@
         "pacman",
         "roguelike"
       ],
-      "importPath": "@pierre/ecs/modules/scene-transition",
+      "importPath": "@pierre/ecs/modules/scene",
       "isModule": true,
       "other": [],
       "symbols": [
         {
-          "name": "SceneTransitionQueue",
+          "name": "FadeTransitionOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeFadeTransition",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman",
+              "roguelike"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/fade.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneBelow",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneMap",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestArgs",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScoped",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScopedDef",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStack",
           "coveredByExample": true,
           "example": {
             "consumers": [
@@ -14353,9 +17043,73 @@
           },
           "test": {
             "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts"
             ],
             "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStackOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneTransition",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneTransitionPhase",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -14376,38 +17130,21 @@
           },
           "test": {
             "consumers": [
-              "src/modules/scene-transition/scene-transition.test.ts"
+              "src/modules/scene/transfer.test.ts"
             ],
-            "typeOnly": false
-          }
-        },
-        {
-          "name": "TransitionApplier",
-          "coveredByExample": false,
-          "example": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "isValue": false,
-          "kind": "type",
-          "noExternalConsumer": true,
-          "other": {
-            "consumers": [],
-            "typeOnly": false
-          },
-          "test": {
-            "consumers": [],
             "typeOnly": false
           }
         }
       ],
       "tests": [
-        "src/modules/scene-transition/scene-transition.test.ts"
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts"
       ],
-      "typeTotal": 1,
-      "typeUsedByExample": 0,
-      "valueTotal": 2,
-      "valueUsedByExample": 2
+      "typeTotal": 11,
+      "typeUsedByExample": 1,
+      "valueTotal": 4,
+      "valueUsedByExample": 4
     },
     {
       "coveredByExample": true,
@@ -14621,6 +17358,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts"
             ],
@@ -14674,6 +17412,7 @@
         }
       ],
       "tests": [
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
         "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/spatial/continuous-hash-grid-2d.test.ts",
         "src/modules/spatial/grid-sync.test.ts",
@@ -14855,7 +17594,9 @@
       ],
       "importPath": "@pierre/ecs/modules/stats",
       "isModule": true,
-      "other": [],
+      "other": [
+        "debug"
+      ],
       "symbols": [
         {
           "name": "drawStatsOverlay",
@@ -14870,7 +17611,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -14894,11 +17637,15 @@
           "kind": "class",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "debug"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/debug/panel-view.test.ts",
               "src/modules/stats/draw-stats-overlay.test.ts",
               "src/modules/stats/frame-stats.test.ts",
               "src/modules/stats/timed-tick-source.test.ts"
@@ -14967,6 +17714,8 @@
         }
       ],
       "tests": [
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/panel-view.test.ts",
         "src/modules/stats/draw-stats-overlay.test.ts",
         "src/modules/stats/frame-stats.test.ts",
         "src/modules/stats/timed-tick-source.test.ts"
@@ -15500,6 +18249,7 @@
       "importPath": "@pierre/ecs/modules/texture-atlas",
       "isModule": true,
       "other": [
+        "ldtk",
         "tilemap"
       ],
       "symbols": [
@@ -15512,10 +18262,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "ldtk"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -15657,6 +18409,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": false
@@ -15706,12 +18459,14 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "ldtk",
               "tilemap"
             ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/atlas.test.ts",
               "src/modules/render-pixi/texture-source.test.ts",
               "src/modules/texture-atlas/texture-atlas.test.ts"
             ],
@@ -15720,6 +18475,7 @@
         }
       ],
       "tests": [
+        "src/modules/ldtk/atlas.test.ts",
         "src/modules/render-pixi/texture-source.test.ts",
         "src/modules/texture-atlas/grid.test.ts",
         "src/modules/texture-atlas/json-atlas.test.ts",
@@ -15750,6 +18506,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -15790,6 +18547,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -15898,6 +18656,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -17370,6 +20129,7 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "pacman",
@@ -17394,7 +20154,9 @@
       "isModule": true,
       "other": [
         "attach",
+        "debug",
         "kinematics",
+        "ldtk",
         "motion",
         "particles",
         "physics-rapier",
@@ -17419,6 +20181,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "debug",
               "motion",
               "render-pixi"
             ],
@@ -17444,6 +20207,7 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "pacman",
@@ -17472,7 +20236,9 @@
           "other": {
             "consumers": [
               "attach",
+              "debug",
               "kinematics",
+              "ldtk",
               "motion",
               "particles",
               "physics-rapier",
@@ -17488,9 +20254,13 @@
               "src/modules/attach/attach.test.ts",
               "src/modules/camera/camera.test.ts",
               "src/modules/collision/trigger.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -17558,6 +20328,7 @@
             "consumers": [
               "src/modules/attach/attach.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
               "src/modules/physics-rapier/rapier-interaction.test.ts",
               "src/modules/physics-rapier/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts",
@@ -17699,9 +20470,13 @@
         "src/modules/attach/attach.test.ts",
         "src/modules/camera/camera.test.ts",
         "src/modules/collision/trigger.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier/rapier-interaction.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/physics-rapier/rapier-physics-edges.test.ts",
@@ -17725,6 +20500,7 @@
       "examples": [
         "doom",
         "minecraft",
+        "physics-sandbox-3d",
         "platformer-3d",
         "portal",
         "starfighter"
@@ -17733,7 +20509,9 @@
       "isModule": true,
       "other": [
         "camera-3d",
-        "motion-3d"
+        "debug",
+        "motion-3d",
+        "physics-rapier-3d"
       ],
       "symbols": [
         {
@@ -17767,6 +20545,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -17779,7 +20558,9 @@
           "other": {
             "consumers": [
               "camera-3d",
-              "motion-3d"
+              "debug",
+              "motion-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -17787,7 +20568,14 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+              "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
@@ -17820,6 +20608,7 @@
             "consumers": [
               "doom",
               "minecraft",
+              "physics-sandbox-3d",
               "platformer-3d",
               "portal",
               "starfighter"
@@ -17831,7 +20620,8 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
-              "camera-3d"
+              "camera-3d",
+              "physics-rapier-3d"
             ],
             "typeOnly": false
           },
@@ -17839,6 +20629,10 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
@@ -17940,7 +20734,14 @@
       "tests": [
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-interaction.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
+        "src/modules/physics-rapier-3d/rapier-queries-edges.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/transform-3d/transform-3d.test.ts"
       ],
@@ -18637,12 +21438,14 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -18683,12 +21486,14 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -18769,6 +21574,7 @@
           "example": {
             "consumers": [
               "physics-sandbox",
+              "physics-sandbox-3d",
               "tilemap"
             ],
             "typeOnly": true
@@ -19629,6 +22435,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -19653,6 +22460,7 @@
         "camera-3d",
         "collision",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
         "lifetime",
@@ -19660,6 +22468,7 @@
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "tick-runner.ts"
       ],
       "symbols": [
@@ -19703,6 +22512,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19737,7 +22547,8 @@
               "motion",
               "motion-3d",
               "particles",
-              "physics-rapier"
+              "physics-rapier",
+              "physics-rapier-3d"
             ],
             "typeOnly": true
           },
@@ -19769,6 +22580,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -19796,6 +22608,8 @@
           },
           "test": {
             "consumers": [
+              "src/modules/debug/overlay.test.ts",
+              "src/modules/debug/system-profiler.test.ts",
               "src/scheduler.test.ts",
               "src/tick-runner.test.ts"
             ],
@@ -19820,13 +22634,38 @@
             "consumers": [],
             "typeOnly": false
           }
+        },
+        {
+          "name": "SchedulerProfiler",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [
+              "debug"
+            ],
+            "typeOnly": true
+          },
+          "test": {
+            "consumers": [
+              "src/scheduler.test.ts"
+            ],
+            "typeOnly": true
+          }
         }
       ],
       "tests": [
+        "src/modules/debug/overlay.test.ts",
+        "src/modules/debug/system-profiler.test.ts",
         "src/scheduler.test.ts",
         "src/tick-runner.test.ts"
       ],
-      "typeTotal": 3,
+      "typeTotal": 4,
       "typeUsedByExample": 1,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -19973,6 +22812,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/ldtk/spawn.test.ts",
               "src/modules/tilemap/spawn.test.ts",
               "src/modules/turn-based/turn-cycler.test.ts",
               "src/test-utils.test.ts",
@@ -20001,6 +22841,8 @@
               "src/column-store.test.ts",
               "src/component-store.test.ts",
               "src/modules/attach/attach.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -20083,6 +22925,9 @@
         "src/column-store.test.ts",
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
+        "src/modules/ldtk/spawn.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -20121,6 +22966,7 @@
         "minecraft",
         "pacman",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -20179,6 +23025,7 @@
               "minecraft",
               "pacman",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -20323,8 +23170,10 @@
       "valueUsedByExample": 0
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "ldtk"
+      ],
       "importPath": "@pierre/ecs/validation",
       "isModule": false,
       "other": [
@@ -20333,6 +23182,7 @@
         "component-store.ts",
         "entity-allocator.ts",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "render-canvas2d",
         "render-dom",
@@ -20357,6 +23207,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "texture-atlas"
@@ -20386,6 +23237,7 @@
               "audio",
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "render-dom"
             ],
@@ -20400,9 +23252,11 @@
         },
         {
           "name": "asEntityId",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "ldtk"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -20412,6 +23266,7 @@
             "consumers": [
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile"
             ],
             "typeOnly": false
@@ -20440,6 +23295,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "texture-atlas"
             ],
@@ -20469,6 +23325,7 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "render-canvas2d",
               "render-dom",
@@ -20501,6 +23358,7 @@
               "audio",
               "component-store.ts",
               "physics-rapier",
+              "physics-rapier-3d",
               "render-canvas2d",
               "render-dom",
               "render-pixi",
@@ -20522,7 +23380,7 @@
       "typeTotal": 0,
       "typeUsedByExample": 0,
       "valueTotal": 6,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -20538,12 +23396,14 @@
         "game-of-life",
         "indy-500",
         "jetpack",
+        "ldtk",
         "local-pong",
         "lunar-lander",
         "minecraft",
         "pacman",
         "parallel-kernel",
         "physics-sandbox",
+        "physics-sandbox-3d",
         "platformer",
         "platformer-3d",
         "portal",
@@ -20572,13 +23432,16 @@
         "camera",
         "camera-3d",
         "cooldown",
+        "debug",
         "kinematics",
         "kinematics-3d",
+        "ldtk",
         "lifetime",
         "motion",
         "motion-3d",
         "particles",
         "physics-rapier",
+        "physics-rapier-3d",
         "pile",
         "plugin.ts",
         "render-canvas2d",
@@ -20586,7 +23449,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
-        "scene-transition",
+        "scene",
         "test-utils.ts",
         "tick-runner.ts",
         "tilemap",
@@ -20609,12 +23472,14 @@
               "game-of-life",
               "indy-500",
               "jetpack",
+              "ldtk",
               "local-pong",
               "lunar-lander",
               "minecraft",
               "pacman",
               "parallel-kernel",
               "physics-sandbox",
+              "physics-sandbox-3d",
               "platformer",
               "platformer-3d",
               "portal",
@@ -20647,13 +23512,16 @@
               "camera",
               "camera-3d",
               "cooldown",
+              "debug",
               "kinematics",
               "kinematics-3d",
+              "ldtk",
               "lifetime",
               "motion",
               "motion-3d",
               "particles",
               "physics-rapier",
+              "physics-rapier-3d",
               "pile",
               "plugin.ts",
               "render-canvas2d",
@@ -20661,7 +23529,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
-              "scene-transition",
+              "scene",
               "test-utils.ts",
               "tick-runner.ts",
               "tilemap",
@@ -20682,12 +23550,18 @@
               "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
+              "src/modules/debug/collider-shapes.test.ts",
+              "src/modules/debug/draw-gizmos.test.ts",
+              "src/modules/debug/inspector.test.ts",
+              "src/modules/debug/overlay.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
               "src/modules/kinematics/kinematics-system.test.ts",
               "src/modules/lifetime/lifetime.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/particles/particles.test.ts",
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/physics-rapier/rapier-physics.test.ts",
               "src/modules/pile/pile.test.ts",
               "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -20697,13 +23571,34 @@
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/render-three/three-camera.test.ts",
-              "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/fade.test.ts",
+              "src/modules/scene/scene-stack.test.ts",
+              "src/modules/scene/transfer.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/plugin.test.ts",
               "src/query.test.ts",
               "src/world.test.ts"
             ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "EntityInspection",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
             "typeOnly": false
           }
         },
@@ -20739,12 +23634,18 @@
         "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
+        "src/modules/debug/collider-shapes.test.ts",
+        "src/modules/debug/draw-gizmos.test.ts",
+        "src/modules/debug/inspector.test.ts",
+        "src/modules/debug/overlay.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
         "src/modules/lifetime/lifetime.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
         "src/modules/particles/particles.test.ts",
+        "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-physics.test.ts",
         "src/modules/physics-rapier/rapier-physics.test.ts",
         "src/modules/pile/pile.test.ts",
         "src/modules/render-canvas2d/render-canvas2d.test.ts",
@@ -20754,14 +23655,16 @@
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/render-three/three-camera.test.ts",
-        "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/fade.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
+        "src/modules/scene/transfer.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/plugin.test.ts",
         "src/query.test.ts",
         "src/world.test.ts"
       ],
-      "typeTotal": 1,
+      "typeTotal": 2,
       "typeUsedByExample": 0,
       "valueTotal": 1,
       "valueUsedByExample": 1
@@ -20771,8 +23674,14 @@
     {
       "name": "pacman",
       "entries": 29,
-      "type": 8,
-      "value": 64
+      "type": 9,
+      "value": 69
+    },
+    {
+      "name": "roguelike",
+      "entries": 23,
+      "type": 15,
+      "value": 51
     },
     {
       "name": "starfighter",
@@ -20791,12 +23700,6 @@
       "entries": 19,
       "type": 13,
       "value": 50
-    },
-    {
-      "name": "roguelike",
-      "entries": 23,
-      "type": 15,
-      "value": 48
     },
     {
       "name": "doom",
@@ -20821,6 +23724,12 @@
       "entries": 21,
       "type": 5,
       "value": 43
+    },
+    {
+      "name": "physics-sandbox-3d",
+      "entries": 14,
+      "type": 11,
+      "value": 36
     },
     {
       "name": "asteroids",
@@ -20883,6 +23792,12 @@
       "value": 24
     },
     {
+      "name": "ldtk",
+      "entries": 11,
+      "type": 8,
+      "value": 23
+    },
+    {
       "name": "solitaire",
       "entries": 13,
       "type": 4,
@@ -20914,9 +23829,9 @@
     },
     {
       "name": "physics-sandbox",
-      "entries": 12,
-      "type": 9,
-      "value": 19
+      "entries": 13,
+      "type": 8,
+      "value": 20
     },
     {
       "name": "platformer",
@@ -20993,18 +23908,18 @@
   ],
   "candidates": [
     {
-      "importPath": "@pierre/ecs/modules/math",
-      "missing": 27,
-      "total": 53
-    },
-    {
       "importPath": "@pierre/ecs/modules/easing",
       "missing": 21,
       "total": 31
     },
     {
+      "importPath": "@pierre/ecs/modules/math",
+      "missing": 21,
+      "total": 53
+    },
+    {
       "importPath": "@pierre/ecs/modules/camera-3d",
-      "missing": 17,
+      "missing": 16,
       "total": 33
     },
     {
@@ -21028,9 +23943,9 @@
       "total": 17
     },
     {
-      "importPath": "@pierre/ecs/modules/camera",
+      "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
-      "total": 13
+      "total": 6
     },
     {
       "importPath": "@pierre/ecs/modules/tmx",
@@ -21053,6 +23968,11 @@
       "total": 12
     },
     {
+      "importPath": "@pierre/ecs/modules/camera",
+      "missing": 3,
+      "total": 13
+    },
+    {
       "importPath": "@pierre/ecs/modules/collision",
       "missing": 3,
       "total": 12
@@ -21066,6 +23986,11 @@
       "importPath": "@pierre/ecs/modules/input",
       "missing": 3,
       "total": 10
+    },
+    {
+      "importPath": "@pierre/ecs/modules/ldtk",
+      "missing": 3,
+      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/physics-rapier",
@@ -21091,6 +24016,11 @@
       "importPath": "@pierre/ecs/modules/particles",
       "missing": 2,
       "total": 6
+    },
+    {
+      "importPath": "@pierre/ecs/modules/physics-rapier-3d",
+      "missing": 2,
+      "total": 7
     },
     {
       "importPath": "@pierre/ecs/modules/save",
@@ -21150,14 +24080,14 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 69,
-    "entriesWithExample": 61,
-    "entriesWithoutExample": 8,
-    "modules": 53,
-    "noExternalConsumer": 229,
-    "symbols": 793,
-    "typeSymbols": 355,
-    "valueSymbols": 438,
+    "entries": 72,
+    "entriesWithExample": 65,
+    "entriesWithoutExample": 7,
+    "modules": 56,
+    "noExternalConsumer": 303,
+    "symbols": 916,
+    "typeSymbols": 452,
+    "valueSymbols": 464,
     "valueWithNoConsumer": 5,
     "valueWithoutExample": 179
   }
