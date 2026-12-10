@@ -20336,14 +20336,16 @@
         },
         {
           "name": "VoxelRegion",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -20355,10 +20357,12 @@
         },
         {
           "name": "VoxelSource",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -20442,7 +20446,7 @@
         "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 16,
-      "typeUsedByExample": 3,
+      "typeUsedByExample": 5,
       "valueTotal": 11,
       "valueUsedByExample": 7
     },
@@ -21932,7 +21936,7 @@
     {
       "name": "minecraft",
       "entries": 19,
-      "type": 13,
+      "type": 15,
       "value": 51
     },
     {
@@ -22314,7 +22318,7 @@
     "entriesWithExample": 63,
     "entriesWithoutExample": 8,
     "modules": 55,
-    "noExternalConsumer": 275,
+    "noExternalConsumer": 274,
     "symbols": 841,
     "typeSymbols": 407,
     "valueSymbols": 434,

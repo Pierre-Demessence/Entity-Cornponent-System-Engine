@@ -1,7 +1,7 @@
 import type { InputState } from '@pierre/ecs/modules/input';
 
-import type { DataStreamOptions } from './data-streamer';
-import type { GameState, MinecraftAction } from './game';
+import type { GameState, MinecraftAction, WorldOptions } from './game';
+import type { MeshData, TerrainJobs } from './terrain-jobs';
 
 import { EventBus } from '@pierre/ecs';
 import { makeCameraRigSystem } from '@pierre/ecs/modules/camera-3d';
@@ -9,18 +9,19 @@ import { raycastVoxels } from '@pierre/ecs/modules/voxel';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
-import { CameraTag, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, Velocity3DDef } from './components';
+import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, Velocity3DDef } from './components';
 import { updateView } from './frame';
 import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
 import { interactSystem, movementSystem, streamingSystem } from './systems';
-import { CHUNK, chunkOf, HEIGHT, pickableAt, surfaceY } from './voxels';
+import { meshChunk } from './terrain-jobs';
+import { CHUNK, chunkKey, chunkOf, HEIGHT, pickableAt, surfaceY } from './voxels';
 import { generateChunk } from './worldgen';
 
 const generated = new Map<string, Uint8Array>();
 
 /** `generateChunk` remembered across tests: every test streams the same chunks, and each costs a few ms. */
 function cachedChunk(cx: number, cz: number): Uint8Array {
-  const key = `${cx},${cz}`;
+  const key = chunkKey(cx, cz);
   let cells = generated.get(key);
   if (!cells) {
     cells = generateChunk(cx, cz, WORLD_SEED);
@@ -29,8 +30,30 @@ function cachedChunk(cx: number, cz: number): Uint8Array {
   return cells;
 }
 
+/** In-process jobs that answer at once, with the cached terrain, and note the column of every mesh job. */
+interface RecordingJobs extends TerrainJobs {
+  meshCalls: string[];
+}
+
+function recordingJobs(): RecordingJobs {
+  const meshCalls: string[] = [];
+  return {
+    generate: cachedChunk,
+    meshCalls,
+    mesh: (cx, cz, padded) => {
+      meshCalls.push(chunkKey(cx, cz));
+      return meshChunk(cx, cz, padded);
+    },
+  };
+}
+
+/** The radii the tests stream with unless they say otherwise: a mesh radius plus a chunk diagonal fits inside the data radius. */
+const SMALL = { data: { loadRadius: 64, unloadRadius: 64 }, mesh: { loadRadius: 24, unloadRadius: 24 } };
+/** A radius that meshes the nine chunks (0..2 on both axes) around chunk (1, 1) the edit tests use. */
+const WIDE = { data: { loadRadius: 80, unloadRadius: 80 }, mesh: { loadRadius: 48, unloadRadius: 48 } };
+
 /** A state whose world has streamed nothing yet: the player is held above the spawn column. */
-function makeFreshState(options: Partial<DataStreamOptions> = {}): GameState {
+function makeFreshState(options: WorldOptions = {}): GameState {
   const state = {
     cameraId: null,
     dtMs: 1000 / 60,
@@ -42,25 +65,57 @@ function makeFreshState(options: Partial<DataStreamOptions> = {}): GameState {
     selected: 0,
     spawning: true,
     target: null,
-    world: makeWorld({ generate: cachedChunk, loadRadius: 64, unloadRadius: 64, ...options }),
+    world: makeWorld({ jobs: { generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
   } as unknown as GameState;
   resetGame(state);
   return state;
 }
 
-/** Stream until nothing more loads: every chunk within the load radius of the player is loaded and the player is placed. */
-function settle(state: GameState): void {
-  let loaded = -1;
-  while (state.world.dataStreamer.loadedCount !== loaded) {
-    loaded = state.world.dataStreamer.loadedCount;
+/** Run `ticks` streaming ticks. */
+function tick(state: GameState, ticks = 1): void {
+  for (let i = 0; i < ticks; i++)
     streamingSystem.run(state);
+}
+
+/** Stream until nothing more loads: every chunk within the load radii of the player is loaded and meshed and the player is placed. */
+function settle(state: GameState): void {
+  const { dataStreamer, meshStreamer } = state.world;
+  let loaded = -1;
+  while (dataStreamer.loadedCount + meshStreamer.loadedCount !== loaded) {
+    loaded = dataStreamer.loadedCount + meshStreamer.loadedCount;
+    tick(state);
   }
 }
 
-function makeState(options: Partial<DataStreamOptions> = {}): GameState {
+function makeState(options: WorldOptions = {}): GameState {
   const state = makeFreshState(options);
   settle(state);
   return state;
+}
+
+/** Mesh jobs that wait until `release`, to see a world between a job's start and its result. */
+interface DeferredJobs extends RecordingJobs {
+  /** Answers every mesh job asked so far and lets the promises settle. */
+  release: () => Promise<void>;
+}
+
+function deferredJobs(): DeferredJobs {
+  const recording = recordingJobs();
+  let waiting: (() => void)[] = [];
+  return {
+    ...recording,
+    mesh: (cx, cz, padded) => new Promise<MeshData>((resolve) => {
+      recording.meshCalls.push(chunkKey(cx, cz));
+      waiting.push(() => resolve(meshChunk(cx, cz, padded)));
+    }),
+    release: async () => {
+      const answers = waiting;
+      waiting = [];
+      for (const answer of answers)
+        answer();
+      await new Promise(resolve => setTimeout(resolve, 0));
+    },
+  };
 }
 
 /** The grid's version of the chunk at chunk coordinates `(cx, cz)`. */
@@ -101,15 +156,30 @@ function aim(state: GameState, origin: { x: number; y: number; z: number }, dir:
 }
 
 describe('resetGame', () => {
-  it('starts with no chunk, a player and a camera, then gives each loaded data chunk one chunk entity', () => {
+  it('starts with no chunk, a player and a camera, then gives each meshed chunk one chunk entity', () => {
     const state = makeFreshState();
     expect(state.world.chunkEntities.size).toBe(0);
     expect(state.world.getTag(PlayerTag).size).toBe(1);
     expect(state.world.getTag(CameraTag).size).toBe(1);
     settle(state);
-    expect(state.world.dataStreamer.loadedCount).toBeGreaterThan(0);
-    expect(state.world.chunkEntities.size).toBe(state.world.dataStreamer.loadedCount);
+    expect(state.world.dataStreamer.loadedCount).toBeGreaterThan(state.world.meshStreamer.loadedCount);
+    expect(state.world.meshStreamer.loadedCount).toBeGreaterThan(0);
+    expect(state.world.chunkEntities.size).toBe(state.world.meshStreamer.loadedCount);
     expect(state.world.getTag(ChunkTag).size).toBe(state.world.chunkEntities.size);
+    for (const [coord] of state.world.meshStreamer.entries()) {
+      const chunk = state.world.getStore(ChunkDef).get(state.world.chunkEntities.get(chunkKey(coord.x, coord.z))!)!;
+      expect(chunk).toMatchObject({ cx: coord.x, cz: coord.z, mesh: 1 });
+    }
+  });
+
+  it('unloads every mesh and data chunk and drops the mesh bookkeeping', () => {
+    const state = makeState();
+    expect(state.world.meshVersions.size).toBeGreaterThan(0);
+    resetGame(state);
+    expect(state.world.meshStreamer.loadedCount).toBe(0);
+    expect(state.world.meshVersions.size).toBe(0);
+    expect(state.world.chunkEntities.size).toBe(0);
+    expect(state.world.getTag(ChunkTag).size).toBe(0);
   });
 
   it('regenerates the same terrain after a reset', () => {
@@ -145,14 +215,18 @@ describe('resetGame', () => {
 
   it('keeps holding the player while the spawn chunk has no data', () => {
     const state = makeFreshState({
-      generate: () => {
-        throw new Error('no terrain yet');
+      jobs: {
+        mesh: meshChunk,
+        generate: () => {
+          throw new Error('no terrain yet');
+        },
       },
     });
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     streamingSystem.run(state);
     log.mockRestore();
     expect(state.world.dataStreamer.status(3, 0, 3)).toBe('failed');
+    expect(state.world.meshStreamer.status(3, 0, 3)).toBe('waiting');
     expect(state.spawning).toBe(true);
     expect(state.home).toBeNull();
   });
@@ -185,39 +259,71 @@ describe('resetGame', () => {
 });
 
 describe('streamingSystem', () => {
-  it('loads data ahead of the player and unloads it behind, keeping both counts bounded over a 30-chunk walk', () => {
-    const state = makeState({ loadRadius: 40, unloadRadius: 56 });
-    const { dataStreamer, grid } = state.world;
+  it('loads and meshes ahead of the player and unloads behind, keeping both counts bounded over a 30-chunk walk', () => {
+    const state = makeState({ data: { loadRadius: 64, unloadRadius: 80 }, mesh: { loadRadius: 32, unloadRadius: 48 } });
+    const { dataStreamer, grid, meshStreamer } = state.world;
     const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
     expect(dataStreamer.status(3, 0, 3)).toBe('loaded');
-    let peak = 0;
+    expect(meshStreamer.status(3, 0, 3)).toBe('loaded');
+    let peakData = 0;
+    let peakMesh = 0;
+    let bare = 0;
     for (let step = 0; step < 30; step++) {
       pos.x += CHUNK;
-      settle(state);
-      expect(state.world.hasData(chunkOf(pos.x), chunkOf(pos.z))).toBe(true);
-      expect(state.world.hasData(chunkOf(pos.x) + 2, chunkOf(pos.z))).toBe(true);
-      peak = Math.max(peak, dataStreamer.loadedCount);
-      expect(state.world.chunkEntities.size).toBe(dataStreamer.loadedCount);
+      let loaded = -1;
+      while (dataStreamer.loadedCount + meshStreamer.loadedCount !== loaded) {
+        loaded = dataStreamer.loadedCount + meshStreamer.loadedCount;
+        tick(state);
+        // Every meshed chunk has its eight neighbours' data, after every tick.
+        for (const [coord] of meshStreamer.entries()) {
+          for (let dz = -1; dz <= 1; dz++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!state.world.hasData(coord.x + dx, coord.z + dz))
+                bare++;
+            }
+          }
+        }
+        peakData = Math.max(peakData, dataStreamer.loadedCount);
+        peakMesh = Math.max(peakMesh, meshStreamer.loadedCount);
+      }
+      expect(meshStreamer.status(chunkOf(pos.x), 0, chunkOf(pos.z))).toBe('loaded');
+      expect(meshStreamer.status(chunkOf(pos.x) + 2, 0, chunkOf(pos.z))).toBe('loaded');
+      expect(state.world.chunkEntities.size).toBe(meshStreamer.loadedCount);
     }
-    expect(peak).toBeLessThanOrEqual(81);
-    expect(grid.chunkCount).toBeLessThanOrEqual(81);
+    expect(bare).toBe(0);
+    // A load or unload radius r spans at most (2r / CHUNK + 2) chunks per axis.
+    expect(peakData).toBeLessThanOrEqual(12 * 12);
+    expect(peakMesh).toBeLessThanOrEqual(8 * 8);
+    expect(grid.chunkCount).toBeLessThanOrEqual(12 * 12);
     expect(dataStreamer.status(3, 0, 3)).toBe('unloaded');
+    expect(meshStreamer.status(3, 0, 3)).toBe('unloaded');
     expect(grid.hasChunk(3, 0, 3)).toBe(false);
-    expect(state.world.getTag(ChunkTag).size).toBe(dataStreamer.loadedCount);
-  });
+    expect(state.world.chunkEntities.has(chunkKey(3, 3))).toBe(false);
+    expect(state.world.getTag(ChunkTag).size).toBe(meshStreamer.loadedCount);
+    expect(state.world.meshVersions.size).toBeLessThanOrEqual(8 * 8);
+    // Takes about 2 s alone; the default 5 s cap trips when the whole suite runs in parallel.
+  }, 30_000);
 
-  it('unloads a data chunk at once together with its grid chunk and entity, and loads it again while the player is near', () => {
+  it('unloads a data chunk at once with its grid chunk and the meshes that read it, and loads and meshes it again while the player is near', () => {
     const state = makeState();
-    const { chunkEntities, dataStreamer, grid } = state.world;
-    const count = dataStreamer.loadedCount;
+    const { chunkEntities, dataStreamer, grid, meshStreamer } = state.world;
+    const meshed = chunkEntities.size;
+    expect(meshStreamer.status(2, 0, 2)).toBe('loaded');
     dataStreamer.unload(2, 0, 2);
     expect(state.world.hasData(2, 2)).toBe(false);
     expect(grid.hasChunk(2, 0, 2)).toBe(false);
-    expect(chunkEntities.has('2,2')).toBe(false);
-    expect(chunkEntities.size).toBe(count - 1);
+    for (let cz = 1; cz <= 3; cz++) {
+      for (let cx = 1; cx <= 3; cx++) {
+        expect(meshStreamer.status(cx, 0, cz)).toBe('unloaded');
+        expect(chunkEntities.has(chunkKey(cx, cz))).toBe(false);
+      }
+    }
+    expect(meshStreamer.status(4, 0, 4)).toBe('loaded');
+    expect(chunkEntities.size).toBe(meshed - 9);
+    expect(state.world.getTag(ChunkTag).size).toBe(meshed - 9);
     settle(state);
     expect(state.world.hasData(2, 2)).toBe(true);
-    expect(chunkEntities.size).toBe(count);
+    expect(chunkEntities.size).toBe(meshed);
   });
 });
 
@@ -440,6 +546,107 @@ describe('setBlock', () => {
     const state = makeState();
     setBlock(state.world, -1, 10, 10, Block.Stone);
     expect(state.world.grid.get(-1, 10, 10)).toBe(Block.Stone);
+  });
+});
+
+describe('mesh streaming', () => {
+  /** Answers the pending mesh jobs and ticks, enough times for every chunk in range to be meshed and any rerun to finish. */
+  async function settleDeferred(state: GameState, jobs: DeferredJobs): Promise<void> {
+    for (let i = 0; i < 30; i++) {
+      tick(state);
+      await jobs.release();
+    }
+    tick(state);
+  }
+
+  it.each([
+    { name: 'on a chunk border', at: [CHUNK, HEIGHT - 1, CHUNK + 4], remeshed: ['0,1', '1,1'] },
+    { name: 'on a chunk corner', at: [CHUNK, HEIGHT - 1, CHUNK], remeshed: ['0,0', '0,1', '1,0', '1,1'] },
+    { name: 'inside a chunk', at: [CHUNK + 8, HEIGHT - 1, CHUNK + 8], remeshed: ['1,1'] },
+  ] as const)('remeshes exactly the chunks a block edit $name touches', ({ at, remeshed }) => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...WIDE, jobs });
+    const { meshStreamer } = state.world;
+    jobs.meshCalls.length = 0;
+    setBlock(state.world, at[0], at[1], at[2], Block.Stone);
+    tick(state, remeshed.length + 1); // one tick to notice, then at most two mesh jobs per tick
+    expect([...jobs.meshCalls].sort()).toEqual(remeshed);
+    for (const key of remeshed) {
+      const [cx, cz] = key.split(',').map(Number) as [number, number];
+      expect(meshStreamer.get(cx, 0, cz)?.version).toBe(version(state, cx, cz));
+      expect(state.world.getStore(ChunkDef).get(state.world.chunkEntities.get(key)!)!.mesh).toBe(2);
+    }
+    tick(state, 3);
+    expect(jobs.meshCalls).toHaveLength(remeshed.length);
+  });
+
+  it('does not remesh a chunk nothing changed in', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ jobs });
+    const calls = jobs.meshCalls.length;
+    expect(calls).toBe(state.world.meshStreamer.loadedCount);
+    tick(state, 5);
+    expect(jobs.meshCalls).toHaveLength(calls);
+  });
+
+  it('keeps the old mesh until the new one is applied, and meshes once more for an edit that lands while its job runs', async () => {
+    const jobs = deferredJobs();
+    const state = makeFreshState({ jobs });
+    const { chunkEntities, grid, meshStreamer } = state.world;
+    await settleDeferred(state, jobs);
+    const chunk = state.world.getStore(ChunkDef).get(chunkEntities.get(chunkKey(3, 3))!)!;
+    const old = meshStreamer.get(3, 0, 3)!;
+    expect(chunk.mesh).toBe(1);
+    jobs.meshCalls.length = 0;
+
+    setBlock(state.world, 50, HEIGHT - 1, 50, Block.Stone);
+    tick(state, 2);
+    expect(jobs.meshCalls).toEqual(['3,3']);
+    expect(meshStreamer.status(3, 0, 3)).toBe('loaded');
+    expect(meshStreamer.get(3, 0, 3)).toBe(old);
+    expect(chunk.mesh).toBe(1);
+
+    setBlock(state.world, 51, HEIGHT - 1, 50, Block.Stone);
+    tick(state);
+    await jobs.release();
+    tick(state);
+    const stale = meshStreamer.get(3, 0, 3)!;
+    expect(stale).not.toBe(old);
+    expect(stale.version).toBeLessThan(version(state, 3, 3)!);
+    expect(chunk.mesh).toBe(2);
+
+    tick(state);
+    expect(jobs.meshCalls).toEqual(['3,3', '3,3']);
+    expect(meshStreamer.get(3, 0, 3)).toBe(stale);
+    await jobs.release();
+    tick(state);
+    expect(meshStreamer.get(3, 0, 3)!.version).toBe(grid.getChunk(3, 0, 3)!.version);
+    expect(chunk.mesh).toBe(3);
+    expect(jobs.meshCalls).toHaveLength(2);
+  });
+
+  it('meshes a chunk once more when an edit lands while its first mesh job runs', async () => {
+    const jobs = deferredJobs();
+    const state = makeFreshState({ jobs });
+    for (let i = 0; i < 6 && jobs.meshCalls.length === 0; i++)
+      tick(state);
+    expect(jobs.meshCalls[0]).toBe('3,3');
+    expect(state.world.meshStreamer.status(3, 0, 3)).toBe('loading');
+    setBlock(state.world, 50, HEIGHT - 1, 50, Block.Stone);
+    await settleDeferred(state, jobs);
+    expect(jobs.meshCalls.filter(key => key === '3,3')).toHaveLength(2);
+    expect(state.world.meshStreamer.get(3, 0, 3)!.version).toBe(version(state, 3, 3));
+  });
+
+  it('holds a chunk back while any of the data it reads is missing', () => {
+    const jobs = recordingJobs();
+    const state = makeFreshState({ jobs });
+    tick(state);
+    expect(state.world.dataStreamer.loadedCount).toBe(4);
+    expect(state.world.meshStreamer.status(3, 0, 3)).toBe('waiting');
+    expect(jobs.meshCalls).toEqual([]);
+    settle(state);
+    expect(state.world.meshStreamer.status(3, 0, 3)).toBe('loaded');
   });
 });
 

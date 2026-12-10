@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: items 1 to 4 done; next open item is 5 (mesh streamer).
+Status: items 1 to 5 done; next open item is 6 (session edits).
 
 ## Goal
 
@@ -243,12 +243,31 @@ screenshot (the camera does not need pointer lock).
     `modules` in `examples/manifest.ts` now, because `scripts/examples.test.ts`
     fails once the example imports it; the manifest summary stays for item 7.
     The `docs:usage` report is regenerated for the same reason.
-- [ ] **Item 5 — mesh streamer.** `terrain-jobs.ts`, `inline-jobs.ts`, mesh
+- [x] **Item 5 — mesh streamer.** `terrain-jobs.ts`, `inline-jobs.ts`, mesh
   streamer, version scan, entities per meshed chunk, renderer reading the streamer
   (AC7, AC8). The `generate` seam and the `generateChunk` import leave `game.ts`
   for `inline-jobs.ts` (AC11); item 7 runs the AC11 `git grep` to confirm.
   - Visible after: no faces at the world edge.
   - Needs you: nothing.
+  - Decided during the run: `VoxelWorld` takes `{ jobs, data, mesh }`
+    (`WorldOptions`) and defaults `jobs` to `inlineJobs(WORLD_SEED)` inside
+    `game.ts`, so `main.ts` never imports `inline-jobs.ts` (AC11) and item 7
+    passes the worker jobs from `main.ts`. `terrain-jobs.ts` holds the types and
+    the mesh job (`meshChunk`); there is no pass-through `generate` there,
+    `inline-jobs.ts` and the worker call `generateChunk` themselves. Why: a
+    one-line re-export of `generateChunk` adds nothing. Alternative: a `generate`
+    wrapper in `terrain-jobs.ts`. To change: `makeWorld` and `inline-jobs.ts`.
+  - Decided during the run: the mesh streamer holds up to 2 jobs and applies 2
+    per tick for now (`MESH_IN_FLIGHT`); item 7's pool split sets it to 1. The
+    grid version each mesh job was built from is kept per chunk in
+    `VoxelWorld.meshVersions`, not in the streamer value, so an edit during a
+    chunk's first mesh job is caught too (a chunk with no value has none to
+    compare). Alternative: scan only meshed entries and miss that case. To
+    change: `reloadStaleMeshes` in `mesh-streamer.ts`.
+  - Decided during the run: `chunkKey` moves to `voxels.ts` and the stats line
+    counts data and mesh jobs together ("loading"). Why: both streamers use the
+    key; the plan's stats wording (drawn, meshed, jobs pending) belongs to item
+    7's look pass. To change: `main.ts` stats line.
 - [ ] **Item 6 — session edits** (AC9).
   - Visible after: edits survive walking away and back.
   - Needs you: nothing.

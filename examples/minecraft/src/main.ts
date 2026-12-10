@@ -168,7 +168,7 @@ export function start(container: HTMLElement): () => void {
     const visible = updateView(state);
     renderer.render(state);
 
-    stats.textContent = `chunks ${visible}/${world.chunkEntities.size} drawn · loading ${world.dataStreamer.pendingCount} · broken ${broken} · placed ${placed}`;
+    stats.textContent = `chunks ${visible}/${world.chunkEntities.size} drawn · loading ${world.dataStreamer.pendingCount + world.meshStreamer.pendingCount} · broken ${broken} · placed ${placed}`;
     if (state.spawning)
       hint.textContent = 'Generating world…';
     else

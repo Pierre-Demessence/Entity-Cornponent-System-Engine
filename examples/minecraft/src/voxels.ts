@@ -7,6 +7,11 @@ import { isSolid } from './blocks';
 export const CHUNK = 16;
 export const HEIGHT = 48;
 
+/** The key of a chunk column in the maps keyed by chunk (`VoxelWorld.chunkEntities`, `VoxelWorld.meshVersions`). */
+export function chunkKey(cx: number, cz: number): string {
+  return `${cx},${cz}`;
+}
+
 /** Whether the data of the chunk column `(cx, cz)` is loaded; the streamer answers it, the rules below take it as a callback. */
 export type HasData = (cx: number, cz: number) => boolean;
 

@@ -6,7 +6,9 @@ import type { Vec3 } from '@pierre/ecs/modules/math';
 import type { VoxelRayHit } from '@pierre/ecs/modules/voxel';
 
 import type { BlockId } from './blocks';
-import type { DataStreamOptions } from './data-streamer';
+import type { StreamOptions } from './data-streamer';
+import type { MeshEntry } from './mesh-streamer';
+import type { TerrainJobs } from './terrain-jobs';
 
 import { EcsWorld } from '@pierre/ecs';
 import { Camera3DDef, FirstPersonRigDef, makeCamera3D, makeFirstPersonRig } from '@pierre/ecs/modules/camera-3d';
@@ -28,8 +30,9 @@ import {
   Velocity3DDef,
 } from './components';
 import { makeDataStreamer } from './data-streamer';
+import { inlineJobs } from './inline-jobs';
+import { makeMeshStreamer } from './mesh-streamer';
 import { CHUNK, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
-import { generateChunk } from './worldgen';
 
 export const WORLD_SEED = 1337;
 
@@ -61,22 +64,33 @@ export type MinecraftEvent = { type: 'BlockBroken'; block: number } | { type: 'B
 export const SPAWN_X = 48;
 export const SPAWN_Z = 48;
 
+/** What a world streams with: where its chunks are generated and meshed, and the radii and budgets of the data and mesh streamers. */
+export interface WorldOptions {
+  data?: StreamOptions;
+  /** Default: `inlineJobs(WORLD_SEED)`, on the calling thread. */
+  jobs?: TerrainJobs;
+  mesh?: StreamOptions;
+}
+
 /**
- * The game's world: the ECS world plus the voxel grid the chunk entities
- * describe, and the streamer that fills the grid with the chunk columns around
- * the player.
+ * The game's world: the ECS world plus the voxel grid, the streamer that fills
+ * the grid with the chunk columns around the player, and the streamer that
+ * meshes them for the chunk entities the renderer draws.
  */
 export class VoxelWorld extends EcsWorld {
-  /** Chunk entity by `chunkKey(cx, cz)`, one per loaded data chunk. */
+  /** Chunk entity by `chunkKey(cx, cz)`, one per meshed chunk. */
   readonly chunkEntities = new Map<string, EntityId>();
   readonly dataStreamer: ChunkStreamer<Uint8Array>;
   /** One chunk tall: a chunk is a full column of the world. */
   readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
-
   /** Whether the chunk column `(cx, cz)` has its data loaded: what collision and picking read, and the only way to tell, since a column of air creates no grid chunk. */
   readonly hasData = (cx: number, cz: number): boolean => this.dataStreamer.status(cx, 0, cz) === 'loaded';
+  readonly meshStreamer: ChunkStreamer<MeshEntry>;
 
-  constructor(options: Partial<DataStreamOptions> = {}) {
+  /** The grid version each chunk's latest mesh job was built from, by `chunkKey`; a grid version that moved on means the mesh is stale. */
+  readonly meshVersions = new Map<string, { cx: number; cz: number; version: number }>();
+
+  constructor(options: WorldOptions = {}) {
     super();
     this.registerComponent(Position3DDef);
     this.registerComponent(Rotation3DDef);
@@ -90,7 +104,9 @@ export class VoxelWorld extends EcsWorld {
     this.registerTag(PlayerTag);
     this.registerTag(CameraTag);
     this.registerTag(ChunkTag);
-    this.dataStreamer = makeDataStreamer(this, { generate: (cx, cz) => generateChunk(cx, cz, WORLD_SEED), ...options });
+    const jobs = options.jobs ?? inlineJobs(WORLD_SEED);
+    this.dataStreamer = makeDataStreamer(this, jobs, options.data);
+    this.meshStreamer = makeMeshStreamer(this, jobs, options.mesh);
   }
 }
 
@@ -112,7 +128,7 @@ export interface GameState {
   world: VoxelWorld;
 }
 
-export function makeWorld(options?: Partial<DataStreamOptions>): VoxelWorld {
+export function makeWorld(options?: WorldOptions): VoxelWorld {
   return new VoxelWorld(options);
 }
 
@@ -194,22 +210,25 @@ function spawnCamera(state: GameState): EntityId {
 
 /**
  * Change one block inside a loaded chunk. The grid gives new versions to the
- * chunk holding it and to the neighbours across any border it sits on, which
- * the renderer reads to know what to remesh.
+ * chunk holding it and to the neighbours across any border it sits on;
+ * `reloadStaleMeshes` (mesh-streamer.ts) compares them with the versions the
+ * meshes were built from to know which chunks to remesh.
  */
 export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id: number): void {
   if (inMap(world.hasData, x, y, z))
     world.grid.set(x, y, z, id);
 }
 
-/** Tear the world down: unload every chunk, then start a player held above the spawn column until its chunk streams in. */
+/** Tear the world down: unload every mesh and chunk, then start a player held above the spawn column until its chunk streams in. */
 export function resetGame(state: GameState): void {
   const world = state.world;
+  world.meshStreamer.clear();
   world.dataStreamer.clear();
   world.clearAll();
   state.events.clear();
   world.grid.clear();
   world.chunkEntities.clear();
+  world.meshVersions.clear();
   state.selected = 0;
   state.target = null;
   state.home = null;

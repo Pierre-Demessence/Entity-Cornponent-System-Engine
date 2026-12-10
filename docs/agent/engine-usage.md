@@ -44,7 +44,7 @@ references it.
 - 71 public entries (16 core, 55 modules) · 841 symbols (434 value, 407 type)
 - 63 entries referenced by at least one example · 8 with none
 - 174 value symbols referenced by no example (5 of them with no external consumer at all)
-- 275 symbols with no external consumer
+- 274 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -109,7 +109,7 @@ symbols.
 | example | entries | value | type |
 |---|---|---|---|
 | pacman | 29 | 64 | 8 |
-| minecraft | 19 | 51 | 13 |
+| minecraft | 19 | 51 | 15 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
 | roguelike | 23 | 48 | 15 |
@@ -1309,7 +1309,7 @@ value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, f
 
 ### `@pierre/ecs/modules/voxel`
 
-value 7/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
+value 7/11 · type 5/16 · examples: minecraft · tests: 5 · other: —
 
 - **`meshGreedyQuads`** _(fn)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`meshVisibleFaces`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
@@ -1333,8 +1333,8 @@ value 7/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
 - **`VoxelQuads`** _(interface)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`voxelQuadsToMesh`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts · other: —
 - **`VoxelRayHit`** _(interface)_ — examples: minecraft · tests: — · other: —
-- **`VoxelRegion`** _(interface)_ — no external consumer
-- **`VoxelSource`** _(interface)_ — examples: — · tests: src/modules/voxel/mesher.test.ts · other: —
+- **`VoxelRegion`** _(interface)_ — examples: minecraft · tests: — · other: —
+- **`VoxelSource`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelSweepResult`** _(interface)_ — no external consumer
 - **`VoxelVisibility`** _(type)_ — examples: — · tests: src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelVisitor`** _(type)_ — no external consumer
