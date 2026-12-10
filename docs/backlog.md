@@ -273,9 +273,10 @@ are unranked.
 - **`modules/navmesh` (2D)** — **Deferred**: Godot ships a 2D variant
   (`NavigationPolygon`, `NavigationRegion2D`), Unity's is 3D only. Gate: a 2D
   game whose obstacles are not grid-aligned.
-- **`modules/noise` V3** — **Deferred**: ridged / ping-pong fractals,
-  cellular, value-cubic, domain warp (Godot `FastNoiseLite`, `noise-rs`). Gate:
-  one consumer needing one.
+- **`modules/noise` V3** — **Ready**: ridged / ping-pong fractals,
+  cellular, value-cubic, domain warp (Godot `FastNoiseLite` ships all five,
+  `noise-rs` ridged, Worley and turbulence, Unity.Mathematics `noise.cellular`).
+  Gate: build slot; minecraft's mountains are the consumer.
 - **`modules/grid-based` V2** — **Deferred**: permissive FOV, directional cones,
   richer visibility states; the set depends on the game. Gate: a second consumer
   needing one.
