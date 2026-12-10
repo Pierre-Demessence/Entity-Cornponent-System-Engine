@@ -4277,6 +4277,7 @@
         "platformer",
         "platformer-3d",
         "river-raid",
+        "roguelike",
         "solitaire",
         "space-invaders",
         "spacewar",
@@ -4289,7 +4290,8 @@
       "other": [
         "drag-drop",
         "kinematics",
-        "steering"
+        "steering",
+        "tween"
       ],
       "symbols": [
         {
@@ -4756,6 +4758,7 @@
             "consumers": [
               "critters",
               "indy-500",
+              "roguelike",
               "stealth-guard",
               "woodcutter"
             ],
@@ -4767,14 +4770,16 @@
           "other": {
             "consumers": [
               "drag-drop",
-              "steering"
+              "steering",
+              "tween"
             ],
             "typeOnly": true
           },
           "test": {
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
-              "src/modules/steering/steering.test.ts"
+              "src/modules/steering/steering.test.ts",
+              "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
           }
@@ -4786,7 +4791,8 @@
         "src/modules/collision/trigger.test.ts",
         "src/modules/drag-drop/drag-drop.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
-        "src/modules/steering/steering.test.ts"
+        "src/modules/steering/steering.test.ts",
+        "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 9,
       "typeUsedByExample": 2,
@@ -8448,7 +8454,6 @@
               "jetpack",
               "lunar-lander",
               "pacman",
-              "roguelike",
               "top-down-shooter"
             ],
             "typeOnly": false
@@ -8763,8 +8768,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "pacman",
-              "roguelike"
+              "pacman"
             ],
             "typeOnly": false
           },
@@ -9135,6 +9139,7 @@
             "consumers": [
               "critters",
               "indy-500",
+              "roguelike",
               "stealth-guard",
               "woodcutter"
             ],
@@ -9147,14 +9152,16 @@
             "consumers": [
               "collision",
               "drag-drop",
-              "steering"
+              "steering",
+              "tween"
             ],
             "typeOnly": true
           },
           "test": {
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
-              "src/modules/steering/steering.test.ts"
+              "src/modules/steering/steering.test.ts",
+              "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
           }
@@ -9254,7 +9261,8 @@
               "camera-3d",
               "collision-3d",
               "kinematics-3d",
-              "transform-3d"
+              "transform-3d",
+              "tween"
             ],
             "typeOnly": true
           },
@@ -9265,7 +9273,8 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
-              "src/modules/math/mat4.test.ts"
+              "src/modules/math/mat4.test.ts",
+              "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
           }
@@ -9702,7 +9711,8 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
-        "src/modules/steering/steering.test.ts"
+        "src/modules/steering/steering.test.ts",
+        "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 4,
       "typeUsedByExample": 2,
@@ -15704,12 +15714,10 @@
           },
           "isValue": false,
           "kind": "type",
-          "noExternalConsumer": false,
+          "noExternalConsumer": true,
           "other": {
-            "consumers": [
-              "tween"
-            ],
-            "typeOnly": true
+            "consumers": [],
+            "typeOnly": false
           },
           "test": {
             "consumers": [],
@@ -17008,7 +17016,49 @@
           }
         },
         {
+          "name": "makeTweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "resetTween",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "resetTweenSequence",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -17035,6 +17085,27 @@
             "consumers": [
               "roguelike"
             ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tickTweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -17096,12 +17167,111 @@
           }
         },
         {
-          "name": "tweenValue",
+          "name": "TweenOptions",
           "coveredByExample": true,
           "example": {
             "consumers": [
               "roguelike"
             ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenSequenceDone",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenSequenceValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TweenValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -17122,10 +17292,10 @@
       "tests": [
         "src/modules/tween/tween.test.ts"
       ],
-      "typeTotal": 1,
-      "typeUsedByExample": 1,
-      "valueTotal": 5,
-      "valueUsedByExample": 4
+      "typeTotal": 4,
+      "typeUsedByExample": 2,
+      "valueTotal": 10,
+      "valueUsedByExample": 3
     },
     {
       "coveredByExample": true,
@@ -18666,9 +18836,9 @@
     },
     {
       "name": "roguelike",
-      "entries": 22,
-      "type": 12,
-      "value": 51
+      "entries": 23,
+      "type": 15,
+      "value": 48
     },
     {
       "name": "starfighter",
@@ -18901,6 +19071,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/tween",
+      "missing": 7,
+      "total": 10
+    },
+    {
       "importPath": "@pierre/ecs/modules/tmx",
       "missing": 5,
       "total": 6
@@ -18994,11 +19169,6 @@
       "importPath": "@pierre/ecs/modules/transform-3d",
       "missing": 1,
       "total": 4
-    },
-    {
-      "importPath": "@pierre/ecs/modules/tween",
-      "missing": 1,
-      "total": 5
     }
   ],
   "headline": {
@@ -19007,11 +19177,11 @@
     "entriesWithExample": 58,
     "entriesWithoutExample": 8,
     "modules": 50,
-    "noExternalConsumer": 207,
-    "symbols": 704,
-    "typeSymbols": 312,
-    "valueSymbols": 392,
+    "noExternalConsumer": 210,
+    "symbols": 712,
+    "typeSymbols": 315,
+    "valueSymbols": 397,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 153
+    "valueWithoutExample": 159
   }
 }

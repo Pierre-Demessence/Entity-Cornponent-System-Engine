@@ -69,7 +69,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 ## Modules
 
 Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
-`modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
+2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
 
@@ -342,11 +342,6 @@ Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
   does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
   `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
   Gate: build slot.
-- **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
-  the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
-  Godot `Tween`). A sequence chains tweens one after another; placing clips on
-  parallel tracks is `modules/timeline`. The component form stays in the
-  `modules/animation` V2 entry. Gate: build slot.
 - **`modules/render-canvas2d` — stroke width in the cull bound** — **Ready**:
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill

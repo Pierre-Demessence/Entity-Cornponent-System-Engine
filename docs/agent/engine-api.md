@@ -842,12 +842,20 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`TurnOrder`** _(interface)_ — Whose turn it is, as plain data: an ordered list of seats, the active one, and counters. Seats are any id (a number, a string, an `Entity...
 
 ### `@pierre/ecs/modules/tween`
-- **`makeTween`** _(fn)_ `(durationMs: number, from: number, to: number, easing?: Easing, mode?: TimerMode): Tween` — Create a Tween from `from` to `to` over `durationMs`. Defaults to a `linear` curve and `'once'` mode; pass `'repeating'` to loop.
-- **`resetTween`** _(fn)_ `(tw: Tween, options?: { durationMs?: number; from?: number; to?: number; }): void` — Restart the tween from the beginning. Optionally retarget `from`/`to` and the duration in one call (e.g. to chase a new value).
-- **`tickTween`** _(fn)_ `(tw: Tween, dtMs: number): number` — Advance the tween by `dtMs` and return the new eased value.
-- **`Tween`** _(interface)_ — A number interpolated `from → to` over `timer.durationMs` along `easing`.
-- **`tweenDone`** _(fn)_ `(tw: Tween): boolean` — Whether a `'once'` tween has reached `to` (a `'repeating'` tween's per-wrap edge).
-- **`tweenValue`** _(fn)_ `(tw: Tween): number` — Current eased value without advancing time.
+- **`makeTween`** _(fn)_ `(durationMs: number, from: number, to: number, easing?: Easing, options?: TweenOptions): Tween<number>` — Create a Tween from `from` to `to` over `durationMs` per leg. Defaults to a `linear` curve and a single leg; `options` adds a start delay...
+- **`makeTweenSequence`** _(fn)_ `<V extends TweenValue>(first: Tween<V>, ...rest: Tween<V>[]): TweenSequence<V>` — Create a TweenSequence playing `steps` in order.
+- **`resetTween`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, options?: { durationMs?: number; from?: V; to?: V; }): void` — Restart the tween from the beginning, start delay included. Optionally retarget `from`/`to` and the leg duration in one call (e.g. to cha...
+- **`resetTweenSequence`** _(fn)_ `(seq: TweenSequence<TweenValue>): void` — Restart every step and play the sequence from its first.
+- **`tickTween`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, dtMs: number, out?: V): V` — Advance the tween by `dtMs` and return the new eased value (see tweenValue for `out`).
+- **`tickTweenSequence`** _(fn)_ `<V extends TweenValue>(seq: TweenSequence<V>, dtMs: number, out?: V): V` — Advance the sequence by `dtMs` and return its value. A step that finishes hands the rest of the tick to the next one, so a long tick stil...
+- **`Tween`** _(interface)_ — A value interpolated `from → to` over `timer.durationMs` along `easing`. The run is `repeat + 1` legs; with `yoyo` the odd legs play back...
+- **`tweenDone`** _(fn)_ `(tw: Tween<TweenValue>): boolean` — Whether every leg has played; a tween that repeats forever is never done.
+- **`TweenOptions`** _(interface)_ — Optional behaviour of a Tween; each field defaults to "off".
+- **`TweenSequence`** _(interface)_ — Chain of tweens played one after another. Each step starts when the one before it is done, taking over the time that tick had left. A ste...
+- **`tweenSequenceDone`** _(fn)_ `(seq: TweenSequence<TweenValue>): boolean` — Whether the last step is done.
+- **`tweenSequenceValue`** _(fn)_ `<V extends TweenValue>(seq: TweenSequence<V>, out?: V): V` — Current value of the playing step without advancing time (see tweenValue for `out`).
+- **`TweenValue`** _(type)_ `number | Vec2 | Vec3` — What a Tween interpolates: a scalar, a 2D point or a 3D point.
+- **`tweenValue`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, out?: V): V` — Current eased value without advancing time. A `Vec2` / `Vec3` tween returns a new object, or fills `out` when given one so a per-frame re...
 
 ### `@pierre/ecs/modules/viewport`
 - **`createViewport`** _(fn)_ `(options: ViewportOptions): Viewport` — Create the game canvas and keep it sized: a scale mode, a backing store that matches the screen's pixel density, resize tracking, and a p...
