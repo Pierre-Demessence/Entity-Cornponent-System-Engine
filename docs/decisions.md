@@ -196,6 +196,23 @@ tint sync as the built-in pass. Only `TintDef` is data.
   Pixi only, and a text with both fill and stroke draws the stroke under the
   fill (Canvas 2D draws it over). Both are in the module README.
 
+### Voxel block rules are callbacks, not a block registry
+
+`modules/voxel` stores plain integer ids and never learns what a block is.
+Solidity is an `isSolid(x, y, z)` callback (ray walk and box sweep) and mesh
+visibility a `visibility(id)` callback (`'empty' | 'translucent' | 'opaque'`,
+default: `0` empty, anything else opaque). The game decides, per call, what
+counts as solid, which also keeps map limits (a bounded world, solid walls and
+floor, open sky) in the game instead of in the grid.
+
+- **Why:** the module stays genre-neutral and has no per-id table to keep in
+  step with the game's own block definitions; minecraft's `collidesAt` and
+  `pickableAt` differ on purpose (walls are solid to the body, the outside is
+  air to the ray), which a single per-id flag could not express.
+- **Rejected:** a block registry (id → solid / opaque / texture) owned by the
+  module: it would duplicate the game's block table and fix one meaning of
+  "solid" for every query.
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined

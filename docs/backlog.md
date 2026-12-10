@@ -132,22 +132,6 @@ hit-testing; `modules/debug`;
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
-- **`modules/voxel`** — **Ready**: the shared core of every voxel library
-  (Zylann's `godot_voxel` `VoxelTool.raycast` + blocky mesher, noa-engine's
-  `fast-voxel-raycast` + `voxel-aabb-sweep`, Bevy's `block-mesh`); minecraft
-  hand-rolls all of it (`voxels.ts` `VoxelGrid`, `sweepBox`, `raycastVoxels`;
-  `mesher.ts` `meshChunk`), testing every cell in a box where a traversal
-  visits only the crossed ones (`collision-3d/narrowphase3.ts` has no grid
-  test). Gate: build slot; minecraft adopts it in the same change.
-  - Scope: a chunked block-id grid keyed by chunk coordinates (unbounded, typed
-    array per chunk) whose edits bump a per-chunk version, the neighbour chunk
-    too on a border cell; a grid ray walk (Amanatides–Woo) returning the cell,
-    the face normal and the cell before it; a box sweep against solid cells
-    taking `collision-3d`'s `Aabb3` (a dependency its README documents); and
-    renderer-neutral meshers emitting typed arrays — visible faces and greedy
-    quads.
-  - Loading and unloading chunks around the player stays with the World
-    streaming entry.
 - **Smooth voxel terrain and LOD** — **Deferred**: marching cubes and
   Transvoxel (`godot_voxel`) mesh a density field, not block ids, so they are a
   separate data model and module from `modules/voxel`; one library ships the
