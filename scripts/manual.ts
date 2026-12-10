@@ -68,6 +68,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
       'motion',
       'motion-3d',
       'physics-rapier',
+      'physics-rapier-3d',
       'spatial',
       'transform',
       'transform-3d',

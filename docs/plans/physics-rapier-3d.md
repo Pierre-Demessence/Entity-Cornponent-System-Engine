@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: awaiting approval.
+Status: approved; item 1 done. Next open item: 2.
 
 ## Goal
 
@@ -127,12 +127,35 @@ on its entities and running one system, as a 2D game does with
 
 ## Checklist
 
-- [ ] **Item 1 — Components and dependency.** `package.json`, lockfile;
+- [x] **Item 1 — Components and dependency.** `package.json`, lockfile;
   `RapierApi3D` and its compile test; six components with validation, JSDoc,
   tests; `index.ts`; architecture rule 5 and its peer test for the new
   package; README skeleton (`readme-symbols`, `SAMPLE_EXCLUSIONS` only for a
   block that cannot compile); `MODULE_CATEGORIES`. Verify AC4 (validation),
   AC7, AC8, AC10.
+  Decided during the run: every Rapier structural type carries `3D`
+  (`RapierWorld3D`, `RapierVector3D`, `RapierRotation3D`, …) and so do the
+  shape, joint, collider and body-type types (`SimpleShape3D`,
+  `JointMotor3D`, `RigidBodyType3D`, …), not only `RapierApi3D`: the plan says
+  every export carries `3D`, and it keeps `engine-api.md` free of two modules
+  exporting one name. Alternative: the 2D names unsuffixed, as the 2D module
+  has them; change by renaming in `src/modules/physics-rapier-3d/`.
+  Decided during the run: `polyline` takes `points` (flat xyz, at least two
+  points), `convex-hull` `points`, `trimesh` `vertices` + `indices`,
+  `heightfield` `rows`, `cols`, `heights`, `width`, `depth`, `height`; compound
+  parts and offsets take an optional `rotation: Quat` (2D parts require
+  `angle`). Why: the plan fixes the flat-array style but not every field name;
+  these follow the 2D names. Change by renaming the fields in `collider.ts`.
+  Decided during the run: the module has its own `validate.ts` (copied from the
+  2D one with `asVec3` / `asQuat` / `asNumberArray`) and uses `Vec3` / `Quat`
+  from `math` instead of a `PhysicsPoint3D`, so it imports nothing from the 2D
+  module; its test file does, for the coexistence check. Joint `rotation` and
+  offset / part rotations are validated as finite quaternions, not normalised
+  or rejected when zero: item 2 normalises when it hands them to Rapier (AC3).
+  Decided during the run: rule 5's allow-list is per library
+  (`@dimforge/rapier2d` for `physics-rapier/`, `@dimforge/rapier3d` for
+  `physics-rapier-3d/`), so neither module's tests may import the other's
+  package.
 - [ ] **Item 2 — Bodies and colliders.** `RapierPhysics3D`, system,
   reconcile, edits, write-back, `positionIndexed`, `reset` / `dispose`;
   README usage; tests mirroring `rapier-physics*.test.ts`. Verify AC1 (its

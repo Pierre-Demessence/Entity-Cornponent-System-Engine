@@ -612,6 +612,42 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`RigidBodyType`** _(type)_ `'dynamic' | 'fixed' | 'kinematic-position' | 'kinematic-velocity'` — How a body moves: - `dynamic` — solved by the simulation. - `fixed` — never moves. - `kinematic-position` — follows `PositionDef` / `Rota...
 - **`SimpleShape`** _(type)_ `{ kind: 'circle'; radius: number; } | { kind: 'box'; w: number; h: number; borderRadius?: number; } | { kind:…` — A shape that is not a CompoundShape. Circles, boxes, capsules and heightfields are centred on the entity's position (unlike `ShapeAabbDef...
 
+### `@pierre/ecs/modules/physics-rapier-3d`
+- **`BodyVelocity3D`** _(interface)_ — Velocity of a body: `vx` / `vy` / `vz` per second, and the angular velocity as `angularX` / `angularY` / `angularZ`, the axis-angle vecto...
+- **`BodyVelocity3DDef`** _(const)_ — Component def for BodyVelocity3D.
+- **`Collider3D`** _(interface)_ — Collider settings of an entity: its shape, material and filtering.
+- **`Collider3DDef`** _(const)_ — Component def for Collider3D. An entity with this component and a `Position3DDef` takes part in `RapierPhysics3D`, with or without a `Rig...
+- **`ColliderGroups3D`** _(interface)_ — Collision filtering, as two 16-bit masks: what the collider is, and what it collides with.
+- **`ColliderOffset3D`** _(interface)_ — Where a collider sits relative to its body, or to the entity's position when it has no body.
+- **`ColliderShape3D`** _(type)_ `SimpleShape3D | CompoundShape3D` — Every shape a collider can have.
+- **`CompoundPart3D`** _(interface)_ — One shape of a CompoundShape3D, placed relative to the entity's position.
+- **`CompoundShape3D`** _(interface)_ — Several shapes acting as one collider. Parts cannot be compounds themselves.
+- **`ExternalForce3DDef`** _(const)_ — Component def for a force applied to the body on every step while the component is present: a constant push, not a one-off.
+- **`ExternalImpulse3DDef`** _(const)_ — Component def for an impulse applied to the body once, at the next step; the step then removes the component.
+- **`ExternalLoad3D`** _(interface)_ — A force `x` / `y` / `z` and a torque `torqueX` / `torqueY` / `torqueZ`, as applied by ExternalForce3DDef and ExternalImpulse3DDef.
+- **`Joint3D`** _(type)_ `(JointBase3D & { kind: 'fixed'; rotation?: Quat; }) | (JointBase3D & { kind: 'spherical'; }) | (JointBase3D & { kind:…` — A joint between the bodies of two entities, on an entity of its own. It exists while both bodies do; removing the joint's entity removes ...
+- **`Joint3DDef`** _(const)_ — Component def for Joint3D.
+- **`JointBase3D`** _(interface)_ — The fields every kind of Joint3D has: its two bodies, where it attaches on each, and how they interact.
+- **`JointLimits3D`** _(type)_ `readonly [ min: number, max: number ]` — The lower and upper bound of a joint's travel: `[min, max]`.
+- **`JointMotor3D`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
+- **`RapierApi3D`** _(interface)_ — The Rapier 3D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier3d-compat'` gives once `await RAPIER.init()` has...
+- **`RapierCollider3D`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
+- **`RapierColliderDesc3D`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
+- **`RapierContactForceEvent3D`** _(interface)_ — Rapier's contact-force event, as read while draining the event queue.
+- **`RapierEventQueue3D`** _(interface)_ — Rapier's `EventQueue`, limited to the calls the module makes.
+- **`RapierJoint3D`** _(interface)_ — Rapier's impulse and multibody joints, limited to the calls the module makes. The limit and motor members exist only on revolute and pris...
+- **`RapierJointData3D`** _(interface)_ — Rapier's `JointData`: the description of a joint, built by its static factories.
+- **`RapierRigidBody3D`** _(interface)_ — Rapier's `RigidBody`, limited to the calls the module makes.
+- **`RapierRigidBodyDesc3D`** _(interface)_ — Rapier's `RigidBodyDesc`, limited to the builder calls the module makes.
+- **`RapierRotation3D`** _(interface)_ — A unit quaternion, as Rapier takes and returns a rotation.
+- **`RapierShape3D`** _(type)_ `object` — A Rapier shape; the module only passes it from a collider description to a query.
+- **`RapierVector3D`** _(interface)_ — A 3D vector, as Rapier takes and returns it.
+- **`RapierWorld3D`** _(interface)_ — Rapier's `World`, limited to the calls the module makes.
+- **`RigidBody3D`** _(interface)_ — Rigid-body settings of an entity; the colliders carry its shape.
+- **`RigidBody3DDef`** _(const)_ — Component def for RigidBody3D. An entity with this component, a `Collider3DDef` and a `Position3DDef` is simulated by `RapierPhysics3D`.
+- **`RigidBodyType3D`** _(type)_ `'dynamic' | 'fixed' | 'kinematic-position' | 'kinematic-velocity'` — How a body moves: - `dynamic` — solved by the simulation. - `fixed` — never moves. - `kinematic-position` — follows `Position3DDef` / `Ro...
+- **`SimpleShape3D`** _(type)_ `{ kind: 'sphere'; radius: number; } | { kind: 'box'; w: number; h: number; d: number; borderRadius?: number; } | {…` — A shape that is not a CompoundShape3D. Every shape is centred on the entity's position (a `box` is centred, unlike a top-left-anchored AA...
+
 ### `@pierre/ecs/modules/pile`
 - **`addToPile`** _(fn)_ `(world: EcsWorld, pile: EntityId, item: EntityId, index?: number): void` — Put `item` into `pile` at `index` (default: on top). The item first leaves the pile it was in — the same pile included — so `index` count...
 - **`createPile`** _(fn)_ `(world: EcsWorld, items?: readonly EntityId[]): EntityId` — Create a pile entity holding `items` in order (bottom first). Each item leaves any pile it was in.
