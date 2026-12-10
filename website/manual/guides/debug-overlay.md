@@ -5,6 +5,11 @@ worker that is not actually offloaded, a fixed-timestep source catching up every
 frame — all of them look like "it feels bad". `modules/stats` is the smallest
 thing that turns that into a number.
 
+For frame time, per-system cost, an entity listing and hitbox outlines in a
+running game, use [`modules/debug`](../../modules/debug/): F3 opens a panel with
+all of them, and it stays out of a production build. This guide covers the
+smaller [`modules/stats`](../../modules/stats/) pieces it is built on.
+
 ## Collect, then draw
 
 The collector is headless. It takes measured durations and keeps
@@ -63,6 +68,8 @@ inside the number you are reading, so take it out before you quote a figure.
 
 ## See also
 
+- [`modules/debug`](../../modules/debug/) — the F3 panel: frame time, system
+  timing, entities and outlines.
 - [`modules/stats`](../../modules/stats/) — the module.
 - [Run physics on a fixed timestep](../fixed-timestep/) — why a frame can earn
   several simulation steps.

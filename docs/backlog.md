@@ -68,8 +68,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: canvas hit-testing; `modules/debug`;
-`modules/timeline`;
+Order by value: canvas hit-testing; `modules/timeline`;
 `modules/scene` V2; `modules/ldtk`. Other Ready entries
 are unranked.
 
@@ -161,6 +160,11 @@ are unranked.
   revolute multibody joint ignores `limits` and `motor` (with a warning). Gate: a
   consumer needing a limited or motorized multibody joint.
 
+- **`modules/debug` — physics contacts** — **Deferred**: the physics debug draw
+  has no contact points or normals, because rapier.js's `debugRender` takes no
+  mode flags (Rapier's Rust `DebugRenderMode` does). Gate: rapier.js exposing the
+  mode, or a consumer drawing contacts from `contactPair` itself.
+
 ### Standard engine modules
 
 - **`modules/parallel` — `parallelFor` over shared columns** — **Deferred**:
@@ -241,11 +245,6 @@ are unranked.
 - **`modules/grid-based` V2** — **Deferred**: permissive FOV, directional cones,
   richer visibility states; the set depends on the game. Gate: a second consumer
   needing one.
-- **`modules/debug`** — **Ready**: gizmos, a diagnose-only entity inspector,
-  frame and system timing graphs, dev builds only (Unity `Gizmos`, Godot
-  debugger, Unreal `DrawDebugHelpers`), and a physics debug draw (Rapier's
-  `debugRender` buffers: collider outlines, joints, contacts) for
-  `modules/physics-rapier`. Gate: build slot.
 - **`modules/steering` — `SteeringAgentDef` component** — **Deferred**: the
   pure-function surface is the proven shape. Gate: a consumer wanting the
   component form (see the steering-integration gap below).
@@ -398,6 +397,7 @@ deletes it. Rules: [extending-the-engine.md](extending-the-engine.md#how-gaps-re
 | `Vec2` lacks `vec2Length`/`vec2Distance`/`vec2ClampLength`, so 2D code inlines `Math.hypot`. | boids, critters, stealth-guard, woodcutter, asteroids, spacewar, local-pong, pacman | ABSENT: `math/vec2.ts:9,22,40`, while `vec3.ts` ships all three. stealth-guard `states.ts:19`, woodcutter `actions.ts:49`, spacewar `input.ts:35` | |
 | Circle-vs-AABB push-out and avoidance of box obstacles are hand-rolled. | stealth-guard | ABSENT: `collision/narrowphase.ts:63` `aabbVsCircle` is boolean; `steering/steering.ts:233` avoids circles. stealth-guard `systems.ts:105,160` | One consumer. |
 | A rAF tick source on a non-wall clock (`AudioContext.currentTime`) had to be written from scratch. | rhythm | ABSENT: `tick/animation-frame-tick-source.ts:8` injects `raf`/`cancelRaf` only. rhythm `audio.ts:87` | One consumer. |
+| Frame-time graphs are hand-drawn per example instead of using `modules/stats` or the debug overlay. | stress-storage, parallel-kernel, worker-offload | `stats/draw-stats-overlay.ts` `drawStatsOverlay`; `debug/overlay.ts` `createDebugOverlay`. stress-storage `main.ts:192` `drawGraph`, parallel-kernel `main.ts:109` `drawGraph`, worker-offload `main.ts:142` (own panel rows) | Each plots its own signal (sim vs render, kernel vs frame), which `FrameStats` does not split. Triage: adopt, or record why not. |
 | A tiny synchronous persisted value (a high score) is a copied `try { localStorage… }` pair. | breakout, space-invaders, frogger, river-raid, jetpack; pacman uses `LocalStorageBackend` (async, checksummed) | Wrong shape: `save/save-storage.ts:57,83,135` is a whole-save store. breakout `main.ts:22`, space-invaders `main.ts:36`, frogger `main.ts:33`, river-raid `main.ts:30`, jetpack `main.ts:27` | |
 | Grid-cell movement, more shapes: roguelike keeps a cell per actor and tweens to the centre (turn-driven); pacman moves continuously between centres with a `decide(tile)` callback. | roguelike, pacman | ABSENT: no grid-movement module. roguelike `defs.ts` (`GridPosDef`), `rules.ts` (`moveTo`, `actorAt`); pacman `movement.ts` (`stepMover`) | Kept local. Evidence for the `modules/grid-movement` entry. |
 | No way to keep entities out of a save; HUD and camera entities are serialized and rebuilt after load. | roguelike, game-of-life | ABSENT: `world.ts:584` `toJSON()` has no entity filter. roguelike `main.ts` (`adopt`), game-of-life `main.ts:219` | Kept local. |
