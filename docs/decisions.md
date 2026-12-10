@@ -286,6 +286,24 @@ floor, open sky) in the game instead of in the grid.
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
 
+### The chunk streamer owns load order and its own job cap; data and meshes are two streamers
+
+`modules/chunk-streaming` picks the chunks to load (nearest source first, ties
+by coordinate) and never has more than `maxInFlight` jobs running or settled
+but unapplied. The worker pool behind `load` therefore keeps an empty queue and
+has no priority or abort. A chunk's data and its mesh are separate streamers:
+the mesh streamer's `ready` waits for the nine data chunks its padded box
+reads, and a version scan re-runs a mesh when an edit moved the grid.
+
+- **Why:** ordering and the cap are the same rule for every consumer, and
+  keeping them in the streamer lets a pool stay a plain FIFO. Separate radii and
+  caps let an edit's re-mesh run on its own worker while generation fills the
+  others.
+- **Rejected:** a priority and abort API on the worker pool (backlog, until a
+  consumer queues mixed urgency), and one streamer whose value is data plus
+  mesh (it would load a chunk's data only when its neighbours' data is also
+  wanted, and hold meshes and grid data to one radius).
+
 ### Timeline tracks are objects on a small seam, not a clip list
 
 `modules/timeline` owns one clock and a list of tracks; a track is an object

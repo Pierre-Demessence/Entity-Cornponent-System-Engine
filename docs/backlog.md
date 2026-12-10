@@ -139,8 +139,8 @@ are unranked.
   covering more ground); Unity `LODGroup`, Godot `visibility_range_*` and Unreal
   HLOD ship the distance-to-level switch for meshes; godot_voxel gives blocky
   meshers only limited LOD support. Plan: [voxel-lod](plans/voxel-lod.md). Gate:
-  after the world-streaming plan, whose `modules/chunk-streaming` picks each
-  chunk's level by distance; the endless minecraft is the consumer.
+  build slot; `modules/chunk-streaming` picks each chunk's level by distance
+  and the endless minecraft is the consumer.
 - **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
   light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
   undimmed through open cells and loses one level per sideways step, emitting
@@ -148,9 +148,9 @@ are unranked.
   ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
   reads the result per vertex, as it reads ambient occlusion. Minecraft and
   Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
-  lighting" describes it. Plan: [voxel-light](plans/voxel-light.md). Gate: after
-  the world-streaming plan, since light crosses into neighbour chunks that may
-  not be loaded; minecraft, with a torch block, is the consumer.
+  lighting" describes it. Plan: [voxel-light](plans/voxel-light.md). Gate: build
+  slot; light crosses into neighbour chunks that may not be loaded, and
+  minecraft, with a torch block, is the consumer.
 - **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
   walking rays through it on the GPU instead of meshing it. Chunks are copied to
   GPU textures and re-copied when their version changes, the shader walks the
@@ -334,10 +334,10 @@ are unranked.
   collision, rendering and path data in step (Godot `erase_cell`, Unity
   `SetTile(null)`, Phaser `removeTileAt`). Gate: `modules/tilemap` V2's
   dirty-region re-upload; ladder rungs 18–20 need it.
-- **World streaming / chunking** — **Speculative**: loading and unloading world
-  regions around the player, with chunked or binary saves for large worlds
-  (a save payload is one checksummed JSON string today); no example needs it.
-  Gate: an open-world or farm-scale consumer.
+- **Chunked saves for large worlds** — **Speculative**: chunked or binary saves
+  (a save payload is one checksummed JSON string today), so an endless world's
+  edits outlive the session; minecraft keeps edits in memory only. Gate: a
+  consumer whose world state outgrows one JSON string.
 
 ### Existing-module gaps
 
