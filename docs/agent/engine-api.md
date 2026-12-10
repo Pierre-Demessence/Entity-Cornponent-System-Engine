@@ -770,6 +770,20 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SaveStorage`** _(class)_ `new (): SaveStorage` — Abstract save store with integrity checks, backup rotation, and orphan recovery, backed by a key-value implementation.
 - **`verifyEnvelope`** _(fn)_ `(envelope: SaveEnvelope): Promise<boolean>` — `true` when the envelope's payload still matches its stored checksum.
 
+### `@pierre/ecs/modules/scene`
+- **`SceneBelow`** _(type)_ `'pause' | 'run' | 'sleep'` — How the scenes beneath a scene behave while it is on top of them.
+- **`SceneCtx`** _(interface)_ — What SceneStack needs from the game's context: its world.
+- **`SceneDef`** _(interface)_ — One screen of a game: a title, a level, a pause menu, a dialog. Every hook is optional. `TData` is what the scene is entered with, the se...
+- **`SceneMap`** _(type)_ `<TCtx>Record<string, SceneDef<TCtx, any>>` — The scenes a SceneStack is built from, by key.
+- **`SceneRequestArgs`** _(type)_ `<TData>[ undefined ] extends [ TData ] ? [ data?: TData, options?: SceneRequestOptions ] : [ data: TData, options?:…` — The `data` and options arguments of a request; `data` may be left out when the scene's `enter` takes none.
+- **`SceneRequestOptions`** _(interface)_ — Options every SceneStack request accepts.
+- **`SceneScoped`** _(interface)_ — Ties an entity to a scene: the SceneStack destroys it when that scene exits.
+- **`SceneScopedDef`** _(const)_ — Component def for SceneScoped; registered under `'sceneScoped'`.
+- **`SceneStack`** _(class)_ `new <TCtx extends SceneCtx, TScenes extends SceneMap<TCtx>>(scenes: TScenes, options?: SceneStackOptions):…` — A stack of scenes. A game declares its screens as SceneDefs and moves between them with `push`, `pop`, `replace`, `popTo`, `remove` and `...
+- **`SceneStackOptions`** _(interface)_ — Options for SceneStack.
+- **`SceneTransition`** _(interface)_ — A visual cover for a stack change: it plays out before the hooks run and in after them. The SceneStack polls `isDone` at each `apply`; it...
+- **`SceneTransitionPhase`** _(type)_ `'in' | 'out'` — Which half of a change a SceneTransition is asked about.
+
 ### `@pierre/ecs/modules/scene-transition`
 - **`SceneTransitionQueue`** _(class)_ `new (): SceneTransitionQueue` — Tick-boundary transition queue. Game code enqueues world swaps during a tick, then applies them between ticks via applyNext().
 - **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics.

@@ -145,6 +145,7 @@
         "render-canvas2d",
         "render-dom",
         "render-pixi",
+        "scene",
         "test-utils.ts",
         "timer",
         "transform",
@@ -252,6 +253,7 @@
               "render-canvas2d",
               "render-dom",
               "render-pixi",
+              "scene",
               "test-utils.ts",
               "transform",
               "transform-3d",
@@ -522,6 +524,7 @@
               "physics-rapier",
               "physics-rapier-3d",
               "render-canvas2d",
+              "scene",
               "transform",
               "transform-3d"
             ],
@@ -855,6 +858,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
+        "scene",
         "scene-transition",
         "spatial",
         "spatial-structure.ts",
@@ -1034,6 +1038,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
+              "scene",
               "scene-transition",
               "spatial",
               "spatial-structure.ts",
@@ -15384,6 +15389,260 @@
       "valueUsedByExample": 5
     },
     {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/scene",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "SceneBelow",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneMap",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestArgs",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneRequestOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScoped",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneScopedDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStack",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneStackOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SceneTransition",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "SceneTransitionPhase",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/scene/scene-stack.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/scene/scene-stack.test.ts"
+      ],
+      "typeTotal": 10,
+      "typeUsedByExample": 0,
+      "valueTotal": 2,
+      "valueUsedByExample": 0
+    },
+    {
       "coveredByExample": true,
       "examples": [
         "pacman",
@@ -21064,6 +21323,7 @@
         "render-pixi",
         "render-scene-graph",
         "render-three",
+        "scene",
         "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
@@ -21141,6 +21401,7 @@
               "render-pixi",
               "render-scene-graph",
               "render-three",
+              "scene",
               "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
@@ -21180,6 +21441,7 @@
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
               "src/modules/render-three/three-camera.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
+              "src/modules/scene/scene-stack.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
               "src/plugin.test.ts",
@@ -21239,6 +21501,7 @@
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
         "src/modules/render-three/three-camera.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
+        "src/modules/scene/scene-stack.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
         "src/plugin.test.ts",
@@ -21582,6 +21845,11 @@
       "total": 7
     },
     {
+      "importPath": "@pierre/ecs/modules/scene",
+      "missing": 2,
+      "total": 2
+    },
+    {
       "importPath": "@pierre/ecs/modules/spatial",
       "missing": 2,
       "total": 7
@@ -21634,15 +21902,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 69,
+    "entries": 70,
     "entriesWithExample": 61,
-    "entriesWithoutExample": 8,
-    "modules": 53,
-    "noExternalConsumer": 261,
-    "symbols": 814,
-    "typeSymbols": 387,
-    "valueSymbols": 427,
+    "entriesWithoutExample": 9,
+    "modules": 54,
+    "noExternalConsumer": 268,
+    "symbols": 826,
+    "typeSymbols": 397,
+    "valueSymbols": 429,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 170
+    "valueWithoutExample": 172
   }
 }

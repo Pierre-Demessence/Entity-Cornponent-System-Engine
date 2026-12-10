@@ -5,7 +5,7 @@ push/pop, pause/modal layers and transitions, replacing the V1
 `modules/scene-transition` (deleted in item 4, so not linked).
 The entry has no ID, so items and commits say "item n", as earlier plans did.
 
-Status: awaiting approval.
+Status: approved; item 1 done, next is item 2.
 
 ## Goal
 
@@ -134,7 +134,7 @@ through the camera's fade. Each change happens between ticks, never inside one.
 
 ## Checklist
 
-- [ ] **Item 1 — Scene stack.** `src/modules/scene/{scene-stack,scoped,index}.ts`
+- [x] **Item 1 — Scene stack.** `src/modules/scene/{scene-stack,scoped,index}.ts`
   with tests (AC8's type test included), `README.md` (API, `runIf` gating,
   layers, scoped entities, the boundary, the transition interface),
   `MODULE_CATEGORIES` in `scripts/manual.ts`. Verify AC1–AC6, AC8, AC12.

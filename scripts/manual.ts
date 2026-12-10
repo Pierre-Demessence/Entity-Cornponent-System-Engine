@@ -102,6 +102,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
     modules: [
       'pile',
       'save',
+      'scene',
       'scene-transition',
       'spawner',
       'stats',
