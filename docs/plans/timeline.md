@@ -243,6 +243,12 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   (an unmute's catch-up `seek` included), once per call, and a `Vec2` / `Vec3`
   track allocates a new object per call unless given `out`. Alternative: reuse
   one internal object. Change: `sample` in `tween-track.ts`.
+  Decided during the run: `SpanClip.enter` takes a third, required argument,
+  `fresh`, beyond the plan's `enter(direction, seeking)`. It tells a yoyo
+  turnaround on a clip edge from a silent seek followed by play, which otherwise
+  look alike. Alternative: clip-local state only, which would drop the cue after
+  a seek back to the edge. Change: `enter` in `makeTimelineClip` and `enterSlot`
+  in `tracks.ts`.
 - [x] **5. Cutscene example.** `examples/cutscene` with `game.test.ts`; manifest
   entry whose `modules` equal its imports (`scripts/examples.test.ts`), loader,
   hub dependency, `npm install` for the workspace link and lockfile,
