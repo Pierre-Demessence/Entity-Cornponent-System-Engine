@@ -1,0 +1,159 @@
+# `modules/noise` V3
+
+Delivers the backlog entry **`modules/noise` V3** canon-complete in one pass:
+ridged and ping-pong fractals (with weighted strength), value-cubic noise,
+cellular (Worley) noise and domain warp. Consumer: `examples/minecraft`'s
+mountains.
+
+Canon (checked against the sources): Godot `FastNoiseLite` ships all five
+(`FRACTAL_RIDGED`, `FRACTAL_PING_PONG`, `fractal_weighted_strength`,
+`TYPE_VALUE_CUBIC`, `TYPE_CELLULAR` with four distance functions, seven return
+types and `cellular_jitter`, domain warp with `NONE` / `PROGRESSIVE` /
+`INDEPENDENT` fractals); its formulas are FastNoiseLite's C source. noise-rs
+ships `RidgedMulti`, `Worley` (euclidean, squared, manhattan, chebyshev;
+`Value` / `Distance` returns) and `Turbulence` (one fBm displacement per axis);
+Unity.Mathematics ships `noise.cellular` (2D / 3D, F1 and F2, 3×3 / 3×3×3
+search, jitter 1). None of the three ships 1D cellular or 1D warp.
+
+Status: plan awaiting approval.
+
+## Goal
+
+Games get the noise shapes terrain and textures need beyond smooth hills: sharp
+mountain ridges, folded ping-pong bands, smoother value noise, cell and crack
+patterns, and warped coordinates that bend any of them. Minecraft's mountains
+get sharp, winding crests from it.
+
+## Acceptance criteria
+
+- **AC1** `ridged{1,2,3}D` and `pingPong{1,2,3}D` take the fractal options plus
+  `strength` for ping-pong (default `2`); each equals a hand-written reference
+  loop of the formulas below, and at `octaves: 1` ridged is `1 − 2|source|`.
+  Results stay in `[-1, 1]` for any finite options, negative `gain` and
+  `strength` included; `octaves` is floored and capped like `fbm`; a non-finite
+  intermediate returns `0`. `fbm{1,2,3}D` gains `weightedStrength`; at its
+  default `0` the output is bit-identical to today's, so the existing `fbm`
+  tests and minecraft's pinned ground hash pass unchanged. Check: `noise.test.ts`,
+  `npm test`.
+- **AC2** `valueCubic{1,2,3}D(…, seed = 0)` is a `Noise{1,2,3}D`, C1-smooth
+  across cell boundaries, deterministic per seed, in `[-1, 1]` under a dense
+  sweep. Check: `noise.test.ts`.
+- **AC3** `cellular2D(x, y, seed = 0, options?)` and `cellular3D` are assignable
+  to `Noise2D` / `Noise3D`. For every distance function × return type, F1 and F2
+  equal a brute-force search over a 5 × 5 (5 × 5 × 5) neighbourhood, and no
+  sample of a dense sweep is clamped (the used range per combination goes in the
+  README). `'cellValue'` is constant within a cell; `'distance'` with jitter `0`
+  is `-1` at integer points. Check: `noise.test.ts`.
+- **AC4** `domainWarp2D(x, y, options?, out?)` / `domainWarp3D` return the warped
+  point; each axis moves at most `amplitude` (dense sweep); `octaves: 1` makes
+  progressive and independent identical; a given `out` is written and returned,
+  otherwise a new object; feeding the result to a sampler equals sampling the
+  hand-warped point. Check: `noise.test.ts`.
+- **AC5** No new export returns `-0`. A non-finite coordinate gives `NaN` from
+  `valueCubic*` and `cellular*` (every return type), and `NaN` on every axis of
+  `domainWarp*`'s output. Check: the edge-case suite extended to every new export.
+- **AC6** README covers every new export (API block, "Which sampler?", Notes,
+  Usage), says cellular and warp are 2D / 3D only, drops the "Not included"
+  bullets it fulfils and its backlog pointer; samples compile, signature
+  listings name real exports; `docs:api` / `docs:usage` regenerated; gate green
+  after every item (lint, `typecheck`, `typecheck:examples`, `test`). Check: the
+  commands.
+- **AC7** Minecraft's mountains are ridged. Over the 96 × 96 area at the origin
+  for seed 1337, a peak is a column whose `heightAt` is the maximum of its 9 × 9
+  window and above `SEA_LEVEL + 12`; its sharpness is (peak − mean of the 8
+  columns 4 cells away on the axes and diagonals) ÷ (peak − `SEA_LEVEL`). The
+  mean sharpness is at least 1.5 × the value measured before the change, there
+  are at least 3 peaks, and the existing `heightAt < 46` test still passes.
+  Check: a `worldgen.test.ts` case; the before value in the commit body.
+
+## Design
+
+All new exports are pure functions in `noise.ts`, re-exported by `index.ts`, no
+tables built per call, `zeroSafe` on every result.
+
+**Fractals.** `Fbm{1,2,3}DOptions` are renamed `Fractal{1,2,3}DOptions`
+everywhere (README listing and generated docs included, no alias) and gain
+`weightedStrength?: number` (default `0`, clamped to `[0, 1]`, which keeps the
+range bound). `PingPong{n}DOptions extends Fractal{n}DOptions { strength?:
+number }`. Per octave `o`, sample `n = source(…, seed + o)`; the amplitude is
+normalized by `Σ|gain|^i`, then multiplied by `lerp(1, w, weightedStrength)`
+with `w` = `(n + 1) / 2` (fbm), `1 − |n|` (ridged) or `pp` (ping-pong). Ridged
+adds `(1 − 2|n|)·amp`; ping-pong adds `(pp − 0.5)·2·amp` with
+`pp = tri((n + 1)·strength)`, `tri` the period-2 triangle wave built on
+`Math.floor` (FastNoiseLite truncates, which leaves `[0, 1]` for a negative
+argument). `fbm` keeps its `sum / total` arithmetic on the `weightedStrength = 0`
+path. A billow is `-ridged` at `weightedStrength 0`; the README says so instead
+of shipping one.
+
+**Value-cubic.** FastNoiseLite's construction over the module's `hashLattice`
+values mapped to `[-1, 1)`: a cubic through 4 lattice values per axis
+(4 / 16 / 64 lookups), scaled by `1 / 1.5^dims`.
+
+**Cellular.** `CellularOptions { distance?: 'euclidean' | 'euclideanSquared' |
+'manhattan' | 'hybrid' (default 'euclidean'); returnType?: 'cellValue' |
+'distance' | 'distance2' | 'distance2Add' | 'distance2Sub' | 'distance2Mul' |
+'distance2Div' (default 'distance'); jitter?: number (default 1, clamped to
+[0, 1]) }`, Godot's defaults. One feature point per cell: the cell centre plus a
+hashed unit vector × jitter × FastNoiseLite's radius (`0.43701595` in 2D,
+`0.39614353` in 3D), which keeps the 3 × 3 / 3 × 3 × 3 search around the
+rounded cell exact for F1 and F2. Track F1, F2 and the nearest cell's hash; map
+like FastNoiseLite (`F1 − 1`, `(F1 + F2)/2 − 1`, `F1/F2 − 1`, …). A distance
+function whose combinations leave `[-1, 1]` is divided by its own constant
+bound, so nothing clips; a final clamp is a safety net only. A non-finite
+coordinate returns `NaN` before the search.
+
+**Domain warp.** `DomainWarp{2,3}DOptions { amplitude? = 1; frequency? = 1;
+octaves? = 1 (floored, capped at 32); gain? = 0.5; lacunarity? = 2; fractal?:
+'progressive' | 'independent' = 'progressive'; seed? = 0; source?: Noise{n}D =
+simplex{n}D }`. Per octave each axis samples `source` at the scaled point
+shifted by its own fixed non-integer offset (so `perlin`'s lattice zeros do not
+pin the warp), at `seed + octave`; displacement `amp · sample`, `amp` starting
+at `amplitude / Σ|gain|^i`. Progressive feeds each octave the warped point;
+independent samples every octave at the input point. A non-finite input
+coordinate makes every output axis `NaN`; a non-finite displacement from
+runaway options counts as `0`. The real reach is `amplitude` × the source's
+peak (about `0.71` for `simplex2D`), stated in the README. Returns `{ x, y }` /
+`{ x, y, z }`, structurally a `modules/math` vector without importing it; the
+optional `out` target is new to the engine and the README explains it.
+
+**Declined.** Billow and hybrid multifractal, Musgrave's `offset` /
+`attenuation` ridged knobs and chebyshev distance (noise-rs only); Godot's
+`domain_warp_type` (the warp's `source` picks the field instead), `offset` and
+3D rotation types (callers transform the input); 1D cellular and 1D warp (no
+reference ships them).
+
+**Minecraft.** The `mountains` term of `heightAt` becomes the existing broad
+mask × `(ridged2D + 1) / 2` (weighted strength for detail on the crests),
+sampled at a `domainWarp2D` point so ridge lines curve. Constants are tuned by
+headless screenshot and logged as `Decided during the run:`.
+
+## Checklist
+
+Each item runs the gate, regenerates `docs:api` / `docs:usage` and adds its
+README part.
+
+- [ ] **Item 1 — fractals.** Rename, `weightedStrength`, `ridged*`,
+  `pingPong*`, tests (AC1, AC5, AC6 part).
+  - Visible after: nothing: engine API only.
+  - Needs you: nothing.
+- [ ] **Item 2 — value-cubic** (AC2, AC5, AC6 part).
+  - Visible after: nothing: engine API only.
+  - Needs you: nothing.
+- [ ] **Item 3 — cellular** (AC3, AC5, AC6 part).
+  - Visible after: nothing: engine API only.
+  - Needs you: nothing.
+- [ ] **Item 4 — domain warp** (AC4, AC5, AC6). Then in `docs/backlog.md`
+  replace the V3 entry with an Examples adoption follow-up ("minecraft's
+  mountains adopt ridged noise", pointing at this plan's item 5), drop `noise`
+  from the "Backlog status in consumer docs" entry, and add to
+  `docs/decisions.md` why ridged follows FastNoiseLite rather than Musgrave and
+  why warp returns a point rather than wrapping a sampler.
+  - Visible after: the Manual's Noise page shows the new samplers.
+  - Needs you: nothing.
+- [ ] **Item 5 — minecraft mountains** (AC7). Skipped while
+  `docs/plans/world-streaming.md` exists (that plan rewrites `worldgen.ts`).
+  Re-read `worldgen.ts` and its tests first; measure the before value; change
+  `heightAt`; re-record the ground hashes `worldgen.test.ts` pins; delete the
+  adoption follow-up and this plan.
+  - Visible after: mountains in minecraft have sharp, winding ridges.
+  - Needs you: look at the mountains in the hub (at the end).
