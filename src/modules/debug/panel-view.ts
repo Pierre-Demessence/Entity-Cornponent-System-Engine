@@ -113,12 +113,6 @@ export const DEBUG_PANEL_CSS = `
  * Renders {@link DebugPanelSnapshot}s into a panel. It owns its DOM and its
  * `<style>` element, holds no timers and reads no world: the caller decides
  * when to refresh and acts on the {@link DebugPanelHandlers}. All text is set
- * through `textContent`.
- */
-/**
- * Renders {@link DebugPanelSnapshot}s into a panel. It owns its DOM and its
- * `<style>` element, holds no timers and reads no world: the caller decides
- * when to refresh and acts on the {@link DebugPanelHandlers}. All text is set
  * through `textContent`. Rows and checkboxes are kept across refreshes, so
  * scrolling, focus and clicks survive a refresh. Set `root.hidden` to hide it.
  */

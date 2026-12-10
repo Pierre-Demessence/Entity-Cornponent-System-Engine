@@ -1,8 +1,9 @@
 # `@pierre/ecs/modules/debug`
 
-Debug drawing for development: record lines, circles, boxes and text from
-anywhere in your systems, then draw them over the scene. Nothing is recorded in
-a production build.
+Debug tools for development: record lines, circles, boxes and text from
+anywhere in your systems and draw them over the scene, time each system, and
+open an overlay with frame time, system cost and a read-only entity inspector.
+Nothing is recorded or built in a production build.
 
 ## Dependencies
 
@@ -11,8 +12,8 @@ a production build.
   types its calls take.
 - **`@pierre/ecs/modules/render-canvas2d`.** `drawGizmos` takes its `RenderView`
   type, so the gizmos land on the same pixels as the scene.
-- **`@pierre/ecs/modules/stats`.** The debug panel draws its frame readout
-  and graph with `drawStatsOverlay`.
+- **`@pierre/ecs/modules/stats`.** The overlay measures frame time with
+  `FrameStats` and draws its readout and graph with `drawStatsOverlay`.
 - **`@pierre/ecs/modules/transform` and `@pierre/ecs/modules/collision`.**
   `drawColliderShapes` reads `PositionDef`, `ShapeAabbDef` and `ShapeCircleDef`.
 - **`@pierre/ecs/modules/transform-3d` and `@pierre/ecs/modules/collision-3d`.**
@@ -84,6 +85,75 @@ if (gizmos.isGroupEnabled('ai'))
 
 A `Gizmos` holds at most 20,000 shapes and 200,000 raw segments; a call past
 either records nothing, and logs one warning in a development build.
+
+## Timing systems
+
+```ts
+import { SystemProfiler } from '@pierre/ecs/modules/debug';
+
+const profiler = new SystemProfiler();
+scheduler.setProfiler(profiler);
+
+for (const system of profiler.systems())
+  console.log(system.name, system.avgMs.toFixed(2), system.maxMs.toFixed(2));
+console.log('tick', profiler.tickMs);
+```
+
+`scheduler.setProfiler(profiler)` times every system the scheduler runs, in run
+order; `setProfiler(null)` stops. A system that is switched off, in a switched
+off phase or held back by `runIf` is not timed, and neither are `init` and
+`dispose`. Loops that call `shouldRun` themselves are not timed either.
+
+`systems()` lists each system in the order it first ran, with the duration of
+its last run and the average and the maximum over its last `historySize` runs
+(default 120). `tickMs` is the sum of each system's last duration. A system that
+stops running keeps its last figures until `reset()`. Timing a run allocates
+nothing (with `userTiming` off). With `userTiming: true` each run is also a `performance.measure` named
+`system <name>`, so it shows in the browser's Performance panel; the browser
+keeps every entry, so use it for a short session.
+
+## The debug overlay
+
+```ts
+import { createDebugOverlay, Gizmos } from '@pierre/ecs/modules/debug';
+
+const gizmos = new Gizmos();
+const overlay = createDebugOverlay({ getWorld: () => world, gizmos, scheduler });
+```
+
+Press F3 (or call `overlay.toggle()`) to show a panel docked to the right edge
+of the page, or the bottom of a narrow one. It has four sections:
+
+| Section | Shows |
+| --- | --- |
+| Frame | Frame time, FPS and its graph, with the entity count. |
+| Systems | Each scheduler system's average and maximum cost, highest first, and the tick total. |
+| Gizmos | One checkbox per gizmo group. |
+| Entities | The live entities, filtered by a component or tag name or searched by id, at most 200 rows with the total. Pick one to see each component's fields and its tags; a destroyed one says so. |
+
+The panel only reads: it never edits a value, creates or destroys an entity.
+Its text is set as text, so a component name or value is never read as markup.
+
+The overlay starts hidden, and switches the `gizmos` you pass it off at once.
+Showing it enables them and attaches a profiler to the scheduler, replacing any
+profiler you set; hiding it disables and clears the gizmos, detaches the
+profiler and stops the overlay's own timers, so while it is hidden each
+`Gizmos` call is one check. Keys pressed in the panel do not reach key
+listeners on `window` or `document` that were added without the capture option.
+
+| Option | Meaning |
+| --- | --- |
+| `getWorld` | Returns the world to inspect; a function, so a game that swaps worlds is followed. |
+| `scheduler` | The scheduler to time. Without one, the Systems section stays empty. |
+| `gizmos` | The gizmos to switch. Without them, the Gizmos section stays empty. |
+| `parent` | Where the panel is added. Default `document.body`. |
+| `toggleKey` | A `KeyboardEvent.code`, or `null` for no key. Default `'F3'`. |
+| `enabled` | Default `import.meta.env.DEV`. When off, nothing is built and the returned handle does nothing. |
+
+The handle has `show()`, `hide()`, `toggle()`, `visible`, `select(id)` and
+`dispose()`. `select(id)` chooses the entity the panel inspects, for a game's
+own picking; `dispose()` removes the panel, its `<style>` element and its
+listeners.
 
 ## Drawing on a Canvas2D
 
@@ -173,16 +243,17 @@ for (let s = 0; s < vertices.length / 4; s++) {
 
 ## Keep it out of production
 
-`Gizmos` records nothing in a production build: `enabled` defaults to
-`import.meta.env.DEV`, so each call is a single check. To leave the module's
-code out of the bundle too, import it only in development:
+`Gizmos` records nothing in a production build and `createDebugOverlay` builds
+nothing: both default to `import.meta.env.DEV`, so each call is a single check.
+To leave the module's code out of the bundle too, import it only in
+development:
 
 ```ts
 if (import.meta.env.DEV) {
-  const { Gizmos, drawGizmos } = await import('@pierre/ecs/modules/debug');
-  // Build the gizmos and hook drawGizmos into your render function here.
+  const { createDebugOverlay, drawGizmos, Gizmos } = await import('@pierre/ecs/modules/debug');
+  // Build the gizmos and the overlay, and hook drawGizmos into your render function here.
 }
 ```
 
 The bundler removes the branch and the module with it. Pass `enabled: true` to
-keep recording in a production build.
+keep recording, or to build the overlay, in a production build.

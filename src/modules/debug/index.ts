@@ -11,3 +11,14 @@ export {
   type LineBufferOptions,
   type LineBuffers,
 } from './gizmos';
+export {
+  createDebugOverlay,
+  type DebugOverlay,
+  type DebugOverlayOptions,
+  type DebugOverlayScheduler,
+} from './overlay';
+export {
+  SystemProfiler,
+  type SystemProfilerOptions,
+  type SystemTiming,
+} from './system-profiler';

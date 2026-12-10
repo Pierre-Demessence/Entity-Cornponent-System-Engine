@@ -338,6 +338,10 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`trigger`** _(fn)_ `(c: Cooldown, durationMs?: number): void` — Re-arm the cooldown after firing (optionally changing its duration).
 
 ### `@pierre/ecs/modules/debug`
+- **`createDebugOverlay`** _(fn)_ `(options: DebugOverlayOptions): DebugOverlay` — Builds the debug panel: frame time, the cost of each system, the gizmo groups and a read-only entity inspector. It starts hidden; the tog...
+- **`DebugOverlay`** _(interface)_ — The overlay's controls.
+- **`DebugOverlayOptions`** _(interface)_ — Options for createDebugOverlay.
+- **`DebugOverlayScheduler`** _(interface)_ — The part of a `Scheduler` the overlay reads and hooks.
 - **`drawColliderShapes`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — Outline the collision shapes of `world` into `gizmos`: each entity with `PositionDef` and `ShapeAabbDef` as a rectangle with its top-left...
 - **`drawColliderShapes3`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — The 3D version of drawColliderShapes: each entity with `Position3DDef` and `ShapeAabb3Def` as a box centred on the position, and each wit...
 - **`drawGizmos`** _(fn)_ `(ctx2d: CanvasRenderingContext2D, gizmos: Gizmos, view?: RenderView): void` — Draw the 2D shapes `gizmos` holds into `ctx2d`. Pass the same `view` the scene was drawn with (see `Canvas2DRenderer`) and a world point ...
@@ -350,6 +354,9 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`GizmoStyle`** _(interface)_ — Options every Gizmos call takes last.
 - **`LineBufferOptions`** _(interface)_ — Options of Gizmos.lineBuffers: the buffers' dimension, plus the common style (its `color` is unused, the buffers carry their own).
 - **`LineBuffers`** _(interface)_ — Line-list buffers: every two vertices make one segment, `colors` holds RGBA floats 0–1 per vertex.
+- **`SystemProfiler`** _(class)_ `new (options?: SystemProfilerOptions): SystemProfiler` — Times each system a Scheduler runs: attach it with `scheduler.setProfiler(profiler)`. It keeps, per system, the last, average and maximum...
+- **`SystemProfilerOptions`** _(interface)_ — Options for SystemProfiler.
+- **`SystemTiming`** _(interface)_ — One system's duration over its recent runs, in ms.
 
 ### `@pierre/ecs/modules/drag-drop`
 - **`DragDrop`** _(class)_ `new <TPayload, TTarget>(options: DragDropOptions<TPayload, TTarget>): DragDrop<TPayload, TTarget>` — One drag-and-drop interaction at a time: grab a payload, follow the pointer, find the target under it that accepts the payload, drop ther...

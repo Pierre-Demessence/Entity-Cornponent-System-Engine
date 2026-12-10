@@ -87,7 +87,7 @@ export const EXAMPLES = [
     id: 'platformer',
     controls: 'Left/Right move, Space/Up jump',
     group: 'early',
-    modules: ['collision', 'input', 'kinematics', 'render-canvas2d', 'spatial', 'tick', 'transform', 'viewport'],
+    modules: ['collision', 'debug', 'input', 'kinematics', 'render-canvas2d', 'spatial', 'tick', 'transform', 'viewport'],
     summary: 'Side-view gravity + AABB kinematics, pickups, and respawn.',
     title: 'Platformer',
   },

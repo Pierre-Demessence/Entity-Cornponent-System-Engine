@@ -77,8 +77,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
 - **AC10** F3 (`KeyboardEvent.code`, default prevented) or `toggle()` shows and
   hides the overlay. Showing enables the gizmos and attaches the profiler;
   hiding disables and clears the gizmos, detaches the profiler and stops the
-  overlay's frame loop and 4 Hz refresh. Keys typed in the panel never reach a
-  `window` listener. `dispose()` removes the DOM, the `<style>` element, its
+  overlay's frame loop and 4 Hz refresh. Keys pressed in the panel never reach a
+  `window` listener (a release does, so a game key held while the panel is
+  clicked is not left held). `dispose()` removes the DOM, the `<style>` element, its
   listeners and the profiler. Check: jsdom tests.
 - **AC11** `Gizmos` and the overlay default to on in a dev build and off in a
   production one, read from `import.meta.env.DEV` at construction; an off
@@ -150,9 +151,8 @@ hitboxes and physics bodies, without any of it reaching a production build.
 
 ## Checklist
 
-Status: items 1–3 are committed. Item 3 waits for the user's pick of the panel
-look (A side dock, B floating window, C lil-gui); `panel-view.ts` already
-holds A, the recommendation. Next is item 4, built on the pick.
+Status: items 1–4 are committed; the user chose look A (side dock) at item 3
+and item 4 built it. Next is item 5.
 
 - [x] **1. Core hooks.** `SchedulerProfiler`, `setProfiler`,
   `componentNames`, `tagNames`, `inspectEntity`, tests, `src/scheduler.md`
@@ -189,11 +189,21 @@ holds A, the recommendation. Next is item 4, built on the pick.
     adapter, and its read-only fields are dimmed and truncate long names; A
     is recommended. The scratch page rebuilds the pictures from
     `panel-view.ts`, so item 4's screenshots compare against the same code.
-- [ ] **4. Profiler and overlay, in the platformer.** `system-profiler.ts`,
+- [x] **4. Profiler and overlay, in the platformer.** `system-profiler.ts`,
   `overlay.ts`, README sections, the platformer wiring and manifest. Verify
   AC8–AC12, AC15.
   - Visible after: F3 in the platformer opens the overlay and outlines hitboxes.
   - Needs you: press F3 in the platformer in the hub (at the end).
+  - Decided: the overlay starts hidden and, at construction, switches the
+    gizmos off, so a game that never presses F3 pays one check per gizmo call.
+    Its own frame loop samples render frames (gaps over 1 s, a hidden tab or a
+    breakpoint, are skipped) and, with a scheduler, the profiler's tick total
+    as the `logic` line; the 4 Hz refresh builds the snapshot. `scheduler` is
+    typed as the two members the overlay uses (`order`, `setProfiler`), so any
+    `Scheduler<T>` fits. The platformer's `debug-gizmos` system skips
+    `drawColliderShapes` unless the `colliders` group is on. The Systems total
+    sums only systems still in the scheduler. "A run allocates nothing" has no
+    test; it rests on the preallocated ring in `system-profiler.ts`.
 - [ ] **5. Physics debug draw in the sandbox.** Wiring, the feed test,
   manifest. Verify AC13, AC15.
   - Visible after: F3 in the physics sandbox outlines every collider and joint.
