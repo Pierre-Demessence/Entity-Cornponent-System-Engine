@@ -6,6 +6,7 @@ import type { Heading } from './movement';
 import { simpleComponent } from '@pierre/ecs';
 
 export { SpriteAnimatorDef } from '@pierre/ecs/modules/animation';
+export { CameraDef, CameraWashDef } from '@pierre/ecs/modules/camera';
 export { LifetimeDef } from '@pierre/ecs/modules/lifetime';
 export { ParticleDef, ParticleTag } from '@pierre/ecs/modules/particles';
 export {
@@ -14,6 +15,7 @@ export {
   RenderOrderDef,
   ScreenSpaceDef,
 } from '@pierre/ecs/modules/render-canvas2d';
+export { SceneScopedDef } from '@pierre/ecs/modules/scene';
 export {
   PositionDef,
   RotationDef,
@@ -72,3 +74,5 @@ export const DotTag: TagDef = { name: 'dot' };
 export const PowerTag: TagDef = { name: 'power' };
 export const FruitTag: TagDef = { name: 'fruit' };
 export const PopupTag: TagDef = { name: 'popup' };
+/** The camera entity: it carries the fade wash that covers a level change. Not `camera`, which is the component's save name. */
+export const CameraTag: TagDef = { name: 'cameraEntity' };

@@ -5,7 +5,7 @@ push/pop, pause/modal layers and transitions, replacing the V1
 `modules/scene-transition` (deleted in item 4, so not linked).
 The entry has no ID, so items and commits say "item n", as earlier plans did.
 
-Status: approved; items 1-2 done, next is item 3.
+Status: approved; items 1-3 done, next is item 4.
 
 ## Goal
 
@@ -144,12 +144,18 @@ through the camera's fade. Each change happens between ticks, never inside one.
   against the real `makeCameraWashSystem`; README section. Verify AC7, AC12.
   Visible after: nothing: no example uses it yet.
   Needs you: nothing.
-- [ ] **Item 3 — Pac-Man.** As Design; drop `SceneTransitionQueue`; register
+- [x] **Item 3 — Pac-Man.** As Design; drop `SceneTransitionQueue`; register
   `CameraDef`, `CameraWashDef` and a camera tag; `game.test.ts` harness adds
   the wash system and `scenes.apply` in `onTickComplete`; manifest `modules`
   and `controls` (P pause), example README. Verify AC9, AC12.
   Visible after: Pac-Man pauses on P and fades between levels.
   Needs you: play one level and judge the pause text and fade speed (at the end).
+  Decided: the wash system sits in `RULE_SYSTEMS` ungated (the harness and the
+  game share it); the example has no README of its own, so the manifest
+  `controls` and the on-page hint carry the P key; the HUD blanks READY!/GAME OVER
+  while a scene covers the level; P and R are ignored while `busy`, turns are not
+  (the level still updates during a fade); R zeroes score and lives at once, then
+  fades into level 1.
 - [ ] **Item 4 — Roguelike and V1 removal.** As Design; move
   `transferEntities` and its tests into `src/modules/scene/transfer.ts`;
   delete `src/modules/scene-transition/`; rewrite

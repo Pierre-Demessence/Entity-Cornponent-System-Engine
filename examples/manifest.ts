@@ -300,9 +300,9 @@ export const EXAMPLES = [
   {
     id: 'pacman',
     challenge: 12,
-    controls: 'Arrows/WASD steer (turns are buffered), F frame stats, R restart after game over',
+    controls: 'Arrows/WASD steer (turns are buffered), P pause, F frame stats, R restart after game over',
     group: 'challenge',
-    modules: ['animation', 'audio', 'camera', 'collision', 'easing', 'fsm', 'input', 'lifetime', 'math', 'motion', 'particles', 'pathfinding', 'render-canvas2d', 'rng', 'save', 'scene-transition', 'spatial', 'stats', 'texture-atlas', 'tick', 'timer', 'transform', 'viewport'],
+    modules: ['animation', 'audio', 'camera', 'collision', 'easing', 'fsm', 'input', 'lifetime', 'math', 'motion', 'particles', 'pathfinding', 'render-canvas2d', 'rng', 'save', 'scene', 'spatial', 'stats', 'texture-atlas', 'tick', 'timer', 'transform', 'viewport'],
     summary: 'Tile-locked maze chase: four ghosts with their own targeting, a scatter/chase clock, frightened and eaten states, tunnel wrap, fruit, and levels — every rule a state machine or a system over components.',
     title: 'Pac-Man',
   },

@@ -1,5 +1,6 @@
 import type { GameState } from './game';
 
+import { CameraDef, CameraTag, CameraWashDef } from './components';
 import { TILE } from './game';
 import { COLS, isDoor, isWall, ROWS } from './maze';
 
@@ -60,4 +61,18 @@ export function bakeMaze(doc: Document, color: string, resolution = 1): HTMLCanv
 /** Whether the cleared maze is in the white half of its blink. */
 export function mazeFlashing(g: GameState): boolean {
   return g.phase.current === 'clear' && Math.floor(g.phase.elapsedMs / 250) % 2 === 1;
+}
+
+/** Fills the whole view with the camera's fade wash, over the world and the HUD. */
+export function drawWash(ctx2d: CanvasRenderingContext2D, g: GameState): void {
+  for (const id of g.world.getTag(CameraTag)) {
+    const wash = g.world.getStore(CameraWashDef).get(id);
+    const cam = g.world.getStore(CameraDef).get(id);
+    if (!wash || !cam)
+      continue;
+    ctx2d.globalAlpha = wash.alpha;
+    ctx2d.fillStyle = wash.color;
+    ctx2d.fillRect(0, 0, cam.viewportW, cam.viewportH);
+    ctx2d.globalAlpha = 1;
+  }
 }
