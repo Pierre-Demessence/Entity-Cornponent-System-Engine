@@ -255,6 +255,37 @@ floor, open sky) in the game instead of in the grid.
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
 
+### Timeline tracks are objects on a small seam, not a clip list
+
+`modules/timeline` owns one clock and a list of tracks; a track is an object
+with `play(fromMs, toMs, fresh, direction)` and `seek(toMs)` (plus `muted` and
+`endMs()`). The cue, span, tween and nested-timeline tracks are built on that
+seam, and a game writes its own (a camera mode, a dialogue runner) on it. The
+timeline splits a tick into continuous stretches, one per pass, and hands each
+unmuted track the stretches; a jump (silent seek, loop restart) gets `seek`.
+
+- **Why:** the kinds of clip differ in what a crossing means: a cue fires once,
+  a span enters, updates and exits, a tween writes a value, a nested timeline
+  plays a child. A flat `{ startMs, durationMs, track }` list would have to
+  know every kind. `direction` is an argument because a zero-length stretch
+  (a cue at the playhead on a fresh timeline) has no `from` to `to` sign to
+  derive it from.
+- **Rejected:** a flat clip list with per-kind adapters; per-clip speed and
+  start offset (a tween clip's sequence sets its own pace and a span clip gets
+  local time to scale); blending overlapping tween clips (the latest-starting
+  clip wins, as in Godot and GSAP).
+
+### A long timeline tick skips whole passes without replaying their cues
+
+A tick that spans several whole passes of a repeating timeline plays the
+partial passes at both ends and skips the ones between: no cues, no span
+calls, as `modules/tween` skips whole legs. A tick runner does not clamp
+`dtMs`, and a long stall on a one-second loop would otherwise fire thousands of
+cues.
+
+- **Rejected:** firing every pass's cues; a game that must see each one ticks in
+  smaller steps.
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined

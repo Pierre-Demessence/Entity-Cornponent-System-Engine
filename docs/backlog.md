@@ -69,7 +69,6 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 ## Modules
 
 Order by value: canvas hit-testing; `modules/debug`;
-`modules/timeline`;
 `modules/scene` V2; `modules/ldtk`. Other Ready entries
 are unranked.
 
@@ -211,11 +210,6 @@ are unranked.
 - **`modules/scene` V2** — **Ready**: scene stack with push/pop, pause/modal
   layers and transitions (Unity `SceneManager`, Godot scenes, Bevy `States`).
   Gate: build slot.
-- **`modules/timeline`** — **Ready**: sequenced multi-track playback (Unity
-  Timeline, Godot `AnimationPlayer`, Unreal Sequencer). Gate: a prototype with
-  a scripted sequence.
-  - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
-    tracks (tween, camera, dialogue) are small adapters.
 - **`modules/timeline` V2 — clip blending, label ranges, `TimelineDef`** —
   **Deferred**: Unity and Unreal blend overlapping clips while Godot and GSAP
   let the last one win; looping a range between two labels (GSAP
