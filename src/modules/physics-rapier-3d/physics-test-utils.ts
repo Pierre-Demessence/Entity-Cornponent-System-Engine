@@ -1,6 +1,6 @@
 import type { EntityId } from '#index';
 import type { Quat, Vec3 } from '../math';
-import type { BodyVelocity3D, Collider3D, Joint3D, RigidBody3D } from './index';
+import type { BodyVelocity3D, Collider3D, ExternalLoad3D, Joint3D, RigidBody3D } from './index';
 import type { RapierApi3D } from './rapier-api';
 import type { RapierPhysics3DOptions } from './rapier-physics';
 
@@ -41,9 +41,13 @@ export function setup<R extends RapierApi3D>(rapier: R, options?: RapierPhysics3
   return { ecs, physics: new RapierPhysics3D(rapier, options) };
 }
 
+const NO_LOAD: ExternalLoad3D = { torqueX: 0, torqueY: 0, torqueZ: 0, x: 0, y: 0, z: 0 };
+
 export interface Spawn {
   body?: RigidBody3D;
   collider?: Collider3D;
+  force?: Partial<ExternalLoad3D>;
+  impulse?: Partial<ExternalLoad3D>;
   rotation?: Quat;
   velocity?: Partial<BodyVelocity3D>;
   x?: number;
@@ -59,6 +63,10 @@ export function spawn(ecs: EcsWorld, spec: Spawn): EntityId {
     ecs.getStore(RigidBody3DDef).set(id, spec.body);
   if (spec.collider)
     ecs.getStore(Collider3DDef).set(id, spec.collider);
+  if (spec.force)
+    ecs.getStore(ExternalForce3DDef).set(id, { ...NO_LOAD, ...spec.force });
+  if (spec.impulse)
+    ecs.getStore(ExternalImpulse3DDef).set(id, { ...NO_LOAD, ...spec.impulse });
   if (spec.rotation)
     ecs.getStore(Rotation3DDef).set(id, { ...spec.rotation });
   if (spec.velocity)

@@ -2,10 +2,14 @@ import type { ComponentStoreLike, EcsWorld, EntityId, SchedulableSystem } from '
 import type { Quat, Vec3 } from '../math';
 import type { BodyVelocity3D } from './body-velocity';
 import type { Collider3D } from './collider';
+import type { PhysicsEvent3D, PhysicsEventSink3D } from './events';
+import type { ExternalLoad3D } from './external-force';
 import type { Joint3D } from './joint';
 import type {
   RapierApi3D,
   RapierCollider3D,
+  RapierColliderDesc3D,
+  RapierEventQueue3D,
   RapierJoint3D,
   RapierRigidBody3D,
   RapierRigidBodyDesc3D,
@@ -19,6 +23,7 @@ import { QUAT_IDENTITY, quatMul, quatNormalize, quatRotate } from '../math';
 import { Position3DDef, Rotation3DDef } from '../transform-3d';
 import { BodyVelocity3DDef } from './body-velocity';
 import { Collider3DDef } from './collider';
+import { ExternalForce3DDef, ExternalImpulse3DDef } from './external-force';
 import { Joint3DDef } from './joint';
 import { buildJointData, configureJoint } from './joints';
 import { RigidBody3DDef } from './rigid-body';
@@ -44,6 +49,12 @@ export interface RapierPhysics3DSystemOptions {
 
 /** Options for {@link RapierPhysics3D}. */
 export interface RapierPhysics3DOptions {
+  /**
+   * Where collision and contact-force events go, for colliders with
+   * `collisionEvents` or a `contactForceThreshold`. Fixed at construction;
+   * with none, no event is built. Events are emitted at the end of the step.
+   */
+  events?: PhysicsEventSink3D;
   /** Gravity in units per second squared. Default: `9.81 × lengthUnit` downward (−y). */
   gravity?: Vec3;
   /** Game units per metre, which Rapier's tolerances and default gravity follow. Default 1. */
@@ -60,6 +71,8 @@ interface BodyRecord {
   body: RapierRigidBody3D;
   /** The `RigidBody3DDef` value the body was last built or updated from. */
   def: RigidBody3D;
+  /** Whether `ExternalForce3DDef` was applied to the body, so it is reset when the component goes. */
+  hasForce: boolean;
   /** Whether the entity had `Rotation3DDef` / `BodyVelocity3DDef` at the last step; a component that appears later is a baseline, not an edit. */
   hasRotation: boolean;
   hasVelocity: boolean;
@@ -77,12 +90,18 @@ interface ColliderRecord {
   collider: RapierCollider3D | undefined;
   def: Collider3D;
   /**
-   * `own`: on the entity's own body. `fixed`: body-less, at the entity's pose.
-   * `waiting`: wants the body of `def.parent`, which no collider can attach to yet.
+   * `own`: on the entity's own body. `parent`: on `def.parent`'s body, with the entity's pose an output.
+   * `fixed`: body-less, at the entity's pose. `waiting`: wants a parent body that does not exist yet.
    */
-  mode: 'fixed' | 'own' | 'waiting';
-  /** The entity pose last seen; a `fixed` collider was placed at it. */
+  mode: 'fixed' | 'own' | 'parent' | 'waiting';
+  /**
+   * The entity pose last seen: for a `fixed` collider the pose it was placed at,
+   * for a `parent` collider the pose last written to it.
+   */
   position: Vec3;
+  /** The collider's world pose when it was last written to the entity; a `parent` collider only. */
+  rawPosition: Vec3;
+  rawRotation: Quat;
   rotation: Quat;
 }
 
@@ -107,6 +126,8 @@ interface JointRecord {
 interface Stores {
   body: ComponentStoreLike<RigidBody3D> | undefined;
   collider: ComponentStoreLike<Collider3D> | undefined;
+  force: ComponentStoreLike<ExternalLoad3D> | undefined;
+  impulse: ComponentStoreLike<ExternalLoad3D> | undefined;
   joint: ComponentStoreLike<Joint3D> | undefined;
   position: ComponentStoreLike<Vec3>;
   rotation: ComponentStoreLike<Quat> | undefined;
@@ -156,6 +177,10 @@ export class RapierPhysics3D<R extends RapierApi3D> {
   private ecs: EcsWorld | undefined;
   private readonly entityOfBodyHandle = new Map<number, EntityId>();
   private readonly entityOfColliderHandle = new Map<number, EntityId>();
+  private eventQueue: RapierEventQueue3D | undefined;
+  private readonly events: PhysicsEventSink3D | undefined;
+  /** Entities whose body carries an `ExternalForce3DDef` load, to reset it when the component goes. */
+  private readonly forced = new Set<EntityId>();
   private readonly gravity: Vec3;
   private readonly joints = new Map<EntityId, JointRecord>();
   private readonly lengthUnit: number;
@@ -174,7 +199,9 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     this.lengthUnit = options.lengthUnit ?? 1;
     this.gravity = options.gravity ?? { x: 0, y: -DEFAULT_GRAVITY * this.lengthUnit, z: 0 };
     this.positionIndexed = options.positionIndexed ?? false;
+    this.events = options.events;
     this.rapierWorld = this.createRapierWorld();
+    this.eventQueue = this.createEventQueue();
   }
 
   private applyBodyDef(record: BodyRecord, def: RigidBody3D): void {
@@ -191,12 +218,69 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     record.def = snapshot(def);
   }
 
-  /** Where a collider belongs: its own body, else nowhere (fixed, or waiting for a parent body). */
+  /** Ask Rapier for the events the collider's def wants, when there is a sink to send them to. */
+  private applyEvents(desc: RapierColliderDesc3D, def: Collider3D): void {
+    if (!this.events)
+      return;
+    const { ActiveEvents } = this.rapier;
+    const flags = (def.collisionEvents ? ActiveEvents.COLLISION_EVENTS : 0)
+      | (def.contactForceThreshold !== undefined ? ActiveEvents.CONTACT_FORCE_EVENTS : 0);
+    if (flags !== 0)
+      desc.setActiveEvents(flags);
+    if (def.contactForceThreshold !== undefined)
+      desc.setContactForceEventThreshold(def.contactForceThreshold);
+  }
+
+  /** Push `ExternalForce3DDef` into the bodies for this step, and apply and remove each `ExternalImpulse3DDef`. */
+  private applyLoads(stores: Stores): void {
+    for (const id of this.forced) {
+      if (!stores.force?.has(id))
+        this.clearForce(id);
+    }
+    if (stores.force) {
+      for (const [id, load] of stores.force.entries()) {
+        const record = this.bodies.get(id);
+        if (!record)
+          continue;
+        const { torqueX, torqueY, torqueZ, x, y, z } = load;
+        // Rapier keeps added forces until reset, so each step starts from zero and adds the current load.
+        record.body.resetForces(false);
+        record.body.resetTorques(false);
+        if (x !== 0 || y !== 0 || z !== 0)
+          record.body.addForce({ x, y, z }, true);
+        if (torqueX !== 0 || torqueY !== 0 || torqueZ !== 0)
+          record.body.addTorque({ x: torqueX, y: torqueY, z: torqueZ }, true);
+        record.hasForce = true;
+        this.forced.add(id);
+      }
+    }
+    if (!stores.impulse)
+      return;
+    const spent: EntityId[] = [];
+    for (const [id, load] of stores.impulse.entries()) {
+      const record = this.bodies.get(id);
+      if (!record)
+        continue;
+      const { torqueX, torqueY, torqueZ, x, y, z } = load;
+      if (x !== 0 || y !== 0 || z !== 0)
+        record.body.applyImpulse({ x, y, z }, true);
+      if (torqueX !== 0 || torqueY !== 0 || torqueZ !== 0)
+        record.body.applyTorqueImpulse({ x: torqueX, y: torqueY, z: torqueZ }, true);
+      spent.push(id);
+    }
+    for (const id of spent)
+      stores.impulse.delete(id);
+  }
+
+  /** Where a collider belongs: its own body, else its parent's, else nowhere (fixed, or waiting for the parent). */
   private attachmentOf(id: EntityId, def: Collider3D): Attachment {
     const own = this.bodies.get(id)?.body;
     if (own)
       return { body: own, mode: 'own' };
-    return { body: undefined, mode: def.parent === undefined ? 'fixed' : 'waiting' };
+    if (def.parent === undefined)
+      return { body: undefined, mode: 'fixed' };
+    const parent = this.bodies.get(def.parent)?.body;
+    return parent ? { body: parent, mode: 'parent' } : { body: undefined, mode: 'waiting' };
   }
 
   /** The Rapier body of an entity, typed as the caller's Rapier build; `undefined` before the first step or when it has none. */
@@ -249,6 +333,16 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     }
   }
 
+  private clearForce(id: EntityId): void {
+    this.forced.delete(id);
+    const record = this.bodies.get(id);
+    if (!record?.hasForce)
+      return;
+    record.body.resetForces(false);
+    record.body.resetTorques(false);
+    record.hasForce = false;
+  }
+
   /** The Rapier collider of an entity, typed as the caller's Rapier build; `undefined` when it has none. */
   collider(id: EntityId): ReturnType<InstanceType<R['World']>['getCollider']> | undefined {
     return this.colliders.get(id)?.collider as ReturnType<InstanceType<R['World']>['getCollider']> | undefined;
@@ -269,6 +363,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     this.bodies.set(id, {
       body,
       def: snapshot(def),
+      hasForce: false,
       hasRotation: rotation !== undefined,
       hasVelocity: velocity !== undefined,
       position: { x: position.x, y: position.y, z: position.z },
@@ -281,7 +376,16 @@ export class RapierPhysics3D<R extends RapierApi3D> {
   private createCollider(id: EntityId, def: Collider3D, attachment: Attachment, stores: Stores): void {
     const { body, mode } = attachment;
     const { position, rotation } = this.poseOf(id, stores);
-    const record: ColliderRecord = { body, collider: undefined, def: snapshot(def), mode, position, rotation };
+    const record: ColliderRecord = {
+      body,
+      collider: undefined,
+      def: snapshot(def),
+      mode,
+      position,
+      rawPosition: { x: Number.NaN, y: Number.NaN, z: Number.NaN },
+      rawRotation: { w: Number.NaN, x: Number.NaN, y: Number.NaN, z: Number.NaN },
+      rotation,
+    };
     this.colliders.set(id, record);
     if (mode === 'waiting')
       return;
@@ -299,6 +403,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
       // Rapier's default only senses pairs that include a dynamic body; a sensor should see any body.
       if (def.sensor)
         desc.setActiveCollisionTypes(this.rapier.ActiveCollisionTypes.ALL);
+      this.applyEvents(desc, def);
       if (body) {
         if (def.offset)
           desc.setTranslation(def.offset.x, def.offset.y, def.offset.z).setRotation(toRapierRotation(def.offset.rotation));
@@ -313,6 +418,10 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     catch (error) {
       warn(`entity ${formatEntityId(id)}: Rapier failed to build the ${def.shape.kind} shape; the collider is skipped. ${String(error)}`);
     }
+  }
+
+  private createEventQueue(): RapierEventQueue3D | undefined {
+    return this.events ? new this.rapier.EventQueue(true) : undefined;
   }
 
   /** `warned` is set when the joint was already refused for this reason, so a retry stays quiet. */
@@ -354,15 +463,67 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     this.disposed = true;
   }
 
+  /** Turn what Rapier queued during the step into events, dropping those of colliders that are gone. */
+  private drainEvents(): PhysicsEvent3D[] {
+    const queue = this.eventQueue;
+    const events: PhysicsEvent3D[] = [];
+    if (!queue)
+      return events;
+    queue.drainCollisionEvents((handle1, handle2, started) => {
+      const a = this.entityOfColliderHandle.get(handle1);
+      const b = this.entityOfColliderHandle.get(handle2);
+      if (a === undefined || b === undefined)
+        return;
+      const sensor = (this.colliders.get(a)?.def.sensor ?? false) || (this.colliders.get(b)?.def.sensor ?? false);
+      events.push({ a, b, sensor, type: started ? 'CollisionStarted' : 'CollisionEnded' });
+    });
+    queue.drainContactForceEvents((event) => {
+      const a = this.entityOfColliderHandle.get(event.collider1());
+      const b = this.entityOfColliderHandle.get(event.collider2());
+      if (a === undefined || b === undefined)
+        return;
+      const total = event.totalForce();
+      const direction = event.maxForceDirection();
+      events.push({
+        a,
+        b,
+        maxForceDirection: { x: direction.x, y: direction.y, z: direction.z },
+        maxForceMagnitude: event.maxForceMagnitude(),
+        totalForce: { x: total.x, y: total.y, z: total.z },
+        totalForceMagnitude: event.totalForceMagnitude(),
+        type: 'ContactForce',
+      });
+    });
+    return events;
+  }
+
   private dropAll(): void {
     this.bodies.clear();
     this.colliders.clear();
     this.joints.clear();
     this.entityOfBodyHandle.clear();
     this.entityOfColliderHandle.clear();
+    this.forced.clear();
     this.warnedParent.clear();
+    this.eventQueue?.free();
+    this.eventQueue = undefined;
     this.rapierWorld.free();
     this.ecs = undefined;
+  }
+
+  /** Send every event even if the sink throws on one; the first error is rethrown afterwards. */
+  private emitAll(events: PhysicsEvent3D[]): void {
+    let failure: { error: unknown } | undefined;
+    for (const event of events) {
+      try {
+        this.events?.emit(event);
+      }
+      catch (error) {
+        failure ??= { error };
+      }
+    }
+    if (failure)
+      throw failure.error;
   }
 
   /** The entity a Rapier collider handle belongs to, or `undefined` when it is not one of ours. */
@@ -570,6 +731,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     }
     this.rapierWorld.removeRigidBody(record.body);
     this.entityOfBodyHandle.delete(record.body.handle);
+    this.forced.delete(id);
     this.bodies.delete(id);
   }
 
@@ -602,6 +764,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
       throw new Error('RapierPhysics3D: reset() after dispose().');
     this.dropAll();
     this.rapierWorld = this.createRapierWorld();
+    this.eventQueue = this.createEventQueue();
   }
 
   /**
@@ -621,9 +784,13 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     this.reconcileBodies(stores);
     this.reconcileColliders(stores);
     this.reconcileJoints(stores);
+    this.applyLoads(stores);
     this.rapierWorld.timestep = dtMs / 1000;
-    this.rapierWorld.step();
+    this.rapierWorld.step(this.eventQueue);
+    const events = this.drainEvents();
     this.writeBack(ecs, stores);
+    this.writeColliderPoses(ecs, stores);
+    this.emitAll(events);
   }
 
   private storesOf(ecs: EcsWorld): Stores {
@@ -635,6 +802,8 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     return {
       body: find<RigidBody3D>(RigidBody3DDef.name),
       collider: find<Collider3D>(Collider3DDef.name),
+      force: find<ExternalLoad3D>(ExternalForce3DDef.name),
+      impulse: find<ExternalLoad3D>(ExternalImpulse3DDef.name),
       joint: find<Joint3D>(Joint3DDef.name),
       position,
       rotation: find<Quat>(Rotation3DDef.name),
@@ -710,6 +879,46 @@ export class RapierPhysics3D<R extends RapierApi3D> {
       record.velocity = velocity
         ? { ...velocity }
         : { angularX: angvel.x, angularY: angvel.y, angularZ: angvel.z, vx: linvel.x, vy: linvel.y, vz: linvel.z };
+    }
+  }
+
+  /**
+   * A collider that rides another entity's body has no body of its own, so its
+   * entity's pose is an output: it follows the collider, and an edit is undone.
+   */
+  private writeColliderPoses(ecs: EcsWorld, stores: Stores): void {
+    for (const [id, record] of this.colliders) {
+      if (record.mode !== 'parent' || !record.collider)
+        continue;
+      const t = record.collider.translation();
+      const q = record.collider.rotation();
+      const stored = stores.position.get(id)!;
+      const rotation = stores.rotation?.get(id);
+      const moved = !samePosition(t, record.rawPosition) || !sameQuat(q, record.rawRotation);
+      const edited = !samePosition(stored, record.position) || (rotation !== undefined && !sameQuat(rotation, record.rotation));
+      if (!moved && !edited)
+        continue;
+      if (this.positionIndexed) {
+        ecs.move(Position3DDef, id, { x: t.x, y: t.y, z: t.z });
+      }
+      else {
+        const position = stores.position.getMut(id)!;
+        position.x = t.x;
+        position.y = t.y;
+        position.z = t.z;
+      }
+      const written = stores.position.get(id)!;
+      record.position = { x: written.x, y: written.y, z: written.z };
+      const turning = stores.rotation?.getMut(id);
+      if (turning) {
+        turning.w = q.w;
+        turning.x = q.x;
+        turning.y = q.y;
+        turning.z = q.z;
+      }
+      record.rotation = turning ? { w: turning.w, x: turning.x, y: turning.y, z: turning.z } : { w: q.w, x: q.x, y: q.y, z: q.z };
+      record.rawPosition = { x: t.x, y: t.y, z: t.z };
+      record.rawRotation = { w: q.w, x: q.x, y: q.y, z: q.z };
     }
   }
 }

@@ -438,30 +438,6 @@ describe('rapierPhysics3D: locks per axis', () => {
   });
 });
 
-describe('rapierPhysics3D: parent colliders before the step reads them', () => {
-  it('builds no collider for a parent collider without a body, until it gets a body of its own', () => {
-    const s = setup(noGravity);
-    const parent = spawn(s.ecs, { body: { type: 'dynamic' } });
-    const id = spawn(s.ecs, { collider: { ...unitBox, parent } });
-    run(s, 2);
-    expect(s.physics.collider(id)).toBeUndefined();
-    s.ecs.getStore(RigidBody3DDef).set(id, { type: 'dynamic' });
-    run(s, 2);
-    expect(s.physics.collider(id)).toBeDefined();
-  });
-
-  it('warns once, and builds the collider on its own body, when a collider with a body has a parent', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const s = setup(noGravity);
-    const parent = spawn(s.ecs, { body: { type: 'dynamic' } });
-    const id = spawn(s.ecs, { body: { type: 'dynamic' }, collider: { ...unitBox, parent } });
-    run(s, 3);
-    expect(s.physics.collider(id)).toBeDefined();
-    expect(s.physics.collider(id)!.parent()).toBe(s.physics.body(id));
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe('rapierPhysics3D: component changes', () => {
   it('updates a body in place when RigidBody3DDef changes, keeping its colliders', () => {
     const s = setup();

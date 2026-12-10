@@ -1,4 +1,11 @@
 export type {
+  CollisionEnded3D,
+  CollisionStarted3D,
+  ContactForce3D,
+  PhysicsEvent3D,
+  PhysicsEventSink3D,
+} from './events';
+export type {
   RapierApi3D,
   RapierCollider3D,
   RapierColliderDesc3D,

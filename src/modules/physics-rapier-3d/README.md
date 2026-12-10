@@ -37,6 +37,7 @@ Rapier is steadier with a constant, short timestep.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
+| `events` | none | Where collision and contact-force events go; see [Events](#events). |
 | `gravity` | `{ x: 0, y: -9.81 * lengthUnit, z: 0 }` | Units per second squared; −y is down. |
 | `lengthUnit` | `1` | Game units per metre. Rapier's default tolerances follow it, so set it to roughly the size of one metre in your game. |
 | `positionIndexed` | `false` | Write positions through `world.move(Position3DDef, …)`, so a spatial index enabled on `Position3DDef` stays correct. |
@@ -48,6 +49,8 @@ What the step does for each entity:
   as its velocity. `Collider3DDef` adds a collider to that body. A collider
   without `RigidBody3DDef` and without `parent` is a fixed collider at the
   entity's pose, shifted and turned by its `offset`. A body may have no collider.
+  `ExternalForce3DDef` and `ExternalImpulse3DDef` push the body, see
+  [Forces and impulses](#forces-and-impulses).
 - **Written back.** After the step, every awake `dynamic` or `kinematic` body
   writes its position into `Position3DDef`, its orientation into
   `Rotation3DDef` and its velocity into `BodyVelocity3DDef`, for the
@@ -87,11 +90,6 @@ the Rapier world.
 `physics.collider(id)` an entity's Rapier objects, all typed as your Rapier
 build, and `physics.entityOfCollider(handle)` maps a collider handle back to
 its entity. Read `physics.world` again after `reset()`: it is a new object.
-
-The step does not read `ExternalForce3DDef` or `ExternalImpulse3DDef` yet, nor
-the `collisionEvents` and `contactForceThreshold` fields of `Collider3DDef`. A collider with a `parent` and no body of its own is not
-built yet, and one with a body of its own ignores `parent`. For several shapes
-with different materials on one body, use a `compound` shape for now.
 
 ## Components
 
@@ -183,7 +181,71 @@ row by row with the rows along z, spread over `width` (x) and `depth` (z) and
 scaled by `height`. Deserializing rejects every one of these when it is
 violated.
 
-Parts of a `compound` do not nest.
+Parts of a `compound` do not nest. For several shapes with different
+materials, or a sensor riding on a body, give each its own entity and set
+`parent` on its `Collider3DDef`.
+
+### Colliders on another entity
+
+```ts
+const sensor = world.createEntity();
+world.getStore(Position3DDef).set(sensor, { x: 0, y: 0, z: 0 });
+world.getStore(Collider3DDef).set(sensor, {
+  collisionEvents: true,
+  offset: { x: 0, y: -1, z: 0 },
+  parent: crate,
+  sensor: true,
+  shape: { d: 1, h: 0.2, kind: 'box', w: 1 },
+});
+```
+
+A `Collider3DDef` with `parent`, on an entity with no `RigidBody3DDef`, rides the
+parent entity's body at its `offset`, with its own shape, material and events.
+Its events carry its own entity id. Its entity's `Position3DDef`, and
+`Rotation3DDef` when it has one, are an output: each step writes where the
+collider is, and an edit is undone. While the parent has no body the collider
+waits, with nothing in Rapier; it attaches the step the parent gets one and
+waits again when the parent loses it. An entity with its own `RigidBody3DDef`
+ignores `parent`, with one console warning.
+
+### Forces and impulses
+
+`ExternalForce3DDef` pushes its body on every step while it is present, in units
+per second squared times the body's mass; change or remove the component to
+change or stop the push. A body with a non-zero force never falls asleep, so
+it is written back on every step. The step resets the forces of a body that
+has `ExternalForce3DDef`, so a force added through `physics.body(id)` on it is
+lost. `ExternalImpulse3DDef` pushes once, at the next step, and the step then
+removes the component. An impulse for an entity that has no body yet waits for
+it, and one for a `fixed` or kinematic body is removed with no effect. Both
+take `x`, `y`, `z` and `torqueX`, `torqueY`, `torqueZ`; a non-zero impulse
+wakes a sleeping body.
+
+### Events
+
+```ts
+import { EventBus } from '@pierre/ecs';
+import type { PhysicsEvent3D } from '@pierre/ecs/modules/physics-rapier-3d';
+
+const events = new EventBus<PhysicsEvent3D>();
+const physics = new RapierPhysics3D(RAPIER, { events });
+events.on('CollisionStarted', e => console.log(e.a, e.b, e.sensor));
+// after the physics step, in your own system:
+events.flush();
+```
+
+With an `events` sink, colliders with `collisionEvents` send `CollisionStarted`
+and `CollisionEnded` when a pair starts and stops touching; for a sensor, when
+it starts and stops overlapping. A collider with `contactForceThreshold` sends
+`ContactForce` on each step the force on it passes that value. `a` and `b` are
+the entities of the two colliders, and `sensor` is true when either is a
+sensor. An event for a collider that was removed that step is dropped: editing
+a `Collider3DDef` rebuilds the collider, so the old pair never sends its
+`CollisionEnded` and the new collider sends a new `CollisionStarted`. `events`
+is any object with an `emit`, so a game's `EventBus` fits; the module emits at
+the end of the step and never flushes. If `emit` throws, the step still sends
+the rest of its events, then rethrows the first error. With no sink, nothing is
+built and the two collider settings do nothing.
 
 ### Joints
 

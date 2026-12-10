@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: approved; items 1–3 done. Next open item: 4.
+Status: approved; items 1–4 done. Next open item: 5.
 
 ## Goal
 
@@ -205,8 +205,19 @@ on its entities and running one system, as a 2D game does with
   Decided during the run: a `spherical` joint with `multibody` is built like
   any other (Rapier takes it); it has no limits or motor to warn about.
   `RapierApi3D` needed no new member (item 1 already listed the joint types).
-- [ ] **Item 4 — Events, parent colliders, forces.** Mirroring
+- [x] **Item 4 — Events, parent colliders, forces.** Mirroring
   `rapier-interaction.test.ts`. Verify AC1 (its part), AC10.
+  Decided during the run: four 2D test titles that name a type are renamed for
+  the 3D type ("writes the collider rotation into Rotation3DDef when the entity
+  has one", and the three that say `ExternalForce3DDef`), as item 3 did; every
+  other title is identical. Added 3D-only tests: "pushes along every axis" and
+  "normalises a non-unit offset rotation before Rapier sees it" (AC3 on a
+  parent collider). Why: the type names differ, and a force has three axes.
+  Decided during the run: two item 2 tests that held only while a parent
+  collider stayed unbuilt are removed from `rapier-physics.test.ts`; the
+  "ignores parent on an entity with a body of its own" test in the new file
+  covers the second. The events are `PhysicsEvent3D` (`CollisionStarted3D`,
+  `CollisionEnded3D`, `ContactForce3D`) with `Vec3` forces.
 - [ ] **Item 5 — Queries.** Mirroring `rapier-queries*.test.ts`. Verify AC1
   (all), AC10.
 - [ ] **Item 6 — Physics sandbox 3D.** As Design; `three` / `@types/three` as

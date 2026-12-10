@@ -620,8 +620,11 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`ColliderGroups3D`** _(interface)_ — Collision filtering, as two 16-bit masks: what the collider is, and what it collides with.
 - **`ColliderOffset3D`** _(interface)_ — Where a collider sits relative to its body, or to the entity's position when it has no body.
 - **`ColliderShape3D`** _(type)_ `SimpleShape3D | CompoundShape3D` — Every shape a collider can have.
+- **`CollisionEnded3D`** _(interface)_ — Two colliders stopped touching (or, for a sensor, overlapping).
+- **`CollisionStarted3D`** _(interface)_ — Two colliders started touching (or, for a sensor, overlapping). `a` and `b` are the colliders' entities.
 - **`CompoundPart3D`** _(interface)_ — One shape of a CompoundShape3D, placed relative to the entity's position.
 - **`CompoundShape3D`** _(interface)_ — Several shapes acting as one collider. Parts cannot be compounds themselves.
+- **`ContactForce3D`** _(interface)_ — The force between two colliders passed a collider's `contactForceThreshold` in one step.
 - **`ExternalForce3DDef`** _(const)_ — Component def for a force applied to the body on every step while the component is present: a constant push, not a one-off.
 - **`ExternalImpulse3DDef`** _(const)_ — Component def for an impulse applied to the body once, at the next step; the step then removes the component.
 - **`ExternalLoad3D`** _(interface)_ — A force `x` / `y` / `z` and a torque `torqueX` / `torqueY` / `torqueZ`, as applied by ExternalForce3DDef and ExternalImpulse3DDef.
@@ -630,6 +633,8 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`JointBase3D`** _(interface)_ — The fields every kind of Joint3D has: its two bodies, where it attaches on each, and how they interact.
 - **`JointLimits3D`** _(type)_ `readonly [ min: number, max: number ]` — The lower and upper bound of a joint's travel: `[min, max]`.
 - **`JointMotor3D`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
+- **`PhysicsEvent3D`** _(type)_ `CollisionEnded3D | CollisionStarted3D | ContactForce3D` — Everything `RapierPhysics3D` can emit.
+- **`PhysicsEventSink3D`** _(interface)_ — Where `RapierPhysics3D` sends its events: anything with an `emit`, such as an `EventBus<PhysicsEvent3D>` the game flushes itself.
 - **`RapierApi3D`** _(interface)_ — The Rapier 3D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier3d-compat'` gives once `await RAPIER.init()` has...
 - **`RapierCollider3D`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
 - **`RapierColliderDesc3D`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.
