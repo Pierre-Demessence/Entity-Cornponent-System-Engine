@@ -38,6 +38,8 @@ makeTween(durationMs, from, to, easing?, options?): Tween<V>   // default easing
 tickTween(tw, dtMs, out?): V      // advance + return current eased value
 tweenValue(tw, out?): V           // current eased value without advancing
 tweenDone(tw): boolean            // every leg played; never true when repeating forever
+tweenDuration(tw): number         // the whole run; Infinity when repeating forever
+seekTween(tw, ms, out?): V        // jump to ms after the start, return the value there
 resetTween(tw, { from?, to?, durationMs? }?): void   // restart, optionally retarget
 
 interface TweenSequence<V> { steps: Tween<V>[]; index: number }
@@ -46,12 +48,15 @@ makeTweenSequence(first, ...rest): TweenSequence<V>
 tickTweenSequence(seq, dtMs, out?): V   // advance + return the playing step's value
 tweenSequenceValue(seq, out?): V
 tweenSequenceDone(seq): boolean         // the last step is done
+tweenSequenceDuration(seq): number      // the steps' runs added up
+seekTweenSequence(seq, ms, out?): V     // jump to ms after the start, return the value there
 resetTweenSequence(seq): void
 ```
 
 `durationMs` is the length of **one leg**. The whole run takes
-`delayMs + (repeat + 1) × durationMs + repeat × repeatDelayMs`. Pass `out` for a
-`Vec2` / `Vec3` tween to fill an existing object instead of allocating one.
+`delayMs + (repeat + 1) × durationMs + repeat × repeatDelayMs`, which
+`tweenDuration` returns. Pass `out` for a `Vec2` / `Vec3` tween to fill an
+existing object instead of allocating one.
 
 - **Delay** holds `from` until it has passed; a tick that crosses it spends the
   rest on the first leg.
@@ -65,6 +70,11 @@ resetTweenSequence(seq): void
   makes a pause between two steps. The next step takes the time the previous
   one left over. A step that repeats forever never ends, so it holds the
   sequence.
+- **Seek** puts a tween or sequence at a time after its start, forward or back,
+  and returns the value there: the same value as ticking that long from the
+  start. A negative time counts as `0`, a time past the end rests on the end,
+  and a time that is not finite throws a `RangeError`. The tween keeps playing
+  from there on the next tick.
 
 ## Usage
 
@@ -74,9 +84,11 @@ import {
   makeTween,
   makeTweenSequence,
   resetTween,
+  seekTween,
   tickTween,
   tickTweenSequence,
   tweenDone,
+  tweenSequenceDuration,
 } from '@pierre/ecs/modules/tween';
 
 // Pop a pickup in with a little overshoot:
@@ -101,6 +113,13 @@ const intro = makeTweenSequence(
   makeTween(400, -10, 10, undefined, { repeat: Infinity, yoyo: true }),
 );
 const x = tickTweenSequence(intro, dtMs);
+
+// Scrub: show the value 120 ms into the animation, then play on from there:
+const scrubbed = seekTween(pop, 120);
+tickTween(pop, dtMs);
+
+// How long a run lasts (Infinity when it repeats forever):
+const lengthMs = tweenSequenceDuration(intro);
 ```
 
 ## Not included
@@ -109,7 +128,7 @@ const x = tickTweenSequence(intro, dtMs);
   via a component (they read `tweenValue` inline). Add when a consumer needs
   declarative per-entity tweens.
 - **Parallel tracks** — tweens that start together or overlap. Run one tween per
-  track, each ticked with the same `dtMs`.
+  track, each ticked with the same `dtMs`, or lay them on a `modules/timeline`.
 
 Import via `@pierre/ecs/modules/tween`. Depends on `modules/timer`,
 `modules/easing`, and `modules/math`.

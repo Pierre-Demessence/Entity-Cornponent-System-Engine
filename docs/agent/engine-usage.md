@@ -41,9 +41,9 @@ references it.
 
 ## Headline
 
-- 68 public entries (16 core, 52 modules) · 767 symbols (420 value, 347 type)
+- 68 public entries (16 core, 52 modules) · 771 symbols (424 value, 347 type)
 - 60 entries referenced by at least one example · 8 with none
-- 175 value symbols referenced by no example (5 of them with no external consumer at all)
+- 179 value symbols referenced by no example (5 of them with no external consumer at all)
 - 229 symbols with no external consumer
 
 ## Entries with no example reference
@@ -71,9 +71,9 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/easing` — 23 of 31 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 17 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
+- `@pierre/ecs/modules/tween` — 11 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
-- `@pierre/ecs/modules/tween` — 7 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 5 of 13 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/voxel` — 5 of 11 value exports unreferenced by any example
@@ -1190,19 +1190,23 @@ value 1/9 · type 0/2 · examples: roguelike · tests: 2 · other: —
 
 ### `@pierre/ecs/modules/tween`
 
-value 3/10 · type 2/4 · examples: roguelike · tests: 1 · other: —
+value 3/14 · type 2/4 · examples: roguelike · tests: 1 · other: —
 
 - **`makeTween`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
 - **`makeTweenSequence`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`resetTween`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`resetTweenSequence`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
+- **`seekTween`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
+- **`seekTweenSequence`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`tickTween`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
 - **`tickTweenSequence`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`Tween`** _(interface)_ — examples: roguelike · tests: — · other: —
 - **`tweenDone`** _(fn)_ — examples: roguelike · tests: src/modules/tween/tween.test.ts · other: —
+- **`tweenDuration`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`TweenOptions`** _(interface)_ — examples: roguelike · tests: — · other: —
 - **`TweenSequence`** _(interface)_ — no external consumer
 - **`tweenSequenceDone`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
+- **`tweenSequenceDuration`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`tweenSequenceValue`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`TweenValue`** _(type)_ — no external consumer
 - **`tweenValue`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —

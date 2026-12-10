@@ -145,6 +145,29 @@ export function tweenDone(tw: Tween<TweenValue>): boolean {
 }
 
 /**
+ * Length of the whole run: the start delay, every leg and the waits between
+ * them. `Infinity` when the tween repeats forever.
+ */
+export function tweenDuration(tw: Tween<TweenValue>): number {
+  if (tw.repeat === Infinity)
+    return Infinity;
+  return tw.delayMs + (tw.repeat + 1) * tw.timer.durationMs + tw.repeat * tw.repeatDelayMs;
+}
+
+/**
+ * Jump to `ms` after the start of the run and return the eased value there
+ * (see {@link tweenValue} for `out`). The same value as ticking that long from
+ * the start; a negative `ms` counts as `0`, and a time past the end rests on the
+ * end. The cost is one long tick, so a seek is cheap whatever the distance.
+ * Throws a `RangeError` when `ms` is not finite.
+ */
+export function seekTween<V extends TweenValue>(tw: Tween<V>, ms: number, out?: V): V {
+  assertFiniteTime(ms);
+  resetTween(tw);
+  return tickTween(tw, Math.max(0, ms), out);
+}
+
+/**
  * Restart the tween from the beginning, start delay included. Optionally
  * retarget `from`/`to` and the leg duration in one call (e.g. to chase a new
  * value).
@@ -193,6 +216,21 @@ export function tickTweenSequence<V extends TweenValue>(seq: TweenSequence<V>, d
   return tweenSequenceValue(seq, out);
 }
 
+/** Length of the whole sequence: its steps' runs added up; `Infinity` when a step repeats forever. */
+export function tweenSequenceDuration(seq: TweenSequence<TweenValue>): number {
+  let total = 0;
+  for (const step of seq.steps)
+    total += tweenDuration(step);
+  return total;
+}
+
+/** Jump the sequence to `ms` after its start and return the value there; see {@link seekTween}. */
+export function seekTweenSequence<V extends TweenValue>(seq: TweenSequence<V>, ms: number, out?: V): V {
+  assertFiniteTime(ms);
+  resetTweenSequence(seq);
+  return tickTweenSequence(seq, Math.max(0, ms), out);
+}
+
 /** Whether the last step is done. */
 export function tweenSequenceDone(seq: TweenSequence<TweenValue>): boolean {
   return seq.index === seq.steps.length - 1 && tweenDone(seq.steps[seq.index]!);
@@ -203,6 +241,11 @@ export function resetTweenSequence(seq: TweenSequence<TweenValue>): void {
   for (const step of seq.steps)
     resetTween(step);
   seq.index = 0;
+}
+
+function assertFiniteTime(ms: number): void {
+  if (!Number.isFinite(ms))
+    throw new RangeError(`Cannot seek a tween to ${ms} ms: the time must be finite`);
 }
 
 /** Start the next leg: full timer, one leg further. */

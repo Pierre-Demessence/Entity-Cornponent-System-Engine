@@ -17745,6 +17745,48 @@
           }
         },
         {
+          "name": "seekTween",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "seekTweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "tickTween",
           "coveredByExample": true,
           "example": {
@@ -17833,6 +17875,27 @@
           }
         },
         {
+          "name": "tweenDuration",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "TweenOptions",
           "coveredByExample": true,
           "example": {
@@ -17874,6 +17937,27 @@
         },
         {
           "name": "tweenSequenceDone",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenSequenceDuration",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -17960,7 +18044,7 @@
       ],
       "typeTotal": 4,
       "typeUsedByExample": 2,
-      "valueTotal": 10,
+      "valueTotal": 14,
       "valueUsedByExample": 3
     },
     {
@@ -20345,6 +20429,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/tween",
+      "missing": 11,
+      "total": 14
+    },
+    {
       "importPath": "@pierre/ecs/modules/turn-based",
       "missing": 8,
       "total": 9
@@ -20353,11 +20442,6 @@
       "importPath": "@pierre/ecs/modules/pile",
       "missing": 7,
       "total": 17
-    },
-    {
-      "importPath": "@pierre/ecs/modules/tween",
-      "missing": 7,
-      "total": 10
     },
     {
       "importPath": "@pierre/ecs/modules/camera",
@@ -20482,10 +20566,10 @@
     "entriesWithoutExample": 8,
     "modules": 52,
     "noExternalConsumer": 229,
-    "symbols": 767,
+    "symbols": 771,
     "typeSymbols": 347,
-    "valueSymbols": 420,
+    "valueSymbols": 424,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 175
+    "valueWithoutExample": 179
   }
 }

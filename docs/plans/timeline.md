@@ -14,7 +14,7 @@ rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
 labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
 autoplay).
 
-Status: plan awaiting approval.
+Status: approved; item 1 done, next is item 2.
 
 ## Goal
 
@@ -152,7 +152,7 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
 
 ## Checklist
 
-- [ ] **1. Tween duration and seek.** `tween.ts`, tests, README API, Usage and
+- [x] **1. Tween duration and seek.** `tween.ts`, tests, README API, Usage and
   "Not included". Verify AC1, AC12.
   Visible after: nothing: API only. Needs you: nothing.
 - [ ] **2. Timeline clock, track seam, cue track.** `timeline.ts`, `tracks.ts`
