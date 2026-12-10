@@ -1,8 +1,9 @@
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
+
 import type { GameState } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -19,7 +20,7 @@ export interface Renderer3D {
   dispose: () => void;
   render: (state: GameState) => void;
   /** Resize the drawing buffer. The aspect follows the camera's `Camera3D` viewport — update that too. */
-  resize: (w: number, h: number) => void;
+  resize: (size: RenderSize) => void;
 }
 
 /** Dispose every geometry/material/texture under a loaded model. */
@@ -43,16 +44,15 @@ function disposeModel(root: THREE.Object3D): void {
  * `THREE.Mesh`, and copy the camera entity's pose and `Camera3D` lens onto the
  * three.js camera. The player's own body is not drawn (we're inside it).
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(0x14171E, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x14171E, 32, 90);
 
-  const camera = new THREE.PerspectiveCamera(75, width / height, 0.05, 300);
+  const camera = new THREE.PerspectiveCamera(75, size.width / size.height, 0.05, 300);
   scene.add(camera); // so the first-person gun viewmodel (a camera child) renders
   let disposed = false;
 
@@ -205,22 +205,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       guns[1].visible = state.weapon === 1;
   }
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   return {
     domElement: renderer.domElement,
     dispose() {
@@ -256,12 +240,12 @@ export function makeRenderer(width: number, height: number): Renderer3D {
         pass.render({ graph: scene, world: state.world });
       syncTracer(state);
       syncGuns(state);
-      updateCamera(state);
-      camera.updateMatrixWorld();
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       renderer.render(scene, camera);
     },
-    resize(w, h) {
-      renderer.setSize(w, h);
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

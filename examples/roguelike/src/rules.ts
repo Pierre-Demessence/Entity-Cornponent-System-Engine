@@ -1,15 +1,15 @@
 import type { EcsWorld, EntityId } from '@pierre/ecs';
 import type { Easing } from '@pierre/ecs/modules/easing';
-import type { Tween } from '@pierre/ecs/modules/tween';
+import type { Vec2 } from '@pierre/ecs/modules/math';
+import type { Tween, TweenOptions } from '@pierre/ecs/modules/tween';
 
 import type { Level } from './level';
 
 import { easeOutQuad, easeOutSine } from '@pierre/ecs/modules/easing';
 import { bresenhamLine } from '@pierre/ecs/modules/grid-based';
-import { lerp, pingPong } from '@pierre/ecs/modules/math';
 import { OpacityDef, RenderableDef, RenderOrderDef } from '@pierre/ecs/modules/render-canvas2d';
 import { PositionDef } from '@pierre/ecs/modules/transform';
-import { makeTween, tickTween, tweenDone, tweenValue } from '@pierre/ecs/modules/tween';
+import { makeTween, tickTween, tweenDone } from '@pierre/ecs/modules/tween';
 
 import {
   ActorTag,
@@ -38,18 +38,12 @@ export interface Game {
 interface Motion {
   /** Destroy the entity once the tween ends (projectiles). */
   readonly destroyAtEnd: boolean;
-  readonly fromX: number;
-  readonly fromY: number;
-  readonly toX: number;
-  readonly toY: number;
-  readonly tween: Tween;
+  readonly tween: Tween<Vec2>;
 }
 
 const SLIDE_MS = 90;
 const BUMP_MS = 140;
 const BOLT_MS_PER_CELL = 35;
-/** Bump out and back: 0 → 1 → 0 over the tween, eased on each half. */
-const bumpEasing: Easing = t => easeOutQuad(pingPong(t * 2, 1));
 
 export function actorAt(game: Game, x: number, y: number): EntityId | undefined {
   const cells = game.world.getStore(GridPosDef);
@@ -98,7 +92,8 @@ export function attack(game: Game, attacker: EntityId, target: EntityId, dx: num
   const cell = world.getStore(GridPosDef).get(attacker)!;
   const cx = cellCenter(cell.x);
   const cy = cellCenter(cell.y);
-  animate(game, attacker, cx, cy, cx + dx * 6, cy + dy * 6, BUMP_MS, bumpEasing);
+  // Out and back: two legs, the second the first run backward.
+  animate(game, attacker, cx, cy, cx + dx * 6, cy + dy * 6, BUMP_MS / 2, easeOutQuad, { repeat: 1, yoyo: true });
   damage(game, attacker, target);
 }
 
@@ -153,7 +148,7 @@ export function shoot(game: Game, shooter: EntityId, tx: number, ty: number): bo
   game.world.getStore(RenderableDef).set(bolt, { fill: '#ffd166', kind: 'circle', radius: 2 });
   game.world.getStore(RenderOrderDef).set(bolt, { value: 20 });
   game.world.getStore(OpacityDef).set(bolt, { value: 1 });
-  animate(game, bolt, cellCenter(from.x), cellCenter(from.y), cellCenter(last.x), cellCenter(last.y), BOLT_MS_PER_CELL * (end + 1), easeOutQuad, true);
+  animate(game, bolt, cellCenter(from.x), cellCenter(from.y), cellCenter(last.x), cellCenter(last.y), BOLT_MS_PER_CELL * (end + 1), easeOutQuad, { destroyAtEnd: true });
 
   if (hit !== undefined && hit !== shooter)
     damage(game, shooter, hit, 'shoot');
@@ -213,9 +208,10 @@ export function animate(
   toY: number,
   durationMs: number,
   easing: Easing,
-  destroyAtEnd = false,
+  { destroyAtEnd = false, ...tweenOptions }: TweenOptions & { destroyAtEnd?: boolean } = {},
 ): void {
-  game.motion.set(id, { destroyAtEnd, fromX, fromY, toX, toY, tween: makeTween(durationMs, 0, 1, easing) });
+  const tween = makeTween<Vec2>(durationMs, { x: fromX, y: fromY }, { x: toX, y: toY }, easing, tweenOptions);
+  game.motion.set(id, { destroyAtEnd, tween });
 }
 
 /** Advance every running animation and write the result into `PositionDef`. */
@@ -227,10 +223,7 @@ export function tickMotion(game: Game, dtMs: number): void {
       game.motion.delete(id);
       continue;
     }
-    tickTween(m.tween, dtMs);
-    const t = tweenValue(m.tween);
-    pos.x = lerp(m.fromX, m.toX, t);
-    pos.y = lerp(m.fromY, m.toY, t);
+    tickTween(m.tween, dtMs, pos);
     if (tweenDone(m.tween)) {
       game.motion.delete(id);
       if (m.destroyAtEnd)

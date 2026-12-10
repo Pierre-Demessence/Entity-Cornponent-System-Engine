@@ -1,12 +1,12 @@
 import type { EcsWorld, TagDef } from '@pierre/ecs';
 import type { SceneGraphEntry } from '@pierre/ecs/modules/render-scene-graph';
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
 
 import type { Position3D, ShapeAabb3D } from './components';
 import type { GameState } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 
 import {
@@ -22,7 +22,7 @@ export interface Renderer3D {
   dispose: () => void;
   render: (state: GameState) => void;
   /** Resize the drawing buffer. The aspect follows the camera's `Camera3D` viewport — update that too. */
-  resize: (w: number, h: number) => void;
+  resize: (size: RenderSize) => void;
 }
 
 /**
@@ -31,16 +31,15 @@ export interface Renderer3D {
  * Position3D/ShapeAabb3D into a matching `THREE.Mesh`. ECS is the
  * source of truth; meshes are purely derived.
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(0x0B0D10, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0B0D10, 20, 50);
 
-  const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(60, size.width / size.height, 0.1, 200);
 
   scene.add(new THREE.AmbientLight(0xFFFFFF, 0.55));
   const dir = new THREE.DirectionalLight(0xFFFFFF, 0.9);
@@ -82,22 +81,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     }),
   ];
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   return {
     domElement: renderer.domElement,
     dispose() {
@@ -118,11 +101,12 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     render(state) {
       for (const pass of passes)
         pass.render({ graph: scene, world: state.world });
-      updateCamera(state);
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       renderer.render(scene, camera);
     },
-    resize(w, h) {
-      renderer.setSize(w, h);
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

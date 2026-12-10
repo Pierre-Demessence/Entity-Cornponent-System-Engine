@@ -1,8 +1,16 @@
 export {
   makeTween,
+  makeTweenSequence,
   resetTween,
+  resetTweenSequence,
   tickTween,
+  tickTweenSequence,
   type Tween,
   tweenDone,
+  type TweenOptions,
+  type TweenSequence,
+  tweenSequenceDone,
+  tweenSequenceValue,
+  type TweenValue,
   tweenValue,
 } from './tween';

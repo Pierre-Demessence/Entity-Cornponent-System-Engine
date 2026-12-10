@@ -3,7 +3,7 @@ import type { GameState, MetaAction, ShipAction, SpacewarEvent } from './game';
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { AssetLoader, audioBufferAsset } from '@pierre/ecs/modules/asset-loader';
 import { makeAttachSystem } from '@pierre/ecs/modules/attach';
-import { WebAudioProvider } from '@pierre/ecs/modules/audio';
+import { unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { makeCooldownSystem } from '@pierre/ecs/modules/cooldown';
 import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
@@ -85,11 +85,7 @@ export function start(container: HTMLElement): () => void {
       }
     })();
   }
-  const resumeAudio = (): void => {
-    if (audioCtx?.state === 'suspended')
-      void audioCtx.resume().catch(() => undefined);
-  };
-  window.addEventListener('keydown', resumeAudio);
+  const stopUnlockingAudio = audioCtx ? unlockAudioContext(audioCtx) : undefined;
   const unsubFired = events.on('TorpedoFired', () => playSfx('fire', 0.25));
   const unsubDestroyed = events.on('ShipDestroyed', () => playSfx('explode', 0.5));
   const unsubGameOver = events.on('GameOver', () => playSfx('gameOver', 0.6));
@@ -196,7 +192,7 @@ export function start(container: HTMLElement): () => void {
   return (): void => {
     audioDisposed = true;
     audioAbort.abort();
-    window.removeEventListener('keydown', resumeAudio);
+    stopUnlockingAudio?.();
     unsubFired();
     unsubDestroyed();
     unsubGameOver();

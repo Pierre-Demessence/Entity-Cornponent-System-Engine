@@ -13,3 +13,16 @@ export {
   viewToWorld,
   worldToView,
 } from './camera';
+export {
+  type CameraFadeDirection,
+  type CameraFadeOptions,
+  type CameraFlashOptions,
+  type CameraWash,
+  CameraWashDef,
+  type CameraWashKind,
+  type CameraWashSystemOptions,
+  type CameraWashTickCtx,
+  makeCameraFade,
+  makeCameraFlash,
+  makeCameraWashSystem,
+} from './wash';

@@ -177,6 +177,12 @@ the full Rapier API of the build the game chose. A compile test pins
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
 
+`modules/render-three` follows the same rule with `ThreeCamera` and
+`ThreeRenderer`, pinned by a compile test against the real `THREE.*` classes.
+It differs from `modules/render-pixi`, which imports `pixi.js` at runtime to
+build its display objects: render-three only calls methods on a camera and a
+renderer the game already made, so it has no runtime import of `three` at all.
+
 ### The canvas is the game area; renderers stay unaware of the viewport
 
 `modules/viewport` sizes the canvas to the game area only: letterbox bars are
@@ -185,7 +191,7 @@ renderer never imports the viewport. The consumer applies its numbers: Canvas 2D
 starts each frame with `ctx.setTransform(vp.resolution, …)` and draws in game
 units (`Canvas2DRenderer` culls by the context's scale for that reason), Pixi
 gets `renderer.resize(vp.width, vp.height, vp.resolution)` with `autoDensity`
-off, three.js gets `setPixelRatio` and `setSize(…, false)`.
+off, three.js gets `resizeThreeRenderer(renderer, vp, { updateStyle: false })`.
 
 - **Why:** a camera, a HUD or a second canvas needs the game area to be the
   canvas, not a letterboxed region inside a larger one; keeping renderers
@@ -198,6 +204,20 @@ off, three.js gets `setPixelRatio` and `setSize(…, false)`.
 - **Rejected:** the viewport owning a context or a renderer (couples it to one
   library); a wrapper element the viewport creates (the parent already has a
   size and a position).
+
+### Camera flash and fade ease per kind on the system, not per effect
+
+`CameraWash` is plain data on the camera entity, so it saves and loads like any
+component. An easing function is not data, so the curve is a
+`makeCameraWashSystem` option for each of flash, fade-in and fade-out (the shape
+of the particle system's `fadeEasing`); duration, colour and intensity are per
+call.
+
+- **Why:** a per-effect curve would have to be dropped on save, or named through
+  a registry of the 31 curves in `modules/easing`.
+- **Rejected:** a curve field on the component that serializes to nothing (a
+  restored wash silently changes curve); an easing-name registry in `camera`.
+- **Revisit when:** a game needs two flashes with different curves on one camera.
 
 ### Pixi-only effects are code, not components
 
