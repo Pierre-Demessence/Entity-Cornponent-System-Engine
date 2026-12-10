@@ -4,7 +4,7 @@ Delivers the Ready backlog entry `modules/ldtk`: an [LDtk](https://ldtk.io/)
 project importer beside [`modules/tmx`](../../src/modules/tmx/README.md). The
 entry has no ID, so items and commits say "item n", as earlier module plans did.
 
-Status: approved; next open item: 4.
+Status: all items done; waiting for the user's checks and "finish" (the plan is then deleted).
 
 ## Goal
 
@@ -153,7 +153,7 @@ editor-set fields the game reads with their types.
   `index.html`, Vite setup as `tilemap`; manifest (modules exactly those
   imported), `loaders.ts`, hub dependency, `npm install` for the lockfile.
   Verify AC8, AC9.
-- [ ] **Item 4 — Finish.** Delete the backlog entry and its name in the
+- [x] **Item 4 — Finish.** Delete the backlog entry and its name in the
   Modules order line; decisions: one importer module, layers bottom-first;
   regenerate docs. The plan is deleted when the user says "finish".
 

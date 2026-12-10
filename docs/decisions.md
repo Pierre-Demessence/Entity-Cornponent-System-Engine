@@ -270,6 +270,21 @@ floor, open sky) in the game instead of in the grid.
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
 
+### LDtk is one importer module, and its layers are stored bottom-first
+
+`modules/ldtk` holds the parser, the atlas builder and the spawner together, as
+`bevy_ecs_ldtk` does, and `modules/tilemap` stays Tiled-shaped. LDtk places a
+tile by pixel and stacks several per cell, where `tilemap` holds one gid per
+grid cell. `LdtkLevel.layers` is bottom-most first although LDtk's file lists
+the top-most first, so a layer's index is its render order and a later layer
+draws above an earlier one, as everywhere else in the engine.
+
+- **Why one module:** the three parts share one model and are never used apart;
+  a second module would only re-export that model.
+- **Rejected:** folding LDtk into `tilemap` (its cell grid cannot hold stacked,
+  pixel-placed tiles); keeping the file's top-first order (every consumer would
+  reverse it to draw).
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined

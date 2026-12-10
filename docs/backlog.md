@@ -71,7 +71,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 Order by value: canvas hit-testing; `modules/debug`;
 `modules/timeline`;
-`modules/scene` V2; `modules/ldtk`. Other Ready entries
+`modules/scene` V2. Other Ready entries
 are unranked.
 
 ### 2D module extensions
@@ -224,10 +224,6 @@ are unranked.
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
-- **`modules/ldtk`** — **Ready**: an LDtk project importer beside
-  `modules/tmx` — levels, layers, IntGrid and entities with their fields
-  (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
-  shape, as Tiled's does for `tmx`. Gate: build slot.
 - **`modules/ldtk` V2 — backgrounds, entity tiles, IntGrid cells** —
   **Deferred**: drawing a level's background colour and image, drawing an
   entity's tile by LDtk's render modes (cover, fit, repeat, nine-slice), and an
