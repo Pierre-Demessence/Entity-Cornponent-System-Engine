@@ -15,7 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: Item 1 done; next open item is Item 2 (open sides and scale).
+Status: Items 1–2 done; next open item is Item 3 (streamer levels).
 
 ## Goal
 
@@ -191,7 +191,7 @@ flowchart LR
   detail" section with a runnable sample (AC1).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
-- [ ] **Item 2 — open sides and scale.** `mesher.ts` `emptySides`, `geometry.ts`
+- [x] **Item 2 — open sides and scale.** `mesher.ts` `emptySides`, `geometry.ts`
   `scale`, `lod-seams.test.ts`, README (AC2–AC4); voxel-light's AC7 if that
   plan has landed.
   - Visible after: nothing: engine API only.

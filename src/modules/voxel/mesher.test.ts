@@ -512,3 +512,128 @@ describe('meshGreedyQuads', () => {
     expect(painted.has(`${VoxelFace.PosX}:3,1,7`)).toBe(false);
   });
 });
+
+describe('emptySides', () => {
+  const ALL_SIDES = [VoxelFace.PosX, VoxelFace.NegX, VoxelFace.PosY, VoxelFace.NegY, VoxelFace.PosZ, VoxelFace.NegZ];
+
+  /** A getter that reads the one-cell slab beyond each listed side of the region as empty, edges and corners included. */
+  function masked(get: (x: number, y: number, z: number) => number, min: Vec3, size: Vec3, sides: readonly number[]): (x: number, y: number, z: number) => number {
+    return (x, y, z) => {
+      const beyond = (face: number, hit: boolean): boolean => sides.includes(face) && hit;
+      if (
+        beyond(VoxelFace.PosX, x === min.x + size.x) || beyond(VoxelFace.NegX, x === min.x - 1)
+        || beyond(VoxelFace.PosY, y === min.y + size.y) || beyond(VoxelFace.NegY, y === min.y - 1)
+        || beyond(VoxelFace.PosZ, z === min.z + size.z) || beyond(VoxelFace.NegZ, z === min.z - 1)
+      ) {
+        return 0;
+      }
+      return get(x, y, z);
+    };
+  }
+
+  /** Solid ground below y = 2 over a wide area, so every region border borders solid cells. */
+  function ground(): VoxelGrid {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(-4, -4, -4), v3(16, 6, 16), 1);
+    return grid;
+  }
+
+  it('draws the faces toward a listed side that its neighbours would hide', () => {
+    const grid = ground();
+    const region = { min: v3(0, 0, 0), size: v3(4, 2, 4) };
+    const closed = paint(meshVisibleFaces(grid, region));
+    expect(closed.has(`${VoxelFace.PosX}:3,0,0`)).toBe(false);
+    const open = paint(meshVisibleFaces(grid, region, { emptySides: [VoxelFace.PosX] }));
+    for (let y = 0; y < 2; y++) {
+      for (let z = 0; z < 4; z++)
+        expect(open.has(`${VoxelFace.PosX}:3,${y},${z}`)).toBe(true);
+    }
+    // Only the listed side changed.
+    for (const key of closed.keys())
+      expect(open.has(key)).toBe(true);
+    expect(open.size).toBe(closed.size + 8);
+  });
+
+  it('matches a cell-by-cell check with the slab masked, on seeded random grids and every side set', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const next = rng(seed * 7919);
+      const grid = new VoxelGrid({ chunkSize: v3(3, 4, 5), idType: 'uint8' });
+      const min = v3(Math.floor(next() * 7) - 4, Math.floor(next() * 7) - 4, Math.floor(next() * 7) - 4);
+      const size = v3(1 + Math.floor(next() * 6), 1 + Math.floor(next() * 5), 1 + Math.floor(next() * 6));
+      for (let z = min.z - 2; z < min.z + size.z + 2; z++) {
+        for (let y = min.y - 2; y < min.y + size.y + 2; y++) {
+          for (let x = min.x - 2; x < min.x + size.x + 2; x++) {
+            if (next() < 0.65)
+              grid.set(x, y, z, 1 + Math.floor(next() * 10));
+          }
+        }
+      }
+      const sides = ALL_SIDES.filter(() => next() < 0.5);
+      const get = masked((x, y, z) => grid.get(x, y, z), min, size, sides);
+      const region = { min, size };
+      const expected = brute(get, visibility, min, size);
+      const options = { emptySides: sides, visibility };
+      const visible = meshVisibleFaces(grid, region, options);
+      expect(paint(visible)).toEqual(expected);
+      expect(meshVisibleFaces(getOnly(grid), region, options)).toEqual(visible);
+      const greedy = meshGreedyQuads(grid, region, options);
+      expect(paint(greedy)).toEqual(expected);
+      expect(meshGreedyQuads(getOnly(grid), region, options)).toEqual(greedy);
+
+      // Ambient occlusion reads the masked slab as open too.
+      const shaded = meshVisibleFaces(grid, region, { ...options, ambientOcclusion: true });
+      expect(shaded.count).toBe(visible.count);
+      for (let q = 0; q < shaded.count; q++) {
+        const f = shaded.face[q]!;
+        const cell = v3(
+          min.x + shaded.origin[q * 3]! - (f === VoxelFace.PosX ? 1 : 0),
+          min.y + shaded.origin[q * 3 + 1]! - (f === VoxelFace.PosY ? 1 : 0),
+          min.z + shaded.origin[q * 3 + 2]! - (f === VoxelFace.PosZ ? 1 : 0),
+        );
+        expect([...shaded.ao.slice(q * 4, q * 4 + 4)]).toEqual(bruteAo(get, visibility, cell, f));
+      }
+    }
+  });
+
+  it('reads the edge and corner cells of the slab as empty for ambient occlusion', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(0, 0, 0), v3(4, 1, 4), 1);
+    grid.set(4, 1, 1, 1); // beyond +x, above the region: an edge cell of the slab
+    grid.set(4, 1, 4, 1); // beyond +x and +z: a corner cell
+    const region = { min: v3(0, 0, 0), size: v3(4, 1, 4) };
+    const topAo = (options: object, x: number, z: number): number[] => {
+      const quads = meshVisibleFaces(grid, region, { ambientOcclusion: true, ...options });
+      for (let q = 0; q < quads.count; q++) {
+        if (quads.face[q] === VoxelFace.PosY && quads.origin[q * 3] === x && quads.origin[q * 3 + 2] === z)
+          return [...quads.ao.slice(q * 4, q * 4 + 4)];
+      }
+      throw new Error('top face not found');
+    };
+    expect(topAo({}, 3, 1)).not.toEqual([0, 0, 0, 0]);
+    expect(topAo({ emptySides: [VoxelFace.PosX] }, 3, 1)).toEqual([0, 0, 0, 0]);
+    expect(topAo({}, 3, 3)).not.toEqual([0, 0, 0, 0]);
+    // The corner cell belongs to both slabs: either side alone opens it.
+    expect(topAo({ emptySides: [VoxelFace.PosZ] }, 3, 3)).toEqual([0, 0, 0, 0]);
+    expect(topAo({ emptySides: [VoxelFace.PosX] }, 3, 3)).toEqual([0, 0, 0, 0]);
+    // An unrelated side changes nothing.
+    expect(topAo({ emptySides: [VoxelFace.NegX] }, 3, 1)).toEqual(topAo({}, 3, 1));
+  });
+
+  it('changes nothing without a listed side', () => {
+    const grid = ground();
+    const region = { min: v3(0, 0, 0), size: v3(4, 2, 4) };
+    expect(meshVisibleFaces(grid, region, { emptySides: [] })).toEqual(meshVisibleFaces(grid, region));
+    expect(meshGreedyQuads(grid, region, { emptySides: [] })).toEqual(meshGreedyQuads(grid, region));
+    expect(meshGreedyQuads(grid, region, { emptySides: [VoxelFace.PosX, VoxelFace.PosX] }))
+      .toEqual(meshGreedyQuads(grid, region, { emptySides: [VoxelFace.PosX] }));
+  });
+
+  it('throws a RangeError for a value that is not a face', () => {
+    const grid = ground();
+    const region = { min: v3(0, 0, 0), size: v3(2, 2, 2) };
+    for (const bad of [6, -1, 1.5, Number.NaN]) {
+      expect(() => meshVisibleFaces(grid, region, { emptySides: [bad as VoxelFace] })).toThrow(RangeError);
+      expect(() => meshGreedyQuads(grid, region, { emptySides: [bad as VoxelFace] })).toThrow(RangeError);
+    }
+  });
+});

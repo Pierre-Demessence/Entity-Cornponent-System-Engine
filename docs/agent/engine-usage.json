@@ -11184,6 +11184,7 @@
               "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
               "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
               "src/modules/voxel/traversal.test.ts",
@@ -11643,6 +11644,7 @@
         "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts",
         "src/modules/voxel/downsample.test.ts",
+        "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
@@ -21754,7 +21756,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/downsample.test.ts"
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": false
           }
@@ -21776,6 +21779,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -21800,6 +21804,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -21954,7 +21959,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/downsample.test.ts"
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": false
           }
@@ -22061,6 +22067,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -22167,7 +22174,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/geometry.test.ts"
+              "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": true
           }
@@ -22227,6 +22235,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22250,7 +22259,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/geometry.test.ts"
+              "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": false
           }
@@ -22293,8 +22303,10 @@
             "typeOnly": false
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/voxel/lod-seams.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -22316,6 +22328,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22385,6 +22398,7 @@
       "tests": [
         "src/modules/voxel/downsample.test.ts",
         "src/modules/voxel/geometry.test.ts",
+        "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
