@@ -216,6 +216,12 @@ are unranked.
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
+- **`modules/timeline` V2 — clip blending, label ranges, `TimelineDef`** —
+  **Deferred**: Unity and Unreal blend overlapping clips while Godot and GSAP
+  let the last one win; looping a range between two labels (GSAP
+  `tweenFromTo`, Godot `play_section`) and a per-entity component have no
+  consumer. Gate: a consumer that crossfades two clips, loops a section, or
+  declares timelines per entity.
 - **`modules/ldtk`** — **Ready**: an LDtk project importer beside
   `modules/tmx` — levels, layers, IntGrid and entities with their fields
   (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the

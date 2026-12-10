@@ -1,0 +1,176 @@
+# `modules/timeline`
+
+Delivers the Ready backlog entry `modules/timeline` (Standard engine modules),
+with a tween track built on `modules/tween`'s sequences, and a cutscene example
+as its first consumer (the entry's gate, "a prototype with a scripted
+sequence").
+
+Canon: Unity Timeline (`PlayableDirector` time / `Play` / `Pause` / `Stop` /
+`Evaluate`, play on awake, tracks owning clips, Activation and Signal tracks,
+Control track for nesting, track mute), Godot `AnimationPlayer` (`seek`,
+`speed_scale` with negative play, method call tracks, `animation_finished`),
+Unreal Sequencer (tracks of sections, event track, subsequence track, play
+rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
+labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
+autoplay).
+
+Status: plan awaiting approval.
+
+## Goal
+
+A game scripts a timed sequence (a camera pan, a character walking, lines of
+dialogue, one-off events) as tracks on one timeline, then plays, pauses,
+scrubs, reverses and loops it with one clock. A new "Cutscene" example in the
+hub shows it, with keys to scrub and jump.
+
+## Acceptance criteria
+
+Tests use integer milliseconds, `speed` 1 or powers of two, and
+`makeSeededRng` from `modules/rng` for seeded cases, so equalities are exact.
+
+- **AC1** `tweenDuration` returns `delayMs + (repeat + 1) × durationMs + repeat
+  × repeatDelayMs`, and `Infinity` whenever `repeat` is `Infinity`;
+  `tweenSequenceDuration` sums its steps. `seekTween` / `seekTweenSequence`
+  match hand-computed values for delay, repeat wait, yoyo and repeat, match 1 ms
+  ticks away from leg boundaries, and clamp a negative time to `0`. Check: tests.
+- **AC2** Within one pass, a cue fires when the playhead crosses it: forward on
+  `(from, to]`, backward on `[to, from)`, once, in time order, with its
+  direction. A cue at the playhead also fires when the timeline is *fresh*: just
+  made, stopped, sought without `fireCues`, restarted by a loop, or started by
+  `playTimeline` with a `from` or after finishing. Resuming with
+  `playTimeline(tl)` is not fresh, so a pause on a cue does not refire it.
+  Splitting a pass into 1 or 100 ticks fires the same cues in the same order.
+  Check: tests, cues at `0`, mid and the end.
+- **AC3** `seekTimeline` fires no cue unless `fireCues: true`, which fires the
+  crossed cues as playback would and leaves the timeline not fresh. Seeking
+  clamps the time to the pass `[0, end]`, keeps `cycle` and `playing`, and
+  clears the repeat wait and `justFinished`. Check: tests.
+- **AC4** A span clip is active on `[start, end)`. Crossing its start calls
+  `enter` then `update(local)`; crossing its end calls `update(durationMs)`
+  (`update(0)` backward) then `exit`; a tick that skips a whole clip calls all
+  three; a zero-length clip gets all three on a crossing only. Adjacent clips
+  exit before the next enters. A silent seek calls `enter` / `exit` only where
+  the active state changes and `update` on the active clips, each with
+  `seeking: true`; with `fireCues: true` it replays as playback. Check: tests,
+  adjacent clips and a whole-timeline clip across a loop restart.
+- **AC5** `repeat`, `repeatDelayMs` and `yoyo` behave as in `modules/tween`;
+  direction is `sign(speed)`, flipped on odd yoyo passes. A loop restart is
+  fresh; a yoyo turnaround is not, so a cue at the end fires once per arrival.
+  When the last pass ends, the timeline clamps, stops, drops the leftover time,
+  and `timelineDone` and `justFinished` (one tick) are true; `repeat: Infinity`
+  is never done. A tick spanning whole passes plays the partial passes at both
+  ends and skips the whole ones (no cues, no span calls). Speed `0` moves
+  nothing and clears `justFinished`; a negative speed at `0` with no repeat
+  finishes on its first tick. A zero-length timeline fires its cues at `0` once,
+  then holds (done when `repeat` is finite). Check: tests.
+- **AC6** A control call (`pauseTimeline`, `seekTimeline`, `playTimeline`,
+  `stopTimeline`) from inside a track callback ends the tick when that callback
+  returns; later segments and tracks are not called that tick. Check: tests.
+- **AC7** The tween track writes on every call the value of the latest-starting
+  clip that has begun (array order breaks ties), sampled at `min(time −
+  startMs, durationMs)`; before its first clip it writes that clip's value at
+  `0`; after a clip it holds its end value. It matches `seekTweenSequence` on
+  200 seeded seeks and tick runs, both directions. `apply` is called once per
+  track per tick, with the same `out` object for a `Vec2` / `Vec3` track.
+  Check: tests.
+- **AC8** A nested timeline clip lasts `timelineDuration(child)` and plays one
+  pass of the child in step with the parent; the child's `speed`, `playing`,
+  `repeat` and `yoyo` are ignored. On `enter` the child is silently sought to the
+  entry point; its cues fire with the parent's direction and stay silent on a
+  silent parent seek. Check: tests, parent backward and parent seek.
+- **AC9** These throw, naming the value: an unknown label, a non-finite time, a
+  negative or non-finite `dtMs`, a fixed `durationMs` or clip duration that is
+  negative or non-finite, a tween clip whose sequence repeats forever without a
+  `durationMs`. A muted track gets no calls; once unmuted, its next call is a
+  `seek` to the playhead. Check: tests.
+- **AC10** The cutscene example plays a 12-second scene by itself and loops; the
+  keys in its manifest entry play, pause, scrub, reverse, change the loop mode
+  and jump to its three labels; the strip shows each clip and the playhead.
+  Check: `game.test.ts` drives the timeline; headless screenshots at the three
+  labels, looked at by the main agent; the user plays it in the hub.
+- **AC11** The module imports only `modules/tween` and `modules/math` (types),
+  both documented in its README; README and JSDoc describe use only. Check:
+  `scripts/architecture.test.ts`; review.
+- **AC12** Gate green after every item: lint, `typecheck`, `typecheck:examples`,
+  `test`, `docs:api` and `docs:usage` regenerated, README samples compiled.
+
+## Design
+
+- **Tween additions** (item 1): `tweenDuration`, `tweenSequenceDuration`,
+  `seekTween`, `seekTweenSequence`. A seek is a reset plus one `advance` from
+  the start, so it costs one long tick. The tween README's "Parallel tracks"
+  line points to `modules/timeline`.
+- **Module.** `src/modules/timeline/`: `timeline.ts`, `tracks.ts` (cue, span,
+  nested clip), `tween-track.ts`, `index.ts`, `README.md`, tests beside each.
+  Plain data and functions, no world in signatures. Listed under "Input and
+  timing" in `MODULE_CATEGORIES`.
+- **Timeline** `{ tracks, timeMs, speed, playing, repeat, repeatDelayMs, yoyo,
+  cycle, holdLeftMs, fresh, justFinished, durationMs?, labels: Map<string,
+  number> }` from `makeTimeline(tracks, { durationMs?, repeat?, repeatDelayMs?,
+  yoyo?, speed?, paused?, labels? })`; it plays from creation unless `paused`.
+  `tracks` and `labels` may change later: the length is computed per call.
+  Functions: `tickTimeline(tl, dtMs)`, `playTimeline(tl, from?: number |
+  string)`, `pauseTimeline`, `stopTimeline` (pause, time `0`, `cycle` `0`),
+  `seekTimeline(tl, to: number | string, { fireCues? })`, `timelineDuration`
+  (one pass: `durationMs` when set, else the latest track end),
+  `timelineTotalDuration`, `timelineProgress`, `timelineDone`.
+- **Track seam.** `TimelineTrack { muted; endMs(): number; play(fromMs, toMs,
+  fresh): void; seek(toMs): void }`. A tick is split into continuous segments
+  (one per pass, waits between); each unmuted track gets `play` per segment, and
+  a jump (silent seek, loop restart) gets `seek`. The timeline remembers which
+  tracks it skipped while muted and sends them `seek` first. A control call made
+  inside a callback bumps a counter the tick loop checks after each callback. A
+  game writes its own track (a camera mode, a dialogue runner) on this seam.
+- **Built-in tracks.** `makeCueTrack(cues: { atMs, fire(direction) }[])`; a
+  cue that should fire one way only checks `direction`. `makeSpanTrack(clips: {
+  startMs, durationMs, enter?(direction, seeking), update?(localMs, direction,
+  seeking), exit?(direction, seeking) }[])`. `makeTweenTrack(apply(value),
+  clips: { startMs, sequence, durationMs? }[], out?)` copies and sorts the clips
+  by start; forward moves inside one clip tick the sequence by the delta, any
+  other move seeks it. A sequence belongs to one clip, since the track mutates
+  it. `makeTimelineClip(child, startMs)` returns a span clip.
+- **Overlap.** The latest-starting tween clip wins; no blending.
+- **Decisions.** Whole skipped passes do not replay their cues, as
+  `modules/tween` skips whole legs: a tick runner does not clamp `dtMs`, and a
+  long stall on a 1-second loop would otherwise fire thousands of cues; the
+  alternative is to fire every pass. Per-clip speed and start offset are left
+  out: a tween clip's sequence sets its own pace and a span clip gets local time
+  to scale. Both go to `docs/decisions.md` at the finish.
+- **Deferred** (backlog entry `modules/timeline` V2, added with this plan):
+  blending overlapping clips, playing or looping a range between two labels, a
+  `TimelineDef` component.
+- **Example** `examples/cutscene` ("Proving a subsystem"), files as
+  `examples/rhythm` (`package.json`, `tsconfig.json`, `index.html`,
+  `vite.config.ts`, `src/main.ts` exporting `start`): canvas 2D, a small scene
+  of shapes. Tracks: camera x (tween), hero position (`Vec2` tween) with a
+  nested hop timeline, fade overlay (tween), three dialogue lines (span), events
+  written to an on-screen log (cue); labels `intro`, `meeting`, `finale`. Keys:
+  Space play / pause, ← → seek 1 s, B reverse, L once / loop / yoyo, 1–3
+  labels, R restart, M mute the camera track. A strip along the bottom draws
+  each track's clips and the playhead, in the plain look of the other
+  playgrounds.
+
+## Checklist
+
+- [ ] **1. Tween duration and seek.** `tween.ts`, tests, README API, Usage and
+  "Not included". Verify AC1, AC12.
+  Visible after: nothing: API only. Needs you: nothing.
+- [ ] **2. Timeline clock, track seam, cue track.** `timeline.ts`, `tracks.ts`
+  (cue), `index.ts`, README, `MODULE_CATEGORIES`, regenerated docs. Verify AC2,
+  AC3, AC5, AC6, AC9, AC11, AC12.
+  Visible after: nothing: API only. Needs you: nothing.
+- [ ] **3. Span track.** `tracks.ts`, tests, README section. Verify AC4, AC12.
+  Visible after: nothing: API only. Needs you: nothing.
+- [ ] **4. Tween track and nested timelines.** `tween-track.ts`, the nested
+  clip in `tracks.ts`, README sections. Verify AC7, AC8, AC12.
+  Visible after: nothing: API only. Needs you: nothing.
+- [ ] **5. Cutscene example.** `examples/cutscene` with `game.test.ts`; manifest
+  entry whose `modules` equal its imports (`scripts/examples.test.ts`), loader,
+  hub dependency, `npm install` for the workspace link and lockfile,
+  regenerated docs. Verify AC10, AC12.
+  Visible after: the Cutscene example in the hub. Needs you: play it in the hub
+  (at the end).
+- [ ] **6. Finish.** Move the two decisions above and the track seam replacing
+  the backlog's flat clip list to `docs/decisions.md`; delete the backlog entry
+  and its name in the Modules "Order by value" line; delete this plan.
+  Visible after: nothing. Needs you: say "finish" (stops the run).
