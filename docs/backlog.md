@@ -70,8 +70,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 ## Modules
 
 Order by value: canvas hit-testing; `modules/debug`;
-`modules/timeline`;
-`modules/scene` V2; `modules/ldtk`. Other Ready entries
+`modules/timeline`; `modules/ldtk`. Other Ready entries
 are unranked.
 
 ### 2D module extensions
@@ -214,9 +213,6 @@ are unranked.
   (Godot `Light2D` + `LightOccluder2D`, Unity 2D Lights, Phaser `Light2D`);
   ship Godot's surface (texture, energy, colour, shadows, occluder polygons).
   Gate: a game about light or darkness.
-- **`modules/scene` V2** — **Ready**: scene stack with push/pop, pause/modal
-  layers and transitions (Unity `SceneManager`, Godot scenes, Bevy `States`).
-  Gate: build slot.
 - **`modules/timeline`** — **Ready**: sequenced multi-track playback (Unity
   Timeline, Godot `AnimationPlayer`, Unreal Sequencer). Gate: a prototype with
   a scripted sequence.
@@ -384,6 +380,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **indy-500** — replace the `phase: 'menu' | …` string and its menu, race and
+  results flow with `modules/scene` scenes, as pacman and roguelike do.
 - **examples** — fill the hub stage in fullscreen (`fit` mode of
   `modules/viewport`).
 

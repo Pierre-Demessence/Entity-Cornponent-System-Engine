@@ -27,6 +27,22 @@ not a `PositionSoADef` beside it.
 - **Not reached by this model:** gather-free multi-component iteration, which
   needs archetype tables (backlog: core 3.5).
 
+### Scenes share the game's world
+
+`modules/scene` is a stack of hook bundles (`enter`, `exit`, `cover`, `uncover`)
+over the game's one world and scheduler, not a world per scene. Systems opt in
+with `runIf: () => scenes.isUpdating('level')`; a scene's entities are tied to it
+with `SceneScopedDef` and destroyed when it exits. A scene that needs a new world
+builds it in `enter` and tells the stack through `getWorld`.
+
+- **Why:** every example runs one world and one scheduler and gated systems on a
+  phase string or a `dead` flag; the stack replaces that flag. Both consumers fit
+  (pacman's pause over a frozen level; roguelike's per-floor world swap).
+- **Rejected:** a world and scheduler per scene, as in Phaser: it duplicates
+  registration of every component and system for each screen, and the pause menu
+  over a live level then needs two worlds drawn together.
+- **Revisit when:** a game needs two scenes updating different worlds at once.
+
 ### Task parallelism and data parallelism are separate tools
 
 `modules/worker-pool` offloads whole jobs to workers by message passing
