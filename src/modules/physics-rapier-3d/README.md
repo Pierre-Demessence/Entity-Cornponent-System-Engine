@@ -221,6 +221,44 @@ it, and one for a `fixed` or kinematic body is removed with no effect. Both
 take `x`, `y`, `z` and `torqueX`, `torqueY`, `torqueZ`; a non-zero impulse
 wakes a sleeping body.
 
+### Queries
+
+```ts
+const hit = physics.castRay({ x: 0, y: 2, z: 0 }, { x: 0, y: 0, z: -1 }, 500, { exclude: player });
+if (hit) console.log(hit.entity, hit.distance, hit.point, hit.normal);
+
+const under = physics.intersectionsWithPoint(probe, { sensors: true });
+const inZone = physics.intersectingWith(zone);
+```
+
+| Method | Returns |
+| --- | --- |
+| `castRay(origin, direction, maxDistance, options?)` | The nearest hit `{ entity, distance, point, normal }`, or `null`. |
+| `castShape(shape, from, direction, maxDistance, options?)` | The first collider a moving shape touches, `{ entity, distance }`, or `null`. |
+| `intersectionsWithPoint(point, options?)` | The entities whose colliders contain the point. |
+| `intersectionsWithShape(shape, at, options?)` | The entities whose colliders overlap the shape. |
+| `contactsWith(id)` | The entities touching this entity's collider. Sensors are not included. |
+| `intersectingWith(id)` | The entities overlapping this entity's collider, where either is a sensor. |
+
+A miss gives `null` or an empty array. `shape` is any `ColliderShape3D`, placed
+at `{ x, y, z, rotation? }`; the rotation need not be a unit quaternion, and an
+all-zero one is the identity. `options` takes `exclude`, an entity to skip along
+with the other colliders on its body; `groups`, a `ColliderGroups3D` filter
+matched as contacts match it; and `sensors`, to include sensors, which queries
+skip by default. Queries see the world as of the last step: an entity created
+since then is not found yet, and one destroyed since then still is. They return
+only the colliders this module owns; one added through `physics.world` is
+ignored. `contactsWith` counts a pair as touching when Rapier has a contact
+point between them, which includes a gap of a hair's width. A sensor detects
+every kind of body, so `intersectingWith` also lists a `kinematic-position` body
+inside a fixed sensor. A `direction` is normalised; a zero one, a negative
+distance, and a point, origin or pose that is not finite throw a
+`RangeError`; so does a shape that a `Collider3DDef` would reject for its
+sizes or geometry. A ray that starts inside a collider reports a zero
+`normal`. A query shape is checked
+like a collider's, so a `trimesh` or `heightfield` copies its arrays on every
+call: query with a small shape.
+
 ### Events
 
 ```ts

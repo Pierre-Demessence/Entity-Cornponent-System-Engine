@@ -6,6 +6,12 @@ export type {
   PhysicsEventSink3D,
 } from './events';
 export type {
+  PhysicsQueryOptions3D,
+  PhysicsRayHit3D,
+  PhysicsShapeHit3D,
+  PhysicsShapePose3D,
+} from './queries';
+export type {
   RapierApi3D,
   RapierCollider3D,
   RapierColliderDesc3D,

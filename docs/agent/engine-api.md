@@ -635,6 +635,10 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`JointMotor3D`** _(interface)_ — A motor that drives a joint towards a `velocity`, a `target`, or both.
 - **`PhysicsEvent3D`** _(type)_ `CollisionEnded3D | CollisionStarted3D | ContactForce3D` — Everything `RapierPhysics3D` can emit.
 - **`PhysicsEventSink3D`** _(interface)_ — Where `RapierPhysics3D` sends its events: anything with an `emit`, such as an `EventBus<PhysicsEvent3D>` the game flushes itself.
+- **`PhysicsQueryOptions3D`** _(interface)_ — Filters shared by every spatial query of `RapierPhysics3D`.
+- **`PhysicsRayHit3D`** _(interface)_ — The nearest collider a ray hit.
+- **`PhysicsShapeHit3D`** _(interface)_ — The first collider a moving shape touched.
+- **`PhysicsShapePose3D`** _(interface)_ — Where a shape sits for a shape query.
 - **`RapierApi3D`** _(interface)_ — The Rapier 3D namespace as the module uses it: what `import RAPIER from '@dimforge/rapier3d-compat'` gives once `await RAPIER.init()` has...
 - **`RapierCollider3D`** _(interface)_ — Rapier's `Collider`, limited to the calls the module makes.
 - **`RapierColliderDesc3D`** _(interface)_ — Rapier's `ColliderDesc`, limited to the builder calls the module makes.

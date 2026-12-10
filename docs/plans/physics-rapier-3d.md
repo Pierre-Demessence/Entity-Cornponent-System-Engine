@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: approved; items 1–4 done. Next open item: 5.
+Status: approved; items 1–5 done. Next open item: 6.
 
 ## Goal
 
@@ -218,8 +218,25 @@ on its entities and running one system, as a 2D game does with
   "ignores parent on an entity with a body of its own" test in the new file
   covers the second. The events are `PhysicsEvent3D` (`CollisionStarted3D`,
   `CollisionEnded3D`, `ContactForce3D`) with `Vec3` forces.
-- [ ] **Item 5 — Queries.** Mirroring `rapier-queries*.test.ts`. Verify AC1
+- [x] **Item 5 — Queries.** Mirroring `rapier-queries*.test.ts`. Verify AC1
   (all), AC10.
+  Decided during the run: the query types are `PhysicsQueryOptions3D`,
+  `PhysicsShapePose3D`, `PhysicsRayHit3D` and `PhysicsShapeHit3D`, in
+  `queries.ts` (names follow the plan's "every export carries `3D`"); a shape
+  pose is `{ x, y, z, rotation?: Quat }`, normalised like every other rotation
+  (AC3) and checked finite with the rest of the pose. Alternative: the 2D
+  names; change by renaming in `queries.ts`.
+  Decided during the run: AC1 holds by a scratch comparison of `vitest list`
+  leaf titles after replacing `3D`, `sphere` for `circle`, `rotation` for
+  `angle` and `Def`; every 2D title is matched, or differs only in a dimension
+  word (`polygon` is `convex-hull`, a `box of size 0 x 0` has a third 0). No
+  `// 2D only` comment was needed. 3D-only tests: a ray along each axis, a
+  slanted ray's three-coordinate point, a non-unit and an all-zero query
+  rotation, a non-finite rotation.
+  Decided during the run: a query shape is validated by `Collider3DDef`, so a
+  `trimesh` or `heightfield` query shape copies its arrays on each call (the
+  README says to query with a small shape). Alternative: skip validation for
+  big shapes; not done, to keep the 2D module's single validation path.
 - [ ] **Item 6 — Physics sandbox 3D.** As Design; `three` / `@types/three` as
   `platformer-3d`; manifest (modules exactly those imported), `loaders.ts`,
   hub dependency, `hub/src/filter.test.ts` if it lists ids. Verify AC9, AC10.
