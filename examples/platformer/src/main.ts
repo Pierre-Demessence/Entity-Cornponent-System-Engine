@@ -120,14 +120,43 @@ export function start(container: HTMLElement): () => void {
   });
   tickRunner.start();
 
+  // F3 opens the debug overlay. Development only: the dynamic import keeps the module out of a production bundle.
+  let drawDebug: ((ctx: CanvasRenderingContext2D) => void) | undefined;
+  let disposeDebug: (() => void) | undefined;
+  let stopped = false;
+  if (import.meta.env.DEV) {
+    void import('@pierre/ecs/modules/debug').then(({ createDebugOverlay, drawColliderShapes, drawGizmos, Gizmos }) => {
+      if (stopped)
+        return;
+      const gizmos = new Gizmos();
+      scheduler.add({
+        name: 'debug-gizmos',
+        runAfter: ['kinematics'],
+        run: (ctx) => {
+          gizmos.advance(ctx.dtMs);
+          if (gizmos.isGroupEnabled('colliders'))
+            drawColliderShapes(gizmos, ctx.world);
+        },
+      });
+      const overlay = createDebugOverlay({ gizmos, scheduler, getWorld: () => state.world });
+      drawDebug = ctx => drawGizmos(ctx, gizmos);
+      disposeDebug = () => {
+        overlay.dispose();
+        scheduler.remove('debug-gizmos');
+      };
+    });
+  }
+
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
     ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
-    render(ctx2d, state);
+    render(ctx2d, state, drawDebug);
   });
   renderTickSource.start();
 
   return (): void => {
+    stopped = true;
+    disposeDebug?.();
     input.dispose();
     unsubscribeRender();
     renderTickSource.stop();

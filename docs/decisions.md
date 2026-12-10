@@ -286,6 +286,20 @@ floor, open sky) in the game instead of in the grid.
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
 
+### The profiler is a scheduler hook, not a wrapper per system
+
+`Scheduler.setProfiler({ begin, end })` is called around each system that runs,
+so `modules/debug` times systems added after it was attached and costs one null
+check per system when unset. The module's `SystemProfiler` implements it.
+
+- **Why:** wrapping each system at `add` time would miss later additions and
+  change what `scheduler.order` and the system objects are; a hook leaves both
+  alone. Loops that call `shouldRun` themselves are not timed (documented in
+  `src/scheduler.md`).
+- **Rejected:** a timing wrapper per system, and a profiler built into the
+  scheduler: the scheduler would own a clock and a ring buffer that only a dev
+  tool wants.
+
 ## Engine scope
 
 ### Scoring / lives / game-over scaffold — declined

@@ -9,7 +9,7 @@ import { countInBasket, countMoving } from './systems';
 const renderer = new Canvas2DRenderer();
 
 /** Draw the scene, and write the counters into the HUD line under the canvas. */
-export function render(ctx2d: CanvasRenderingContext2D, hud: HTMLElement, state: GameState): void {
+export function render(ctx2d: CanvasRenderingContext2D, hud: HTMLElement, state: GameState, drawDebug?: (ctx: CanvasRenderingContext2D) => void): void {
   const sky = ctx2d.createLinearGradient(0, 0, 0, VIEW_H);
   sky.addColorStop(0, '#1b2236');
   sky.addColorStop(1, '#2a3350');
@@ -22,6 +22,7 @@ export function render(ctx2d: CanvasRenderingContext2D, hud: HTMLElement, state:
   ctx2d.font = '12px system-ui';
   ctx2d.textAlign = 'center';
   ctx2d.fillText('basket', 670, 410);
+  drawDebug?.(ctx2d);
 
   const positions = state.world.getStore(PositionDef);
   const crates: { x: number; y: number }[] = [];

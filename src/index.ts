@@ -41,7 +41,7 @@ export { type LifecycleEvent } from '#lifecycle';
 export { type Plugin } from '#plugin';
 export { Query } from '#query';
 export { type Renderer } from '#renderer';
-export { type ComponentRef, type SchedulableSystem, Scheduler } from '#scheduler';
+export { type ComponentRef, type SchedulableSystem, Scheduler, type SchedulerProfiler } from '#scheduler';
 export { type SpatialStructure } from '#spatial-structure';
 export { composeTemplates, type EntityTemplate } from '#template';
 export { type TickFlushableEvents, TickRunner, type TickRunnerOptions } from '#tick-runner';
@@ -54,4 +54,4 @@ export {
   asObject,
   asString,
 } from '#validation';
-export { EcsWorld, type SpatialOptions } from '#world';
+export { EcsWorld, type EntityInspection, type SpatialOptions } from '#world';
