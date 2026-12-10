@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 70 public entries (16 core, 54 modules) · 835 symbols (433 value, 402 type)
+- 70 public entries (16 core, 54 modules) · 837 symbols (433 value, 404 type)
 - 62 entries referenced by at least one example · 8 with none
 - 175 value symbols referenced by no example (5 of them with no external consumer at all)
-- 271 symbols with no external consumer
+- 273 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -1332,9 +1332,11 @@ value 6/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
 
 ### `@pierre/ecs/modules/worker-pool`
 
-value 2/2 · type 0/2 · examples: worker-offload · tests: 1 · other: —
+value 2/2 · type 0/4 · examples: worker-offload · tests: 1 · other: —
 
-- **`handleJobs`** _(fn)_ — examples: worker-offload · tests: — · other: —
+- **`handleJobs`** _(fn)_ — examples: worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
+- **`HandleJobsOptions`** _(interface)_ — no external consumer
+- **`RunOptions`** _(interface)_ — no external consumer
 - **`WorkerLike`** _(interface)_ — examples: — · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
 - **`WorkerPool`** _(class)_ — examples: worker-offload · tests: src/modules/worker-pool/worker-pool.test.ts · other: —
 - **`WorkerPoolOptions`** _(interface)_ — no external consumer

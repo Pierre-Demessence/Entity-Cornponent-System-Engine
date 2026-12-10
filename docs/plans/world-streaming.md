@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: plan awaiting approval.
+Status: item 1 done; next open item is 2 (`modules/chunk-streaming`).
 
 ## Goal
 
@@ -174,7 +174,7 @@ flowchart LR
 Each item's check includes its ACs' tests; a visible item adds a headless
 screenshot (the camera does not need pointer lock).
 
-- [ ] **Item 1 — worker-pool transfer.** `src/modules/worker-pool/`: options,
+- [x] **Item 1 — worker-pool transfer.** `src/modules/worker-pool/`: options,
   `size`, tests (AC1); README documents transfer and drops the "Not included" note
   and the dead link to a deleted plan. Backlog: add "`modules/worker-pool` —
   priority and abort of queued jobs" (Deferred; Godot `WorkerThreadPool.add_task`

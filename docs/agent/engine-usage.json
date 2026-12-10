@@ -20368,6 +20368,46 @@
             "typeOnly": false
           },
           "test": {
+            "consumers": [
+              "src/modules/worker-pool/worker-pool.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "HandleJobsOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RunOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
             "consumers": [],
             "typeOnly": false
           }
@@ -20439,7 +20479,7 @@
       "tests": [
         "src/modules/worker-pool/worker-pool.test.ts"
       ],
-      "typeTotal": 2,
+      "typeTotal": 4,
       "typeUsedByExample": 0,
       "valueTotal": 2,
       "valueUsedByExample": 2
@@ -22170,9 +22210,9 @@
     "entriesWithExample": 62,
     "entriesWithoutExample": 8,
     "modules": 54,
-    "noExternalConsumer": 271,
-    "symbols": 835,
-    "typeSymbols": 402,
+    "noExternalConsumer": 273,
+    "symbols": 837,
+    "typeSymbols": 404,
     "valueSymbols": 433,
     "valueWithNoConsumer": 5,
     "valueWithoutExample": 175

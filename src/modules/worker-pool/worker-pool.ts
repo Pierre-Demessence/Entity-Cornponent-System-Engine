@@ -3,8 +3,11 @@
  * and easy to fake in tests.
  */
 export interface WorkerLike {
+  postMessage: {
+    (message: unknown): void;
+    (message: unknown, transfer: Transferable[]): void;
+  };
   addEventListener: (type: 'message', listener: (e: MessageEvent) => void) => void;
-  postMessage: (message: unknown) => void;
   terminate: () => void;
 }
 
@@ -14,8 +17,29 @@ export interface WorkerPoolOptions {
   size?: number;
 }
 
+/** Options for one {@link WorkerPool.run} call. */
+export interface RunOptions {
+  /**
+   * Objects moved to the worker instead of copied (`ArrayBuffer`, `MessagePort`,
+   * `ImageBitmap`, …). The sender's side is detached once the job is posted, so
+   * a buffer listed here must not be read or written again by the caller.
+   */
+  transfer?: Transferable[];
+}
+
+/** Options for {@link handleJobs}. */
+export interface HandleJobsOptions<TOut> {
+  /**
+   * Picks the objects of a job's result that move back to the pool instead of
+   * being copied, e.g. `r => [r.positions.buffer]`. They are detached in the
+   * worker once the result is posted. Without it the result is copied.
+   */
+  transfer?: (result: TOut) => Transferable[];
+}
+
 interface PoolJob {
   input: unknown;
+  transfer: Transferable[] | undefined;
   reject: (error: unknown) => void;
   resolve: (result: unknown) => void;
 }
@@ -65,7 +89,19 @@ export class WorkerPool<TIn, TOut> {
     const id = this.nextId++;
     this.busy.set(w, { id, job });
     const env: Envelope = { id, input: job.input };
-    w.postMessage(env);
+    try {
+      if (job.transfer)
+        w.postMessage(env, job.transfer);
+      else
+        w.postMessage(env);
+    }
+    catch (error) {
+      // A post can throw (DataCloneError: detached or duplicate buffer, non-cloneable input);
+      // the worker never got the job, so it must not stay marked busy.
+      this.busy.delete(w);
+      job.reject(error);
+      this.release(w);
+    }
   }
 
   /** Terminate every worker and drop any queued jobs. */
@@ -87,6 +123,11 @@ export class WorkerPool<TIn, TOut> {
     else
       entry.job.resolve(env.result);
 
+    this.release(w);
+  }
+
+  /** Hands a free worker the next queued job, or parks it as idle. */
+  private release(w: WorkerLike): void {
     const next = this.queue.shift();
     if (next)
       this.dispatch(w, next);
@@ -94,16 +135,28 @@ export class WorkerPool<TIn, TOut> {
       this.idle.push(w);
   }
 
-  /** Run one job. Resolves with the worker's result, or rejects if it threw. */
-  run(input: TIn): Promise<TOut> {
+  /**
+   * Run one job. Resolves with the worker's result, or rejects if it threw.
+   * `options.transfer` moves the listed objects to the worker (detaching them
+   * here) instead of copying them; a job that waits in the queue keeps its list
+   * and detaches when it is dispatched. The Promise also rejects when the job
+   * cannot be posted (e.g. a buffer in `transfer` is already detached); the
+   * worker stays in the pool.
+   */
+  run(input: TIn, options: RunOptions = {}): Promise<TOut> {
     return new Promise<TOut>((resolve, reject) => {
-      const job: PoolJob = { input, reject, resolve: resolve as (r: unknown) => void };
+      const job: PoolJob = { input, reject, resolve: resolve as (r: unknown) => void, transfer: options.transfer };
       const w = this.idle.pop();
       if (w)
         this.dispatch(w, job);
       else
         this.queue.push(job);
     });
+  }
+
+  /** Number of workers in the pool; `0` after {@link dispose}. */
+  get size(): number {
+    return this.workers.length;
   }
 }
 
@@ -115,18 +168,33 @@ export class WorkerPool<TIn, TOut> {
  * @example
  * // job.worker.ts
  * handleJobs((input: MyInput) => heavyCompute(input));
+ *
+ * @example
+ * // Hand a typed array's buffer back without copying it (the buffer must be
+ * // an `ArrayBuffer`, not a `SharedArrayBuffer`).
+ * handleJobs(
+ *   (input: MyInput) => ({ positions: new Float32Array(build(input)) }),
+ *   { transfer: result => [result.positions.buffer] },
+ * );
  */
-export function handleJobs<TIn, TOut>(fn: (input: TIn) => Promise<TOut> | TOut): void {
+export function handleJobs<TIn, TOut>(
+  fn: (input: TIn) => Promise<TOut> | TOut,
+  options: HandleJobsOptions<TOut> = {},
+): void {
   const ctx = globalThis as unknown as {
     onmessage: ((e: MessageEvent) => void) | null;
-    postMessage: (message: unknown) => void;
+    postMessage: (message: unknown, transfer?: Transferable[]) => void;
   };
   ctx.onmessage = (e): void => {
     const { id, input } = e.data as { id: number; input: unknown };
     void (async () => {
       try {
         const result = await fn(input as TIn);
-        ctx.postMessage({ id, result });
+        const transfer = options.transfer?.(result);
+        if (transfer)
+          ctx.postMessage({ id, result }, transfer);
+        else
+          ctx.postMessage({ id, result });
       }
       catch (err) {
         ctx.postMessage({ id, error: String(err) });

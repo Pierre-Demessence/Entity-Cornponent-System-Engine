@@ -333,6 +333,11 @@ are unranked.
 - **`modules/spatial` — `QuadTree` / `BVH` backends** — **Deferred**: solid
   canon, but `HashGrid2D` serves every consumer. Gate: one consumer a uniform
   grid cannot serve. An `Octree` waits for a 3D consumer.
+- **`modules/worker-pool` — priority and abort of queued jobs** — **Deferred**:
+  the queue is first-in first-out and a queued job cannot be cancelled (Godot
+  `WorkerThreadPool.add_task` takes `high_priority`; the web analogue is an
+  `AbortSignal`). Gate: a consumer queueing more jobs than workers with mixed
+  urgency.
 
 ## Website
 
