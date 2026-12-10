@@ -88,9 +88,8 @@ the Rapier world.
 build, and `physics.entityOfCollider(handle)` maps a collider handle back to
 its entity. Read `physics.world` again after `reset()`: it is a new object.
 
-The step does not read `ExternalForce3DDef`, `ExternalImpulse3DDef` or
-`Joint3DDef` yet, nor the `collisionEvents` and `contactForceThreshold` fields
-of `Collider3DDef`. A collider with a `parent` and no body of its own is not
+The step does not read `ExternalForce3DDef` or `ExternalImpulse3DDef` yet, nor
+the `collisionEvents` and `contactForceThreshold` fields of `Collider3DDef`. A collider with a `parent` and no body of its own is not
 built yet, and one with a body of its own ignores `parent`. For several shapes
 with different materials on one body, use a `compound` shape for now.
 
@@ -201,12 +200,52 @@ type Joint3D =
 `JointBase3D` holds the two entities `a` and `b`, the `anchorA` and `anchorB`
 points in each body's local frame, `contactsEnabled` (default false) and
 `multibody`. A `fixed` joint's `rotation` is the orientation of body `b`
-relative to body `a` that the weld holds. A `spherical` joint keeps the
+relative to body `a` that the weld holds; it need not be a unit quaternion,
+and an all-zero one counts as the identity. A `spherical` joint keeps the
 anchors together and lets the bodies turn freely. A `revolute` joint turns
 about `axis` in body `a`'s frame, and about `axisB` in body `b`'s, `axis` by
-default. `limits` are radians for a revolute joint and units for a prismatic
-one. A joint between an entity and itself, and a zero `axis` or `axisB`, are
-rejected.
+default; give `axisB` when the two bodies start turned differently, so both
+axes name the same hinge in the world. A prismatic joint slides along `axis`.
+`axis` and `axisB` need not be unit vectors. `limits` are radians for a
+revolute joint and units for a prismatic one. A joint between an entity and
+itself, and a zero `axis` or `axisB`, are rejected.
+
+A joint exists while both its entities have bodies. If one of them has none yet,
+the joint waits and is created the step it gets one; if one is destroyed, the
+joint goes with it, and it goes when its own entity goes. Editing a `Joint3DDef`
+rebuilds the joint. `physics.joint(id)` is the Rapier joint, an impulse joint
+or, with `multibody`, a multibody joint, or `undefined` while it waits.
+`spring` and `rope` act between the two anchors. A motor with only a
+`velocity` spins at that speed with `damping` as its strength (`stiffness` is
+unused); with a `target`, or with neither, `stiffness` and `damping` pull
+towards the target, 0 by default. A `spherical` joint has no `limits` and no
+motor.
+
+```ts
+import { Joint3DDef } from '@pierre/ecs/modules/physics-rapier-3d';
+
+world.registerComponent(Joint3DDef);
+
+// A door: body `door` hangs from `frame` and turns about y, up to a quarter turn.
+const hinge = world.createEntity();
+world.getStore(Joint3DDef).set(hinge, {
+  a: frame,
+  anchorA: { x: 1, y: 0, z: 0 },
+  anchorB: { x: -1, y: 0, z: 0 },
+  axis: { x: 0, y: 1, z: 0 },
+  b: door,
+  kind: 'revolute',
+  limits: [0, Math.PI / 2],
+});
+```
+
+With `multibody: true` a body can hang from at most one multibody joint, and
+the joints cannot form a loop. Rapier panics on a loop and cannot recover, so
+the module checks first and skips such a joint with one console warning. A
+skipped joint is tried again each step, so it appears once the joint that
+blocked it is gone. Rapier's multibody joints take no revolute `limits` and no
+`motor`: such a joint is built without them, with one warning. Prismatic
+`limits` work in both modes.
 
 ## Rapier types
 

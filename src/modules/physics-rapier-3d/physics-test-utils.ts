@@ -1,6 +1,6 @@
 import type { EntityId } from '#index';
 import type { Quat, Vec3 } from '../math';
-import type { BodyVelocity3D, Collider3D, RigidBody3D } from './index';
+import type { BodyVelocity3D, Collider3D, Joint3D, RigidBody3D } from './index';
 import type { RapierApi3D } from './rapier-api';
 import type { RapierPhysics3DOptions } from './rapier-physics';
 
@@ -63,6 +63,13 @@ export function spawn(ecs: EcsWorld, spec: Spawn): EntityId {
     ecs.getStore(Rotation3DDef).set(id, { ...spec.rotation });
   if (spec.velocity)
     ecs.getStore(BodyVelocity3DDef).set(id, { angularX: 0, angularY: 0, angularZ: 0, vx: 0, vy: 0, vz: 0, ...spec.velocity });
+  return id;
+}
+
+/** Create a joint entity between two entities. */
+export function spawnJoint(ecs: EcsWorld, joint: Joint3D): EntityId {
+  const id = ecs.createEntity();
+  ecs.getStore(Joint3DDef).set(id, joint);
   return id;
 }
 

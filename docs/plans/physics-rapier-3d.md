@@ -6,7 +6,7 @@ on the adapter rule in
 [decisions.md](../decisions.md#adapter-modules-type-their-library-structurally).
 The entry has no ID, so items and commits say "item n", as the 2D plan did.
 
-Status: approved; items 1–2 done. Next open item: 3.
+Status: approved; items 1–3 done. Next open item: 4.
 
 ## Goal
 
@@ -186,8 +186,25 @@ on its entities and running one system, as a 2D game does with
   clamped to the radius and half the height), as the plan's Shapes line says.
   Decided during the run: `RapierApi3D` needed no new member for this item,
   and `RapierPhysics3DOptions` has no `events` yet (item 4 adds it).
-- [ ] **Item 3 — Joints.** Mirroring `rapier-joints.test.ts`. Verify AC1 (its
+- [x] **Item 3 — Joints.** Mirroring `rapier-joints.test.ts`. Verify AC1 (its
   part), AC6, AC10.
+  Decided during the run: the joint code is ported into `joints.ts` and
+  `rapier-physics.ts` as the 2D module has it (impulse and multibody joints,
+  waiting for bodies, the multibody refusal check and retry, one warning for a
+  multibody revolute's limits and motor); `fixed.rotation` goes on Rapier's
+  frame 1 and is normalised, an all-zero one is the identity. Two 2D test
+  titles are renamed, the rest are identical: "holds the angle of a fixed
+  joint between the two bodies" is "holds the rotation of a fixed joint between
+  the two bodies", and "rebuilds the joint when its JointDef changes" is
+  "rebuilds the joint when its Joint3DDef changes". No `// 2D only` comment was
+  needed.
+  Decided during the run: `revolute` and `prismatic` axes are normalised to
+  unit length before Rapier gets them (the README says they need not be
+  unit), and a revolute joint with `axisB` uses `revoluteWithAxes`, otherwise
+  `revolute`. Alternative: pass them as given; change in `buildJointData`.
+  Decided during the run: a `spherical` joint with `multibody` is built like
+  any other (Rapier takes it); it has no limits or motor to warn about.
+  `RapierApi3D` needed no new member (item 1 already listed the joint types).
 - [ ] **Item 4 — Events, parent colliders, forces.** Mirroring
   `rapier-interaction.test.ts`. Verify AC1 (its part), AC10.
 - [ ] **Item 5 — Queries.** Mirroring `rapier-queries*.test.ts`. Verify AC1

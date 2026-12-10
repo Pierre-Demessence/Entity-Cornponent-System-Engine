@@ -8882,6 +8882,7 @@
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
@@ -8991,6 +8992,7 @@
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
               "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
@@ -9044,6 +9046,7 @@
             "consumers": [
               "src/modules/math/mat4.test.ts",
               "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
             "typeOnly": false
@@ -9096,7 +9099,8 @@
             "consumers": [
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
             ],
             "typeOnly": false
           }
@@ -9357,6 +9361,7 @@
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
@@ -9795,6 +9800,7 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics.test.ts",
@@ -12185,7 +12191,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts"
+              "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts"
             ],
             "typeOnly": false
           }
@@ -12419,6 +12426,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
@@ -12616,6 +12624,7 @@
           "test": {
             "consumers": [
               "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts"
             ],
@@ -12664,6 +12673,7 @@
       "tests": [
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
         "src/modules/physics-rapier-3d/rapier-api.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics.test.ts"
@@ -17459,6 +17469,7 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
@@ -17617,6 +17628,7 @@
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics-edges.test.ts",
         "src/modules/physics-rapier-3d/rapier-physics.test.ts",
         "src/modules/transform-3d/transform-3d.test.ts"
@@ -18798,6 +18810,7 @@
               "src/component-store.test.ts",
               "src/modules/attach/attach.test.ts",
               "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+              "src/modules/physics-rapier-3d/rapier-joints.test.ts",
               "src/modules/physics-rapier/physics-rapier.test.ts",
               "src/modules/physics-rapier/rapier-joints.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -18881,6 +18894,7 @@
         "src/component-store.test.ts",
         "src/modules/attach/attach.test.ts",
         "src/modules/physics-rapier-3d/physics-rapier-3d.test.ts",
+        "src/modules/physics-rapier-3d/rapier-joints.test.ts",
         "src/modules/physics-rapier/physics-rapier.test.ts",
         "src/modules/physics-rapier/rapier-joints.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",

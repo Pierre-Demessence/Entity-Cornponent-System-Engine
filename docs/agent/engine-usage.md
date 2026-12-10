@@ -56,10 +56,10 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
-- `@pierre/ecs/modules/physics-rapier-3d` — tests: 5 · other: —
+- `@pierre/ecs/modules/physics-rapier-3d` — tests: 6 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
-- `@pierre/ecs/test-utils` — tests: 18 · other: —
+- `@pierre/ecs/test-utils` — tests: 19 · other: —
 - `@pierre/ecs/validation` — tests: 1 · other: animation, audio, component-store.ts, entity-allocator.ts, physics-rapier, physics-rapier-3d, pile, render-canvas2d +3 more
 
 ## Next-example candidates
@@ -250,10 +250,10 @@ value 1/1 · type 1/1 · examples: game-of-life, roguelike · tests: 2 · other:
 
 ### `@pierre/ecs/test-utils`
 
-value 0/5 · type 0/0 · examples: — · tests: 18 · other: —
+value 0/5 · type 0/0 · examples: — · tests: 19 · other: —
 
 - **`createTestWorld`** _(fn)_ — examples: — · tests: src/modules/tilemap/spawn.test.ts, src/modules/turn-based/turn-cycler.test.ts, src/test-utils.test.ts, src/tick-runner.test.ts · other: —
-- **`eid`** _(fn)_ — examples: — · tests: src/archetype-index.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/attach/attach.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-joints.test.ts, src/modules/render-scene-graph/scene-graph-renderer.test.ts +7 more · other: —
+- **`eid`** _(fn)_ — examples: — · tests: src/archetype-index.test.ts, src/column-store.test.ts, src/component-store.test.ts, src/modules/attach/attach.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier/physics-rapier.test.ts, src/modules/physics-rapier/rapier-joints.test.ts +8 more · other: —
 - **`entity`** _(fn)_ — examples: — · tests: src/test-utils.test.ts · other: —
 - **`GenericEntityBuilder`** _(class)_ — examples: — · tests: src/modules/turn-based/turn-cycler.test.ts, src/test-utils.test.ts · other: —
 - **`TestWorld`** _(class)_ — no external consumer
@@ -683,7 +683,7 @@ value 3/3 · type 1/3 · examples: asteroids, doom, frogger, game-of-life, jetpa
 
 ### `@pierre/ecs/modules/math`
 
-value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +16 more · tests: 16 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, physics-rapier-3d +3 more
+value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +16 more · tests: 17 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, physics-rapier-3d +3 more
 
 - **`approximately`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`clamp`** _(fn)_ — examples: breakout, frogger, game-of-life, indy-500, jetpack, local-pong, lunar-lander, portal +4 more · tests: src/modules/math/math.test.ts · other: camera, camera-3d, collision, collision-3d
@@ -705,15 +705,15 @@ value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-
 - **`mat4TransformVec4`** _(fn)_ — examples: — · tests: src/modules/math/mat4.test.ts · other: —
 - **`mat4Transpose`** _(fn)_ — examples: — · tests: src/modules/math/mat4.test.ts · other: —
 - **`pingPong`** _(fn)_ — examples: pacman, roguelike · tests: src/modules/math/math.test.ts · other: —
-- **`Quat`** _(interface)_ — examples: — · tests: src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: camera-3d, collision-3d, physics-rapier-3d, transform-3d
+- **`Quat`** _(interface)_ — examples: — · tests: src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: camera-3d, collision-3d, physics-rapier-3d, transform-3d
 - **`QUAT_IDENTITY`** _(const)_ — examples: starfighter · tests: src/modules/math/quat.test.ts · other: physics-rapier-3d
 - **`quatConjugate`** _(fn)_ — examples: — · tests: src/modules/math/quat.test.ts · other: camera-3d, collision-3d
 - **`quatForward`** _(fn)_ — examples: starfighter · tests: src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/math/quat.test.ts · other: camera-3d
-- **`quatFromAxisAngle`** _(fn)_ — examples: starfighter · tests: src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts +2 more · other: camera-3d
+- **`quatFromAxisAngle`** _(fn)_ — examples: starfighter · tests: src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts +3 more · other: camera-3d
 - **`quatLookRotation`** _(fn)_ — examples: — · tests: src/modules/math/quat.test.ts · other: camera-3d
-- **`quatMul`** _(fn)_ — examples: starfighter · tests: src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: camera-3d, physics-rapier-3d
+- **`quatMul`** _(fn)_ — examples: starfighter · tests: src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: camera-3d, physics-rapier-3d
 - **`quatNormalize`** _(fn)_ — examples: starfighter · tests: src/modules/math/quat.test.ts · other: physics-rapier-3d
-- **`quatRotate`** _(fn)_ — examples: — · tests: src/modules/camera-3d/rigs.test.ts, src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts · other: camera-3d, collision-3d, physics-rapier-3d
+- **`quatRotate`** _(fn)_ — examples: — · tests: src/modules/camera-3d/rigs.test.ts, src/modules/math/mat4.test.ts, src/modules/math/quat.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts · other: camera-3d, collision-3d, physics-rapier-3d
 - **`quatSlerp`** _(fn)_ — examples: — · tests: src/modules/math/quat.test.ts · other: camera-3d
 - **`quatUp`** _(fn)_ — examples: — · tests: src/modules/math/quat.test.ts · other: —
 - **`radToDeg`** _(fn)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/math/math.test.ts · other: —
@@ -723,7 +723,7 @@ value 27/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-
 - **`vec2MoveToward`** _(fn)_ — examples: pacman · tests: src/modules/math/vec2.test.ts · other: —
 - **`vec2Normalize`** _(fn)_ — examples: — · tests: src/modules/math/vec2.test.ts · other: steering
 - **`vec2ScaleToLength`** _(fn)_ — examples: breakout, rpg, spacewar, stealth-guard, top-down-shooter · tests: src/modules/math/vec2.test.ts · other: steering
-- **`Vec3`** _(interface)_ — examples: doom, minecraft, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: camera-3d, collision-3d, kinematics-3d, physics-rapier-3d, transform-3d
+- **`Vec3`** _(interface)_ — examples: doom, minecraft, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts +1 more · other: camera-3d, collision-3d, kinematics-3d, physics-rapier-3d, transform-3d
 - **`vec3Add`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: camera-3d
 - **`vec3AddScaled`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: —
 - **`vec3ClampLength`** _(fn)_ — examples: starfighter · tests: src/modules/math/vec3.test.ts · other: —
@@ -867,7 +867,7 @@ value 4/7 · type 4/40 · examples: physics-sandbox · tests: 9 · other: —
 
 ### `@pierre/ecs/modules/physics-rapier-3d`
 
-value 0/7 · type 0/31 · examples: — · tests: 5 · other: —
+value 0/7 · type 0/31 · examples: — · tests: 6 · other: —
 
 - **`BodyVelocity3D`** _(interface)_ — no external consumer
 - **`BodyVelocity3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
@@ -882,7 +882,7 @@ value 0/7 · type 0/31 · examples: — · tests: 5 · other: —
 - **`ExternalImpulse3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts · other: —
 - **`ExternalLoad3D`** _(interface)_ — no external consumer
 - **`Joint3D`** _(type)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts · other: —
-- **`Joint3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts · other: —
+- **`Joint3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts · other: —
 - **`JointBase3D`** _(interface)_ — no external consumer
 - **`JointLimits3D`** _(type)_ — no external consumer
 - **`JointMotor3D`** _(interface)_ — no external consumer
@@ -894,7 +894,7 @@ value 0/7 · type 0/31 · examples: — · tests: 5 · other: —
 - **`RapierJoint3D`** _(interface)_ — no external consumer
 - **`RapierJointData3D`** _(interface)_ — no external consumer
 - **`RapierPhysics3D`** _(class)_ — examples: — · tests: src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
-- **`RapierPhysics3DOptions`** _(interface)_ — examples: — · tests: src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
+- **`RapierPhysics3DOptions`** _(interface)_ — examples: — · tests: src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
 - **`RapierPhysics3DSystemOptions`** _(interface)_ — no external consumer
 - **`RapierPhysics3DTickCtx`** _(interface)_ — no external consumer
 - **`RapierRigidBody3D`** _(interface)_ — no external consumer
@@ -904,7 +904,7 @@ value 0/7 · type 0/31 · examples: — · tests: 5 · other: —
 - **`RapierVector3D`** _(interface)_ — no external consumer
 - **`RapierWorld3D`** _(interface)_ — no external consumer
 - **`RigidBody3D`** _(interface)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts · other: —
-- **`RigidBody3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
+- **`RigidBody3DDef`** _(const)_ — examples: — · tests: src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts · other: —
 - **`RigidBodyType3D`** _(type)_ — no external consumer
 - **`SimpleShape3D`** _(type)_ — no external consumer
 
@@ -1173,10 +1173,10 @@ value 4/4 · type 1/4 · examples: asteroids, boids, breakout, card-battler, cri
 
 ### `@pierre/ecs/modules/transform-3d`
 
-value 3/4 · type 2/4 · examples: doom, minecraft, platformer-3d, portal, starfighter · tests: 7 · other: camera-3d, motion-3d, physics-rapier-3d
+value 3/4 · type 2/4 · examples: doom, minecraft, platformer-3d, portal, starfighter · tests: 8 · other: camera-3d, motion-3d, physics-rapier-3d
 
 - **`Position3D`** _(type)_ — examples: platformer-3d, portal · tests: — · other: motion-3d
-- **`Position3DDef`** _(const)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts, src/modules/transform-3d/transform-3d.test.ts · other: camera-3d, motion-3d, physics-rapier-3d
+- **`Position3DDef`** _(const)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/motion-3d/motion-3d.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-joints.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts, src/modules/transform-3d/transform-3d.test.ts · other: camera-3d, motion-3d, physics-rapier-3d
 - **`Rotation3D`** _(type)_ — no external consumer
 - **`Rotation3DDef`** _(const)_ — examples: doom, minecraft, platformer-3d, portal, starfighter · tests: src/modules/camera-3d/camera3d.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/physics-rapier-3d/physics-rapier-3d.test.ts, src/modules/physics-rapier-3d/rapier-physics-edges.test.ts, src/modules/physics-rapier-3d/rapier-physics.test.ts, src/modules/transform-3d/transform-3d.test.ts · other: camera-3d, physics-rapier-3d
 - **`Scale3D`** _(interface)_ — no external consumer

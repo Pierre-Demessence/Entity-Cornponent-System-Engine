@@ -2,9 +2,11 @@ import type { ComponentStoreLike, EcsWorld, EntityId, SchedulableSystem } from '
 import type { Quat, Vec3 } from '../math';
 import type { BodyVelocity3D } from './body-velocity';
 import type { Collider3D } from './collider';
+import type { Joint3D } from './joint';
 import type {
   RapierApi3D,
   RapierCollider3D,
+  RapierJoint3D,
   RapierRigidBody3D,
   RapierRigidBodyDesc3D,
   RapierWorld3D,
@@ -17,6 +19,8 @@ import { QUAT_IDENTITY, quatMul, quatNormalize, quatRotate } from '../math';
 import { Position3DDef, Rotation3DDef } from '../transform-3d';
 import { BodyVelocity3DDef } from './body-velocity';
 import { Collider3DDef } from './collider';
+import { Joint3DDef } from './joint';
+import { buildJointData, configureJoint } from './joints';
 import { RigidBody3DDef } from './rigid-body';
 import { applyMaterial, buildShapeDesc, toRapierRotation } from './shapes';
 import { snapshot, structurallyEqual } from './snapshot';
@@ -88,10 +92,22 @@ interface Attachment {
   mode: ColliderRecord['mode'];
 }
 
+/** Everything the module tracks for one joint entity. */
+interface JointRecord {
+  bodyA: RapierRigidBody3D;
+  bodyB: RapierRigidBody3D;
+  def: Joint3D;
+  /** Absent when the joint was refused; a refused multibody joint is retried each step, anything else when the def or a body changes. */
+  joint: RapierJoint3D | undefined;
+  /** Why a multibody joint was skipped, until the joint that blocked it goes away. */
+  refusal: string | undefined;
+}
+
 /** The component stores a step reads, resolved once per step. */
 interface Stores {
   body: ComponentStoreLike<RigidBody3D> | undefined;
   collider: ComponentStoreLike<Collider3D> | undefined;
+  joint: ComponentStoreLike<Joint3D> | undefined;
   position: ComponentStoreLike<Vec3>;
   rotation: ComponentStoreLike<Quat> | undefined;
   velocity: ComponentStoreLike<BodyVelocity3D> | undefined;
@@ -125,8 +141,8 @@ function rotationsEnabled(def: RigidBody3D): [boolean, boolean, boolean] {
 }
 
 /**
- * Runs Rapier's 3D physics over the entities of an {@link EcsWorld}: bodies and
- * colliders are described by components, and the step writes poses and
+ * Runs Rapier's 3D physics over the entities of an {@link EcsWorld}: bodies,
+ * colliders and joints are described by components, and the step writes poses and
  * velocities back into `Position3DDef`, `Rotation3DDef` and `BodyVelocity3DDef`.
  *
  * Generic over the Rapier namespace it was given, so {@link world},
@@ -141,6 +157,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
   private readonly entityOfBodyHandle = new Map<number, EntityId>();
   private readonly entityOfColliderHandle = new Map<number, EntityId>();
   private readonly gravity: Vec3;
+  private readonly joints = new Map<EntityId, JointRecord>();
   private readonly lengthUnit: number;
   private readonly positionIndexed: boolean;
   /** The Rapier namespace this instance was given. */
@@ -298,6 +315,31 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     }
   }
 
+  /** `warned` is set when the joint was already refused for this reason, so a retry stays quiet. */
+  private createJoint(id: EntityId, def: Joint3D, bodyA: RapierRigidBody3D, bodyB: RapierRigidBody3D, warned = false): void {
+    const record: JointRecord = { bodyA, bodyB, def: snapshot(def), joint: undefined, refusal: undefined };
+    this.joints.set(id, record);
+    record.refusal = def.multibody ? this.multibodyRefusal(bodyA, bodyB) : undefined;
+    if (record.refusal) {
+      if (!warned)
+        warn(`entity ${formatEntityId(id)}: the multibody ${def.kind} joint is skipped, because ${record.refusal}.`);
+      return;
+    }
+    try {
+      const data = buildJointData(this.rapier, def);
+      record.joint = def.multibody
+        ? this.rapierWorld.createMultibodyJoint(data, bodyA, bodyB, true)
+        : this.rapierWorld.createImpulseJoint(data, bodyA, bodyB, true);
+      const ignored = configureJoint(record.joint, def);
+      if (ignored)
+        warn(`entity ${formatEntityId(id)}: Rapier's multibody joints take no ${ignored}; the ${def.kind} joint ignores it.`);
+    }
+    catch (error) {
+      // The Rapier joint, if it was created, stays in the record so removing the entity still frees it.
+      warn(`entity ${formatEntityId(id)}: Rapier failed to build the ${def.kind} joint; it is skipped or left unconfigured. ${String(error)}`);
+    }
+  }
+
   private createRapierWorld(): RapierWorld3D {
     const world = new this.rapier.World(this.gravity);
     world.lengthUnit = this.lengthUnit;
@@ -315,6 +357,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
   private dropAll(): void {
     this.bodies.clear();
     this.colliders.clear();
+    this.joints.clear();
     this.entityOfBodyHandle.clear();
     this.entityOfColliderHandle.clear();
     this.warnedParent.clear();
@@ -325,6 +368,38 @@ export class RapierPhysics3D<R extends RapierApi3D> {
   /** The entity a Rapier collider handle belongs to, or `undefined` when it is not one of ours. */
   entityOfCollider(handle: number): EntityId | undefined {
     return this.entityOfColliderHandle.get(handle);
+  }
+
+  /**
+   * The Rapier joint of a joint entity, typed as the caller's Rapier build:
+   * an impulse joint, or a multibody joint when the `Joint3DDef` has `multibody`.
+   * `undefined` while it waits for its bodies or was skipped.
+   */
+  joint(id: EntityId): ReturnType<InstanceType<R['World']>['createImpulseJoint']> | ReturnType<InstanceType<R['World']>['createMultibodyJoint']> | undefined {
+    return this.joints.get(id)?.joint as ReturnType<InstanceType<R['World']>['createImpulseJoint']> | ReturnType<InstanceType<R['World']>['createMultibodyJoint']> | undefined;
+  }
+
+  /**
+   * Why Rapier would refuse a multibody joint from `bodyA` to `bodyB`, or `undefined` when it would not.
+   * Rapier does not return an error for these: it panics inside its wasm, and the world is unusable
+   * afterwards, so they are caught here before the joint is created.
+   */
+  private multibodyRefusal(bodyA: RapierRigidBody3D, bodyB: RapierRigidBody3D): string | undefined {
+    const links = [...this.joints.values()].filter(record => record.def.multibody && record.joint);
+    if (links.some(record => record.bodyB === bodyB))
+      return 'its second body already hangs from another multibody joint';
+    const reached = new Set([bodyA]);
+    const queue = [bodyA];
+    for (const body of queue) {
+      for (const record of links) {
+        const next = record.bodyA === body ? record.bodyB : record.bodyB === body ? record.bodyA : undefined;
+        if (next && !reached.has(next)) {
+          reached.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return reached.has(bodyB) ? 'its bodies are already linked by multibody joints, and a loop is not allowed' : undefined;
   }
 
   private poseOf(id: EntityId, stores: Stores): { position: Vec3; rotation: Quat } {
@@ -452,11 +527,46 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     }
   }
 
+  /** A joint exists while both its bodies do; until then it waits. */
+  private reconcileJoints(stores: Stores): void {
+    for (const [id, record] of this.joints) {
+      if (!stores.joint?.has(id))
+        this.removeJoint(id, record);
+    }
+    if (!stores.joint)
+      return;
+    for (const [id, def] of stores.joint.entries()) {
+      const bodyA = this.bodies.get(def.a)?.body;
+      const bodyB = this.bodies.get(def.b)?.body;
+      const record = this.joints.get(id);
+      if (!bodyA || !bodyB) {
+        if (record)
+          this.removeJoint(id, record);
+        continue;
+      }
+      if (record && record.bodyA === bodyA && record.bodyB === bodyB && structurallyEqual(def, record.def)) {
+        // A refused multibody joint gets another chance once the joint that blocked it is gone.
+        if (!record.refusal || this.multibodyRefusal(bodyA, bodyB))
+          continue;
+        this.removeJoint(id, record);
+        this.createJoint(id, def, bodyA, bodyB, true);
+        continue;
+      }
+      if (record)
+        this.removeJoint(id, record);
+      this.createJoint(id, def, bodyA, bodyB);
+    }
+  }
+
   private removeBody(id: EntityId, record: BodyRecord): void {
-    // Rapier removes a body's colliders with it, so their records go too and are rebuilt if still wanted.
+    // Rapier removes a body's colliders and joints with it, so their records go too and are rebuilt if still wanted.
     for (const [colliderId, colliderRecord] of this.colliders) {
       if (colliderRecord.body === record.body)
         this.removeCollider(colliderId, colliderRecord, false);
+    }
+    for (const [jointId, jointRecord] of this.joints) {
+      if (jointRecord.bodyA === record.body || jointRecord.bodyB === record.body)
+        this.removeJoint(jointId, jointRecord, false);
     }
     this.rapierWorld.removeRigidBody(record.body);
     this.entityOfBodyHandle.delete(record.body.handle);
@@ -470,6 +580,16 @@ export class RapierPhysics3D<R extends RapierApi3D> {
       this.entityOfColliderHandle.delete(record.collider.handle);
     }
     this.colliders.delete(id);
+  }
+
+  private removeJoint(id: EntityId, record: JointRecord, free = true): void {
+    if (record.joint && free) {
+      if (record.def.multibody)
+        this.rapierWorld.removeMultibodyJoint(record.joint, true);
+      else
+        this.rapierWorld.removeImpulseJoint(record.joint, true);
+    }
+    this.joints.delete(id);
   }
 
   /**
@@ -500,6 +620,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     const stores = this.storesOf(ecs);
     this.reconcileBodies(stores);
     this.reconcileColliders(stores);
+    this.reconcileJoints(stores);
     this.rapierWorld.timestep = dtMs / 1000;
     this.rapierWorld.step();
     this.writeBack(ecs, stores);
@@ -514,6 +635,7 @@ export class RapierPhysics3D<R extends RapierApi3D> {
     return {
       body: find<RigidBody3D>(RigidBody3DDef.name),
       collider: find<Collider3D>(Collider3DDef.name),
+      joint: find<Joint3D>(Joint3DDef.name),
       position,
       rotation: find<Quat>(Rotation3DDef.name),
       velocity: find<BodyVelocity3D>(BodyVelocity3DDef.name),
