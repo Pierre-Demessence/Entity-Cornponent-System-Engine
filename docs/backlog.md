@@ -178,6 +178,11 @@ Order by value: canvas hit-testing; `modules/debug`;
   Rapier's multibody joints expose no `setLimits` or `configureMotor`, so a
   revolute multibody joint ignores `limits` and `motor` (with a warning). Gate: a
   consumer needing a limited or motorized multibody joint.
+- **`modules/physics-rapier` — big-shape change detection** — **Deferred**:
+  `RapierPhysics.reconcileColliders` deep-compares, and the record deep-copies,
+  every `ColliderDef` each step, so a long `polyline` or `heightfield` costs
+  time on every idle step. The 3D sibling keeps such arrays by reference.
+  Gate: a 2D level with a polyline or heightfield in the thousands of points.
 
 ### Standard engine modules
 
