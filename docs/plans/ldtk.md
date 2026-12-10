@@ -4,7 +4,7 @@ Delivers the Ready backlog entry `modules/ldtk`: an [LDtk](https://ldtk.io/)
 project importer beside [`modules/tmx`](../../src/modules/tmx/README.md). The
 entry has no ID, so items and commits say "item n", as earlier module plans did.
 
-Status: awaiting approval.
+Status: approved; next open item: 2.
 
 ## Goal
 
@@ -143,7 +143,7 @@ editor-set fields the game reads with their types.
 
 ## Checklist
 
-- [ ] **Item 1 — Parser.** `ldtk.ts` (model, `parseLdtk`, `parseLdtkLevel`,
+- [x] **Item 1 — Parser.** `ldtk.ts` (model, `parseLdtk`, `parseLdtkLevel`,
   lookups incl. `ldtkIntGridAt`), `fields.ts`, tests and fixtures beside them,
   `index.ts`, README (parse, fields, lookups), `MODULE_CATEGORIES` in
   `scripts/manual.ts`. Record the baseline first. Verify AC1–AC4, AC7, AC9.

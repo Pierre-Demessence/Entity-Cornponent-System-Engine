@@ -452,6 +452,42 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`Kinematics3DTickCtx`** _(interface)_ — The tick-context makeKinematics3DSystem reads: `dtMs` and `world`.
 - **`makeKinematics3DSystem`** _(fn)_ `<TCtx extends Kinematics3DTickCtx>(options: Kinematics3DSystemOptions<TCtx>): SchedulableSystem<TCtx>` — Builds a schedulable system that advances every dynamic body by one physics tick: gravity → X-axis resolve → Z-axis resolve → Y-axis reso...
 
+### `@pierre/ecs/modules/ldtk`
+- **`findLdtkEntity`** _(fn)_ `(project: LdtkProject, iidOrRef: LdtkEntityRef | string): { entity: LdtkEntity; layer: LdtkLayer; level: LdtkLevel; } |…` — Finds an entity of the loaded levels by iid or by the LdtkEntityRef an `EntityRef` field holds, with the layer and level that contain it....
+- **`findLdtkLayer`** _(fn)_ `(level: LdtkLevel, identifier: string): LdtkLayer | undefined` — Finds a layer of a level by identifier; `undefined` when there is none.
+- **`findLdtkLevel`** _(fn)_ `(project: LdtkProject, identifierOrIid: string): LdtkLevel | undefined` — Finds a level of the project by identifier or by iid; `undefined` when there is none.
+- **`ldtkArrayField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): (LdtkFieldValues[K] | null)[] | null` — Reads an `Array<...>` field of a level or an entity whose elements are `kind`, or `null` when the editor left it empty; an array with no ...
+- **`LdtkEntity`** _(interface)_ — One entity placed in an Entities layer.
+- **`LdtkEntityDef`** _(interface)_ — An entity definition.
+- **`LdtkEntityRef`** _(interface)_ — A reference to an entity instance, as an `EntityRef` field holds it.
+- **`LdtkEnumDef`** _(interface)_ — An enum definition; the project's own enums and those of external files are merged.
+- **`LdtkEnumValue`** _(interface)_ — One value of an enum definition.
+- **`ldtkField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): LdtkFieldValues[K] | null` — Reads a field of a level or an entity as `kind`, or `null` when the editor left it empty. `kind` is `String` for single- and multi-line t...
+- **`LdtkFieldInstance`** _(interface)_ — The value of one field instance: its LDtk type name and its raw value.
+- **`LdtkFieldKind`** _(type)_ `keyof LdtkFieldValues` — The kinds of field value, as the editor names them (`Multilines` reads as `String`, `LocalEnum.*` and `ExternEnum.*` as `Enum`).
+- **`LdtkFields`** _(type)_ `Record<string, LdtkFieldInstance>` — Field instances of a level or an entity, by field identifier.
+- **`LdtkFieldValues`** _(interface)_ — The value `ldtkField` returns for each field kind.
+- **`ldtkIntGridAt`** _(fn)_ `(layer: LdtkLayer, cx: number, cy: number): number` — The IntGrid value at a grid cell, `0` (empty) for a cell outside the layer. Coordinates are rounded down, so a pixel position divided by ...
+- **`LdtkIntGridValueDef`** _(interface)_ — One value of an IntGrid layer definition.
+- **`LdtkLayer`** _(interface)_ — One layer of a level.
+- **`LdtkLayerDef`** _(interface)_ — A layer definition.
+- **`LdtkLayerType`** _(type)_ `'AutoLayer' | 'Entities' | 'IntGrid' | 'Tiles'` — The four layer types an LDtk layer can have.
+- **`LdtkLevel`** _(interface)_ — One level of a world.
+- **`LdtkLevelBackground`** _(interface)_ — The background image of a level, as the editor positions it.
+- **`LdtkNeighbour`** _(interface)_ — A level touching or overlapping another one on the world map.
+- **`LdtkPoint`** _(interface)_ — A grid cell, as a `Point` field holds it.
+- **`LdtkProject`** _(interface)_ — A parsed LDtk project.
+- **`LdtkTile`** _(interface)_ — One tile of a Tiles layer or of an auto-layer's generated tiles.
+- **`LdtkTileRect`** _(interface)_ — A rectangle of a tileset image, in pixels.
+- **`LdtkTileset`** _(interface)_ — A tileset definition.
+- **`LdtkTocEntry`** _(interface)_ — Table-of-contents entry: every instance of an entity that is exported to it.
+- **`LdtkTocInstance`** _(interface)_ — One instance listed in the table of contents.
+- **`LdtkWorld`** _(interface)_ — One world: a set of levels and how they are laid out.
+- **`LdtkWorldLayout`** _(type)_ `'Free' | 'GridVania' | 'LinearHorizontal' | 'LinearVertical'` — How an LDtk world arranges its levels.
+- **`parseLdtk`** _(fn)_ `(json: object | string, options?: ParseLdtkOptions): LdtkProject` — Parses an LDtk project (`.ldtk`) into plain data. `json` is the file's text or its already parsed object. A project saved with "Save leve...
+- **`parseLdtkLevel`** _(fn)_ `(project: LdtkProject, json: object | string): LdtkLevel` — Fills in the layers of a level saved in its own file, in place, and returns that level. The level is the one of `project` whose `iid` mat...
+- **`ParseLdtkOptions`** _(interface)_ — Options of parseLdtk.
+
 ### `@pierre/ecs/modules/lifetime`
 - **`Lifetime`** _(type)_ `Timer` — A countdown-to-destroy timer. A `'once'` Timer.
 - **`LifetimeDef`** _(const)_ — —

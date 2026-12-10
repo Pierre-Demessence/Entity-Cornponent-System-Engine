@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 69 public entries (16 core, 53 modules) · 814 symbols (427 value, 387 type)
-- 61 entries referenced by at least one example · 8 with none
-- 170 value symbols referenced by no example (5 of them with no external consumer at all)
-- 261 symbols with no external consumer
+- 70 public entries (16 core, 54 modules) · 848 symbols (435 value, 413 type)
+- 61 entries referenced by at least one example · 9 with none
+- 178 value symbols referenced by no example (5 of them with no external consumer at all)
+- 286 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -56,6 +56,7 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
+- `@pierre/ecs/modules/ldtk` — tests: 2 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 19 · other: —
@@ -71,6 +72,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/math` — 21 of 53 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 16 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
+- `@pierre/ecs/modules/ldtk` — 8 of 8 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 7 of 10 value exports unreferenced by any example
@@ -683,6 +685,45 @@ value 1/2 · type 0/3 · examples: doom, platformer-3d, portal · tests: 1 · ot
 - **`Kinematics3DSystemOptions`** _(interface)_ — examples: — · tests: src/modules/kinematics-3d/kinematics3d-system.test.ts · other: —
 - **`Kinematics3DTickCtx`** _(interface)_ — examples: — · tests: src/modules/kinematics-3d/kinematics3d-system.test.ts · other: —
 - **`makeKinematics3DSystem`** _(fn)_ — examples: doom, platformer-3d, portal · tests: src/modules/kinematics-3d/kinematics3d-system.test.ts · other: —
+
+### `@pierre/ecs/modules/ldtk`
+
+value 0/8 · type 0/26 · examples: — · tests: 2 · other: —
+
+- **`findLdtkEntity`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`findLdtkLayer`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`findLdtkLevel`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`ldtkArrayField`** _(fn)_ — examples: — · tests: src/modules/ldtk/fields.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
+- **`LdtkEntity`** _(interface)_ — no external consumer
+- **`LdtkEntityDef`** _(interface)_ — no external consumer
+- **`LdtkEntityRef`** _(interface)_ — no external consumer
+- **`LdtkEnumDef`** _(interface)_ — no external consumer
+- **`LdtkEnumValue`** _(interface)_ — no external consumer
+- **`ldtkField`** _(fn)_ — examples: — · tests: src/modules/ldtk/fields.test.ts, src/modules/ldtk/ldtk.test.ts · other: —
+- **`LdtkFieldInstance`** _(interface)_ — no external consumer
+- **`LdtkFieldKind`** _(type)_ — no external consumer
+- **`LdtkFields`** _(type)_ — examples: — · tests: src/modules/ldtk/fields.test.ts · other: —
+- **`LdtkFieldValues`** _(interface)_ — no external consumer
+- **`ldtkIntGridAt`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`LdtkIntGridValueDef`** _(interface)_ — no external consumer
+- **`LdtkLayer`** _(interface)_ — no external consumer
+- **`LdtkLayerDef`** _(interface)_ — no external consumer
+- **`LdtkLayerType`** _(type)_ — no external consumer
+- **`LdtkLevel`** _(interface)_ — no external consumer
+- **`LdtkLevelBackground`** _(interface)_ — no external consumer
+- **`LdtkNeighbour`** _(interface)_ — no external consumer
+- **`LdtkPoint`** _(interface)_ — no external consumer
+- **`LdtkProject`** _(interface)_ — no external consumer
+- **`LdtkTile`** _(interface)_ — no external consumer
+- **`LdtkTileRect`** _(interface)_ — no external consumer
+- **`LdtkTileset`** _(interface)_ — no external consumer
+- **`LdtkTocEntry`** _(interface)_ — no external consumer
+- **`LdtkTocInstance`** _(interface)_ — no external consumer
+- **`LdtkWorld`** _(interface)_ — no external consumer
+- **`LdtkWorldLayout`** _(type)_ — no external consumer
+- **`parseLdtk`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`parseLdtkLevel`** _(fn)_ — examples: — · tests: src/modules/ldtk/ldtk.test.ts · other: —
+- **`ParseLdtkOptions`** _(interface)_ — no external consumer
 
 ### `@pierre/ecs/modules/lifetime`
 
