@@ -12039,9 +12039,11 @@
         },
         {
           "name": "domainWarp2D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12538,9 +12540,11 @@
         },
         {
           "name": "ridged2D",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -12799,7 +12803,7 @@
       "typeTotal": 17,
       "typeUsedByExample": 0,
       "valueTotal": 24,
-      "valueUsedByExample": 9
+      "valueUsedByExample": 11
     },
     {
       "coveredByExample": true,
@@ -24322,7 +24326,7 @@
       "name": "minecraft",
       "entries": 20,
       "type": 15,
-      "value": 53
+      "value": 55
     },
     {
       "name": "roguelike",
@@ -24565,7 +24569,7 @@
     },
     {
       "importPath": "@pierre/ecs/modules/noise",
-      "missing": 15,
+      "missing": 13,
       "total": 24
     },
     {
@@ -24730,6 +24734,6 @@
     "typeSymbols": 468,
     "valueSymbols": 478,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 191
+    "valueWithoutExample": 189
   }
 }

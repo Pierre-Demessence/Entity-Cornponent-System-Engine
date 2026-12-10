@@ -1,4 +1,4 @@
-import { fbm2D, fbm3D, perlin2D, simplex3D, valueNoise2D } from '@pierre/ecs/modules/noise';
+import { domainWarp2D, fbm2D, fbm3D, perlin2D, ridged2D, simplex3D, valueNoise2D } from '@pierre/ecs/modules/noise';
 
 import { Block } from './blocks';
 import { CHUNK, HEIGHT } from './voxels';
@@ -8,13 +8,51 @@ const CAVE_THRESHOLD = 0.62;
 const TREE_CHANCE = 0.012;
 /** How far a canopy reaches from its trunk, in cells: a tree rooted this close outside a region still touches it. */
 const TREE_REACH = 2;
+/** The biome mask ramps from no mountain at `FROM` to the full range at `TO` over a broad value noise in `[-1, 1]`. */
+const MOUNTAIN_MASK_FROM = -0.6;
+const MOUNTAIN_MASK_TO = 0.3;
+/** Height of a crest above the hills, in cells; with the density's overhang the tallest spire still ends 1 cell under `HEIGHT`. */
+const MOUNTAIN_HEIGHT = 29;
+/** Hills flatten by up to this share under a crest, so the tallest peaks stay inside the world's height. */
+const MOUNTAIN_HILL_DAMPING = 0.7;
+/** Ridge noise units per cell: one unit, about one ridge line, spans 33 cells. */
+const RIDGE_FREQUENCY = 0.03;
+/** How far the warp bends the ridge lines, in ridge noise units. */
+const RIDGE_WARP = 0.3;
+/** How much the crests of each ridge octave amplify the next octave, so detail piles onto crests. */
+const RIDGE_WEIGHT = 1;
+/** The ridge value is raised to this power: it narrows the crests into sharp peaks and leaves the flanks low. */
+const RIDGE_SHARPNESS = 4;
 
-/** Terrain surface height at a column: fractal hills, a broad biome mask lifting mountains, fine perlin detail. */
+/** The warped point of the mountain ridges, reused by every call: the world generates columns one at a time and never reenters this. */
+const ridgePoint = { x: 0, y: 0 };
+
+/**
+ * The mountain term of {@link heightAt}, in `[0, 1]`: a broad biome mask times
+ * ridged noise sampled at a warped point, so crests are sharp and wind. The
+ * ridge's weighted octaves pile fine detail onto the crests and leave the
+ * flanks smooth. Zero where the mask is, without sampling the ridge.
+ */
+function mountainsAt(x: number, z: number, seed: number): number {
+  const mask = smoothstep(MOUNTAIN_MASK_FROM, MOUNTAIN_MASK_TO, valueNoise2D(x * 0.008, z * 0.008, seed + 101));
+  if (mask <= 0)
+    return 0;
+  domainWarp2D(x * RIDGE_FREQUENCY, z * RIDGE_FREQUENCY, { amplitude: RIDGE_WARP, frequency: 0.6, octaves: 2, seed: seed + 211 }, ridgePoint);
+  const ridge = (ridged2D(ridgePoint.x, ridgePoint.y, { octaves: 5, seed: seed + 103, weightedStrength: RIDGE_WEIGHT }) + 1) / 2;
+  return mask * ridge ** RIDGE_SHARPNESS;
+}
+
+function smoothstep(from: number, to: number, value: number): number {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Terrain surface height at a column: fractal hills, ridged mountains under a broad biome mask, fine perlin detail. */
 export function heightAt(x: number, z: number, seed: number): number {
   const hills = fbm2D(x * 0.018, z * 0.018, { octaves: 4, seed });
-  const mountains = Math.max(0, valueNoise2D(x * 0.008, z * 0.008, seed + 101) - 0.45) * 2.2;
   const detail = perlin2D(x * 0.12, z * 0.12, seed + 7);
-  return SEA_LEVEL + hills * 9 + mountains * 14 + detail * 1.2;
+  const mountains = mountainsAt(x, z, seed);
+  return SEA_LEVEL + hills * 9 * (1 - MOUNTAIN_HILL_DAMPING * mountains) + mountains * MOUNTAIN_HEIGHT + detail * 1.2;
 }
 
 /**

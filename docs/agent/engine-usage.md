@@ -43,7 +43,7 @@ references it.
 
 - 73 public entries (16 core, 57 modules) · 946 symbols (478 value, 468 type)
 - 66 entries referenced by at least one example · 7 with none
-- 191 value symbols referenced by no example (5 of them with no external consumer at all)
+- 189 value symbols referenced by no example (5 of them with no external consumer at all)
 - 313 symbols with no external consumer
 
 ## Entries with no example reference
@@ -69,7 +69,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/easing` — 21 of 31 value exports unreferenced by any example
 - `@pierre/ecs/modules/math` — 21 of 53 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 16 of 33 value exports unreferenced by any example
-- `@pierre/ecs/modules/noise` — 15 of 24 value exports unreferenced by any example
+- `@pierre/ecs/modules/noise` — 13 of 24 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 10 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
@@ -110,7 +110,7 @@ symbols.
 | example | entries | value | type |
 |---|---|---|---|
 | pacman | 29 | 69 | 9 |
-| minecraft | 20 | 53 | 15 |
+| minecraft | 20 | 55 | 15 |
 | roguelike | 23 | 51 | 15 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
@@ -866,14 +866,14 @@ value 1/1 · type 0/4 · examples: doom, starfighter · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/noise`
 
-value 9/24 · type 0/17 · examples: lunar-lander, minecraft, roguelike · tests: 1 · other: —
+value 11/24 · type 0/17 · examples: lunar-lander, minecraft, roguelike · tests: 1 · other: —
 
 - **`cellular2D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`cellular3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`CellularDistance`** _(type)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`CellularOptions`** _(interface)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`CellularReturnType`** _(type)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
-- **`domainWarp2D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`domainWarp2D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —
 - **`DomainWarp2DOptions`** _(interface)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`domainWarp3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`DomainWarp3DOptions`** _(interface)_ — no external consumer
@@ -897,7 +897,7 @@ value 9/24 · type 0/17 · examples: lunar-lander, minecraft, roguelike · tests
 - **`pingPong3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`PingPong3DOptions`** _(interface)_ — no external consumer
 - **`ridged1D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
-- **`ridged2D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
+- **`ridged2D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —
 - **`ridged3D`** _(fn)_ — examples: — · tests: src/modules/noise/noise.test.ts · other: —
 - **`simplex2D`** _(fn)_ — examples: roguelike · tests: src/modules/noise/noise.test.ts · other: —
 - **`simplex3D`** _(fn)_ — examples: minecraft · tests: src/modules/noise/noise.test.ts · other: —

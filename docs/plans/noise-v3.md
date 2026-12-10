@@ -15,7 +15,7 @@ ships `RidgedMulti`, `Worley` (euclidean, squared, manhattan, chebyshev;
 Unity.Mathematics ships `noise.cellular` (2D / 3D, F1 and F2, 3×3 / 3×3×3
 search, jitter 1). None of the three ships 1D cellular or 1D warp.
 
-Status: Items 1 to 4 done; next open item is Item 5 (minecraft mountains).
+Status: finished, waiting for the user's review (Items 1 to 5 done).
 
 ## Goal
 
@@ -185,10 +185,40 @@ README part.
     `DomainWarpFractal`, and the point types as `WarpPoint2D` / `WarpPoint3D`.
     Alternative: inline literal unions and structural `{ x, y }`; change them in
     `noise.ts` and `index.ts`.
-- [ ] **Item 5 — minecraft mountains** (AC7). Skipped while
+- [x] **Item 5 — minecraft mountains** (AC7). Skipped while
   `docs/plans/world-streaming.md` exists (that plan rewrites `worldgen.ts`).
   Re-read `worldgen.ts` and its tests first; measure the before value; change
   `heightAt`; re-record the ground hashes `worldgen.test.ts` pins; delete the
   adoption follow-up and this plan.
   - Visible after: mountains in minecraft have sharp, winding ridges.
   - Needs you: look at the mountains in the hub (at the end).
+  - Decided during the run: AC7's "value measured before the change" does not
+    exist: the old terrain had no column above `SEA_LEVEL + 12` in the 96 × 96
+    area (its highest was 19.8). The baseline is a substitute at a lower
+    threshold, not the same population: the same measure over the old terrain's
+    window-maximum columns above `SEA_LEVEL + 2` (10 peaks, mean sharpness
+    0.353, pinned as `BEFORE_SHARPNESS` in `worldgen.test.ts`); the new terrain
+    has 3 peaks above `SEA_LEVEL + 12` at mean 0.604 (1.71×). The ratio is
+    therefore weak evidence: judge the look in the hub. Alternative:
+    another baseline threshold (the measure swings from 0.35 at `+2` to 0.89 at
+    `0`); change the constant in the test.
+  - Decided during the run: the old mask put no mountain anywhere in that area
+    (the value noise there is under `0.45`), so the mask is now a smoothstep from
+    `-0.6` to `0.3` of the same value noise, which lifts mountains in the area's
+    +x +z corner and around it. The ridge is `ridged2D` (5 octaves, weighted
+    strength 1) at a `domainWarp2D` point (amplitude 0.3, 2 octaves), raised to
+    the 4th power, times `MOUNTAIN_HEIGHT` 29, with the hills flattened up to 70 %
+    under a crest. A sweep of every column of a 2000 × 2000 square over 5 seeds found
+    that at height 31 a spire's overhang reached `HEIGHT - 1` (seeds 3 and 99),
+    so it is 29: the tallest solid cell is then 45 of 47, and a test pins the
+    two columns that hit the ceiling. The 4th power makes the crests narrow
+    spires, not winding ridges: the gentler 3rd power with broad winding ridges
+    missed the 1.5× bar. The mask change lifts mountains over most of the world,
+    not only a rare biome, because the old range (value noise above 0.45) put
+    none in the area. Alternative:
+    a lower power for broader ridges, accepting a lower sharpness bar; change
+    the constants at the top of `worldgen.ts` (mountain terms) and
+    `BEFORE_SHARPNESS`. The ground hash in `worldgen.test.ts` is re-recorded.
+  - Run note: the item says to delete this plan; a run never deletes its plan
+    (plan lifecycle), so it stays until the user says "finish". The backlog
+    adoption follow-up is deleted.

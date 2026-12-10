@@ -423,8 +423,6 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 
 - **snake** — adopt a `CameraDef` zoom instead of baking the cells → pixels
   scale into every renderable.
-- **minecraft** — the mountains adopt ridged noise (`ridged2D` under a
-  `domainWarp2D` point) in `worldgen.ts`; item 5 of `docs/plans/noise-v3.md`.
 - **river-raid** — replace the summed sines in `game.ts` with `fbm1D`; changes
   the river's look, so it needs a playtest.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:

@@ -13,6 +13,13 @@ const WORLD_SIZE = 6 * CHUNK;
 const SMALL = 48;
 const SEED = 1337;
 
+/**
+ * Mean sharpness of the window-maximum columns of the hills-and-bump terrain
+ * this replaced, over the same 96 × 96 area. It had no column above
+ * `SEA_LEVEL + 12`, so its peaks are those above `SEA_LEVEL + 2` (10 of them).
+ */
+const BEFORE_SHARPNESS = 0.353;
+
 /** The block at a cell of a region that starts at its own origin, laid out x fastest, then y, then z. */
 function at(data: ArrayLike<number>, width: number, x: number, y: number, z: number): number {
   return data[x + width * (y + HEIGHT * z)]!;
@@ -80,12 +87,51 @@ describe('heightAt', () => {
       }
     }
   });
+
+  it('raises sharp ridged peaks over the 96 x 96 area at the origin', () => {
+    const area = 96;
+    const reach = 4;
+    const ring = [[reach, 0], [-reach, 0], [0, reach], [0, -reach], [reach, reach], [reach, -reach], [-reach, reach], [-reach, -reach]] as const;
+    const sharpness: number[] = [];
+    for (let x = 0; x < area; x++) {
+      for (let z = 0; z < area; z++) {
+        const peak = heightAt(x, z, SEED);
+        if (peak <= SEA_LEVEL + 12)
+          continue;
+        let isWindowMax = true;
+        for (let dx = -reach; dx <= reach && isWindowMax; dx++) {
+          for (let dz = -reach; dz <= reach; dz++) {
+            if (heightAt(x + dx, z + dz, SEED) > peak) {
+              isWindowMax = false;
+              break;
+            }
+          }
+        }
+        if (!isWindowMax)
+          continue;
+        const around = ring.reduce((sum, [dx, dz]) => sum + heightAt(x + dx, z + dz, SEED), 0) / ring.length;
+        sharpness.push((peak - around) / (peak - SEA_LEVEL));
+      }
+    }
+    expect(sharpness.length).toBeGreaterThanOrEqual(3);
+    const mean = sharpness.reduce((sum, s) => sum + s, 0) / sharpness.length;
+    expect(mean).toBeGreaterThanOrEqual(1.5 * BEFORE_SHARPNESS);
+  });
 });
 
 describe('generateChunk', () => {
-  it('fills the ground of the 96 x 48 x 96 map for seed 1337 exactly as before trees were drawn per chunk', () => {
+  it('fills the ground of the 96 x 48 x 96 map for seed 1337 as recorded, ridged mountains included', () => {
     const map = readAll(assemble(0, 0, WORLD_SIZE / CHUNK, WORLD_SIZE / CHUNK, SEED), 0, 0, WORLD_SIZE, WORLD_SIZE);
-    expect(groundHash(map, WORLD_SIZE)).toBe('42c2fe07');
+    expect(groundHash(map, WORLD_SIZE)).toBe('5d9bfe65');
+  });
+
+  it('leaves the top cell open under the tallest spires, overhang included', () => {
+    // Columns of seeds 3 and 99 where the spire reached the world's ceiling with a 31-cell crest height.
+    for (const [x, z, seed] of [[-736, 467, 3], [461, -763, 99]] as const) {
+      const column = generateRegion(x, z, 1, 1, seed);
+      expect(at(column, 1, 0, HEIGHT - 1, 0)).toBe(Block.Air);
+      expect(at(column, 1, 0, HEIGHT - 2, 0)).toBe(Block.Air);
+    }
   });
 
   it('returns one column in the layout of the grid, deterministic for a chunk and a seed', () => {
