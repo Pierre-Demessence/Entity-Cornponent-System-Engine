@@ -16,7 +16,7 @@ K save · L load · R new run. Step on the grate to go down a floor.
 | [`ai.ts`](src/ai.ts) | one shared `behavior-tree` (`selector`, `sequence`, `condition`, `inverter`, `action`); `hasLineOfSight` to notice the player; 4-way `findPath` to chase |
 | [`rules.ts`](src/rules.ts) | `bresenhamLine` for ranged shots; `tween` (`Vec2` values, yoyo) + `easing` for slides and attack bumps |
 | [`save.ts`](src/save.ts) | `save`: `IndexedDBBackend` (fallback `LocalStorageBackend`), checksummed envelopes, orphan recovery, `MigrationRegistry` |
-| [`main.ts`](src/main.ts) | `TurnCycler` over every actor; `SceneTransitionQueue` + `transferEntities` between floors; `createEventInput` (one keypress, one turn); `camera` follow and `cameraViewRect` fog culling; `ScreenSpaceDef` HUD |
+| [`main.ts`](src/main.ts) | `TurnCycler` over every actor; `SceneStack` with `makeFadeTransition` and `transferEntities` between floors; `createEventInput` (one keypress, one turn); `camera` follow and `cameraViewRect` fog culling; `ScreenSpaceDef` HUD |
 
 A save stores only the seed, the depth, the explored mask and `world.toJSON()`;
 the map is regenerated from `(seed, depth)` on load.

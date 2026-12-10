@@ -481,6 +481,51 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`Kinematics3DTickCtx`** _(interface)_ — The tick-context makeKinematics3DSystem reads: `dtMs` and `world`.
 - **`makeKinematics3DSystem`** _(fn)_ `<TCtx extends Kinematics3DTickCtx>(options: Kinematics3DSystemOptions<TCtx>): SchedulableSystem<TCtx>` — Builds a schedulable system that advances every dynamic body by one physics tick: gravity → X-axis resolve → Z-axis resolve → Y-axis reso...
 
+### `@pierre/ecs/modules/ldtk`
+- **`buildLdtkAtlas`** _(fn)_ `(options: BuildLdtkAtlasOptions): TextureAtlasRegistry` — Slices each tileset image of the project into frames and registers one atlas per tileset, named by the tileset's identifier, in a Texture...
+- **`BuildLdtkAtlasOptions`** _(interface)_ — Options for buildLdtkAtlas.
+- **`findLdtkEntity`** _(fn)_ `(project: LdtkProject, iidOrRef: LdtkEntityRef | string): { entity: LdtkEntity; layer: LdtkLayer; level: LdtkLevel; } |…` — Finds an entity of the loaded levels by iid or by the LdtkEntityRef an `EntityRef` field holds, with the layer and level that contain it....
+- **`findLdtkLayer`** _(fn)_ `(level: LdtkLevel, identifier: string): LdtkLayer | undefined` — Finds a layer of a level by identifier; `undefined` when there is none.
+- **`findLdtkLevel`** _(fn)_ `(project: LdtkProject, identifierOrIid: string): LdtkLevel | undefined` — Finds a level of the project by identifier or by iid; `undefined` when there is none.
+- **`ldtkArrayField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): (LdtkFieldValues[K] | null)[] | null` — Reads an `Array<...>` field of a level or an entity whose elements are `kind`, or `null` when the editor left it empty; an array with no ...
+- **`LdtkEntity`** _(interface)_ — One entity placed in an Entities layer.
+- **`LdtkEntityContext`** _(interface)_ — What an LdtkEntityHandler is told about the entity's surroundings.
+- **`LdtkEntityDef`** _(interface)_ — An entity definition.
+- **`LdtkEntityHandler`** _(type)_ `(id: EntityId, entity: LdtkEntity, ctx: LdtkEntityContext) => void` — Called for each entity instance of one identifier, once every entity of the call exists.
+- **`LdtkEntityRef`** _(interface)_ — A reference to an entity instance, as an `EntityRef` field holds it.
+- **`LdtkEnumDef`** _(interface)_ — An enum definition; the project's own enums and those of external files are merged.
+- **`LdtkEnumValue`** _(interface)_ — One value of an enum definition.
+- **`ldtkField`** _(fn)_ `<K extends LdtkFieldKind>(fields: LdtkFields, name: string, kind: K): LdtkFieldValues[K] | null` — Reads a field of a level or an entity as `kind`, or `null` when the editor left it empty. `kind` is `String` for single- and multi-line t...
+- **`LdtkFieldInstance`** _(interface)_ — The value of one field instance: its LDtk type name and its raw value.
+- **`LdtkFieldKind`** _(type)_ `keyof LdtkFieldValues` — The kinds of field value, as the editor names them (`Multilines` reads as `String`, `LocalEnum.*` and `ExternEnum.*` as `Enum`).
+- **`LdtkFields`** _(type)_ `Record<string, LdtkFieldInstance>` — Field instances of a level or an entity, by field identifier.
+- **`LdtkFieldValues`** _(interface)_ — The value `ldtkField` returns for each field kind.
+- **`ldtkIntGridAt`** _(fn)_ `(layer: LdtkLayer, cx: number, cy: number): number` — The IntGrid value at a grid cell, `0` (empty) for a cell outside the layer. Coordinates are rounded down, so a pixel position divided by ...
+- **`LdtkIntGridValueDef`** _(interface)_ — One value of an IntGrid layer definition.
+- **`LdtkLayer`** _(interface)_ — One layer of a level.
+- **`LdtkLayerDef`** _(interface)_ — A layer definition.
+- **`LdtkLayerType`** _(type)_ `'AutoLayer' | 'Entities' | 'IntGrid' | 'Tiles'` — The four layer types an LDtk layer can have.
+- **`LdtkLevel`** _(interface)_ — One level of a world.
+- **`LdtkLevelBackground`** _(interface)_ — The background image of a level, as the editor positions it.
+- **`LdtkNeighbour`** _(interface)_ — A level touching or overlapping another one on the world map.
+- **`LdtkPoint`** _(interface)_ — A grid cell, as a `Point` field holds it.
+- **`LdtkProject`** _(interface)_ — A parsed LDtk project.
+- **`LdtkTile`** _(interface)_ — One tile of a Tiles layer or of an auto-layer's generated tiles.
+- **`LdtkTileRect`** _(interface)_ — A rectangle of a tileset image, in pixels.
+- **`LdtkTileset`** _(interface)_ — A tileset definition.
+- **`LdtkTileSprite`** _(interface)_ — Where a tile rectangle's frame lives: the atlas and the frame name `RenderableDef` takes.
+- **`ldtkTileSprite`** _(fn)_ `(project: LdtkProject, rect: LdtkTileRect): LdtkTileSprite` — The atlas and frame name to draw a tileset rectangle with: an entity's `tile`, an enum icon, an IntGrid value tile or a `Tile` field valu...
+- **`LdtkTocEntry`** _(interface)_ — Table-of-contents entry: every instance of an entity that is exported to it.
+- **`LdtkTocInstance`** _(interface)_ — One instance listed in the table of contents.
+- **`LdtkWorld`** _(interface)_ — One world: a set of levels and how they are laid out.
+- **`LdtkWorldLayout`** _(type)_ `'Free' | 'GridVania' | 'LinearHorizontal' | 'LinearVertical'` — How an LDtk world arranges its levels.
+- **`parseLdtk`** _(fn)_ `(json: object | string, options?: ParseLdtkOptions): LdtkProject` — Parses an LDtk project (`.ldtk`) into plain data. `json` is the file's text or its already parsed object. A project saved with "Save leve...
+- **`parseLdtkLevel`** _(fn)_ `(project: LdtkProject, json: object | string): LdtkLevel` — Fills in the layers of a level saved in its own file, in place, and returns that level. The level is the one of `project` whose `iid` mat...
+- **`ParseLdtkOptions`** _(interface)_ — Options of parseLdtk.
+- **`spawnLdtkLevel`** _(fn)_ `(options: SpawnLdtkLevelOptions): SpawnLdtkLevelResult` — Spawns one level into the world: a sprite entity for each tile of every visible layer, and an entity for each entity instance of every la...
+- **`SpawnLdtkLevelOptions`** _(interface)_ — Options for spawnLdtkLevel.
+- **`SpawnLdtkLevelResult`** _(interface)_ — What spawnLdtkLevel created.
+
 ### `@pierre/ecs/modules/lifetime`
 - **`Lifetime`** _(type)_ `Timer` — A countdown-to-destroy timer. A `'once'` Timer.
 - **`LifetimeDef`** _(const)_ — —
@@ -799,10 +844,22 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`SaveStorage`** _(class)_ `new (): SaveStorage` — Abstract save store with integrity checks, backup rotation, and orphan recovery, backed by a key-value implementation.
 - **`verifyEnvelope`** _(fn)_ `(envelope: SaveEnvelope): Promise<boolean>` — `true` when the envelope's payload still matches its stored checksum.
 
-### `@pierre/ecs/modules/scene-transition`
-- **`SceneTransitionQueue`** _(class)_ `new (): SceneTransitionQueue` — Tick-boundary transition queue. Game code enqueues world swaps during a tick, then applies them between ticks via applyNext().
-- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics.
-- **`TransitionApplier`** _(type)_ `() => void` — A zero-arg callback that performs the scene swap at the transition's midpoint.
+### `@pierre/ecs/modules/scene`
+- **`FadeTransitionOptions`** _(interface)_ — Options for makeFadeTransition.
+- **`makeFadeTransition`** _(fn)_ `(options: FadeTransitionOptions): SceneTransition` — A scene transition that fades every `cameraTag` camera to a colour before the change and back after it, with `modules/camera`'s fade. The...
+- **`SceneBelow`** _(type)_ `'pause' | 'run' | 'sleep'` — How the scenes beneath a scene behave while it is on top of them.
+- **`SceneCtx`** _(interface)_ — What SceneStack needs from the game's context: its world.
+- **`SceneDef`** _(interface)_ — One screen of a game: a title, a level, a pause menu, a dialog. Every hook is optional. `TData` is what the scene is entered with, the se...
+- **`SceneMap`** _(type)_ `<TCtx>Record<string, SceneDef<TCtx, any>>` — The scenes a SceneStack is built from, by key.
+- **`SceneRequestArgs`** _(type)_ `<TData>[ undefined ] extends [ TData ] ? [ data?: TData, options?: SceneRequestOptions ] : [ data: TData, options?:…` — The `data` and options arguments of a request; `data` may be left out when the scene's `enter` takes none.
+- **`SceneRequestOptions`** _(interface)_ — Options every SceneStack request accepts.
+- **`SceneScoped`** _(interface)_ — Ties an entity to a scene: the SceneStack destroys it when that scene exits.
+- **`SceneScopedDef`** _(const)_ — Component def for SceneScoped; registered under `'sceneScoped'`.
+- **`SceneStack`** _(class)_ `new <TCtx extends SceneCtx, TScenes extends SceneMap<TCtx>>(scenes: TScenes, options?: SceneStackOptions):…` — A stack of scenes. A game declares its screens as SceneDefs and moves between them with `push`, `pop`, `replace`, `popTo`, `remove` and `...
+- **`SceneStackOptions`** _(interface)_ — Options for SceneStack.
+- **`SceneTransition`** _(interface)_ — A visual cover for a stack change: it plays out before the hooks run and in after them. The SceneStack polls `isDone` at each `apply`; it...
+- **`SceneTransitionPhase`** _(type)_ `'in' | 'out'` — Which half of a change a SceneTransition is asked about.
+- **`transferEntities`** _(fn)_ `(to: EcsWorld, from: EcsWorld, ids: readonly EntityId[], componentNames?: readonly string[]): void` — Transfer a set of entity IDs from one world to another using the world's existing transferEntity semantics: each keeps its id, values are...
 
 ### `@pierre/ecs/modules/spatial`
 - **`CellKey`** _(interface)_ — World-space → grid-cell projection helpers. These are pure functions: they project continuous coordinates onto an integer cell grid of a ...
@@ -886,6 +943,30 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`TileTransform`** _(interface)_ — A tile's flip flags resolved to the canvas transform the renderer applies about a centre-anchored sprite: `translate(x, y) → rotate(angle...
 - **`tileTransform`** _(fn)_ `(flag: number): TileTransform` — Resolves a per-tile flip-flag bitfield (`TmxLayer.flags[i]`) to the canvas render transform that reproduces Tiled's flip/rotate behaviour...
 
+### `@pierre/ecs/modules/timeline`
+- **`Cue`** _(interface)_ — A one-off event for makeCueTrack.
+- **`makeCueTrack`** _(fn)_ `(cues: readonly Cue[]): TimelineTrack` — Create a track that calls each cue's `fire` as the playhead crosses its time. Moving forward a cue fires on `(from, to]`, moving backward...
+- **`makeSpanTrack`** _(fn)_ `(clips: readonly SpanClip[]): TimelineTrack` — Create a track that runs clips: stretches of time with an `enter`, an `update` and an `exit`. A clip is active on `[startMs, startMs + du...
+- **`makeTimeline`** _(fn)_ `(tracks: readonly TimelineTrack[], options?: TimelineOptions): Timeline` — Create a Timeline over `tracks`. It plays from the moment it is made unless `paused`, one pass at speed `1` with no repeat. Throws a `Ran...
+- **`makeTimelineClip`** _(fn)_ `(child: Timeline, startMs: number): SpanClip` — Create a SpanClip that plays one pass of `child` inside a span track, starting at `startMs` and lasting `timelineDuration(child)` (read o...
+- **`makeTweenTrack`** _(fn)_ `<V extends TweenValue>(apply: (value: V) => void, clips: readonly TweenClip<V>[], out?: V): TimelineTrack` — Create a track that calls `apply` with an animated value on every call the timeline makes to it (a tick's stretch, a silent seek, an unmu...
+- **`pauseTimeline`** _(fn)_ `(tl: Timeline): void` — Stop playing and keep the playhead where it is.
+- **`playTimeline`** _(fn)_ `(tl: Timeline, from?: number | string): void` — Start playing. A paused timeline resumes where it stopped; the cue under the playhead does not fire again. With `from` (a time or a label...
+- **`seekTimeline`** _(fn)_ `(tl: Timeline, to: number | string, options?: SeekTimelineOptions): void` — Move the playhead to `to`, a time or a label, clamped to the current pass (`0` to timelineDuration). The pass number and `playing` stay, ...
+- **`SeekTimelineOptions`** _(interface)_ — Options for seekTimeline.
+- **`SpanClip`** _(interface)_ — A stretch of time for makeSpanTrack: it is active from `startMs` up to `startMs + durationMs`.
+- **`stopTimeline`** _(fn)_ `(tl: Timeline): void` — Pause and return to the first frame of the first pass.
+- **`tickTimeline`** _(fn)_ `(tl: Timeline, dtMs: number): void` — Advance the playhead by `dtMs` (times `speed`), calling the tracks for what it crossed. A tick that spans whole passes plays the partial ...
+- **`Timeline`** _(interface)_ — A playhead over a list of tracks. `timeMs` is where the playhead sits inside the current pass (`0` to timelineDuration); a repeating time...
+- **`TimelineDirection`** _(type)_ `1 | -1` — Which way the playhead is moving: `1` forward, `-1` backward.
+- **`timelineDone`** _(fn)_ `(tl: Timeline): boolean` — Whether the playhead rests at the end of the last pass, wherever it got there: a timeline sought to its end with `fireCues: true` is done...
+- **`timelineDuration`** _(fn)_ `(tl: Timeline): number` — Length of one pass: `durationMs` when set, else the latest end among the tracks (muted ones included). Throws a `RangeError` when that is...
+- **`TimelineOptions`** _(interface)_ — Optional behaviour of a Timeline; each field defaults to "off".
+- **`timelineProgress`** _(fn)_ `(tl: Timeline): number` — The playhead as a fraction of one pass, `0` to `1`; `0` for a zero-length timeline.
+- **`timelineTotalDuration`** _(fn)_ `(tl: Timeline): number` — Length of the whole run: every pass and the waits between them. `Infinity` when the timeline repeats forever.
+- **`TimelineTrack`** _(interface)_ — What a timeline drives. The timeline calls `play` for each stretch of continuous movement and `seek` when the playhead jumps; a track kee...
+- **`TweenClip`** _(interface)_ — A sequence placed on a tween track (see makeTweenTrack).
+
 ### `@pierre/ecs/modules/timer`
 - **`finished`** _(fn)_ `(t: Timer): boolean` — Whether the timer has reached zero. `'once'` timers stay finished once they hit zero; `'repeating'` timers report the per-tick wrap edge.
 - **`fraction`** _(fn)_ `(t: Timer): number` — Elapsed progress in `[0, 1]` (0 at full duration, 1 at zero). Remaining progress is `1 - fraction(t)`. A zero-duration timer reads as `1`.
@@ -954,13 +1035,17 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`makeTweenSequence`** _(fn)_ `<V extends TweenValue>(first: Tween<V>, ...rest: Tween<V>[]): TweenSequence<V>` — Create a TweenSequence playing `steps` in order.
 - **`resetTween`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, options?: { durationMs?: number; from?: V; to?: V; }): void` — Restart the tween from the beginning, start delay included. Optionally retarget `from`/`to` and the leg duration in one call (e.g. to cha...
 - **`resetTweenSequence`** _(fn)_ `(seq: TweenSequence<TweenValue>): void` — Restart every step and play the sequence from its first.
+- **`seekTween`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, ms: number, out?: V): V` — Jump to `ms` after the start of the run and return the eased value there (see tweenValue for `out`). The same value as ticking that long ...
+- **`seekTweenSequence`** _(fn)_ `<V extends TweenValue>(seq: TweenSequence<V>, ms: number, out?: V): V` — Jump the sequence to `ms` after its start and return the value there; see seekTween.
 - **`tickTween`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, dtMs: number, out?: V): V` — Advance the tween by `dtMs` and return the new eased value (see tweenValue for `out`).
 - **`tickTweenSequence`** _(fn)_ `<V extends TweenValue>(seq: TweenSequence<V>, dtMs: number, out?: V): V` — Advance the sequence by `dtMs` and return its value. A step that finishes hands the rest of the tick to the next one, so a long tick stil...
 - **`Tween`** _(interface)_ — A value interpolated `from → to` over `timer.durationMs` along `easing`. The run is `repeat + 1` legs; with `yoyo` the odd legs play back...
 - **`tweenDone`** _(fn)_ `(tw: Tween<TweenValue>): boolean` — Whether every leg has played; a tween that repeats forever is never done.
+- **`tweenDuration`** _(fn)_ `(tw: Tween<TweenValue>): number` — Length of the whole run: the start delay, every leg and the waits between them. `Infinity` when the tween repeats forever.
 - **`TweenOptions`** _(interface)_ — Optional behaviour of a Tween; each field defaults to "off".
 - **`TweenSequence`** _(interface)_ — Chain of tweens played one after another. Each step starts when the one before it is done, taking over the time that tick had left. A ste...
 - **`tweenSequenceDone`** _(fn)_ `(seq: TweenSequence<TweenValue>): boolean` — Whether the last step is done.
+- **`tweenSequenceDuration`** _(fn)_ `(seq: TweenSequence<TweenValue>): number` — Length of the whole sequence: its steps' runs added up; `Infinity` when a step repeats forever.
 - **`tweenSequenceValue`** _(fn)_ `<V extends TweenValue>(seq: TweenSequence<V>, out?: V): V` — Current value of the playing step without advancing time (see tweenValue for `out`).
 - **`TweenValue`** _(type)_ `number | Vec2 | Vec3` — What a Tween interpolates: a scalar, a 2D point or a 3D point.
 - **`tweenValue`** _(fn)_ `<V extends TweenValue>(tw: Tween<V>, out?: V): V` — Current eased value without advancing time. A `Vec2` / `Vec3` tween returns a new object, or fills `out` when given one so a per-frame re...

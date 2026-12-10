@@ -69,8 +69,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: canvas hit-testing; `modules/timeline`;
-`modules/scene` V2; `modules/ldtk`. Other Ready entries
+Order by value: canvas hit-testing. Other Ready entries
 are unranked.
 
 ### 2D module extensions
@@ -105,6 +104,8 @@ are unranked.
 - **`modules/camera` V3 — rotation + parallax layers** — **Ready**: Godot
   `Camera2D.rotation`, Phaser `Camera.rotation`, Unity; per-layer scroll
   factors in all three. Gate: a scrolling prototype that needs either.
+  LDtk layer definitions carry parallax factors too (`modules/ldtk` parses
+  them, nothing applies them).
   - Rotation needs a full affine view and a conservative rotated-AABB cull (the
     cull is axis-aligned today). Parallax is a layer list with scroll factors
     that the renderer reads beside `view`, not a camera flag.
@@ -129,6 +130,39 @@ are unranked.
   separate data model and module from `modules/voxel`; one library ships the
   pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
   consumer.
+- **`modules/voxel` — block LOD** — **Ready**: a level pyramid of the grid (each
+  level halves every 2×2×2 group into one cell, the most common block when at
+  least half is filled) meshed at 2×, 4×,
+  8× scale for distant chunks, with the seams between levels hidden. Distant
+  Horizons does this for Minecraft (most common block per merged slice, walls
+  against cracks) and bevy_voxel_world ships it (`chunk_lod`, coarser chunks
+  covering more ground); Unity `LODGroup`, Godot `visibility_range_*` and Unreal
+  HLOD ship the distance-to-level switch for meshes; godot_voxel gives blocky
+  meshers only limited LOD support. Plan: [voxel-lod](plans/voxel-lod.md). Gate:
+  after the world-streaming plan, whose `modules/chunk-streaming` picks each
+  chunk's level by distance; the endless minecraft is the consumer.
+- **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
+  light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
+  undimmed through open cells and loses one level per sideways step, emitting
+  ids seed block light, and an edit runs a removal pass before refilling. Which
+  ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
+  reads the result per vertex, as it reads ambient occlusion. Minecraft and
+  Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
+  lighting" describes it. Plan: [voxel-light](plans/voxel-light.md). Gate: after
+  the world-streaming plan, since light crosses into neighbour chunks that may
+  not be loaded; minecraft, with a torch block, is the consumer.
+- **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
+  walking rays through it on the GPU instead of meshing it. Chunks are copied to
+  GPU textures and re-copied when their version changes, the shader walks the
+  grid like `traverseVoxels`, a callback gives each id its colour and material,
+  and lighting sits on top: sun shadows, sky light, ambient occlusion, frame
+  accumulation, tone mapping. It draws into a three.js frame beside ordinary
+  meshes, so it extends three.js rather than replacing it, and no library does
+  it (THREE.js-PathTracing-Renderer traces shapes and meshes, not grids), so the
+  adapter decision does not rule it out. Teardown and MagicaVoxel ship the
+  technique as products; no major engine ships an API for it. Gate: a second
+  voxel consumer with a different look, so the lighting options are not fixed
+  to minecraft's.
 
 ### Rigid-body physics
 
@@ -218,18 +252,18 @@ are unranked.
   (Godot `Light2D` + `LightOccluder2D`, Unity 2D Lights, Phaser `Light2D`);
   ship Godot's surface (texture, energy, colour, shadows, occluder polygons).
   Gate: a game about light or darkness.
-- **`modules/scene` V2** — **Ready**: scene stack with push/pop, pause/modal
-  layers and transitions (Unity `SceneManager`, Godot scenes, Bevy `States`).
-  Gate: build slot.
-- **`modules/timeline`** — **Ready**: sequenced multi-track playback (Unity
-  Timeline, Godot `AnimationPlayer`, Unreal Sequencer). Gate: a prototype with
-  a scripted sequence.
-  - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
-    tracks (tween, camera, dialogue) are small adapters.
-- **`modules/ldtk`** — **Ready**: an LDtk project importer beside
-  `modules/tmx` — levels, layers, IntGrid and entities with their fields
-  (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
-  shape, as Tiled's does for `tmx`. Gate: build slot.
+- **`modules/timeline` V2 — clip blending, label ranges, `TimelineDef`** —
+  **Deferred**: Unity and Unreal blend overlapping clips while Godot and GSAP
+  let the last one win; looping a range between two labels (GSAP
+  `tweenFromTo`, Godot `play_section`) and a per-entity component have no
+  consumer. Gate: a consumer that crossfades two clips, loops a section, or
+  declares timelines per entity.
+- **`modules/ldtk` V2 — backgrounds, entity tiles, IntGrid cells** —
+  **Deferred**: drawing a level's background colour and image, drawing an
+  entity's tile by LDtk's render modes (cover, fit, repeat, nine-slice), and an
+  optional ECS entity per IntGrid cell (`bevy_ecs_ldtk` `IntGridCell`); the
+  Godot and Unity importers draw the first two. The parser keeps the data.
+  Gate: a consumer that wants the importer to draw them.
 - **`modules/save` V2** — **Deferred**: slot policy and metadata schemas; no two
   engines agree. Gate: a second consumer needing a shared convention.
 - **`modules/asset-loader` V2** — **Deferred**: manifest grouping, per-byte
@@ -238,16 +272,18 @@ are unranked.
 - **`modules/tilemap` V2 — batched renderable** — **Ready**: a `TilemapDef` and
   a renderer pass drawing a layer in one go (Unity `Tilemap`, Godot `TileMap`,
   Phaser `Tilemap`). Gate: a grid large enough that per-cell entities hurt
-  (`examples/tilemap` bakes to a bitmap as a workaround).
+  (`examples/tilemap` bakes to a bitmap as a workaround). `modules/ldtk`'s
+  spawner has the same one-entity-per-tile cost.
 - **`modules/pathfinding` V2** — **Deferred**: JPS, flow fields,
   bidirectional, D\* Lite, smoothing, a heap open-set; engines leave these to
   libraries. Gate: per algorithm (many simultaneous pathers; a profile).
 - **`modules/navmesh` (2D)** — **Deferred**: Godot ships a 2D variant
   (`NavigationPolygon`, `NavigationRegion2D`), Unity's is 3D only. Gate: a 2D
   game whose obstacles are not grid-aligned.
-- **`modules/noise` V3** — **Deferred**: ridged / ping-pong fractals,
-  cellular, value-cubic, domain warp (Godot `FastNoiseLite`, `noise-rs`). Gate:
-  one consumer needing one.
+- **`modules/noise` V3** — **Ready**: ridged / ping-pong fractals,
+  cellular, value-cubic, domain warp (Godot `FastNoiseLite` ships all five,
+  `noise-rs` ridged, Worley and turbulence, Unity.Mathematics `noise.cellular`).
+  Gate: build slot; minecraft's mountains are the consumer.
 - **`modules/grid-based` V2** — **Deferred**: permissive FOV, directional cones,
   richer visibility states; the set depends on the game. Gate: a second consumer
   needing one.
@@ -330,6 +366,10 @@ are unranked.
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
   geometry only. Pad the bound by that amount.
+- **`modules/tilemap` — hidden layers are spawned** — **Ready**: the README
+  says `spawnTilemap` spawns every visible layer, but `spawn.ts` never reads
+  `TmxLayer.visible`, so a layer hidden in Tiled is drawn. Skip it (or take an
+  option), with a test.
 - **`modules/spatial` — `QuadTree` / `BVH` backends** — **Deferred**: solid
   canon, but `HashGrid2D` serves every consumer. Gate: one consumer a uniform
   grid cannot serve. An `Octree` waits for a 3D consumer.
@@ -365,6 +405,10 @@ are unranked.
 - **Stale orientation claim in `collision-3d`** — its README says the engine has
   no orientation component for a `ShapeObb3Def` to pair with, but
   `modules/transform-3d` ships `Rotation3DDef`.
+- **Stale scope in the `tmx` README** — its Scope section says `csv`, `gzip`,
+  several tilesets, external `.tsx` files, object layers and flip flags are
+  unsupported or masked; `tmx.ts` parses all of them and exposes
+  `TmxLayer.flags`, `objectGroups` and `resolveGid`, which the README omits.
 - **Backlog status in consumer docs** — the `input`, `motion-3d`, `noise`,
   `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
   entries and their status, which `AGENTS.md` forbids in Manual pages.
@@ -388,6 +432,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **indy-500** — replace the `phase: 'menu' | …` string and its menu, race and
+  results flow with `modules/scene` scenes, as pacman and roguelike do.
 - **examples** — fill the hub stage in fullscreen (`fit` mode of
   `modules/viewport`).
 

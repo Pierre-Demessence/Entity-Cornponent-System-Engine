@@ -27,6 +27,22 @@ not a `PositionSoADef` beside it.
 - **Not reached by this model:** gather-free multi-component iteration, which
   needs archetype tables (backlog: core 3.5).
 
+### Scenes share the game's world
+
+`modules/scene` is a stack of hook bundles (`enter`, `exit`, `cover`, `uncover`)
+over the game's one world and scheduler, not a world per scene. Systems opt in
+with `runIf: () => scenes.isUpdating('level')`; a scene's entities are tied to it
+with `SceneScopedDef` and destroyed when it exits. A scene that needs a new world
+builds it in `enter` and tells the stack through `getWorld`.
+
+- **Why:** every example runs one world and one scheduler and gated systems on a
+  phase string or a `dead` flag; the stack replaces that flag. Both consumers fit
+  (pacman's pause over a frozen level; roguelike's per-floor world swap).
+- **Rejected:** a world and scheduler per scene, as in Phaser: it duplicates
+  registration of every component and system for each screen, and the pause menu
+  over a live level then needs two worlds drawn together.
+- **Revisit when:** a game needs two scenes updating different worlds at once.
+
 ### Task parallelism and data parallelism are separate tools
 
 `modules/worker-pool` offloads whole jobs to workers by message passing
@@ -270,6 +286,37 @@ floor, open sky) in the game instead of in the grid.
   module: it would duplicate the game's block table and fix one meaning of
   "solid" for every query.
 
+### Timeline tracks are objects on a small seam, not a clip list
+
+`modules/timeline` owns one clock and a list of tracks; a track is an object
+with `play(fromMs, toMs, fresh, direction)` and `seek(toMs)` (plus `muted` and
+`endMs()`). The cue, span, tween and nested-timeline tracks are built on that
+seam, and a game writes its own (a camera mode, a dialogue runner) on it. The
+timeline splits a tick into continuous stretches, one per pass, and hands each
+unmuted track the stretches; a jump (silent seek, loop restart) gets `seek`.
+
+- **Why:** the kinds of clip differ in what a crossing means: a cue fires once,
+  a span enters, updates and exits, a tween writes a value, a nested timeline
+  plays a child. A flat `{ startMs, durationMs, track }` list would have to
+  know every kind. `direction` is an argument because a zero-length stretch
+  (a cue at the playhead on a fresh timeline) has no `from` to `to` sign to
+  derive it from.
+- **Rejected:** a flat clip list with per-kind adapters; per-clip speed and
+  start offset (a tween clip's sequence sets its own pace and a span clip gets
+  local time to scale); blending overlapping tween clips (the latest-starting
+  clip wins, as in Godot and GSAP).
+
+### A long timeline tick skips whole passes without replaying their cues
+
+A tick that spans several whole passes of a repeating timeline plays the
+partial passes at both ends and skips the ones between: no cues, no span
+calls, as `modules/tween` skips whole legs. A tick runner does not clamp
+`dtMs`, and a long stall on a one-second loop would otherwise fire thousands of
+cues.
+
+- **Rejected:** firing every pass's cues; a game that must see each one ticks in
+  smaller steps.
+
 ### The profiler is a scheduler hook, not a wrapper per system
 
 `Scheduler.setProfiler({ begin, end })` is called around each system that runs,
@@ -283,6 +330,21 @@ check per system when unset. The module's `SystemProfiler` implements it.
 - **Rejected:** a timing wrapper per system, and a profiler built into the
   scheduler: the scheduler would own a clock and a ring buffer that only a dev
   tool wants.
+
+### LDtk is one importer module, and its layers are stored bottom-first
+
+`modules/ldtk` holds the parser, the atlas builder and the spawner together, as
+`bevy_ecs_ldtk` does, and `modules/tilemap` stays Tiled-shaped. LDtk places a
+tile by pixel and stacks several per cell, where `tilemap` holds one gid per
+grid cell. `LdtkLevel.layers` is bottom-most first although LDtk's file lists
+the top-most first, so a layer's index is its render order and a later layer
+draws above an earlier one, as everywhere else in the engine.
+
+- **Why one module:** the three parts share one model and are never used apart;
+  a second module would only re-export that model.
+- **Rejected:** folding LDtk into `tilemap` (its cell grid cannot hold stacked,
+  pixel-placed tiles); keeping the file's top-first order (every consumer would
+  reverse it to draw).
 
 ## Engine scope
 

@@ -4,9 +4,6 @@ import { Scheduler, TickRunner } from '@pierre/ecs';
 import { makeSpriteClipAnimationSystem } from '@pierre/ecs/modules/animation';
 import { AudioQueue, makeAudioSystem, unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
-import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
-import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
-import { makeParticleSystem } from '@pierre/ecs/modules/particles';
 import { Canvas2DRenderer } from '@pierre/ecs/modules/render-canvas2d';
 import { LocalStorageBackend } from '@pierre/ecs/modules/save';
 import { drawStatsOverlay, FrameStats } from '@pierre/ecs/modules/stats';
@@ -17,13 +14,13 @@ import { synthClips } from './audio';
 import { WantDef } from './components';
 import { makeAudioContext } from './context';
 import { wireEvents } from './events';
-import { HUD_TOP, makeState, newGame, SCREEN_H, SCREEN_W, TILE, VIEW } from './game';
+import { HUD_TOP, makeState, restartAfterGameOver, SCREEN_H, SCREEN_W, TILE, togglePause, VIEW } from './game';
 import { COLS, DOWN, LEFT, RIGHT, ROWS, UP } from './maze';
-import { bakeMaze, mazeFlashing } from './render';
+import { bakeMaze, drawWash, mazeFlashing } from './render';
 import { buildAtlas, buildClips } from './sprites';
-import { RULE_SYSTEMS } from './systems';
+import { motionSystems, RULE_SYSTEMS, whileLevelRuns } from './systems';
 
-type PacAction = 'down' | 'left' | 'reset' | 'right' | 'stats' | 'up';
+type PacAction = 'down' | 'left' | 'pause' | 'reset' | 'right' | 'stats' | 'up';
 
 const LOGIC_TICK_MS = 1000 / 60;
 const BEST_KEY = 'pierre-ecs-pacman-best';
@@ -40,7 +37,7 @@ export function start(container: HTMLElement): () => void {
   stage.style.background = '#000';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#9aa';
-  hint.textContent = '↑ ↓ ← → / W A S D steer  ·  R restart after game over  ·  F frame stats';
+  hint.textContent = '↑ ↓ ← → / W A S D steer  ·  P pause  ·  R restart after game over  ·  F frame stats';
   container.append(stage, hint);
   const vp = createViewport({ height: SCREEN_H, mode: 'fit', parent: stage, width: SCREEN_W });
   const ctx2d = vp.canvas.getContext('2d')!;
@@ -84,10 +81,10 @@ export function start(container: HTMLElement): () => void {
   for (const system of RULE_SYSTEMS)
     scheduler.add(system);
   scheduler
-    .add(makeSpriteClipAnimationSystem<GameState>({ registry: buildClips(), runAfter: ['anim'] }))
-    .add(makeVelocityIntegrationSystem<GameState>({ name: 'motion' }))
-    .add(makeParticleSystem<GameState>({ runAfter: ['motion'] }))
-    .add(makeLifetimeSystem<GameState>({ runAfter: ['motion'] }));
+    .add(whileLevelRuns(makeSpriteClipAnimationSystem<GameState>({ registry: buildClips(), runAfter: ['anim'] })));
+  for (const system of motionSystems())
+    scheduler.add(system);
+  // Not held by scenes: a jingle already queued finishes through a pause, and every sound is a one-shot.
   if (provider)
     scheduler.add(makeAudioSystem<GameState>({ provider, queue: audio }));
 
@@ -98,6 +95,7 @@ export function start(container: HTMLElement): () => void {
     {
       down: [Key.ArrowDown, Key.KeyS],
       left: [Key.ArrowLeft, Key.KeyA],
+      pause: [Key.KeyP],
       reset: [Key.KeyR],
       right: [Key.ArrowRight, Key.KeyD],
       stats: [Key.KeyF],
@@ -109,14 +107,16 @@ export function start(container: HTMLElement): () => void {
   const unsubscribeKeys = input.subscribe(({ action, kind }) => {
     if (kind !== 'down')
       return;
-    if (action === 'reset') {
-      if (state.phase.current === 'over')
-        newGame(state);
-    }
-    else if (action === 'stats') {
+    if (action === 'stats') {
       showStats = !showStats;
     }
-    else {
+    else if (action === 'pause') {
+      togglePause(state);
+    }
+    else if (action === 'reset') {
+      restartAfterGameOver(state);
+    }
+    else if (state.scenes.isUpdating('level')) {
       // Only the intended turn is stored; Pac-Man takes it at the first intersection that allows it.
       const want = state.world.getStore(WantDef).get(state.pacId);
       if (want) {
@@ -136,7 +136,7 @@ export function start(container: HTMLElement): () => void {
       return state;
     },
     onTickComplete: () => {
-      state.transitions.applyNext();
+      state.scenes.apply(state);
       if (state.best > savedBest && state.phase.current === 'over') {
         savedBest = state.best;
         storage.save(BEST_KEY, String(savedBest)).catch(() => {});
@@ -155,6 +155,7 @@ export function start(container: HTMLElement): () => void {
     ctx2d.fillRect(0, 0, SCREEN_W, SCREEN_H);
     ctx2d.drawImage(mazeFlashing(state) ? mazes.white : mazes.blue, 0, HUD_TOP * TILE, COLS * TILE, ROWS * TILE);
     renderer.render({ atlases, ctx2d, view: VIEW, world: state.world });
+    drawWash(ctx2d, state);
     if (showStats)
       drawStatsOverlay(ctx2d, frameStats, { x: 4, y: SCREEN_H - 60 });
   });
