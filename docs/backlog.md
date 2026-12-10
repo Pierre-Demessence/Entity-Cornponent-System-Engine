@@ -68,7 +68,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
+Order by value: canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`. Other Ready entries
 are unranked.
@@ -320,10 +320,6 @@ are unranked.
   and conflict detection are settled canon (Godot `InputMap`, Unity Input
   System); the modifier-chord model is not, and no example remaps. Gate: a
   remapping consumer plus a chord model.
-- **`modules/audio` — unlock on first input** — **Ready**: resume a suspended
-  `AudioContext` on the first user gesture, as Phaser and Howler do; browsers
-  start it suspended. pacman, rhythm, solitaire, spacewar and top-down-shooter
-  each hand-roll the `resume()`. Gate: build slot.
 - **`modules/render-canvas2d` — pointer hit-testing** — **Ready**: the entity
   under a canvas point — camera-aware, topmost by `RenderOrderDef`, tested
   against each `Renderable`'s shape — plus enter/leave tracking for hover

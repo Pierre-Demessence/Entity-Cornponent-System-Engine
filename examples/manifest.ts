@@ -125,9 +125,9 @@ export const EXAMPLES = [
   },
   {
     id: 'rhythm',
-    controls: 'Click to start audio, D/F/J/K hit lanes, R reset',
+    controls: 'Click or press any key to start audio, D/F/J/K hit lanes, R reset',
     group: 'early',
-    modules: ['easing', 'input', 'math', 'viewport'],
+    modules: ['audio', 'easing', 'input', 'math', 'viewport'],
     summary: 'Four-lane rhythm: tick source driven by AudioContext.currentTime, not performance.now — first external-clock test.',
     title: 'Rhythm',
   },

@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 67 public entries (16 core, 51 modules) · 713 symbols (395 value, 318 type)
+- 67 public entries (16 core, 51 modules) · 716 symbols (397 value, 319 type)
 - 59 entries referenced by at least one example · 8 with none
-- 155 value symbols referenced by no example (5 of them with no external consumer at all)
-- 207 symbols with no external consumer
+- 156 value symbols referenced by no example (5 of them with no external consumer at all)
+- 208 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -85,6 +85,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/spatial` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/steering` — 2 of 14 value exports unreferenced by any example
+- `@pierre/ecs/modules/audio` — 1 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 1 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/kinematics-3d` — 1 of 2 value exports unreferenced by any example
 - `@pierre/ecs/modules/render-three` — 1 of 3 value exports unreferenced by any example
@@ -103,15 +104,15 @@ symbols.
 
 | example | entries | value | type |
 |---|---|---|---|
-| pacman | 29 | 63 | 8 |
+| pacman | 29 | 64 | 8 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
 | roguelike | 22 | 51 | 12 |
 | minecraft | 18 | 46 | 11 |
 | doom | 20 | 44 | 10 |
+| top-down-shooter | 21 | 47 | 7 |
 | game-of-life | 22 | 44 | 9 |
-| top-down-shooter | 21 | 46 | 7 |
-| spacewar | 21 | 42 | 5 |
+| spacewar | 21 | 43 | 5 |
 | asteroids | 19 | 40 | 6 |
 | space-invaders | 18 | 37 | 9 |
 | portal | 17 | 32 | 12 |
@@ -122,9 +123,9 @@ symbols.
 | platformer-3d | 18 | 29 | 9 |
 | card-battler | 13 | 26 | 7 |
 | breakout | 14 | 24 | 7 |
+| solitaire | 13 | 27 | 4 |
 | flappy | 14 | 23 | 7 |
 | indy-500 | 14 | 21 | 9 |
-| solitaire | 13 | 26 | 4 |
 | stealth-guard | 13 | 23 | 7 |
 | boids | 12 | 21 | 7 |
 | physics-sandbox | 12 | 19 | 9 |
@@ -135,7 +136,7 @@ symbols.
 | snake | 12 | 14 | 4 |
 | woodcutter | 12 | 12 | 6 |
 | render-pixi | 8 | 14 | 3 |
-| rhythm | 11 | 11 | 4 |
+| rhythm | 12 | 12 | 4 |
 | stress-storage | 4 | 6 | 1 |
 | parallel-kernel | 3 | 3 | 0 |
 | worker-offload | 2 | 3 | 0 |
@@ -354,7 +355,7 @@ value 2/2 · type 0/3 · examples: asteroids, spacewar · tests: 1 · other: —
 
 ### `@pierre/ecs/modules/audio`
 
-value 4/4 · type 0/10 · examples: pacman, solitaire, spacewar, top-down-shooter · tests: 2 · other: —
+value 5/6 · type 0/11 · examples: pacman, rhythm, solitaire, spacewar, top-down-shooter · tests: 3 · other: —
 
 - **`AudioListener`** _(interface)_ — no external consumer
 - **`AudioOneShot`** _(interface)_ — no external consumer
@@ -366,8 +367,11 @@ value 4/4 · type 0/10 · examples: pacman, solitaire, spacewar, top-down-shoote
 - **`AudioSystemErrorKind`** _(type)_ — no external consumer
 - **`AudioSystemOptions`** _(interface)_ — no external consumer
 - **`AudioTickCtx`** _(interface)_ — no external consumer
+- **`DEFAULT_UNLOCK_EVENTS`** _(const)_ — examples: — · tests: src/modules/audio/unlock-audio-context.test.ts · other: —
 - **`makeAudioSystem`** _(fn)_ — examples: pacman, top-down-shooter · tests: src/modules/audio/audio.test.ts · other: —
 - **`SpatialDefaults`** _(interface)_ — no external consumer
+- **`unlockAudioContext`** _(fn)_ — examples: pacman, rhythm, solitaire, spacewar, top-down-shooter · tests: src/modules/audio/unlock-audio-context.test.ts · other: —
+- **`UnlockAudioContextOptions`** _(interface)_ — no external consumer
 - **`WebAudioProvider`** _(class)_ — examples: pacman, solitaire, spacewar, top-down-shooter · tests: src/modules/audio/web-audio-provider.test.ts · other: —
 - **`WebAudioProviderOptions`** _(interface)_ — no external consumer
 

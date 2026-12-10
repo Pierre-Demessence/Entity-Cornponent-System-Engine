@@ -2420,6 +2420,7 @@
       "coveredByExample": true,
       "examples": [
         "pacman",
+        "rhythm",
         "solitaire",
         "spacewar",
         "top-down-shooter"
@@ -2631,6 +2632,27 @@
           }
         },
         {
+          "name": "DEFAULT_UNLOCK_EVENTS",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/audio/unlock-audio-context.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "makeAudioSystem",
           "coveredByExample": true,
           "example": {
@@ -2656,6 +2678,52 @@
         },
         {
           "name": "SpatialDefaults",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "unlockAudioContext",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman",
+              "rhythm",
+              "solitaire",
+              "spacewar",
+              "top-down-shooter"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/audio/unlock-audio-context.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "UnlockAudioContextOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -2721,12 +2789,13 @@
       ],
       "tests": [
         "src/modules/audio/audio.test.ts",
+        "src/modules/audio/unlock-audio-context.test.ts",
         "src/modules/audio/web-audio-provider.test.ts"
       ],
-      "typeTotal": 10,
+      "typeTotal": 11,
       "typeUsedByExample": 0,
-      "valueTotal": 4,
-      "valueUsedByExample": 4
+      "valueTotal": 6,
+      "valueUsedByExample": 5
     },
     {
       "coveredByExample": true,
@@ -18914,7 +18983,7 @@
       "name": "pacman",
       "entries": 29,
       "type": 8,
-      "value": 63
+      "value": 64
     },
     {
       "name": "starfighter",
@@ -18947,22 +19016,22 @@
       "value": 44
     },
     {
+      "name": "top-down-shooter",
+      "entries": 21,
+      "type": 7,
+      "value": 47
+    },
+    {
       "name": "game-of-life",
       "entries": 22,
       "type": 9,
       "value": 44
     },
     {
-      "name": "top-down-shooter",
-      "entries": 21,
-      "type": 7,
-      "value": 46
-    },
-    {
       "name": "spacewar",
       "entries": 21,
       "type": 5,
-      "value": 42
+      "value": 43
     },
     {
       "name": "asteroids",
@@ -19025,6 +19094,12 @@
       "value": 24
     },
     {
+      "name": "solitaire",
+      "entries": 13,
+      "type": 4,
+      "value": 27
+    },
+    {
       "name": "flappy",
       "entries": 14,
       "type": 7,
@@ -19035,12 +19110,6 @@
       "entries": 14,
       "type": 9,
       "value": 21
-    },
-    {
-      "name": "solitaire",
-      "entries": 13,
-      "type": 4,
-      "value": 26
     },
     {
       "name": "stealth-guard",
@@ -19104,9 +19173,9 @@
     },
     {
       "name": "rhythm",
-      "entries": 11,
+      "entries": 12,
       "type": 4,
-      "value": 11
+      "value": 12
     },
     {
       "name": "stress-storage",
@@ -19219,6 +19288,11 @@
       "total": 14
     },
     {
+      "importPath": "@pierre/ecs/modules/audio",
+      "missing": 1,
+      "total": 6
+    },
+    {
       "importPath": "@pierre/ecs/modules/camera",
       "missing": 1,
       "total": 9
@@ -19270,11 +19344,11 @@
     "entriesWithExample": 59,
     "entriesWithoutExample": 8,
     "modules": 51,
-    "noExternalConsumer": 207,
-    "symbols": 713,
-    "typeSymbols": 318,
-    "valueSymbols": 395,
+    "noExternalConsumer": 208,
+    "symbols": 716,
+    "typeSymbols": 319,
+    "valueSymbols": 397,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 155
+    "valueWithoutExample": 156
   }
 }
