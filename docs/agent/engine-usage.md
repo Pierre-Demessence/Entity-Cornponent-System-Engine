@@ -42,8 +42,8 @@ references it.
 ## Headline
 
 - 71 public entries (16 core, 55 modules) · 841 symbols (434 value, 407 type)
-- 62 entries referenced by at least one example · 9 with none
-- 176 value symbols referenced by no example (5 of them with no external consumer at all)
+- 63 entries referenced by at least one example · 8 with none
+- 174 value symbols referenced by no example (5 of them with no external consumer at all)
 - 275 symbols with no external consumer
 
 ## Entries with no example reference
@@ -55,7 +55,6 @@ only by another module.
 - `@pierre/ecs/audio-provider` — tests: 1 · other: audio
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
-- `@pierre/ecs/modules/chunk-streaming` — tests: 1 · other: —
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
@@ -78,8 +77,8 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/camera` — 5 of 13 value exports unreferenced by any example
 - `@pierre/ecs/modules/debug` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
-- `@pierre/ecs/modules/voxel` — 5 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
+- `@pierre/ecs/modules/voxel` — 4 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/game-search` — 3 of 3 value exports unreferenced by any example
@@ -93,7 +92,6 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/spatial` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/steering` — 2 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/audio` — 1 of 6 value exports unreferenced by any example
-- `@pierre/ecs/modules/chunk-streaming` — 1 of 1 value exports unreferenced by any example
 - `@pierre/ecs/modules/kinematics-3d` — 1 of 2 value exports unreferenced by any example
 - `@pierre/ecs/modules/render-three` — 1 of 3 value exports unreferenced by any example
 - `@pierre/ecs/modules/rng` — 1 of 5 value exports unreferenced by any example
@@ -111,10 +109,10 @@ symbols.
 | example | entries | value | type |
 |---|---|---|---|
 | pacman | 29 | 64 | 8 |
+| minecraft | 19 | 51 | 13 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
 | roguelike | 23 | 48 | 15 |
-| minecraft | 18 | 49 | 13 |
 | doom | 20 | 44 | 10 |
 | top-down-shooter | 21 | 47 | 7 |
 | game-of-life | 22 | 44 | 9 |
@@ -478,11 +476,11 @@ value 17/33 · type 2/13 · examples: doom, minecraft, physics-sandbox-3d, platf
 
 ### `@pierre/ecs/modules/chunk-streaming`
 
-value 0/1 · type 0/3 · examples: — · tests: 1 · other: —
+value 1/1 · type 0/3 · examples: minecraft · tests: 1 · other: —
 
 - **`ChunkBounds`** _(interface)_ — no external consumer
 - **`ChunkStatus`** _(type)_ — no external consumer
-- **`ChunkStreamer`** _(class)_ — examples: — · tests: src/modules/chunk-streaming/chunk-streamer.test.ts · other: —
+- **`ChunkStreamer`** _(class)_ — examples: minecraft · tests: src/modules/chunk-streaming/chunk-streamer.test.ts · other: —
 - **`ChunkStreamerOptions`** _(interface)_ — examples: — · tests: src/modules/chunk-streaming/chunk-streamer.test.ts · other: —
 
 ### `@pierre/ecs/modules/collision`
@@ -1311,7 +1309,7 @@ value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, f
 
 ### `@pierre/ecs/modules/voxel`
 
-value 6/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
+value 7/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
 
 - **`meshGreedyQuads`** _(fn)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`meshVisibleFaces`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
@@ -1320,7 +1318,7 @@ value 6/11 · type 3/16 · examples: minecraft · tests: 5 · other: —
 - **`sweepVoxelBox`** _(fn)_ — examples: — · tests: src/modules/voxel/sweep.test.ts · other: —
 - **`traverseVoxels`** _(fn)_ — examples: — · tests: src/modules/voxel/traversal.test.ts · other: —
 - **`VOXEL_FACE_NORMALS`** _(const)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
-- **`VOXEL_MAX_CHUNK_COORD`** _(const)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VOXEL_MAX_CHUNK_COORD`** _(const)_ — examples: minecraft · tests: src/modules/voxel/voxel-grid.test.ts · other: —
 - **`voxelCellBox`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/sweep.test.ts, src/modules/voxel/traversal.test.ts · other: —
 - **`VoxelChunk`** _(interface)_ — no external consumer
 - **`VoxelData`** _(type)_ — examples: minecraft · tests: — · other: —

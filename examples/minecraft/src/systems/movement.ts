@@ -13,13 +13,14 @@ import { collidesAt } from '../voxels';
  * Gravity, then one voxel move of the player's box. Blocks are not entities, so
  * `moveVoxelBox` moves it through the solid cells of the grid (`collidesAt`)
  * instead of running `modules/kinematics-3d`: a blocked axis stops there and
- * zeroes its velocity, and a downward contact sets `onGround`.
+ * zeroes its velocity, and a downward contact sets `onGround`. While the
+ * player is held at spawn there is neither gravity nor motion.
  */
 export const movementSystem: SchedulableSystem<GameState> = {
   name: 'movement',
   runAfter: ['input'],
   run(ctx) {
-    if (ctx.playerId == null)
+    if (ctx.playerId == null || ctx.spawning)
       return;
     const pos = ctx.world.getStore(Position3DDef).get(ctx.playerId);
     const vel = ctx.world.getStore(Velocity3DDef).get(ctx.playerId);
@@ -34,7 +35,7 @@ export const movementSystem: SchedulableSystem<GameState> = {
     const grid = ctx.world.grid;
     const box: Aabb3 = { center: pos, half: { x: shape.w / 2, y: shape.h / 2, z: shape.d / 2 } };
     const { motion, resting } = moveVoxelBox(
-      (x, y, z) => collidesAt(grid, x, y, z),
+      (x, y, z) => collidesAt(grid, ctx.world.hasData, x, y, z),
       box,
       { x: vel.vx * dt, y: vel.vy * dt, z: vel.vz * dt },
     );

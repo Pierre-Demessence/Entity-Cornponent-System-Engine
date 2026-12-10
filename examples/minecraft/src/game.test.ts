@@ -1,32 +1,65 @@
 import type { InputState } from '@pierre/ecs/modules/input';
 
+import type { DataStreamOptions } from './data-streamer';
 import type { GameState, MinecraftAction } from './game';
 
 import { EventBus } from '@pierre/ecs';
 import { makeCameraRigSystem } from '@pierre/ecs/modules/camera-3d';
 import { raycastVoxels } from '@pierre/ecs/modules/voxel';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
-import { CameraTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, Velocity3DDef } from './components';
+import { CameraTag, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, Velocity3DDef } from './components';
 import { updateView } from './frame';
-import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, setBlock, spawnPoint, WALK_SPEED } from './game';
-import { interactSystem, movementSystem } from './systems';
-import { CHUNK, CHUNKS, HEIGHT, pickableAt, surfaceY } from './voxels';
+import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
+import { interactSystem, movementSystem, streamingSystem } from './systems';
+import { CHUNK, chunkOf, HEIGHT, pickableAt, surfaceY } from './voxels';
+import { generateChunk } from './worldgen';
 
-function makeState(): GameState {
+const generated = new Map<string, Uint8Array>();
+
+/** `generateChunk` remembered across tests: every test streams the same chunks, and each costs a few ms. */
+function cachedChunk(cx: number, cz: number): Uint8Array {
+  const key = `${cx},${cz}`;
+  let cells = generated.get(key);
+  if (!cells) {
+    cells = generateChunk(cx, cz, WORLD_SEED);
+    generated.set(key, cells);
+  }
+  return cells;
+}
+
+/** A state whose world has streamed nothing yet: the player is held above the spawn column. */
+function makeFreshState(options: Partial<DataStreamOptions> = {}): GameState {
   const state = {
     cameraId: null,
     dtMs: 1000 / 60,
     events: new EventBus(),
+    home: null,
     input: undefined,
     look: { locked: false },
     playerId: null,
     selected: 0,
+    spawning: true,
     target: null,
-    world: makeWorld(),
+    world: makeWorld({ generate: cachedChunk, loadRadius: 64, unloadRadius: 64, ...options }),
   } as unknown as GameState;
   resetGame(state);
+  return state;
+}
+
+/** Stream until nothing more loads: every chunk within the load radius of the player is loaded and the player is placed. */
+function settle(state: GameState): void {
+  let loaded = -1;
+  while (state.world.dataStreamer.loadedCount !== loaded) {
+    loaded = state.world.dataStreamer.loadedCount;
+    streamingSystem.run(state);
+  }
+}
+
+function makeState(options: Partial<DataStreamOptions> = {}): GameState {
+  const state = makeFreshState(options);
+  settle(state);
   return state;
 }
 
@@ -63,38 +96,157 @@ function actingState(action: MinecraftAction): { placed: number[]; state: GameSt
 }
 
 function aim(state: GameState, origin: { x: number; y: number; z: number }, dir: { x: number; y: number; z: number }): void {
-  const grid = state.world.grid;
-  state.target = raycastVoxels((x, y, z) => pickableAt(grid, x, y, z), origin, dir, REACH);
+  const { grid, hasData } = state.world;
+  state.target = raycastVoxels((x, y, z) => pickableAt(grid, hasData, x, y, z), origin, dir, REACH);
 }
 
 describe('resetGame', () => {
-  it('spawns one chunk entity per chunk, a player and a camera', () => {
-    const state = makeState();
-    expect(state.world.chunkIds).toHaveLength(CHUNKS * CHUNKS);
+  it('starts with no chunk, a player and a camera, then gives each loaded data chunk one chunk entity', () => {
+    const state = makeFreshState();
+    expect(state.world.chunkEntities.size).toBe(0);
     expect(state.world.getTag(PlayerTag).size).toBe(1);
     expect(state.world.getTag(CameraTag).size).toBe(1);
+    settle(state);
+    expect(state.world.dataStreamer.loadedCount).toBeGreaterThan(0);
+    expect(state.world.chunkEntities.size).toBe(state.world.dataStreamer.loadedCount);
+    expect(state.world.getTag(ChunkTag).size).toBe(state.world.chunkEntities.size);
   });
 
   it('regenerates the same terrain after a reset', () => {
     const state = makeState();
-    const box = { min: { x: 0, y: 0, z: 0 }, size: { x: CHUNK * CHUNKS, y: HEIGHT, z: CHUNK * CHUNKS } };
+    const box = { min: { x: 0, y: 0, z: 0 }, size: { x: CHUNK * 6, y: HEIGHT, z: CHUNK * 6 } };
     const before = state.world.grid.readRegion(box.min, box.size);
     setBlock(state.world, 20, 20, 20, Block.Planks);
     resetGame(state);
+    expect(state.world.dataStreamer.loadedCount).toBe(0);
+    expect(state.world.grid.chunkCount).toBe(0);
+    settle(state);
     expect(state.world.grid.readRegion(box.min, box.size)).toEqual(before);
+  });
+
+  it('holds the player still above the spawn column until its chunk loads, then stands them on its surface and sets the home', () => {
+    const state = makeFreshState();
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    expect(state.spawning).toBe(true);
+    expect(state.home).toBeNull();
+    expect(pos).toEqual(spawnHold());
+    for (let i = 0; i < 60; i++)
+      movementSystem.run(state);
+    expect(pos).toEqual(spawnHold());
+
+    streamingSystem.run(state);
+    expect(state.world.hasData(chunkOf(pos.x), chunkOf(pos.z))).toBe(true);
+    expect(state.spawning).toBe(false);
+    expect(pos.x).toBeCloseTo(48.5, 6);
+    expect(pos.z).toBeCloseTo(48.5, 6);
+    expect(pos.y).toBeCloseTo(surfaceY(state.world.grid, 48, 48) + 0.95, 6);
+    expect(state.home).toEqual({ x: pos.x, y: pos.y + 6, z: pos.z });
+  });
+
+  it('keeps holding the player while the spawn chunk has no data', () => {
+    const state = makeFreshState({
+      generate: () => {
+        throw new Error('no terrain yet');
+      },
+    });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    streamingSystem.run(state);
+    log.mockRestore();
+    expect(state.world.dataStreamer.status(3, 0, 3)).toBe('failed');
+    expect(state.spawning).toBe(true);
+    expect(state.home).toBeNull();
+  });
+
+  it('hides the home and holds the player again after a reset, until the spawn chunk reloads', () => {
+    const state = makeState();
+    expect(state.home).not.toBeNull();
+    resetGame(state);
+    expect(state.home).toBeNull();
+    expect(state.spawning).toBe(true);
+    expect(state.world.hasData(3, 3)).toBe(false);
+    settle(state);
+    expect(state.spawning).toBe(false);
+    expect(state.home).not.toBeNull();
+  });
+
+  it('holds the player at spawn after a respawn and keeps the home', () => {
+    const state = makeState();
+    const home = state.home;
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    Object.assign(pos, { x: 200, y: -20, z: 200 });
+    respawn(state);
+    expect(state.spawning).toBe(true);
+    expect(pos).toEqual(spawnHold());
+    settle(state);
+    expect(state.spawning).toBe(false);
+    expect(pos.y).toBeCloseTo(surfaceY(state.world.grid, 48, 48) + 0.95, 6);
+    expect(state.home).toBe(home);
+  });
+});
+
+describe('streamingSystem', () => {
+  it('loads data ahead of the player and unloads it behind, keeping both counts bounded over a 30-chunk walk', () => {
+    const state = makeState({ loadRadius: 40, unloadRadius: 56 });
+    const { dataStreamer, grid } = state.world;
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    expect(dataStreamer.status(3, 0, 3)).toBe('loaded');
+    let peak = 0;
+    for (let step = 0; step < 30; step++) {
+      pos.x += CHUNK;
+      settle(state);
+      expect(state.world.hasData(chunkOf(pos.x), chunkOf(pos.z))).toBe(true);
+      expect(state.world.hasData(chunkOf(pos.x) + 2, chunkOf(pos.z))).toBe(true);
+      peak = Math.max(peak, dataStreamer.loadedCount);
+      expect(state.world.chunkEntities.size).toBe(dataStreamer.loadedCount);
+    }
+    expect(peak).toBeLessThanOrEqual(81);
+    expect(grid.chunkCount).toBeLessThanOrEqual(81);
+    expect(dataStreamer.status(3, 0, 3)).toBe('unloaded');
+    expect(grid.hasChunk(3, 0, 3)).toBe(false);
+    expect(state.world.getTag(ChunkTag).size).toBe(dataStreamer.loadedCount);
+  });
+
+  it('unloads a data chunk at once together with its grid chunk and entity, and loads it again while the player is near', () => {
+    const state = makeState();
+    const { chunkEntities, dataStreamer, grid } = state.world;
+    const count = dataStreamer.loadedCount;
+    dataStreamer.unload(2, 0, 2);
+    expect(state.world.hasData(2, 2)).toBe(false);
+    expect(grid.hasChunk(2, 0, 2)).toBe(false);
+    expect(chunkEntities.has('2,2')).toBe(false);
+    expect(chunkEntities.size).toBe(count - 1);
+    settle(state);
+    expect(state.world.hasData(2, 2)).toBe(true);
+    expect(chunkEntities.size).toBe(count);
   });
 });
 
 describe('movementSystem', () => {
   it('drops the player onto the terrain and keeps them above it', () => {
     const state = makeState();
-    const spawn = spawnPoint(state.world);
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    const placedY = pos.y;
+    pos.y += 6;
     for (let i = 0; i < 120; i++)
       movementSystem.run(state);
-    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
     expect(state.world.getStore(GroundedDef).get(state.playerId!)!.onGround).toBe(true);
     expect(pos.y).toBeGreaterThan(surfaceY(state.world.grid, Math.floor(pos.x), Math.floor(pos.z)));
-    expect(pos.y).toBeLessThanOrEqual(spawn.y + 0.01);
+    expect(pos.y).toBeLessThanOrEqual(placedY + 0.01);
+  });
+
+  it('stops at a chunk without loaded data as at a wall', () => {
+    const state = makeState();
+    standOnPlatform(state);
+    state.world.dataStreamer.unload(1, 0, 0); // x 16..31, z 0..15
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    const vel = state.world.getStore(Velocity3DDef).get(state.playerId!)!;
+    Object.assign(pos, { x: 12, z: 12 });
+    for (let i = 0; i < 90; i++) {
+      vel.vx = WALK_SPEED;
+      movementSystem.run(state);
+    }
+    expect(pos.x).toBeCloseTo(16 - 0.3, 4);
+    expect(vel.vx).toBe(0);
   });
 
   it('stays on a floor, grounded every tick, without sinking or bouncing', () => {
@@ -271,15 +423,23 @@ describe('setBlock', () => {
       expect(version(state, ...(key.split(',').map(Number) as [number, number]))).toBe(before.get(key));
   });
 
-  it('ignores a cell outside the map', () => {
+  it('ignores a cell above or below the world and one in a chunk without loaded data', () => {
     const state = makeState();
     const count = state.world.grid.chunkCount;
-    setBlock(state.world, -1, 10, 10, Block.Stone);
+    setBlock(state.world, 10, -1, 10, Block.Stone);
     setBlock(state.world, 10, HEIGHT, 10, Block.Stone);
-    setBlock(state.world, CHUNK * CHUNKS, 10, 10, Block.Stone);
+    setBlock(state.world, -CHUNK * 20, 10, 10, Block.Stone);
+    setBlock(state.world, CHUNK * 20, 10, 10, Block.Stone);
     expect(state.world.grid.chunkCount).toBe(count);
-    expect(state.world.grid.get(-1, 10, 10)).toBe(Block.Air);
+    expect(state.world.grid.get(10, -1, 10)).toBe(Block.Air);
     expect(state.world.grid.get(10, HEIGHT, 10)).toBe(Block.Air);
+    expect(state.world.grid.get(-CHUNK * 20, 10, 10)).toBe(Block.Air);
+  });
+
+  it('edits a cell at negative coordinates once its chunk is loaded', () => {
+    const state = makeState();
+    setBlock(state.world, -1, 10, 10, Block.Stone);
+    expect(state.world.grid.get(-1, 10, 10)).toBe(Block.Stone);
   });
 });
 
@@ -335,7 +495,20 @@ describe('interactSystem', () => {
     expect(placed).toEqual([]);
   });
 
-  it('refuses a block above the top of the map', () => {
+  it('refuses a block in a chunk without loaded data, which the crosshair sees as air', () => {
+    const { placed, state } = actingState('place');
+    state.world.grid.set(15, 40, 10, Block.Stone);
+    state.world.dataStreamer.unload(1, 0, 0); // x 16..31, z 0..15
+    aim(state, { x: 19.5, y: 40.5, z: 10.5 }, { x: -1, y: 0, z: 0 });
+    expect(state.target?.cell).toEqual({ x: 15, y: 40, z: 10 });
+    expect(state.target?.previous).toEqual({ x: 16, y: 40, z: 10 });
+    interactSystem.run(state);
+    expect(state.world.grid.hasChunk(1, 0, 0)).toBe(false);
+    expect(state.world.grid.get(16, 40, 10)).toBe(Block.Air);
+    expect(placed).toEqual([]);
+  });
+
+  it('refuses a block above the top of the world', () => {
     const { state } = actingState('place');
     state.world.grid.set(10, HEIGHT - 1, 10, Block.Stone);
     aim(state, { x: 10.5, y: HEIGHT + 2.5, z: 10.5 }, { x: 0, y: -1, z: 0 });
@@ -380,7 +553,7 @@ describe('updateView', () => {
     rig.run(state);
     const visibleAhead = updateView(state);
     expect(visibleAhead).toBeGreaterThan(0);
-    expect(visibleAhead).toBeLessThan(CHUNKS * CHUNKS);
+    expect(visibleAhead).toBeLessThan(state.world.chunkEntities.size);
 
     look.pitch = -Math.PI / 2 + 0.05;
     rig.run(state);

@@ -4,8 +4,11 @@ import { VoxelGrid } from '@pierre/ecs/modules/voxel';
 import { describe, expect, it } from 'vitest';
 
 import { Block } from './blocks';
-import { CHUNK, HEIGHT, WORLD_SIZE } from './voxels';
+import { CHUNK, HEIGHT } from './voxels';
 import { generateChunk, generateRegion, heightAt, SEA_LEVEL } from './worldgen';
+
+/** The 6 × 6-chunk square the ground hash was recorded over. */
+const WORLD_SIZE = 6 * CHUNK;
 
 const SMALL = 48;
 const SEED = 1337;

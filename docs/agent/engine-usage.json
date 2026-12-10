@@ -4626,8 +4626,10 @@
       "valueUsedByExample": 17
     },
     {
-      "coveredByExample": false,
-      "examples": [],
+      "coveredByExample": true,
+      "examples": [
+        "minecraft"
+      ],
       "importPath": "@pierre/ecs/modules/chunk-streaming",
       "isModule": true,
       "other": [],
@@ -4672,9 +4674,11 @@
         },
         {
           "name": "ChunkStreamer",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -4719,7 +4723,7 @@
       "typeTotal": 3,
       "typeUsedByExample": 0,
       "valueTotal": 1,
-      "valueUsedByExample": 0
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -20012,9 +20016,11 @@
         },
         {
           "name": "VOXEL_MAX_CHUNK_COORD",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -20438,7 +20444,7 @@
       "typeTotal": 16,
       "typeUsedByExample": 3,
       "valueTotal": 11,
-      "valueUsedByExample": 6
+      "valueUsedByExample": 7
     },
     {
       "coveredByExample": true,
@@ -21924,6 +21930,12 @@
       "value": 64
     },
     {
+      "name": "minecraft",
+      "entries": 19,
+      "type": 13,
+      "value": 51
+    },
+    {
       "name": "starfighter",
       "entries": 20,
       "type": 9,
@@ -21940,12 +21952,6 @@
       "entries": 23,
       "type": 15,
       "value": 48
-    },
-    {
-      "name": "minecraft",
-      "entries": 18,
-      "type": 13,
-      "value": 49
     },
     {
       "name": "doom",
@@ -22192,14 +22198,14 @@
       "total": 6
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 5,
-      "total": 11
-    },
-    {
       "importPath": "@pierre/ecs/modules/asset-loader",
       "missing": 4,
       "total": 8
+    },
+    {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 4,
+      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/animation",
@@ -22267,11 +22273,6 @@
       "total": 6
     },
     {
-      "importPath": "@pierre/ecs/modules/chunk-streaming",
-      "missing": 1,
-      "total": 1
-    },
-    {
       "importPath": "@pierre/ecs/modules/kinematics-3d",
       "missing": 1,
       "total": 2
@@ -22310,14 +22311,14 @@
   "headline": {
     "coreEntries": 16,
     "entries": 71,
-    "entriesWithExample": 62,
-    "entriesWithoutExample": 9,
+    "entriesWithExample": 63,
+    "entriesWithoutExample": 8,
     "modules": 55,
     "noExternalConsumer": 275,
     "symbols": 841,
     "typeSymbols": 407,
     "valueSymbols": 434,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 176
+    "valueWithoutExample": 174
   }
 }

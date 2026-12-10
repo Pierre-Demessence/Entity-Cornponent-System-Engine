@@ -2,33 +2,42 @@ import type { VoxelGrid } from '@pierre/ecs/modules/voxel';
 
 import { isSolid } from './blocks';
 
-// World layout: a square of CHUNKS × CHUNKS chunks, each CHUNK × HEIGHT × CHUNK blocks.
+// World layout: an endless plane of chunks, each CHUNK × HEIGHT × CHUNK blocks and one chunk tall.
 // They live here, not in `game.ts`, so the terrain generator can reach `surfaceY` without a cycle.
 export const CHUNK = 16;
-export const CHUNKS = 6;
 export const HEIGHT = 48;
-export const WORLD_SIZE = CHUNK * CHUNKS;
 
-/** Whether a cell lies inside the map: the only place blocks are stored. */
-export function inMap(x: number, y: number, z: number): boolean {
-  return x >= 0 && x < WORLD_SIZE && y >= 0 && y < HEIGHT && z >= 0 && z < WORLD_SIZE;
+/** Whether the data of the chunk column `(cx, cz)` is loaded; the streamer answers it, the rules below take it as a callback. */
+export type HasData = (cx: number, cz: number) => boolean;
+
+/** The chunk coordinate holding the world coordinate `v`. */
+export function chunkOf(v: number): number {
+  return Math.floor(v / CHUNK);
+}
+
+/** Whether a cell can hold a block: inside the vertical range, in a chunk whose data is loaded. */
+export function inMap(hasData: HasData, x: number, y: number, z: number): boolean {
+  return y >= 0 && y < HEIGHT && hasData(chunkOf(x), chunkOf(z));
 }
 
 /**
- * Solidity for collision: the map's side walls and floor are solid so a body
- * cannot leave it, while the sky above stays open.
+ * Solidity for collision: below `y = 0` and in a chunk without loaded data it is
+ * solid, so a body cannot leave the world or fall into one still loading, while
+ * the sky above `HEIGHT` stays open.
  */
-export function collidesAt(grid: VoxelGrid, x: number, y: number, z: number): boolean {
-  if (x < 0 || x >= WORLD_SIZE || z < 0 || z >= WORLD_SIZE || y < 0)
+export function collidesAt(grid: VoxelGrid, hasData: HasData, x: number, y: number, z: number): boolean {
+  if (y < 0)
     return true;
   if (y >= HEIGHT)
     return false;
+  if (!hasData(chunkOf(x), chunkOf(z)))
+    return true;
   return isSolid(grid.get(x, y, z));
 }
 
-/** Solidity for picking: a ray passes through everything outside the map as if it were air. */
-export function pickableAt(grid: VoxelGrid, x: number, y: number, z: number): boolean {
-  return inMap(x, y, z) && isSolid(grid.get(x, y, z));
+/** Solidity for picking: a ray passes through everything that holds no block, a chunk without loaded data included, as if it were air. */
+export function pickableAt(grid: VoxelGrid, hasData: HasData, x: number, y: number, z: number): boolean {
+  return inMap(hasData, x, y, z) && isSolid(grid.get(x, y, z));
 }
 
 /** Y of the first air cell above the highest solid block in the column. */

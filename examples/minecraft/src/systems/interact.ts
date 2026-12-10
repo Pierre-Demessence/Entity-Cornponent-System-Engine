@@ -15,7 +15,8 @@ import { inMap } from '../voxels';
  * `ACTION_COOLDOWN_MS` while held. `state.target` is the frame's pick; a target
  * whose ray started inside a block has no struck face (zero normal) and is
  * ignored. A block goes in the free cell in front of the struck face, and is
- * refused when that cell lies outside the map or would overlap the player's own box.
+ * refused when that cell lies outside the world (above the top, or in a chunk
+ * without loaded data) or would overlap the player's own box.
  */
 export const interactSystem: SchedulableSystem<GameState> = {
   name: 'interact',
@@ -38,7 +39,7 @@ export const interactSystem: SchedulableSystem<GameState> = {
       ctx.target = null;
       return;
     }
-    if (ctx.input.isDown('place') && inMap(previous.x, previous.y, previous.z)) {
+    if (ctx.input.isDown('place') && inMap(ctx.world.hasData, previous.x, previous.y, previous.z)) {
       const pos = ctx.world.getStore(Position3DDef).get(ctx.playerId);
       const shape = ctx.world.getStore(ShapeAabb3DDef).get(ctx.playerId);
       if (pos && shape) {

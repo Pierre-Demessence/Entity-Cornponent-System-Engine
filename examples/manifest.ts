@@ -335,7 +335,7 @@ export const EXAMPLES = [
     challenge: 26,
     controls: 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–5 block · R new world',
     group: 'challenge',
-    modules: ['camera-3d', 'collision-3d', 'cooldown', 'input', 'kinematics-3d', 'noise', 'render-scene-graph', 'render-three', 'tick', 'transform-3d', 'voxel', 'math', 'viewport'],
+    modules: ['camera-3d', 'chunk-streaming', 'collision-3d', 'cooldown', 'input', 'kinematics-3d', 'noise', 'render-scene-graph', 'render-three', 'tick', 'transform-3d', 'voxel', 'math', 'viewport'],
     summary: 'Seeded voxel sandbox — noise-carved terrain, caves and trees in chunk entities remeshed on edit, frustum-culled chunks, swept voxel collision, and ray-picked block breaking and placing.',
     title: 'Minecraft',
   },

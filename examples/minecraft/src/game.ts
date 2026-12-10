@@ -1,10 +1,12 @@
 import type { EntityId, EventBus } from '@pierre/ecs';
 import type { FirstPersonRig } from '@pierre/ecs/modules/camera-3d';
+import type { ChunkStreamer } from '@pierre/ecs/modules/chunk-streaming';
 import type { InputState, MouseLookState } from '@pierre/ecs/modules/input';
 import type { Vec3 } from '@pierre/ecs/modules/math';
 import type { VoxelRayHit } from '@pierre/ecs/modules/voxel';
 
 import type { BlockId } from './blocks';
+import type { DataStreamOptions } from './data-streamer';
 
 import { EcsWorld } from '@pierre/ecs';
 import { Camera3DDef, FirstPersonRigDef, makeCamera3D, makeFirstPersonRig } from '@pierre/ecs/modules/camera-3d';
@@ -25,7 +27,8 @@ import {
   ShapeAabb3DDef,
   Velocity3DDef,
 } from './components';
-import { CHUNK, CHUNKS, HEIGHT, inMap, surfaceY, WORLD_SIZE } from './voxels';
+import { makeDataStreamer } from './data-streamer';
+import { CHUNK, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
 import { generateChunk } from './worldgen';
 
 export const WORLD_SEED = 1337;
@@ -54,14 +57,26 @@ export type MinecraftAction = 'back' | 'break' | 'forward' | 'jump' | 'left' | '
 
 export type MinecraftEvent = { type: 'BlockBroken'; block: number } | { type: 'BlockPlaced'; block: number };
 
-/** The game's world: the ECS world plus the voxel grid the chunk entities describe. */
+/** The block column the player starts from (and returns to) and the chunk holding it. */
+export const SPAWN_X = 48;
+export const SPAWN_Z = 48;
+
+/**
+ * The game's world: the ECS world plus the voxel grid the chunk entities
+ * describe, and the streamer that fills the grid with the chunk columns around
+ * the player.
+ */
 export class VoxelWorld extends EcsWorld {
-  /** Chunk entity by `cz * CHUNKS + cx`. */
-  readonly chunkIds: EntityId[] = [];
-  /** One chunk tall: a chunk is a full column of the map. */
+  /** Chunk entity by `chunkKey(cx, cz)`, one per loaded data chunk. */
+  readonly chunkEntities = new Map<string, EntityId>();
+  readonly dataStreamer: ChunkStreamer<Uint8Array>;
+  /** One chunk tall: a chunk is a full column of the world. */
   readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
 
-  constructor() {
+  /** Whether the chunk column `(cx, cz)` has its data loaded: what collision and picking read, and the only way to tell, since a column of air creates no grid chunk. */
+  readonly hasData = (cx: number, cz: number): boolean => this.dataStreamer.status(cx, 0, cz) === 'loaded';
+
+  constructor(options: Partial<DataStreamOptions> = {}) {
     super();
     this.registerComponent(Position3DDef);
     this.registerComponent(Rotation3DDef);
@@ -75,6 +90,7 @@ export class VoxelWorld extends EcsWorld {
     this.registerTag(PlayerTag);
     this.registerTag(CameraTag);
     this.registerTag(ChunkTag);
+    this.dataStreamer = makeDataStreamer(this, { generate: (cx, cz) => generateChunk(cx, cz, WORLD_SEED), ...options });
   }
 }
 
@@ -82,18 +98,22 @@ export interface GameState {
   cameraId: EntityId | null;
   dtMs: number;
   events: EventBus<MinecraftEvent>;
+  /** The beacon's world point, set when the player is first placed after a reset; `null` until then. */
+  home: Vec3 | null;
   input: InputState<MinecraftAction>;
   look: MouseLookState;
   playerId: EntityId | null;
   /** Hotbar slot in use. */
   selected: number;
+  /** Whether the player is held still above the spawn column until its chunk's data is loaded. */
+  spawning: boolean;
   /** The block under the crosshair, refreshed every frame after the camera is posed. */
   target: VoxelRayHit | null;
   world: VoxelWorld;
 }
 
-export function makeWorld(): VoxelWorld {
-  return new VoxelWorld();
+export function makeWorld(options?: Partial<DataStreamOptions>): VoxelWorld {
+  return new VoxelWorld(options);
 }
 
 export function playerLook(state: GameState): FirstPersonRig | undefined {
@@ -104,30 +124,52 @@ export function selectedBlock(state: GameState): BlockId {
   return HOTBAR[state.selected] ?? Block.Grass;
 }
 
-/** The world point a fresh (or respawned) player starts from: above the terrain at the map centre. */
-export function spawnPoint(world: VoxelWorld): Vec3 {
-  const x = Math.floor(WORLD_SIZE / 2);
-  return { x: x + 0.5, y: surfaceY(world.grid, x, x) + PLAYER_H / 2 + 0.05, z: x + 0.5 };
+/**
+ * Where a fresh or respawned player waits: above the spawn column, so the
+ * streamer, which follows the player, loads the spawn chunk first.
+ */
+export function spawnHold(): Vec3 {
+  return { x: SPAWN_X + 0.5, y: HEIGHT, z: SPAWN_Z + 0.5 };
 }
 
-function spawnChunks(world: VoxelWorld): void {
-  world.chunkIds.length = 0;
-  for (let cz = 0; cz < CHUNKS; cz++) {
-    for (let cx = 0; cx < CHUNKS; cx++) {
-      const id = world.createEntity();
-      world.getStore(ChunkDef).set(id, { cx, cz, visible: 1 });
-      world.getStore(Position3DDef).set(id, { x: cx * CHUNK + CHUNK / 2, y: HEIGHT / 2, z: cz * CHUNK + CHUNK / 2 });
-      world.getStore(ShapeAabb3DDef).set(id, { d: CHUNK, h: HEIGHT, w: CHUNK });
-      world.getTag(ChunkTag).add(id);
-      world.chunkIds.push(id);
-    }
-  }
+/** Hold the player above the spawn column, still, until `placeAtSpawn` finds its chunk loaded. */
+export function respawn(state: GameState): void {
+  state.spawning = true;
+  if (state.playerId == null)
+    return;
+  const pos = state.world.getStore(Position3DDef).get(state.playerId);
+  const vel = state.world.getStore(Velocity3DDef).get(state.playerId);
+  if (pos)
+    Object.assign(pos, spawnHold());
+  if (vel)
+    Object.assign(vel, { vx: 0, vy: 0, vz: 0 });
+}
+
+/**
+ * Once the spawn chunk's data is loaded, stand the player on the surface of the
+ * spawn column and end the hold; the first placement after a reset also sets
+ * the home beacon above it. Returns whether the player was placed.
+ */
+export function placeAtSpawn(state: GameState): boolean {
+  const world = state.world;
+  if (!state.spawning || state.playerId == null || !world.hasData(chunkOf(SPAWN_X), chunkOf(SPAWN_Z)))
+    return false;
+  const pos = world.getStore(Position3DDef).get(state.playerId);
+  if (!pos)
+    return false;
+  Object.assign(pos, { x: SPAWN_X + 0.5, y: surfaceY(world.grid, SPAWN_X, SPAWN_Z) + PLAYER_H / 2 + 0.05, z: SPAWN_Z + 0.5 });
+  const vel = world.getStore(Velocity3DDef).get(state.playerId);
+  if (vel)
+    Object.assign(vel, { vx: 0, vy: 0, vz: 0 });
+  state.home ??= { x: pos.x, y: pos.y + 6, z: pos.z };
+  state.spawning = false;
+  return true;
 }
 
 function spawnPlayer(state: GameState): EntityId {
   const world = state.world;
   const id = world.createEntity();
-  world.getStore(Position3DDef).set(id, spawnPoint(world));
+  world.getStore(Position3DDef).set(id, spawnHold());
   world.getStore(Velocity3DDef).set(id, { vx: 0, vy: 0, vz: 0 });
   world.getStore(ShapeAabb3DDef).set(id, { d: PLAYER_W, h: PLAYER_H, w: PLAYER_W });
   world.getStore(GroundedDef).set(id, { onGround: false });
@@ -151,33 +193,27 @@ function spawnCamera(state: GameState): EntityId {
 }
 
 /**
- * Change one block inside the map. The grid gives new versions to the chunk
- * holding it and to the neighbours across any border it sits on, which the
- * renderer reads to know what to remesh.
+ * Change one block inside a loaded chunk. The grid gives new versions to the
+ * chunk holding it and to the neighbours across any border it sits on, which
+ * the renderer reads to know what to remesh.
  */
 export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id: number): void {
-  if (inMap(x, y, z))
+  if (inMap(world.hasData, x, y, z))
     world.grid.set(x, y, z, id);
 }
 
-/** Generate the map one chunk at a time, as the streamer will, so the bounded map and the endless one share their terrain. */
-function fillWorld(grid: VoxelGrid): void {
-  for (let cz = 0; cz < CHUNKS; cz++) {
-    for (let cx = 0; cx < CHUNKS; cx++)
-      grid.writeRegion({ x: cx * CHUNK, y: 0, z: cz * CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }, generateChunk(cx, cz, WORLD_SEED));
-  }
-}
-
-/** Tear the world down and regenerate terrain, chunks, player and camera. */
+/** Tear the world down: unload every chunk, then start a player held above the spawn column until its chunk streams in. */
 export function resetGame(state: GameState): void {
   const world = state.world;
+  world.dataStreamer.clear();
   world.clearAll();
   state.events.clear();
   world.grid.clear();
-  fillWorld(world.grid);
+  world.chunkEntities.clear();
   state.selected = 0;
   state.target = null;
-  spawnChunks(world);
+  state.home = null;
+  state.spawning = true;
   state.playerId = spawnPlayer(state);
   state.cameraId = spawnCamera(state);
 }

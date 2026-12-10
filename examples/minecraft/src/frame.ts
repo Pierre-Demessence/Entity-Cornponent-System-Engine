@@ -24,14 +24,14 @@ export function updateView(state: GameState): number {
   const pose = getCameraPose(state.world, state.cameraId);
 
   const ray = screenPointToRay(VIEW_W / 2, VIEW_H / 2, lens, pose);
-  const grid = state.world.grid;
-  state.target = raycastVoxels((x, y, z) => pickableAt(grid, x, y, z), ray.origin, ray.dir, REACH);
+  const { grid, hasData } = state.world;
+  state.target = raycastVoxels((x, y, z) => pickableAt(grid, hasData, x, y, z), ray.origin, ray.dir, REACH);
 
   const frustum = camera3DFrustum(lens, pose);
   const positions = state.world.getStore(Position3DDef);
   const shapes = state.world.getStore(ShapeAabb3DDef);
   let visible = 0;
-  for (const id of state.world.chunkIds) {
+  for (const id of state.world.chunkEntities.values()) {
     const chunk = state.world.getStore(ChunkDef).get(id);
     const p = positions.get(id);
     const s = shapes.get(id);

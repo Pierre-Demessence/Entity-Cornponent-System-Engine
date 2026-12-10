@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: items 1 to 3 done; next open item is 4 (endless data).
+Status: items 1 to 4 done; next open item is 5 (mesh streamer).
 
 ## Goal
 
@@ -222,15 +222,31 @@ screenshot (the camera does not need pointer lock).
     `examples/manifest.ts` (no longer imported; the manifest test requires it).
     The ground hash recorded first from the old passes minus `plantTrees` is
     `42c2fe07`.
-- [ ] **Item 4 — endless data.** Data streamer with inline jobs, `streaming`
+- [x] **Item 4 — endless data.** Data streamer with inline jobs, `streaming`
   system, map rules, spawn hold and home, chunk entities per data chunk still
   meshed on the main thread from the grid, `main.ts` stats; migrate
   `game.test.ts` (settle helper) and `voxels.test.ts` (AC10, data half of AC7).
   - Visible after: the world is endless; chunks may pop and stutter.
   - Needs you: nothing.
+  - Decided during the run: the data streamer calls `generateChunk` itself
+    through a `generate` option of `VoxelWorld` (`makeWorld(options)`), with no
+    `inline-jobs.ts` yet, and it holds the generated array as the chunk's
+    value after writing it to the grid (about 12 KB per chunk). Why: item 5
+    introduces `terrain-jobs.ts` and `inline-jobs.ts`; the option is the seam
+    tests use to cache terrain and set small radii. Alternative: create the
+    jobs files now. To change: `makeDataStreamer` in `data-streamer.ts`.
+  - Decided during the run: a respawn (`respawn` in `game.ts`) holds the player
+    at the spawn column again but keeps `state.home`; only `resetGame` clears
+    it. Why: the plan sets the home "on the first placement after a reset".
+    Alternative: re-set it on every placement. To change: `placeAtSpawn`.
+  - Decided during the run: `chunk-streaming` is added to the minecraft entry's
+    `modules` in `examples/manifest.ts` now, because `scripts/examples.test.ts`
+    fails once the example imports it; the manifest summary stays for item 7.
+    The `docs:usage` report is regenerated for the same reason.
 - [ ] **Item 5 — mesh streamer.** `terrain-jobs.ts`, `inline-jobs.ts`, mesh
   streamer, version scan, entities per meshed chunk, renderer reading the streamer
-  (AC7, AC8).
+  (AC7, AC8). The `generate` seam and the `generateChunk` import leave `game.ts`
+  for `inline-jobs.ts` (AC11); item 7 runs the AC11 `git grep` to confirm.
   - Visible after: no faces at the world edge.
   - Needs you: nothing.
 - [ ] **Item 6 — session edits** (AC9).

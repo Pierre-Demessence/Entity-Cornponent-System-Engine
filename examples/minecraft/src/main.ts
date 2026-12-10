@@ -10,10 +10,9 @@ import { createViewport } from '@pierre/ecs/modules/viewport';
 import { BLOCK_COLOR, BLOCK_NAME, HOTBAR } from './blocks';
 import { CameraTag, PlayerTag, Position3DDef } from './components';
 import { projectPoint, updateView } from './frame';
-import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, RESPAWN_Y, spawnPoint, VIEW_H, VIEW_W } from './game';
+import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, respawn, RESPAWN_Y, VIEW_H, VIEW_W } from './game';
 import { makeRenderer } from './render';
-import { inputSystem, interactSystem, movementSystem } from './systems';
-import { CHUNKS } from './voxels';
+import { inputSystem, interactSystem, movementSystem, streamingSystem } from './systems';
 
 const LOGIC_TICK_MS = 1000 / 60;
 
@@ -100,16 +99,16 @@ export function start(container: HTMLElement): () => void {
     cameraId: null,
     dtMs: LOGIC_TICK_MS,
     events,
+    home: null,
     input,
     look: look.state,
     playerId: null,
     selected: 0,
+    spawning: true,
     target: null,
     world,
   };
   resetGame(state);
-  const home = { ...spawnPoint(world) };
-  home.y += 6;
 
   look.subscribe(({ x, y }) => {
     const rig = playerLook(state);
@@ -127,6 +126,7 @@ export function start(container: HTMLElement): () => void {
     .add(makeCooldownSystem<GameState>())
     .add(inputSystem)
     .add(movementSystem)
+    .add(streamingSystem)
     .add(interactSystem);
 
   const tickRunner = new TickRunner<GameState>({
@@ -147,7 +147,7 @@ export function start(container: HTMLElement): () => void {
         return;
       const p = world.getStore(Position3DDef).get(state.playerId);
       if (p && p.y < RESPAWN_Y)
-        Object.assign(p, spawnPoint(world));
+        respawn(state);
     },
   });
   tickRunner.start();
@@ -168,12 +168,15 @@ export function start(container: HTMLElement): () => void {
     const visible = updateView(state);
     renderer.render(state);
 
-    stats.textContent = `chunks ${visible}/${CHUNKS * CHUNKS} drawn · broken ${broken} · placed ${placed}`;
-    hint.textContent = look.state.locked ? '' : 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–5 block · R new world';
+    stats.textContent = `chunks ${visible}/${world.chunkEntities.size} drawn · loading ${world.dataStreamer.pendingCount} · broken ${broken} · placed ${placed}`;
+    if (state.spawning)
+      hint.textContent = 'Generating world…';
+    else
+      hint.textContent = look.state.locked ? '' : 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–5 block · R new world';
     slots.forEach((slot, i) => {
       slot.style.borderColor = i === state.selected ? '#fff' : '#333';
     });
-    const screen = projectPoint(state, home);
+    const screen = state.home ? projectPoint(state, state.home) : null;
     const onScreen = screen && screen.x >= 0 && screen.x <= VIEW_W && screen.y >= 0 && screen.y <= VIEW_H;
     beacon.style.display = onScreen ? 'block' : 'none';
     if (onScreen) {
