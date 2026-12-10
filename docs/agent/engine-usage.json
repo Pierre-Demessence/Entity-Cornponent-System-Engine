@@ -11183,6 +11183,7 @@
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
               "src/modules/voxel/traversal.test.ts",
@@ -11641,6 +11642,7 @@
         "src/modules/steering/steering.test.ts",
         "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts",
+        "src/modules/voxel/downsample.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
@@ -21737,6 +21739,27 @@
       "other": [],
       "symbols": [
         {
+          "name": "downsampleVoxels",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/downsample.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "meshGreedyQuads",
           "coveredByExample": false,
           "example": {
@@ -21916,6 +21939,27 @@
           }
         },
         {
+          "name": "voxelArraySource",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/downsample.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "voxelCellBox",
           "coveredByExample": true,
           "example": {
@@ -21970,6 +22014,25 @@
           "isValue": false,
           "kind": "type",
           "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelDownsampleOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
           "other": {
             "consumers": [],
             "typeOnly": false
@@ -22040,6 +22103,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/geometry.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/voxel-grid.test.ts"
@@ -22251,6 +22315,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22291,6 +22356,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22317,15 +22383,16 @@
         }
       ],
       "tests": [
+        "src/modules/voxel/downsample.test.ts",
         "src/modules/voxel/geometry.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
-      "typeTotal": 16,
+      "typeTotal": 17,
       "typeUsedByExample": 5,
-      "valueTotal": 11,
+      "valueTotal": 13,
       "valueUsedByExample": 7
     },
     {
@@ -24094,6 +24161,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 6,
+      "total": 13
+    },
+    {
       "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
       "total": 6
@@ -24107,11 +24179,6 @@
       "importPath": "@pierre/ecs/modules/asset-loader",
       "missing": 4,
       "total": 8
-    },
-    {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 4,
-      "total": 11
     },
     {
       "importPath": "@pierre/ecs/modules/animation",
@@ -24235,11 +24302,11 @@
     "entriesWithExample": 66,
     "entriesWithoutExample": 7,
     "modules": 57,
-    "noExternalConsumer": 306,
-    "symbols": 922,
-    "typeSymbols": 457,
-    "valueSymbols": 465,
+    "noExternalConsumer": 307,
+    "symbols": 925,
+    "typeSymbols": 458,
+    "valueSymbols": 467,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 178
+    "valueWithoutExample": 180
   }
 }

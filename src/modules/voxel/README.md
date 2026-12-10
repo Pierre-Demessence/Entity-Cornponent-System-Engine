@@ -3,10 +3,10 @@
 A block world: a sparse 3D grid of integer cell ids kept in chunks, with a
 version on every chunk so a renderer knows which ones to rebuild, plus the
 queries a game asks of it: which block a ray points at, how far a box can move
-before it hits one, and the faces of a region as quads and as renderer-ready
-arrays. It holds plain data and functions and works without a world or any
-entities; a game decides what each id means, which ids are solid and how each
-looks.
+before it hits one, the faces of a region as quads and as renderer-ready
+arrays, and a region shrunk to coarser cells for far views. It holds plain data
+and functions and works without a world or any entities; a game decides what
+each id means, which ids are solid and how each looks.
 
 ## Storage
 
@@ -554,6 +554,66 @@ function rebuild(cx: number, cy: number, cz: number): void {
 A write beside a chunk's border changes the faces of the chunk next to it, which
 is why it gives that chunk a new version too (see [Versions](#versions)). The
 winding is the one three.js treats as front-facing.
+
+## Level of detail
+
+```ts
+import { downsampleVoxels, meshGreedyQuads, VoxelGrid, voxelArraySource, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+
+const grid = new VoxelGrid({ chunkSize: { x: 16, y: 48, z: 16 }, idType: 'uint8' });
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 32, y: 10, z: 32 }, 2);    // dirt
+grid.fill({ x: 0, y: 10, z: 0 }, { x: 32, y: 1, z: 32 }, 1);    // grass on top
+
+// A far chunk pair drawn 4 times coarser (level 2): one cell stands for 4 × 4 × 4 blocks.
+const level = 2;
+const region = { min: { x: 0, y: 0, z: 0 }, size: { x: 32, y: 48, z: 32 } };
+const coarse = downsampleVoxels(grid, region, level);          // 8 × 12 × 8 ids, x fastest
+
+// Mesh the shrunk array like any source: a box of 8 × 12 × 8 cells at the origin.
+const source = voxelArraySource(coarse, { x: 0, y: 0, z: 0 }, { x: 8, y: 12, z: 8 });
+const quads = meshGreedyQuads(source, { min: { x: 0, y: 0, z: 0 }, size: { x: 8, y: 12, z: 8 } });
+const mesh = voxelQuadsToMesh(quads, { color: id => (id === 1 ? 0x5DA13E : 0x86603D) });
+console.log(coarse.length, mesh.indices.length);
+```
+
+`downsampleVoxels` turns a region of any `VoxelSource` into the same region
+at a lower resolution, so far terrain can be meshed with a fraction of the cells.
+
+```ts
+interface VoxelDownsampleOptions {
+  out?: VoxelData;                                     // reused as the result; otherwise a new Uint32Array
+  visibility?: (id: number) => VoxelVisibility;        // default: 0 is empty, any other id is not
+}
+
+function downsampleVoxels(source: VoxelSource, region: VoxelRegion, level: number, options?: VoxelDownsampleOptions): VoxelData;
+function voxelArraySource(data: ArrayLike<number>, min: Vec3, size: Vec3): VoxelSource;
+```
+
+- **Size and layout.** The result has `ceil(size / 2^level)` cells on each axis, laid
+  out like `readRegion` (x fastest, then y, then z). Cell `(i, j, k)` of the result
+  stands for the cells `2^level · (i, j, k)` onward of the region. A region whose
+  size is not a multiple of `2^level` ends in a smaller group of cells.
+- **Halvings.** The result is built by `level` halvings, each merging every 2 × 2 × 2
+  group of cells into one (fewer cells at an odd edge); level `0` copies the region.
+- **Empty or filled.** A group is empty (id `0`) when fewer than half of its cells
+  are non-empty, so a landscape keeps its average height: a bump one block wide
+  vanishes at level 2, and a hill does not grow taller. Ids that `visibility`
+  calls `'empty'` count as empty, and `'translucent'` and `'opaque'` both count as
+  filled; id `0` is always empty.
+- **Which id.** A filled group takes the most common non-empty id of its upper layer
+  (the larger `y`), or of its lower layer when the upper one has none, so grass over
+  dirt shows as grass. A tie goes to the smaller id.
+- **`out`** is written from its start and must hold the result (a shorter one throws
+  `RangeError`); cells past the result are left as they were. Pick an array wide
+  enough for the ids, since a `Uint8Array` truncates a larger one.
+- **Errors.** A `level` that is not an integer from `0` to `16`, a `region.size` that
+  is not non-negative integers, a non-finite `region.min` and a `visibility` that
+  answers something else than the three words throw a `RangeError`.
+
+`voxelArraySource` makes a `VoxelSource` out of an array laid out as
+`readRegion` returns it: `data` holds the box `[min, min + size)` and every cell
+outside it reads `0`. Use it to mesh a downsampled array, or to read a chunk copy
+that a worker sent back; the array is read in place, not copied.
 
 ## Dependencies
 

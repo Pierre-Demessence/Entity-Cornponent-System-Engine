@@ -15,10 +15,7 @@ chunks despawned once the new ones cover them, seams left to the game, its
 example uses skirts), Godot `visibility_range_*_margin` (hysteresis), Unity
 `LODGroup`, Unreal HLOD.
 
-Status: plan awaiting approval. Implementation starts once
-`docs/plans/world-streaming.md` is finished (deleted); Item 1 then re-reads
-`src/modules/chunk-streaming/README.md` and adapts the names below to what
-shipped.
+Status: Item 1 done; next open item is Item 2 (open sides and scale).
 
 ## Goal
 
@@ -189,7 +186,7 @@ flowchart LR
 
 ## Checklist
 
-- [ ] **Item 1 — downsampling.** `src/modules/voxel/downsample.ts`
+- [x] **Item 1 — downsampling.** `src/modules/voxel/downsample.ts`
   (`downsampleVoxels`, `voxelArraySource`), tests, index export, README "Level of
   detail" section with a runnable sample (AC1).
   - Visible after: nothing: engine API only.
