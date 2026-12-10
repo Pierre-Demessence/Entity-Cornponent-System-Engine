@@ -4,6 +4,11 @@ export {
   type CellularDistance,
   type CellularOptions,
   type CellularReturnType,
+  domainWarp2D,
+  type DomainWarp2DOptions,
+  domainWarp3D,
+  type DomainWarp3DOptions,
+  type DomainWarpFractal,
   fbm1D,
   fbm2D,
   fbm3D,
@@ -33,4 +38,6 @@ export {
   valueNoise1D,
   valueNoise2D,
   valueNoise3D,
+  type WarpPoint2D,
+  type WarpPoint3D,
 } from './noise';

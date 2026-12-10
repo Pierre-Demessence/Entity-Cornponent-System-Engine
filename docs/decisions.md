@@ -90,11 +90,35 @@ exist because their languages lack a cheap optional. In TypeScript,
 already return it — and a sentinel would be a second, weaker spelling of "no
 entity" that type-checks as a real id.
 
-### No 1D simplex noise
+### No 1D simplex noise, no 1D cellular noise, no 1D domain warp
 
 The simplex construction degenerates in 1D to a gradient noise
 indistinguishable in shape from `perlin1D`, so shipping both would be two names
-for one behaviour.
+for one behaviour. No reference noise library (Godot `FastNoiseLite`, noise-rs,
+Unity.Mathematics) ships 1D cellular, or a 1D domain warp, and a 1D cell field
+is a row of random spans that `perlin1D` crossings or `valueNoise1D` steps
+already cover; the README gives only that practical reason.
+
+### Ridged noise follows FastNoiseLite, not Musgrave
+
+`ridged*` per octave is `1 − 2|source|`, with `weightedStrength` for the
+crest-gathered detail, as Godot's `FastNoiseLite` does. Musgrave's ridged
+multifractal (noise-rs `RidgedMulti`) squares the crest and feeds a running
+`offset` / `attenuation` weight through the octaves; the extra knobs buy little
+over `weightedStrength`, and FastNoiseLite's form keeps the result inside
+`[-1, 1]` by the same absolute-amplitude normalization `fbm` uses. Billow and
+hybrid multifractals are declined for the same reason: a billow is
+`-ridged(…)`.
+
+### Domain warp returns a point; it does not wrap a sampler
+
+`domainWarp2D` / `domainWarp3D` return the warped coordinates instead of taking
+a sampler and returning a warped one. A point composes with every sampler
+(`fbm`, `ridged`, `cellular`, a hand-written one) and with many reads of one
+warp, where a wrapper would have to be rebuilt per sampler and could not share
+the warp between, say, a height field and a moisture field. The optional `out`
+target keeps a hot loop allocation-free. Godot's `domain_warp_type` is not
+mirrored: the warp's `source` option picks the displacement field instead.
 
 ### Faster columnar view construction (prototype-accessor flyweight) — declined
 

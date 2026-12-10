@@ -280,10 +280,6 @@ are unranked.
 - **`modules/navmesh` (2D)** — **Deferred**: Godot ships a 2D variant
   (`NavigationPolygon`, `NavigationRegion2D`), Unity's is 3D only. Gate: a 2D
   game whose obstacles are not grid-aligned.
-- **`modules/noise` V3** — **Ready**: ridged / ping-pong fractals,
-  cellular, value-cubic, domain warp (Godot `FastNoiseLite` ships all five,
-  `noise-rs` ridged, Worley and turbulence, Unity.Mathematics `noise.cellular`).
-  Gate: build slot; minecraft's mountains are the consumer.
 - **`modules/grid-based` V2** — **Deferred**: permissive FOV, directional cones,
   richer visibility states; the set depends on the game. Gate: a second consumer
   needing one.
@@ -409,7 +405,7 @@ are unranked.
   several tilesets, external `.tsx` files, object layers and flip flags are
   unsupported or masked; `tmx.ts` parses all of them and exposes
   `TmxLayer.flags`, `objectGroups` and `resolveGid`, which the README omits.
-- **Backlog status in consumer docs** — the `input`, `motion-3d`, `noise`,
+- **Backlog status in consumer docs** — the `input`, `motion-3d`,
   `pathfinding`, `render-canvas2d` and `spatial` READMEs cite backlog
   entries and their status, which `AGENTS.md` forbids in Manual pages.
 - **`AGENTS.md` above the size bar** — 252 lines, above the ~200 the Claude
@@ -427,6 +423,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 
 - **snake** — adopt a `CameraDef` zoom instead of baking the cells → pixels
   scale into every renderable.
+- **minecraft** — the mountains adopt ridged noise (`ridged2D` under a
+  `domainWarp2D` point) in `worldgen.ts`; item 5 of `docs/plans/noise-v3.md`.
 - **river-raid** — replace the summed sines in `game.ts` with `fbm1D`; changes
   the river's look, so it needs a playtest.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:

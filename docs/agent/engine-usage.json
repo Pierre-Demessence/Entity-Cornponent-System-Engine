@@ -12038,6 +12038,107 @@
           }
         },
         {
+          "name": "domainWarp2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DomainWarp2DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "domainWarp3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DomainWarp3DOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "DomainWarpFractal",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "fbm1D",
           "coveredByExample": true,
           "example": {
@@ -12652,14 +12753,52 @@
             ],
             "typeOnly": false
           }
+        },
+        {
+          "name": "WarpPoint2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "WarpPoint3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
         }
       ],
       "tests": [
         "src/modules/noise/noise.test.ts"
       ],
-      "typeTotal": 12,
+      "typeTotal": 17,
       "typeUsedByExample": 0,
-      "valueTotal": 22,
+      "valueTotal": 24,
       "valueUsedByExample": 9
     },
     {
@@ -24426,8 +24565,8 @@
     },
     {
       "importPath": "@pierre/ecs/modules/noise",
-      "missing": 13,
-      "total": 22
+      "missing": 15,
+      "total": 24
     },
     {
       "importPath": "@pierre/ecs/modules/collision-3d",
@@ -24586,11 +24725,11 @@
     "entriesWithExample": 66,
     "entriesWithoutExample": 7,
     "modules": 57,
-    "noExternalConsumer": 309,
-    "symbols": 939,
-    "typeSymbols": 463,
-    "valueSymbols": 476,
+    "noExternalConsumer": 313,
+    "symbols": 946,
+    "typeSymbols": 468,
+    "valueSymbols": 478,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 189
+    "valueWithoutExample": 191
   }
 }

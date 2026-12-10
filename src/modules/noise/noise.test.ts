@@ -1,10 +1,20 @@
-import type { CellularDistance, CellularOptions, CellularReturnType, Noise1D, Noise2D, Noise3D } from './noise';
+import type {
+  CellularDistance,
+  CellularOptions,
+  CellularReturnType,
+  DomainWarp2DOptions,
+  Noise1D,
+  Noise2D,
+  Noise3D,
+} from './noise';
 
 import { describe, expect, it } from 'vitest';
 
 import {
   cellular2D,
   cellular3D,
+  domainWarp2D,
+  domainWarp3D,
   fbm1D,
   fbm2D,
   fbm3D,
@@ -1454,5 +1464,375 @@ describe('weightedStrength on fbm', () => {
       .toBeCloseTo(fbm2D(1.3, 2.7, { octaves: 1 }), 12);
     expect(fbm1D(Infinity, { weightedStrength: 1 })).toBe(0);
     expect(fbm3D(1, 2, 3, { octaves: 0, weightedStrength: 1 })).toBe(0);
+  });
+});
+
+type WarpReferenceOptions = Omit<DomainWarp2DOptions, 'source'>;
+
+/**
+ * Where `domainWarp` reads its source for each axis, probed from the outside:
+ * at the origin with frequency 1 the first octave's arguments are the offsets.
+ */
+function probeWarpOffsets(dims: 2 | 3): number[][] {
+  const seen: number[][] = [];
+  const record = (...args: number[]) => {
+    seen.push(args.slice(0, dims));
+    return 0;
+  };
+  if (dims === 2)
+    domainWarp2D(0, 0, { source: record });
+  else
+    domainWarp3D(0, 0, 0, { source: (...args) => record(...args) });
+  return seen;
+}
+
+/**
+ * A hand-written reference of the warp, built differently from the
+ * implementation on purpose: amplitudes from `gain ** i`, arrays per point.
+ */
+function referenceWarp(
+  point: readonly number[],
+  sample: (p: number[], seed: number) => number,
+  options: WarpReferenceOptions = {},
+): number[] {
+  const {
+    amplitude = 1,
+    fractal = 'progressive',
+    frequency = 1,
+    gain = 0.5,
+    lacunarity = 2,
+    octaves = 1,
+    seed = 0,
+  } = options;
+  const offsets = probeWarpOffsets(point.length as 2 | 3);
+  let total = 0;
+  for (let i = 0; i < octaves; i++)
+    total += Math.abs(gain) ** i;
+  let warped = [...point];
+  for (let i = 0; i < octaves; i++) {
+    const base = fractal === 'independent' ? point : warped;
+    const amp = amplitude * gain ** i / total;
+    const freq = frequency * lacunarity ** i;
+    warped = warped.map((v, axis) => {
+      const shifted = base.map((b, k) => b * freq + (offsets[axis]?.[k] ?? 0));
+      return v + amp * sample(shifted, seed + i);
+    });
+  }
+  return warped;
+}
+
+const WARP_OPTION_SETS: WarpReferenceOptions[] = [
+  {},
+  { octaves: 3 },
+  { fractal: 'independent', octaves: 3 },
+  { amplitude: 2.5, frequency: 0.7, octaves: 4, seed: 3 },
+  { amplitude: 0.4, fractal: 'independent', gain: 0.8, lacunarity: 2.3, octaves: 5 },
+  { gain: -0.6, octaves: 4 },
+  { gain: 1, octaves: 3, seed: -2 },
+  { amplitude: -1.5, octaves: 2 },
+];
+
+const WARP_POINTS: Array<[number, number, number]> = [
+  [0.3, 1.7, 2.9],
+  [-4.25, 0.6, -1.1],
+  [7.77, -3.3, 5.55],
+  [0, 0, 0],
+];
+
+describe('domainWarp', () => {
+  it.each(WARP_OPTION_SETS)('matches the reference loop for %j', (options) => {
+    for (const [x, y, z] of WARP_POINTS) {
+      const p2 = domainWarp2D(x, y, options);
+      const r2 = referenceWarp([x, y], ([px = 0, py = 0], s) => simplex2D(px, py, s), options);
+      expect(p2.x).toBeCloseTo(r2[0] ?? Number.NaN, 12);
+      expect(p2.y).toBeCloseTo(r2[1] ?? Number.NaN, 12);
+
+      const p3 = domainWarp3D(x, y, z, options);
+      const r3 = referenceWarp([x, y, z], ([px = 0, py = 0, pz = 0], s) => simplex3D(px, py, pz, s), options);
+      expect(p3.x).toBeCloseTo(r3[0] ?? Number.NaN, 12);
+      expect(p3.y).toBeCloseTo(r3[1] ?? Number.NaN, 12);
+      expect(p3.z).toBeCloseTo(r3[2] ?? Number.NaN, 12);
+    }
+  });
+
+  it('reads a custom source, at seed + octave', () => {
+    const options = { amplitude: 1.5, octaves: 3, seed: 4 };
+    const p = domainWarp2D(1.3, -2.6, { ...options, source: perlin2D });
+    const r = referenceWarp([1.3, -2.6], ([px = 0, py = 0], s) => perlin2D(px, py, s), options);
+    expect(p.x).toBeCloseTo(r[0] ?? Number.NaN, 12);
+    expect(p.y).toBeCloseTo(r[1] ?? Number.NaN, 12);
+
+    const seeds: number[] = [];
+    domainWarp3D(1, 2, 3, {
+      octaves: 3,
+      seed: 10,
+      source: (_x, _y, _z, s) => {
+        seeds.push(s);
+        return 0;
+      },
+    });
+    expect(seeds).toEqual([10, 10, 10, 11, 11, 11, 12, 12, 12]);
+  });
+
+  it('shifts each axis by its own non-integer offset', () => {
+    for (const dims of [2, 3] as const) {
+      const offsets = probeWarpOffsets(dims);
+      expect(offsets).toHaveLength(dims);
+      for (const offset of offsets) {
+        expect(offset).toHaveLength(dims);
+        for (const v of offset)
+          expect(Number.isInteger(v)).toBe(false);
+      }
+      expect(new Set(offsets.map(o => o.join())).size).toBe(dims);
+    }
+  });
+
+  it('pins the default warp of one point, so a changed offset shows', () => {
+    // Minecraft's recorded ground hashes depend on the source offsets.
+    const p = domainWarp2D(1.5, 2.5);
+    expect(p.x).toBeCloseTo(1.7652392250222284, 10);
+    expect(p.y).toBeCloseTo(2.214824139574699, 10);
+    const q = domainWarp3D(1.5, 2.5, 3.5);
+    expect(q.x).toBeCloseTo(1.0594091599902182, 10);
+    expect(q.y).toBeCloseTo(2.4686629206183857, 10);
+    expect(q.z).toBeCloseTo(4.073355084875436, 10);
+  });
+
+  it('warps the axes independently and moves a point that sits on the lattice of the source', () => {
+    const moved = domainWarp2D(3, 4, { source: perlin2D });
+    expect(moved.x).not.toBe(3);
+    expect(moved.y).not.toBe(4);
+    // On the diagonal, one shared field would keep x = y.
+    const values = [0.2, 1.7, 5.3].map(v => domainWarp2D(v, v));
+    expect(values.some(p => Math.abs(p.x - p.y) > 1e-6)).toBe(true);
+  });
+
+  it('feeding the result to a sampler samples the hand-warped point', () => {
+    for (const options of WARP_OPTION_SETS) {
+      for (const [x, y, z] of WARP_POINTS) {
+        const w2 = domainWarp2D(x, y, options);
+        const h2 = referenceWarp([x, y], ([px = 0, py = 0], s) => simplex2D(px, py, s), options);
+        expect(perlin2D(w2.x, w2.y, 5)).toBeCloseTo(perlin2D(h2[0] ?? 0, h2[1] ?? 0, 5), 10);
+        expect(fbm2D(w2.x, w2.y, { seed: 2 })).toBeCloseTo(fbm2D(h2[0] ?? 0, h2[1] ?? 0, { seed: 2 }), 10);
+
+        const w3 = domainWarp3D(x, y, z, options);
+        const h3 = referenceWarp([x, y, z], ([px = 0, py = 0, pz = 0], s) => simplex3D(px, py, pz, s), options);
+        expect(simplex3D(w3.x, w3.y, w3.z, 1)).toBeCloseTo(simplex3D(h3[0] ?? 0, h3[1] ?? 0, h3[2] ?? 0, 1), 10);
+      }
+    }
+  });
+
+  it('returns a new object per call, and leaves its arguments alone', () => {
+    const options = { octaves: 2 };
+    const a = domainWarp2D(1.5, 2.5, options);
+    const b = domainWarp2D(1.5, 2.5, options);
+    expect(a).not.toBe(b);
+    expect(a).toEqual(b);
+    expect(Object.keys(a).sort()).toEqual(['x', 'y']);
+    expect(Object.keys(domainWarp3D(1.5, 2.5, 3.5, options)).sort()).toEqual(['x', 'y', 'z']);
+    expect(options).toEqual({ octaves: 2 });
+  });
+
+  it('writes and returns a given out, overwriting every field', () => {
+    const out2 = { x: 99, y: 99 };
+    const r2 = domainWarp2D(1.5, 2.5, { octaves: 3 }, out2);
+    expect(r2).toBe(out2);
+    expect(out2).toEqual(domainWarp2D(1.5, 2.5, { octaves: 3 }));
+
+    const out3 = { x: 99, y: 99, z: 99 };
+    const r3 = domainWarp3D(1.5, 2.5, 3.5, { octaves: 3 }, out3);
+    expect(r3).toBe(out3);
+    expect(out3).toEqual(domainWarp3D(1.5, 2.5, 3.5, { octaves: 3 }));
+  });
+
+  it('accepts an out that was last used for another point', () => {
+    const out = { x: 0, y: 0 };
+    domainWarp2D(10, 10, {}, out);
+    domainWarp2D(1.5, 2.5, {}, out);
+    expect(out).toEqual(domainWarp2D(1.5, 2.5));
+  });
+
+  it.each([
+    ['default', {}],
+    ['amplitude 3', { amplitude: 3 }],
+    ['a negative amplitude', { amplitude: -2 }],
+    ['four progressive octaves', { amplitude: 2, octaves: 4 }],
+    ['four independent octaves', { amplitude: 2, fractal: 'independent', octaves: 4 }],
+    ['a negative gain', { gain: -0.8, octaves: 4 }],
+    ['gain 1', { gain: 1, octaves: 5 }],
+    ['an amplifying gain', { gain: 3, octaves: 6 }],
+  ] as Array<[string, WarpReferenceOptions]>)('moves no axis farther than the amplitude for %s', (_name, options) => {
+    const reach = Math.abs(options.amplitude ?? 1);
+    const eps = 1e-9;
+    for (let i = 0; i < 40; i++) {
+      for (let j = 0; j < 40; j++) {
+        const x = i * 0.41 - 8;
+        const y = j * 0.37 - 7;
+        const z = i * 0.13 + j * 0.29;
+        const p2 = domainWarp2D(x, y, options);
+        expect(Math.abs(p2.x - x)).toBeLessThanOrEqual(reach + eps);
+        expect(Math.abs(p2.y - y)).toBeLessThanOrEqual(reach + eps);
+        const p3 = domainWarp3D(x, y, z, options);
+        expect(Math.abs(p3.x - x)).toBeLessThanOrEqual(reach + eps);
+        expect(Math.abs(p3.y - y)).toBeLessThanOrEqual(reach + eps);
+        expect(Math.abs(p3.z - z)).toBeLessThanOrEqual(reach + eps);
+      }
+    }
+  });
+
+  it('holds the reach for a source that overshoots its range', () => {
+    const wild = () => 7;
+    expect(domainWarp2D(1, 2, { amplitude: 2, octaves: 3, source: wild })).toEqual({ x: 3, y: 4 });
+    expect(domainWarp3D(1, 2, 3, { amplitude: 2, source: () => -7 })).toEqual({ x: -1, y: 0, z: 1 });
+  });
+
+  it('uses most of the amplitude over a dense sweep', () => {
+    let max = 0;
+    for (let i = 0; i < 200; i++) {
+      for (let j = 0; j < 200; j++)
+        max = Math.max(max, Math.abs(domainWarp2D(i * 0.17, j * 0.13, { amplitude: 4 }).x - i * 0.17));
+    }
+    // simplex2D peaks near 0.71, so the reach is about 2.8 of the 4.
+    expect(max).toBeGreaterThan(2);
+  });
+
+  it('scales the displacement with the amplitude, and amplitude 0 returns the input', () => {
+    const one = domainWarp2D(1.3, 2.7, { amplitude: 1 });
+    const two = domainWarp2D(1.3, 2.7, { amplitude: 2 });
+    expect(two.x - 1.3).toBeCloseTo(2 * (one.x - 1.3), 12);
+    expect(two.y - 2.7).toBeCloseTo(2 * (one.y - 2.7), 12);
+    expect(domainWarp2D(1.3, 2.7, { amplitude: 0, octaves: 4 })).toEqual({ x: 1.3, y: 2.7 });
+    expect(domainWarp3D(1.3, 2.7, -4.1, { amplitude: 0 })).toEqual({ x: 1.3, y: 2.7, z: -4.1 });
+  });
+
+  it('is deterministic per seed, and a seed changes the warp', () => {
+    expect(domainWarp2D(4.4, 1.1, { octaves: 3, seed: 8 })).toEqual(domainWarp2D(4.4, 1.1, { octaves: 3, seed: 8 }));
+    expect(domainWarp2D(4.4, 1.1, { seed: 8 })).not.toEqual(domainWarp2D(4.4, 1.1, { seed: 9 }));
+    expect(domainWarp3D(4.4, 1.1, 0.3, { seed: 8 })).not.toEqual(domainWarp3D(4.4, 1.1, 0.3, { seed: 9 }));
+  });
+
+  it('is continuous: nearby points warp to nearby points', () => {
+    for (const options of [{}, { octaves: 4 }, { fractal: 'independent', octaves: 4 }] as WarpReferenceOptions[]) {
+      let previous = domainWarp2D(0, 0.5, options);
+      for (let i = 1; i <= 400; i++) {
+        const next = domainWarp2D(i * 0.002, 0.5, options);
+        expect(Math.abs(next.x - previous.x)).toBeLessThan(0.1);
+        expect(Math.abs(next.y - previous.y)).toBeLessThan(0.1);
+        previous = next;
+      }
+    }
+  });
+
+  it('makes progressive and independent identical at one octave, and different beyond', () => {
+    for (const [x, y, z] of WARP_POINTS) {
+      for (const octaves of [1, 1.9, undefined]) {
+        const base = { octaves, seed: 6 };
+        expect(domainWarp2D(x, y, { ...base, fractal: 'progressive' }))
+          .toEqual(domainWarp2D(x, y, { ...base, fractal: 'independent' }));
+        expect(domainWarp3D(x, y, z, { ...base, fractal: 'progressive' }))
+          .toEqual(domainWarp3D(x, y, z, { ...base, fractal: 'independent' }));
+      }
+    }
+    expect(domainWarp2D(2.2, 3.3, { fractal: 'progressive', octaves: 3 }))
+      .not
+      .toEqual(domainWarp2D(2.2, 3.3, { fractal: 'independent', octaves: 3 }));
+    expect(domainWarp3D(2.2, 3.3, 1.1, { fractal: 'progressive', octaves: 3 }))
+      .not
+      .toEqual(domainWarp3D(2.2, 3.3, 1.1, { fractal: 'independent', octaves: 3 }));
+  });
+
+  it('floors and caps octaves like the fractals', () => {
+    for (const [x, y, z] of WARP_POINTS) {
+      expect(domainWarp2D(x, y, { octaves: 2.9 })).toEqual(domainWarp2D(x, y, { octaves: 2 }));
+      expect(domainWarp2D(x, y, { octaves: 10_000 })).toEqual(domainWarp2D(x, y, { octaves: 32 }));
+      expect(domainWarp3D(x, y, z, { octaves: 33 })).toEqual(domainWarp3D(x, y, z, { octaves: 32 }));
+      expect(domainWarp3D(x, y, z, { octaves: 2.2 })).toEqual(domainWarp3D(x, y, z, { octaves: 2 }));
+    }
+    expect(domainWarp2D(0.7, 3.3, { octaves: 32 })).not.toEqual(domainWarp2D(0.7, 3.3, { octaves: 31 }));
+  });
+
+  it.each([
+    ['Infinity', Infinity],
+    ['NaN', Number.NaN],
+    ['zero', 0],
+    ['negative', -3],
+  ])('returns the input for a %s octave count', (_name, octaves) => {
+    expect(domainWarp2D(1.5, 2.5, { octaves })).toEqual({ x: 1.5, y: 2.5 });
+    expect(domainWarp3D(1.5, 2.5, 3.5, { octaves })).toEqual({ x: 1.5, y: 2.5, z: 3.5 });
+  });
+
+  it('bends a sampled field without leaving its range', () => {
+    const plain = sweep2D((x, y, s) => perlin2D(x, y, s));
+    const warped = sweep2D((x, y, s) => {
+      const p = domainWarp2D(x, y, { amplitude: 0.8 });
+      return perlin2D(p.x, p.y, s);
+    });
+    expect(warped).not.toEqual(plain);
+    for (const v of warped)
+      expect(Math.abs(v)).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('domainWarp edge cases', () => {
+  it.each([Infinity, -Infinity, Number.NaN])('gives NaN on every axis for a non-finite coordinate %s', (bad) => {
+    expect(domainWarp2D(bad, 0.5)).toEqual({ x: Number.NaN, y: Number.NaN });
+    expect(domainWarp2D(0.5, bad)).toEqual({ x: Number.NaN, y: Number.NaN });
+    expect(domainWarp3D(bad, 0.5, 0.5)).toEqual({ x: Number.NaN, y: Number.NaN, z: Number.NaN });
+    expect(domainWarp3D(0.5, bad, 0.5)).toEqual({ x: Number.NaN, y: Number.NaN, z: Number.NaN });
+    expect(domainWarp3D(0.5, 0.5, bad)).toEqual({ x: Number.NaN, y: Number.NaN, z: Number.NaN });
+  });
+
+  it('writes NaN into a given out for a non-finite coordinate', () => {
+    const out2 = { x: 1, y: 2 };
+    expect(domainWarp2D(Number.NaN, 0, { octaves: 0 }, out2)).toBe(out2);
+    expect(out2).toEqual({ x: Number.NaN, y: Number.NaN });
+    const out3 = { x: 1, y: 2, z: 3 };
+    expect(domainWarp3D(0, 0, Infinity, {}, out3)).toBe(out3);
+    expect(out3).toEqual({ x: Number.NaN, y: Number.NaN, z: Number.NaN });
+  });
+
+  it.each([
+    ['an infinite frequency', { frequency: Infinity }],
+    ['a NaN frequency', { frequency: Number.NaN }],
+    ['an infinite amplitude', { amplitude: Infinity }],
+    ['a NaN amplitude', { amplitude: Number.NaN }],
+    ['a NaN gain', { gain: Number.NaN, octaves: 3 }],
+    ['an infinite lacunarity', { lacunarity: Infinity, octaves: 3 }],
+  ] as Array<[string, WarpReferenceOptions]>)('counts a non-finite displacement as 0 for %s', (_name, options) => {
+    for (const fractal of ['progressive', 'independent'] as const) {
+      const p2 = domainWarp2D(1.5, 2.5, { ...options, fractal });
+      expect(Number.isFinite(p2.x) && Number.isFinite(p2.y)).toBe(true);
+      const p3 = domainWarp3D(1.5, 2.5, 3.5, { ...options, fractal });
+      expect(Number.isFinite(p3.x) && Number.isFinite(p3.y) && Number.isFinite(p3.z)).toBe(true);
+    }
+  });
+
+  it('moves nothing when the source returns NaN', () => {
+    expect(domainWarp2D(1.5, 2.5, { octaves: 3, source: () => Number.NaN })).toEqual({ x: 1.5, y: 2.5 });
+    expect(domainWarp3D(1.5, 2.5, 3.5, { octaves: 3, source: () => Number.NaN })).toEqual({ x: 1.5, y: 2.5, z: 3.5 });
+  });
+
+  it('stays finite at very large coordinates', () => {
+    for (const x of [2 ** 31, 2 ** 40, -(2 ** 31)]) {
+      const p = domainWarp2D(x, x, { octaves: 3 });
+      expect(Math.abs(p.x - x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(p.y - x)).toBeLessThanOrEqual(1);
+      const q = domainWarp3D(x, x, x, { octaves: 3 });
+      expect(Math.abs(q.z - x)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('never returns a signed zero', () => {
+    for (const octaves of [0, 1, 3]) {
+      for (const source of [() => 0, () => -0]) {
+        const p = domainWarp2D(-0, -0, { octaves, source });
+        expect(Object.is(p.x, 0)).toBe(true);
+        expect(Object.is(p.y, 0)).toBe(true);
+        const q = domainWarp3D(-0, -0, -0, { octaves, source: (..._args: number[]) => source() });
+        expect(Object.is(q.x, 0)).toBe(true);
+        expect(Object.is(q.y, 0)).toBe(true);
+        expect(Object.is(q.z, 0)).toBe(true);
+      }
+    }
   });
 });

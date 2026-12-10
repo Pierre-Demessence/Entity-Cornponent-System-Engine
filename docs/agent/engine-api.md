@@ -613,6 +613,11 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`CellularDistance`** _(type)_ `'euclidean' | 'euclideanSquared' | 'hybrid' | 'manhattan'` — How `cellular2D` / `cellular3D` measure the distance to a feature point.
 - **`CellularOptions`** _(interface)_ — Options for `cellular2D` and `cellular3D`.
 - **`CellularReturnType`** _(type)_ `'cellValue' | 'distance' | 'distance2' | 'distance2Add' | 'distance2Div' | 'distance2Mul' | 'distance2Sub'` — What `cellular2D` / `cellular3D` return. `distance` is the distance to the nearest feature point (F1) and `distance2` the one to the seco...
+- **`domainWarp2D`** _(fn)_ `(x: number, y: number, options?: DomainWarp2DOptions, out?: WarpPoint2D): WarpPoint2D` — Domain warp, 2D: moves a point by a smooth noise displacement per axis, so a sampler read at the result bends — straight ridges wind, gri...
+- **`DomainWarp2DOptions`** _(interface)_ — Options for `domainWarp2D`.
+- **`domainWarp3D`** _(fn)_ `(x: number, y: number, z: number, options?: DomainWarp3DOptions, out?: WarpPoint3D): WarpPoint3D` — Domain warp, 3D — the 3D sibling of `domainWarp2D`, with a `z` axis and `simplex3D` as the default source.
+- **`DomainWarp3DOptions`** _(interface)_ — Options for `domainWarp3D`.
+- **`DomainWarpFractal`** _(type)_ `'independent' | 'progressive'` — How `domainWarp2D` / `domainWarp3D` chain their octaves.
 - **`fbm1D`** _(fn)_ `(x: number, options?: Fractal1DOptions): number` — Fractal Brownian motion, 1D: octaves of `source` summed at growing frequency and shrinking amplitude, normalized by the summed **absolute...
 - **`fbm2D`** _(fn)_ `(x: number, y: number, options?: Fractal2DOptions): number` — Fractal Brownian motion, 2D — the 2D sibling of `fbm1D`.
 - **`fbm3D`** _(fn)_ `(x: number, y: number, z: number, options?: Fractal3DOptions): number` — Fractal Brownian motion, 3D — the 3D sibling of `fbm1D` / `fbm2D`.
@@ -642,6 +647,8 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`valueNoise1D`** _(fn)_ `(x: number, seed?: number): number` — Value noise, 1D: lattice values interpolated with the quintic fade. The cheapest family and the most "blocky" — good for cheap variation,...
 - **`valueNoise2D`** _(fn)_ `(x: number, y: number, seed?: number): number` — Value noise, 2D: faded bilinear interpolation of hashed lattice values.
 - **`valueNoise3D`** _(fn)_ `(x: number, y: number, z: number, seed?: number): number` — Value noise, 3D: faded trilinear interpolation of hashed lattice values. `valueNoise3D(x, y, 0, s)` is `valueNoise2D(x, y, s)` bit for bi...
+- **`WarpPoint2D`** _(interface)_ — A 2D point, as `domainWarp2D` returns it.
+- **`WarpPoint3D`** _(interface)_ — A 3D point, as `domainWarp3D` returns it.
 
 ### `@pierre/ecs/modules/particles`
 - **`burst`** _(fn)_ `(world: EcsWorld, config: BurstConfig): EntityId[]` — Spawn `config.count` particles in one shot and return their entity ids. Each particle carries `PositionDef`, `VelocityDef`, `LifetimeDef`...

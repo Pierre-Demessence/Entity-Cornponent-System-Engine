@@ -15,7 +15,7 @@ ships `RidgedMulti`, `Worley` (euclidean, squared, manhattan, chebyshev;
 Unity.Mathematics ships `noise.cellular` (2D / 3D, F1 and F2, 3×3 / 3×3×3
 search, jitter 1). None of the three ships 1D cellular or 1D warp.
 
-Status: Items 1 to 3 done; next open item is Item 4 (domain warp).
+Status: Items 1 to 4 done; next open item is Item 5 (minecraft mountains).
 
 ## Goal
 
@@ -163,7 +163,7 @@ README part.
     cell hash and its angle from the hash's low 16 bits (one hash per cell, not
     two). Alternative: a second hash with another seed; change it in
     `cellular3D`.
-- [ ] **Item 4 — domain warp** (AC4, AC5, AC6). Then in `docs/backlog.md`
+- [x] **Item 4 — domain warp** (AC4, AC5, AC6). Then in `docs/backlog.md`
   replace the V3 entry with an Examples adoption follow-up ("minecraft's
   mountains adopt ridged noise", pointing at this plan's item 5), drop `noise`
   from the "Backlog status in consumer docs" entry, and add to
@@ -173,6 +173,18 @@ README part.
   the README gives only the practical reason).
   - Visible after: the Manual's Noise page shows the new samplers.
   - Needs you: nothing.
+  - Decided during the run: each axis's source shift is a fixed constant pair
+    or triple (`WARP_OFFSETS_2D` / `WARP_OFFSETS_3D`, magnitudes 8 to 53, no
+    integer component), and each sample is clamped to `[-1, 1]` before it is
+    scaled, so the `amplitude` reach holds for a source a hair out of range
+    (`perlin3D`). Alternative: other offsets, or no clamp (a `1.0364` source
+    would move an axis 3.6 % past `amplitude`); change them in `noise.ts`. Item
+    5's ground hashes depend on the offsets, so a golden test pins one warped
+    point; changing the offsets means updating it and re-recording those hashes.
+  - Decided during the run: the type of the `fractal` option is exported as
+    `DomainWarpFractal`, and the point types as `WarpPoint2D` / `WarpPoint3D`.
+    Alternative: inline literal unions and structural `{ x, y }`; change them in
+    `noise.ts` and `index.ts`.
 - [ ] **Item 5 — minecraft mountains** (AC7). Skipped while
   `docs/plans/world-streaming.md` exists (that plan rewrites `worldgen.ts`).
   Re-read `worldgen.ts` and its tests first; measure the before value; change

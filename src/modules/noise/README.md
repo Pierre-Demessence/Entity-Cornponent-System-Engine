@@ -27,6 +27,9 @@ fbm1D(x, options?)          fbm2D(x, y, options?)          fbm3D(x, y, z, option
 ridged1D(x, options?)       ridged2D(x, y, options?)       ridged3D(x, y, z, options?)
 pingPong1D(x, options?)     pingPong2D(x, y, options?)     pingPong3D(x, y, z, options?)
 
+                            domainWarp2D(x, y, options?, out?)
+                                                           domainWarp3D(x, y, z, options?, out?)
+
 interface Fractal1DOptions {  // Fractal2DOptions / Fractal3DOptions are the same shape
   frequency?: number;         // input multiplier                     default 1
   gain?: number;              // amplitude per octave; higher=rougher  default 0.5
@@ -56,11 +59,25 @@ type CellularReturnType
     | 'distance2Div'   // F1 / F2 - 1
     | 'distance2Mul'   // F1 * F2 / 2 - 1
     | 'distance2Sub';  // F2 - F1 - 1
+
+interface DomainWarp2DOptions {   // DomainWarp3DOptions adds a z axis; source is a Noise3D
+  amplitude?: number;             // most an axis can move, all octaves  default 1
+  fractal?: DomainWarpFractal;    // how octaves chain                   default 'progressive'
+  frequency?: number;             // input multiplier                    default 1
+  gain?: number;                  // amplitude per octave                default 0.5
+  lacunarity?: number;            // frequency growth per octave         default 2
+  octaves?: number;               // floored, max 32                     default 1
+  seed?: number;                  // offset per octave                   default 0
+  source?: Noise2D;               // the displacement field              default simplex2D
+}
+
+type DomainWarpFractal = 'independent' | 'progressive';
+interface WarpPoint2D { x: number; y: number }               // WarpPoint3D adds z
 ```
 
 Each dimension ships as a parallel sibling: the 3D samplers are the same
 algorithms with a `z` axis (`source?: Noise3D` for `fbm3D`), not a different
-family.
+family. `cellular` and `domainWarp` have no 1D form.
 
 ### Which sampler?
 
@@ -96,6 +113,10 @@ family.
 - **`weightedStrength`** (on `fbm`, `ridged` and `pingPong`) — scales each
   octave's amplitude by the value of the octave before it, so fine detail
   gathers on the crests (ridged) or highs (fbm) and the valleys stay smooth.
+- **`domainWarp`** — not a sampler: it moves a *point*, and you sample whatever
+  you like at the result. 2D and 3D only. Each axis is shifted by its own
+  smooth noise, so straight ridges wind, grids wobble and cell edges wander.
+  It composes with every sampler above.
 
 ## Notes
 
@@ -113,7 +134,7 @@ family.
   amplitude when you need the full swing.
 - **Non-finite coordinates propagate as `NaN`** from `valueNoise*`,
   `valueCubic*`, `perlin*`, `simplex*` and `cellular*` (every return type), as
-  with any JS math function. The
+  with any JS math function, and `domainWarp*` returns `NaN` on every axis. The
   fractals (`fbm`, `ridged`, `pingPong`) are the exception — see their bullets
   below.
 - **`perlin1D` / `perlin2D` / `perlin3D` are exactly `0` at integer
@@ -190,29 +211,48 @@ family.
   cap is a safety bound, not a precision floor: with the default `gain` a 33rd
   octave would still change the result, but 32 is far past anything a game
   needs.
+- **`domainWarp` returns the warped point and moves no axis farther than
+  `amplitude`.** Each octave reads `source` once per axis, each at its own fixed
+  non-integer shift of the scaled point so the axes are independent fields and a
+  `perlin` source is not pinned by its lattice zeros, then moves the axis by the
+  sample times the octave's amplitude. The octave amplitudes sum to `amplitude`
+  (`gain` as in `fbm`), and a sample is held to `[-1, 1]`. The reach actually
+  used is `amplitude` times the source's peak: about `0.71` of it for the
+  default `simplex2D`, `0.69` for `simplex3D`, so ask for a little more than the
+  bend you want. `'progressive'` (the default) reads each octave at the point
+  the earlier octaves already moved, which folds the warp into itself;
+  `'independent'` reads every octave at the input point and adds the
+  displacements. With `octaves: 1` (the default) they are the same. `octaves` is
+  floored and capped at 32; a non-positive or non-finite count returns the input
+  point. A non-finite displacement from runaway options (an infinite `frequency`
+  or `amplitude`) counts as `0`.
+- **`domainWarp`'s `out` argument** is an object it fills and returns, so a hot
+  loop can reuse one point instead of allocating per sample. Omit it and a new
+  `{ x, y }` (`{ x, y, z }`) comes back. The result has the same shape as a
+  `modules/math` vector, without importing it. Pass the warped coordinates on to
+  a sampler; they equal sampling the hand-warped point.
 - **Never returns `-0`.** Signed zero is a legal float but leaks into
-  `Object.is`, `Math.sign` and `1 / v`, so the samplers normalise it away.
+  `Object.is`, `Math.sign` and `1 / v`, so the samplers (and `domainWarp`'s
+  coordinates) normalise it away.
 - **`frequency` is a plain input multiplier**, not a Godot-style absolute
   frequency. `fbm2D(x, y, { frequency: 0.01, octaves: 1 })` is the idiomatic
   way to get one very wide continental octave.
 
 ## Not included (by design)
 
-- **Other algorithm families** — **domain warp** (turbulence). Not yet
-  implemented; it waits for a consumer that needs it.
 - **1D simplex.** The simplex construction degenerates in 1D to a gradient
   noise indistinguishable in shape from `perlin1D`.
 - **1D cellular.** A 1D cell field is a row of random spans, which
   `perlin1D` crossings or `valueNoise1D` steps cover.
-
-The first is tracked in the
-[backlog](../../../docs/backlog.md); 1D simplex and 1D cellular are
-excluded permanently rather than deferred.
+- **1D domain warp.** Shift the coordinate by a 1D sample:
+  `x + perlin1D(x * f, seed) * amplitude`.
+- **Billow and hybrid multifractals.** A billow is `-ridged(…)` at the default
+  `weightedStrength`; Musgrave's hybrid multifractal is not shipped.
 
 ## Usage
 
 ```ts
-import { cellular2D, fbm2D, fbm3D, perlin1D, ridged2D, simplex2D, valueCubic2D } from '@pierre/ecs/modules/noise';
+import { cellular2D, domainWarp2D, fbm2D, fbm3D, perlin1D, ridged2D, simplex2D, valueCubic2D } from '@pierre/ecs/modules/noise';
 
 // Scrolling water: a wide, gentle band that varies along the track.
 const width = 90 + perlin1D(travel * 0.002, seed) * 30;
@@ -231,6 +271,11 @@ const cover = valueCubic2D(x * 0.03, y * 0.03, 11);
 
 // Cracked ground: dark lines along the edges between cells.
 const crack = cellular2D(x * 0.08, y * 0.08, 5, { returnType: 'distance2Sub' });
+
+// Winding ridges: bend the point first, then sample. Reuse one point in a loop.
+const bent = { x: 0, y: 0 };
+domainWarp2D(x * 0.02, y * 0.02, { amplitude: 1.5, octaves: 2, seed: 3 }, bent);
+const winding = ridged2D(bent.x, bent.y, { octaves: 5, weightedStrength: 1 });
 
 // Volumetric density for a cave system: the 3D sibling of the height field.
 const density = fbm3D(x * 0.04, y * 0.04, z * 0.04, { seed: 1337, octaves: 5 });

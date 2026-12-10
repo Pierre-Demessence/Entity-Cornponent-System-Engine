@@ -1182,3 +1182,200 @@ export function pingPong3D(x: number, y: number, z: number, options: PingPong3DO
     strength,
   );
 }
+
+/** A 2D point, as `domainWarp2D` returns it. */
+export interface WarpPoint2D {
+  x: number;
+  y: number;
+}
+
+/** A 3D point, as `domainWarp3D` returns it. */
+export interface WarpPoint3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** How `domainWarp2D` / `domainWarp3D` chain their octaves. */
+export type DomainWarpFractal = 'independent' | 'progressive';
+
+/** Options shared by `domainWarp2D` and `domainWarp3D`. */
+interface DomainWarpParams {
+  /**
+   * The most each axis can move, summed over all octaves. The real reach is
+   * this times the source's peak (about `0.71` for `simplex2D`). Default `1`.
+   */
+  amplitude?: number;
+  /**
+   * `'progressive'` samples each octave at the point the earlier octaves already
+   * moved, so the warp folds into itself; `'independent'` samples every octave at
+   * the input point and adds the displacements. Default `'progressive'`.
+   */
+  fractal?: DomainWarpFractal;
+  /** Base frequency multiplier on the input coordinates. Default `1`. */
+  frequency?: number;
+  /** Amplitude multiplier per octave. Default `0.5`. */
+  gain?: number;
+  /** Frequency growth per octave. Default `2`. */
+  lacunarity?: number;
+  /** Number of octaves, floored and capped at 32. Default `1`. */
+  octaves?: number;
+  /** Seed, offset per octave so octaves are decorrelated. Default `0`. */
+  seed?: number;
+}
+
+/** Options for `domainWarp2D`. */
+export interface DomainWarp2DOptions extends DomainWarpParams {
+  /** The field that displaces each axis. Default `simplex2D`. */
+  source?: Noise2D;
+}
+
+/** Options for `domainWarp3D`. */
+export interface DomainWarp3DOptions extends DomainWarpParams {
+  /** The field that displaces each axis. Default `simplex3D`. */
+  source?: Noise3D;
+}
+
+const DEFAULT_WARP_OCTAVES = 1;
+
+/**
+ * Where each output axis reads `source`, as a fixed shift of the scaled point.
+ * Distinct, non-integer shifts make the axes independent fields (one shared
+ * field would warp along the diagonal only) and keep a source with lattice
+ * zeros, like `perlin`, from pinning the warp to nothing at integer points.
+ */
+const WARP_OFFSETS_2D = [[31.4, 17.7], [-23.6, 47.3]] as const;
+const WARP_OFFSETS_3D = [[31.4, 17.7, -9.3], [-23.6, 47.3, 12.6], [8.9, -38.2, 53.1]] as const;
+
+/**
+ * One octave's displacement of one axis. The sample is held to `[-1, 1]` so the
+ * summed reach is at most `amplitude` even for a source a hair out of range, and
+ * a non-finite product (runaway options) moves nothing.
+ */
+function warpStep(amplitude: number, sample: number): number {
+  const step = amplitude * Math.min(Math.max(sample, -1), 1);
+  return Number.isFinite(step) ? step : 0;
+}
+
+/** The first octave's amplitude: `amplitude` split over `Σ|gain|^i`. */
+function warpFirstAmplitude(amplitude: number, gain: number, count: number): number {
+  let total = 0;
+  let step = 1;
+  for (let o = 0; o < count; o++) {
+    total += Math.abs(step);
+    step *= gain;
+  }
+  return amplitude / total;
+}
+
+/**
+ * Domain warp, 2D: moves a point by a smooth noise displacement per axis, so a
+ * sampler read at the result bends — straight ridges wind, grids wobble, cell
+ * edges wander. Returns the warped point and leaves its input alone.
+ *
+ * Each octave reads `options.source` (default `simplex2D`) once per axis, at the
+ * point scaled by the octave's frequency and shifted by a fixed per-axis offset,
+ * and moves that axis by the sample times the octave's amplitude. The octave
+ * amplitudes sum to `amplitude`, so no axis moves farther than that. With
+ * `octaves: 1`, `'progressive'` and `'independent'` are the same.
+ *
+ * `out`, when given, is written and returned, so a hot loop can reuse one
+ * object; otherwise a new one is returned. A non-finite coordinate gives `NaN`
+ * on both axes; a non-finite displacement from runaway options counts as `0`.
+ */
+export function domainWarp2D(
+  x: number,
+  y: number,
+  options: DomainWarp2DOptions = {},
+  out: WarpPoint2D = { x: 0, y: 0 },
+): WarpPoint2D {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    out.x = Number.NaN;
+    out.y = Number.NaN;
+    return out;
+  }
+  const {
+    amplitude = 1,
+    fractal = 'progressive',
+    frequency = 1,
+    gain = DEFAULT_GAIN,
+    lacunarity = DEFAULT_LACUNARITY,
+    octaves = DEFAULT_WARP_OCTAVES,
+    seed = 0,
+    source = simplex2D,
+  } = options;
+
+  const count = clampOctaves(octaves);
+  const progressive = fractal !== 'independent';
+  const [[xOffsetX, xOffsetY], [yOffsetX, yOffsetY]] = WARP_OFFSETS_2D;
+  let step = warpFirstAmplitude(amplitude, gain, count);
+  let freq = frequency;
+  let wx = x;
+  let wy = y;
+  for (let o = 0; o < count; o++) {
+    const px = (progressive ? wx : x) * freq;
+    const py = (progressive ? wy : y) * freq;
+    const dx = warpStep(step, source(px + xOffsetX, py + xOffsetY, seed + o));
+    const dy = warpStep(step, source(px + yOffsetX, py + yOffsetY, seed + o));
+    wx += dx;
+    wy += dy;
+    step *= gain;
+    freq *= lacunarity;
+  }
+  out.x = zeroSafe(wx);
+  out.y = zeroSafe(wy);
+  return out;
+}
+
+/** Domain warp, 3D — the 3D sibling of `domainWarp2D`, with a `z` axis and `simplex3D` as the default source. */
+export function domainWarp3D(
+  x: number,
+  y: number,
+  z: number,
+  options: DomainWarp3DOptions = {},
+  out: WarpPoint3D = { x: 0, y: 0, z: 0 },
+): WarpPoint3D {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+    out.x = Number.NaN;
+    out.y = Number.NaN;
+    out.z = Number.NaN;
+    return out;
+  }
+  const {
+    amplitude = 1,
+    fractal = 'progressive',
+    frequency = 1,
+    gain = DEFAULT_GAIN,
+    lacunarity = DEFAULT_LACUNARITY,
+    octaves = DEFAULT_WARP_OCTAVES,
+    seed = 0,
+    source = simplex3D,
+  } = options;
+
+  const count = clampOctaves(octaves);
+  const progressive = fractal !== 'independent';
+  const [[xOffsetX, xOffsetY, xOffsetZ], [yOffsetX, yOffsetY, yOffsetZ], [zOffsetX, zOffsetY, zOffsetZ]]
+    = WARP_OFFSETS_3D;
+  let step = warpFirstAmplitude(amplitude, gain, count);
+  let freq = frequency;
+  let wx = x;
+  let wy = y;
+  let wz = z;
+  for (let o = 0; o < count; o++) {
+    const px = (progressive ? wx : x) * freq;
+    const py = (progressive ? wy : y) * freq;
+    const pz = (progressive ? wz : z) * freq;
+    const dx = warpStep(step, source(px + xOffsetX, py + xOffsetY, pz + xOffsetZ, seed + o));
+    const dy = warpStep(step, source(px + yOffsetX, py + yOffsetY, pz + yOffsetZ, seed + o));
+    const dz = warpStep(step, source(px + zOffsetX, py + zOffsetY, pz + zOffsetZ, seed + o));
+    wx += dx;
+    wy += dy;
+    wz += dz;
+    step *= gain;
+    freq *= lacunarity;
+  }
+  out.x = zeroSafe(wx);
+  out.y = zeroSafe(wy);
+  out.z = zeroSafe(wz);
+  return out;
+}
