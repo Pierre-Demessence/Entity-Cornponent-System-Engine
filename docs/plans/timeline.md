@@ -14,7 +14,7 @@ rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
 labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
 autoplay).
 
-Status: approved; item 1 done, next is item 2.
+Status: approved; items 1 and 2 done, next is item 3.
 
 ## Goal
 
@@ -115,7 +115,7 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   (one pass: `durationMs` when set, else the latest track end),
   `timelineTotalDuration`, `timelineProgress`, `timelineDone`.
 - **Track seam.** `TimelineTrack { muted; endMs(): number; play(fromMs, toMs,
-  fresh): void; seek(toMs): void }`. A tick is split into continuous segments
+  fresh, direction): void; seek(toMs): void }`. A tick is split into continuous segments
   (one per pass, waits between); each unmuted track gets `play` per segment, and
   a jump (silent seek, loop restart) gets `seek`. The timeline remembers which
   tracks it skipped while muted and sends them `seek` first. A control call made
@@ -155,10 +155,40 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
 - [x] **1. Tween duration and seek.** `tween.ts`, tests, README API, Usage and
   "Not included". Verify AC1, AC12.
   Visible after: nothing: API only. Needs you: nothing.
-- [ ] **2. Timeline clock, track seam, cue track.** `timeline.ts`, `tracks.ts`
+- [x] **2. Timeline clock, track seam, cue track.** `timeline.ts`, `tracks.ts`
   (cue), `index.ts`, README, `MODULE_CATEGORIES`, regenerated docs. Verify AC2,
   AC3, AC5, AC6, AC9, AC11, AC12.
   Visible after: nothing: API only. Needs you: nothing.
+  Decided during the run: the track seam is `play(fromMs, toMs, fresh,
+  direction)`, one argument more than the plan's `play(fromMs, toMs, fresh)`: a
+  zero-length stretch (a cue at the playhead on a fresh timeline, a zero-length
+  timeline) still knows which way it faces, so AC2's "with its direction" holds
+  there. Alternative: derive it from `sign(toMs - fromMs)`, which makes every
+  zero-length stretch forward. Change: drop the parameter in `tracks.ts` and the
+  calls in `timeline.ts`; items 3 to 5 build on the four arguments.
+  Decided during the run: a track the tick did not reach because a callback made
+  a control call (AC6) is marked in `Timeline.needsSeek`, like a muted track, and
+  gets a `seek` to the playhead before its next call, unless that control call
+  already seeked every track. Without it a span clip could miss its `enter`.
+  Alternative: leave such a track stale. Change: remove `interrupted`'s marking
+  loop and `sweptAt` in `timeline.ts`.
+  Decided during the run: whole-pass skipping starts only after the tick has
+  crossed a pass boundary, so the pass a tick starts in is always played, and a
+  tick of exactly one pass fires its cues even when the timeline repeats.
+  Alternative: skip from the first pass, as `modules/tween` does for legs.
+  Change: drop the `crossed` flag in `tickTimeline`.
+  Decided during the run: the finish (`playing = false`, `justFinished`) is
+  written after the last stretch's track calls return, so a control call from
+  that stretch (seek back to a label) overrides it and the timeline keeps
+  playing. Alternative: write it before the calls. Change: move the block in
+  `tickTimeline` and `tickInstant`.
+  Decided during the run: `timelineDone` is false while `fresh`, so a timeline
+  at the end of its last pass is not done until a tick has played the cues at
+  its playhead; `playTimeline(tl)` on a done timeline restarts it, on a not-done
+  one resumes. `timelineProgress` is the playhead over one pass's length (`0`
+  for no length). A cue time that is negative or not finite, a non-finite track
+  end with no `durationMs`, and a non-finite `speed` also throw `RangeError`.
+  The alternatives are narrower checks; each is a one-line change.
 - [ ] **3. Span track.** `tracks.ts`, tests, README section. Verify AC4, AC12.
   Visible after: nothing: API only. Needs you: nothing.
 - [ ] **4. Tween track and nested timelines.** `tween-track.ts`, the nested

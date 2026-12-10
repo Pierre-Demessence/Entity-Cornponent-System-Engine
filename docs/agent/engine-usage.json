@@ -13881,7 +13881,8 @@
               "src/modules/game-search/mcts.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/pile/pile.test.ts",
-              "src/modules/rng/rng.test.ts"
+              "src/modules/rng/rng.test.ts",
+              "src/modules/timeline/timeline.test.ts"
             ],
             "typeOnly": false
           }
@@ -13986,7 +13987,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/rng/rng.test.ts"
+              "src/modules/rng/rng.test.ts",
+              "src/modules/timeline/timeline.test.ts"
             ],
             "typeOnly": false
           }
@@ -14042,7 +14044,8 @@
         "src/modules/game-search/mcts.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/pile/pile.test.ts",
-        "src/modules/rng/rng.test.ts"
+        "src/modules/rng/rng.test.ts",
+        "src/modules/timeline/timeline.test.ts"
       ],
       "typeTotal": 2,
       "typeUsedByExample": 1,
@@ -16148,6 +16151,377 @@
       "typeUsedByExample": 1,
       "valueTotal": 4,
       "valueUsedByExample": 4
+    },
+    {
+      "coveredByExample": false,
+      "examples": [],
+      "importPath": "@pierre/ecs/modules/timeline",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "Cue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "makeCueTrack",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "pauseTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "playTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "seekTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SeekTimelineOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "stopTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tickTimeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Timeline",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "TimelineDirection",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "timelineDone",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "timelineDuration",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TimelineOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "timelineProgress",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "timelineTotalDuration",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TimelineTrack",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/timeline.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/timeline/timeline.test.ts",
+        "src/modules/timeline/tracks.test.ts"
+      ],
+      "typeTotal": 6,
+      "typeUsedByExample": 0,
+      "valueTotal": 11,
+      "valueUsedByExample": 0
     },
     {
       "coveredByExample": true,
@@ -20429,6 +20803,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/timeline",
+      "missing": 11,
+      "total": 11
+    },
+    {
       "importPath": "@pierre/ecs/modules/tween",
       "missing": 11,
       "total": 14
@@ -20561,15 +20940,15 @@
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 68,
+    "entries": 69,
     "entriesWithExample": 60,
-    "entriesWithoutExample": 8,
-    "modules": 52,
-    "noExternalConsumer": 229,
-    "symbols": 771,
-    "typeSymbols": 347,
-    "valueSymbols": 424,
+    "entriesWithoutExample": 9,
+    "modules": 53,
+    "noExternalConsumer": 231,
+    "symbols": 788,
+    "typeSymbols": 353,
+    "valueSymbols": 435,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 179
+    "valueWithoutExample": 190
   }
 }

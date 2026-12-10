@@ -1,0 +1,170 @@
+# `@pierre/ecs/modules/timeline`
+
+A `Timeline` is one playhead over a list of **tracks**: a camera pan, a line of
+dialogue, a one-off event, each placed on a shared clock. Play, pause, scrub,
+reverse and loop the whole thing with one set of calls, and every track follows.
+
+Plain data plus functions that mutate it in place, like
+[`Timer`](../timer/README.md) — **not** an ECS component, with no world in any
+signature. Call `tickTimeline` from whatever updates your game.
+
+The timeline knows only time. What happens at a time is the track's business:
+this module ships the clock, the track interface and a **cue track** for
+one-off events. Write a track of your own (a camera mode, a dialogue runner) by
+returning an object with the four `TimelineTrack` members.
+
+## API
+
+```ts
+interface Timeline {
+  tracks: TimelineTrack[];
+  timeMs: number;          // playhead inside the current pass, 0 to the duration
+  speed: number;           // playback rate; negative plays backward, 0 holds still
+  playing: boolean;
+  repeat: number;          // passes after the first; Infinity repeats forever
+  repeatDelayMs: number;   // wait between passes
+  yoyo: boolean;           // odd passes play backward
+  cycle: number;           // index of the current pass
+  holdLeftMs: number;      // repeat wait still to run
+  fresh: boolean;          // whatever sits at the playhead has not played yet
+  justFinished: boolean;   // true for the one tick the last pass finished
+  durationMs?: number;     // one pass; unset, the latest track end
+  labels: Map<string, number>;
+  // plus controlCalls, needsSeek, sweptAt: bookkeeping, leave alone
+}
+
+interface TimelineOptions { durationMs?; labels?; paused?; repeat?; repeatDelayMs?; speed?; yoyo? }
+
+makeTimeline(tracks, options?): Timeline   // plays from creation unless paused
+tickTimeline(tl, dtMs): void               // advance the playhead and call the tracks
+playTimeline(tl, from?: number | string): void
+pauseTimeline(tl): void
+stopTimeline(tl): void                     // pause and return to the start
+seekTimeline(tl, to: number | string, { fireCues? }?): void
+timelineDuration(tl): number               // one pass
+timelineTotalDuration(tl): number          // every pass and wait; Infinity when repeating forever
+timelineProgress(tl): number               // playhead as a fraction of one pass
+timelineDone(tl): boolean                  // the last pass has played; never true when repeating forever
+
+interface TimelineTrack {
+  muted: boolean;
+  endMs(): number;                                   // where the track's content ends
+  play(fromMs, toMs, fresh, direction): void;        // the playhead moved without a jump
+  seek(toMs): void;                                  // the playhead jumped: go there silently
+}
+
+interface Cue { atMs: number; fire(direction: 1 | -1): void }
+makeCueTrack(cues): TimelineTrack
+```
+
+- **Length.** One pass lasts `durationMs` when set, else the latest end among
+  the tracks. The length is read on every call, so tracks and labels can change
+  while the timeline runs.
+- **Playhead.** `tickTimeline` moves it by `dtMs × speed`. A timeline plays
+  `repeat + 1` passes, each followed by `repeatDelayMs` of rest. The direction
+  is the sign of `speed`, flipped on every odd pass with `yoyo`. A loop jumps
+  back to the first frame of the pass; a yoyo turns around in place.
+- **Finishing.** When the last pass ends the playhead rests at its end, the
+  timeline stops, any time left in the tick is dropped, and `timelineDone` and
+  `justFinished` (one tick) are true. `playTimeline` on a finished timeline plays
+  it again from its first frame. A timeline of zero length plays its cues at `0`
+  once and is then done, unless it repeats forever.
+- **Long ticks.** A tick that spans whole passes plays the partial pass at each
+  end and skips the passes in between: no cue fires for them, so a stall costs
+  no more than a short tick.
+- **Fresh.** A cue exactly at the playhead fires when the timeline is *fresh*:
+  just made, stopped, jumped to without `fireCues`, restarted by a loop, or
+  started by `playTimeline` with a time or after finishing. Resuming with
+  `playTimeline(tl)` is not fresh, so pausing on a cue does not fire it again,
+  and a yoyo turnaround is not fresh either.
+- **Cues** fire as the playhead crosses them: forward on `(from, to]`, backward
+  on `[to, from)`, once each, in the order the playhead meets them, with the
+  direction it was moving. Splitting a pass into one tick or a hundred fires the
+  same cues in the same order. A cue that should fire one way only checks
+  `direction`.
+- **Seek.** `seekTimeline` moves the playhead to a time or a label, clamped to
+  the pass. It keeps `cycle` and `playing`, and clears the repeat wait and
+  `justFinished`. By default it is silent: each track gets a `seek`, no cue
+  fires, and the cue at the new playhead fires when playback next runs. With
+  `fireCues: true` the stretch between the old and the new playhead plays as
+  playback would, and the timeline is left not fresh.
+- **Mute.** A muted track (`track.muted = true`) gets no calls and still counts
+  toward the length. Once unmuted, its next call is a `seek` to the playhead.
+  A track added to `tracks` while the timeline runs gets `play` calls from then
+  on, with no `seek` first; seek it yourself if it needs a starting point.
+- **Errors.** `RangeError`, naming the value, for an unknown label, a time that
+  is not finite, a negative or non-finite `dtMs` or `durationMs`, a cue time
+  that is negative or not finite, and a track that ends at a non-finite time
+  when `durationMs` is not set.
+
+### Writing a track
+
+The timeline splits a tick into stretches of continuous movement, one per pass,
+and calls each unmuted track in array order with `play(fromMs, toMs, fresh,
+direction)` for each. A jump (a silent seek, a loop restart) calls `seek(toMs)`
+instead. `direction` is `1` or `-1`, and says which way a zero-length stretch
+faces. A track keeps whatever state it needs between calls.
+
+A control call (`pauseTimeline`, `seekTimeline`, `playTimeline`, `stopTimeline`)
+made from inside a track callback ends the tick when that track call returns:
+later passes and tracks are not called. A track that missed a stretch this way
+gets a `seek` to the playhead before its next call. The track call that made the
+control call still runs to its end, so a cue track fires the rest of that
+stretch's cues.
+
+## Usage
+
+```ts
+import { makeCueTrack, makeTimeline, pauseTimeline, playTimeline, seekTimeline, tickTimeline } from '@pierre/ecs/modules/timeline';
+
+// A 12-second scene: events at fixed times, three labelled moments.
+const events = makeCueTrack([
+  { atMs: 0, fire: () => log('Fade in') },
+  { atMs: 4000, fire: () => log('The stranger arrives') },
+  { atMs: 9000, fire: direction => direction > 0 && log('Curtain') },
+]);
+const scene = makeTimeline([events], {
+  durationMs: 12000,
+  labels: { intro: 0, meeting: 4000, finale: 9000 },
+});
+
+// Each frame:
+tickTimeline(scene, dtMs);
+
+// Controls:
+pauseTimeline(scene);
+playTimeline(scene);              // resume
+playTimeline(scene, 'meeting');   // jump to a label and play
+scene.speed = -1;                 // play backward
+seekTimeline(scene, 6000);        // scrub, silently
+seekTimeline(scene, 'finale', { fireCues: true });   // scrub, firing what is crossed
+```
+
+```ts
+import { makeCueTrack, makeTimeline, pauseTimeline, tickTimeline, type Timeline } from '@pierre/ecs/modules/timeline';
+
+// Loop a scene with a pause between runs; a cue can pause the timeline itself.
+let scene: Timeline;
+const prompt = makeCueTrack([{ atMs: 3000, fire: () => pauseTimeline(scene) }]);
+scene = makeTimeline([prompt], { durationMs: 5000, repeat: Infinity, repeatDelayMs: 1000 });
+tickTimeline(scene, dtMs);
+
+// A custom track: log every stretch the playhead covers.
+const tracer = {
+  endMs: () => 0,
+  muted: false,
+  play: (fromMs: number, toMs: number) => console.log(`${fromMs} to ${toMs}`),
+  seek: (toMs: number) => console.log(`jump to ${toMs}`),
+};
+scene.tracks.push(tracer);
+```
+
+## Not included
+
+- **Blending overlapping clips, playing a range between two labels, a
+  `TimelineDef` component** — not provided. Use one timeline per range and one
+  track per channel.
+- **Per-track speed and start offset** — the playhead is one clock. Scale the
+  time inside a track instead.
+
+Import via `@pierre/ecs/modules/timeline`. Depends on no other module.

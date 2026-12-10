@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 68 public entries (16 core, 52 modules) · 771 symbols (424 value, 347 type)
-- 60 entries referenced by at least one example · 8 with none
-- 179 value symbols referenced by no example (5 of them with no external consumer at all)
-- 229 symbols with no external consumer
+- 69 public entries (16 core, 53 modules) · 788 symbols (435 value, 353 type)
+- 60 entries referenced by at least one example · 9 with none
+- 190 value symbols referenced by no example (5 of them with no external consumer at all)
+- 231 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -56,6 +56,7 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
+- `@pierre/ecs/modules/timeline` — tests: 2 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -71,6 +72,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/easing` — 23 of 31 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 17 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
+- `@pierre/ecs/modules/timeline` — 11 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 11 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
@@ -974,13 +976,13 @@ value 2/3 · type 1/6 · examples: doom, minecraft, platformer-3d, portal, starf
 
 ### `@pierre/ecs/modules/rng`
 
-value 4/5 · type 1/2 · examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, snake +2 more · tests: 5 · other: game-search, particles, pile
+value 4/5 · type 1/2 · examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, snake +2 more · tests: 6 · other: game-search, particles, pile
 
-- **`makeSeededRng`** _(fn)_ — examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, starfighter · tests: src/modules/game-search/alpha-beta.test.ts, src/modules/game-search/mcts.test.ts, src/modules/particles/particles.test.ts, src/modules/pile/pile.test.ts, src/modules/rng/rng.test.ts · other: —
+- **`makeSeededRng`** _(fn)_ — examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, starfighter · tests: src/modules/game-search/alpha-beta.test.ts, src/modules/game-search/mcts.test.ts, src/modules/particles/particles.test.ts, src/modules/pile/pile.test.ts, src/modules/rng/rng.test.ts, src/modules/timeline/timeline.test.ts · other: —
 - **`pick`** _(fn)_ — examples: pacman, river-raid, roguelike, snake, solitaire · tests: src/modules/rng/rng.test.ts · other: particles
 - **`randomFloat`** _(fn)_ — examples: — · tests: src/modules/rng/rng.test.ts · other: —
 - **`RandomFn`** _(type)_ — examples: indy-500, pacman, river-raid, roguelike, starfighter · tests: — · other: game-search, particles, pile
-- **`randomInt`** _(fn)_ — examples: game-of-life, roguelike · tests: src/modules/rng/rng.test.ts · other: game-search
+- **`randomInt`** _(fn)_ — examples: game-of-life, roguelike · tests: src/modules/rng/rng.test.ts, src/modules/timeline/timeline.test.ts · other: game-search
 - **`SeededRng`** _(interface)_ — no external consumer
 - **`shuffle`** _(fn)_ — examples: roguelike · tests: src/modules/rng/rng.test.ts · other: game-search, pile
 
@@ -1109,6 +1111,28 @@ value 4/4 · type 1/5 · examples: rpg, tilemap · tests: 4 · other: —
 - **`SpawnTilemapOptions`** _(interface)_ — no external consumer
 - **`TileTransform`** _(interface)_ — no external consumer
 - **`tileTransform`** _(fn)_ — examples: rpg · tests: src/modules/tilemap/spawn.test.ts, src/modules/tilemap/tile-transform.test.ts · other: —
+
+### `@pierre/ecs/modules/timeline`
+
+value 0/11 · type 0/6 · examples: — · tests: 2 · other: —
+
+- **`Cue`** _(interface)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`makeCueTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`makeTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`pauseTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`playTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`seekTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`SeekTimelineOptions`** _(interface)_ — no external consumer
+- **`stopTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`tickTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`Timeline`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`TimelineDirection`** _(type)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`timelineDone`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`timelineDuration`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`TimelineOptions`** _(interface)_ — no external consumer
+- **`timelineProgress`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`timelineTotalDuration`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`TimelineTrack`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
 
 ### `@pierre/ecs/modules/timer`
 

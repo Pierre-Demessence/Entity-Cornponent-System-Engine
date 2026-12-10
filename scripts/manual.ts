@@ -91,7 +91,7 @@ export const MODULE_CATEGORIES: readonly { modules: readonly string[]; title: st
       'viewport',
     ],
   },
-  { modules: ['cooldown', 'drag-drop', 'input', 'lifetime', 'tick', 'timer'], title: 'Input and timing' },
+  { modules: ['cooldown', 'drag-drop', 'input', 'lifetime', 'tick', 'timeline', 'timer'], title: 'Input and timing' },
   {
     modules: ['behavior-tree', 'fsm', 'game-search', 'goap', 'grid-based', 'pathfinding', 'steering'],
     title: 'AI and decision making',

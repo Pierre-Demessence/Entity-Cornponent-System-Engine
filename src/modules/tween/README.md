@@ -128,7 +128,7 @@ const lengthMs = tweenSequenceDuration(intro);
   via a component (they read `tweenValue` inline). Add when a consumer needs
   declarative per-entity tweens.
 - **Parallel tracks** — tweens that start together or overlap. Run one tween per
-  track, each ticked with the same `dtMs`, or lay them on a `modules/timeline`.
+  track, each ticked with the same `dtMs`, or lay them on a [`modules/timeline`](../timeline/README.md).
 
 Import via `@pierre/ecs/modules/tween`. Depends on `modules/timer`,
 `modules/easing`, and `modules/math`.
