@@ -249,6 +249,34 @@ describe('fresh playheads and cues (AC2)', () => {
     }
   });
 
+  it('fires the same cues whatever the tick sizes, playing backward', () => {
+    const times = [0, 7, 25, 50];
+    const configs = [
+      { repeat: 0, speed: -1 },
+      { repeat: 2, speed: -1 },
+      { repeat: 2, speed: -1, yoyo: true },
+      { repeat: 2, repeatDelayMs: 7, speed: -2 },
+    ];
+    for (const config of configs) {
+      const reference = cues(times);
+      const ref = makeTimeline([reference.track], { durationMs: 50, paused: true, ...config });
+      seekTimeline(ref, 50);
+      playTimeline(ref);
+      for (let i = 0; i < 1000 && ref.playing; i++)
+        tickTimeline(ref, 1);
+      const rand = makeSeededRng(11);
+      const random = cues(times);
+      const tl = makeTimeline([random.track], { durationMs: 50, paused: true, ...config });
+      seekTimeline(tl, 50);
+      playTimeline(tl);
+      while (tl.playing)
+        tickTimeline(tl, 1 + randomInt(13, rand));
+      expect(random.log).toEqual(reference.log);
+      expect(reference.log.length).toBeGreaterThan(3);
+      expect(reference.log[0]).toMatch(/<$/);
+    }
+  });
+
   it('fires backward cues on [to, from), with the direction', () => {
     const { log, track } = cues([0, 40, 100]);
     const tl = makeTimeline([track], { speed: -1 });

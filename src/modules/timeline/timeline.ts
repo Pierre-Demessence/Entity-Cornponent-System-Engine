@@ -32,6 +32,7 @@ export interface Timeline {
   labels: Map<string, number>;
   /** Tracks that missed some playhead movement and are sent a `seek` before their next call; leave alone. */
   needsSeek: Set<TimelineTrack>;
+  /** Whether {@link tickTimeline} moves the playhead; {@link pauseTimeline} and finishing clear it. */
   playing: boolean;
   /** Passes after the first; `Infinity` repeats forever. */
   repeat: number;
@@ -140,9 +141,10 @@ export function timelineProgress(tl: Timeline): number {
 }
 
 /**
- * Whether the last pass has played and the playhead rests at its end. A
- * timeline that repeats forever is never done, and neither is one whose
- * playhead has not been played yet (`fresh`).
+ * Whether the playhead rests at the end of the last pass, wherever it got
+ * there: a timeline sought to its end with `fireCues: true` is done while still
+ * `playing`. A timeline that repeats forever is never done, and neither is one
+ * whose playhead has not been played yet (`fresh`).
  */
 export function timelineDone(tl: Timeline): boolean {
   if (tl.repeat === Infinity || tl.cycle < tl.repeat || tl.fresh || tl.holdLeftMs > 0)

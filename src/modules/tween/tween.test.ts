@@ -454,14 +454,14 @@ describe('seekTween', () => {
       [9999, 0], // past the end rests on the end
     ];
     for (const [ms, value] of expected)
-      expect(seekTween(tw, ms)).toBeCloseTo(value, 10);
+      expect(seekTween(tw, ms)).toBe(value);
   });
 
   it('counts a negative time as 0', () => {
     const tw = make();
     tickTween(tw, 250);
     expect(seekTween(tw, -40)).toBe(0);
-    expect(tickTween(tw, 200)).toBeCloseTo(50, 10);
+    expect(tickTween(tw, 200)).toBe(50);
   });
 
   it('leaves the tween ready to tick on from the new time', () => {
@@ -485,7 +485,7 @@ describe('seekTween', () => {
       const ticked = makeTween(10, 0, 100, easeInQuad, opts);
       const seeked = makeTween(10, 0, 100, easeInQuad, opts);
       for (let ms = 0; ms <= 80; ms++) {
-        expect(seekTween(seeked, ms)).toBeCloseTo(tweenValue(ticked), 8);
+        expect(seekTween(seeked, ms)).toBe(tweenValue(ticked));
         tickTween(ticked, 1);
       }
     }
@@ -497,7 +497,7 @@ describe('seekTween', () => {
     tickTween(used, 1000);
     for (const ms of [55, 20, 33, 0, 41]) {
       const fresh = makeTween(10, 0, 100, easeInQuad, options);
-      expect(seekTween(used, ms)).toBeCloseTo(seekTween(fresh, ms), 10);
+      expect(seekTween(used, ms)).toBe(seekTween(fresh, ms));
     }
   });
 
@@ -529,9 +529,9 @@ describe('seekTweenSequence', () => {
 
   it('returns the value at a time, in either direction', () => {
     const seq = make();
-    expect(seekTweenSequence(seq, 50)).toBeCloseTo(5, 10);
+    expect(seekTweenSequence(seq, 50)).toBe(5);
     expect(seekTweenSequence(seq, 112)).toBe(20); // inside the second step's delay
-    expect(seekTweenSequence(seq, 150)).toBeCloseTo(25, 10);
+    expect(seekTweenSequence(seq, 150)).toBe(25);
     expect(seekTweenSequence(seq, 275)).toBe(6); // past the last step
     expect(seekTweenSequence(seq, 20)).toBeCloseTo(2, 10); // back to the first step
     expect(seq.index).toBe(0);
@@ -542,7 +542,7 @@ describe('seekTweenSequence', () => {
     const ticked = make();
     const seeked = make();
     for (let ms = 0; ms <= 300; ms++) {
-      expect(seekTweenSequence(seeked, ms)).toBeCloseTo(tweenSequenceValue(ticked), 8);
+      expect(seekTweenSequence(seeked, ms)).toBe(tweenSequenceValue(ticked));
       tickTweenSequence(ticked, 1);
     }
   });

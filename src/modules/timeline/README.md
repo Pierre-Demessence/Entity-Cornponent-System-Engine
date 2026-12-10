@@ -46,7 +46,7 @@ seekTimeline(tl, to: number | string, { fireCues? }?): void
 timelineDuration(tl): number               // one pass
 timelineTotalDuration(tl): number          // every pass and wait; Infinity when repeating forever
 timelineProgress(tl): number               // playhead as a fraction of one pass
-timelineDone(tl): boolean                  // the last pass has played; never true when repeating forever
+timelineDone(tl): boolean                  // the playhead rests at the last pass's end; never true when repeating forever
 
 interface TimelineTrack {
   muted: boolean;
@@ -180,12 +180,13 @@ clip is made.
 - Entering the clip seeks the child silently to its first frame (its last when
   the parent plays backward), and the cue exactly there fires on the next call.
 - The child's cues fire with the parent's direction. A silent parent seek or a
-  loop restart jumps the child with no cue; the cue at the
-  new playhead fires when playback next runs, as for the parent's own cues.
+  loop restart jumps the child with no cue; the cue at the new playhead fires
+  when playback next runs, as for the parent's own cues.
   With `fireCues: true` the parent's seek plays the child's stretch too.
 - At a yoyo turnaround on the clip's edge the child stays where it stands, so
   its cue at the edge fires once, on arrival.
-- A muted child track gets no calls and a `seek` to the clip time once unmuted.
+- A muted child track gets no calls and a `seek` to where the child last stood once unmuted, then plays on to the
+  clip time.
 - A control call on the parent made from a child's cue stops the rest of that
   update, since the parent's jump has already moved the clip.
 - A child belongs to one clip, since the clip moves its tracks.
