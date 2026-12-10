@@ -304,6 +304,53 @@ reads, and a version scan re-runs a mesh when an edit moved the grid.
   mesh (it would load a chunk's data only when its neighbours' data is also
   wanted, and hold meshes and grid data to one radius).
 
+### Block LOD seams are open sides, not transition meshes
+
+Where two levels of detail meet, the finer chunk is meshed with the border side
+listed in `emptySides`: the cells along it draw their faces toward it, which
+makes vertical walls on the border, and coarse nodes are meshed from an array
+source with every side open. Both sides of a level change are open, since a
+coarse surface can sit higher or lower than the fine one.
+
+- **Why:** on a solid heightfield a wall sits inside the other area's ground
+  except where the surface steps, where it is the step's real face, so no
+  neighbour data and no per-pair mesh variants are needed. Distant Horizons
+  closes cracks the same way.
+- **Cost:** a cave or overhang crossing a coarse border is walled off (seen only
+  from far), and a crack can show for the frames between a neighbour's swap and
+  a level-0 chunk's re-mesh.
+- **Rejected:** transition meshes (Transvoxel-style cells for each level pair
+  and side: a variant per case, which godot_voxel's blocky meshers support
+  only in a limited way); skirts (bevy_voxel_world's example), which only hang down from one
+  side while both sides of a level change can be the higher one.
+
+### Far terrain is generated in full and downsampled, not generated coarse
+
+A coarse node in minecraft generates each chunk it covers with `generateChunk`,
+downsamples it chunk by chunk and meshes the result, so far terrain is the near
+terrain at lower resolution and nothing pops when a level changes.
+
+- **Why:** a separate coarse generator (godot_voxel's `lod` argument) would
+  produce terrain that differs from the downsampled near terrain at every ring.
+  The cost is acceptable: `generateChunk` takes 5.6 ms, and filling to 1,024
+  blocks generates about 13,000 chunks, which about 15 coarse workers do in
+  about 5 s on a 32-thread machine (24 s on 3 workers, 73 s on one core).
+- **Rejected:** a coarse generator sampling the noise at `2^level` spacing.
+
+### Downsampling keeps a cell when half its group is filled
+
+`downsampleVoxels` makes a 2×2×2 group non-empty when at least half its cells
+are, with the most common non-empty id of the upper layer (the lower layer when
+the upper one is empty).
+
+- **Why:** the coarse surface is then on average as high as the real one. An
+  "any solid" rule raises it by up to `2^level − 1` blocks and turns forests
+  into plateaus at 8×. The upper layer picks the block seen from above (grass
+  over dirt), as Distant Horizons' top-block colour does.
+- **Cost:** a feature thinner than half a coarse cell (a one-block bridge, a
+  lone trunk) disappears at that level.
+- **Rejected:** "any solid" and "all solid" groups.
+
 ### Timeline tracks are objects on a small seam, not a clip list
 
 `modules/timeline` owns one clock and a list of tracks; a track is an object
