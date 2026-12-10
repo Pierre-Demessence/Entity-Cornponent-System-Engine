@@ -41,9 +41,9 @@ references it.
 
 ## Headline
 
-- 69 public entries (16 core, 53 modules) · 788 symbols (435 value, 353 type)
+- 69 public entries (16 core, 53 modules) · 790 symbols (436 value, 354 type)
 - 60 entries referenced by at least one example · 9 with none
-- 190 value symbols referenced by no example (5 of them with no external consumer at all)
+- 191 value symbols referenced by no example (5 of them with no external consumer at all)
 - 231 symbols with no external consumer
 
 ## Entries with no example reference
@@ -72,7 +72,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/easing` — 23 of 31 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 17 of 33 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
-- `@pierre/ecs/modules/timeline` — 11 of 11 value exports unreferenced by any example
+- `@pierre/ecs/modules/timeline` — 12 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/tween` — 11 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
@@ -1114,17 +1114,19 @@ value 4/4 · type 1/5 · examples: rpg, tilemap · tests: 4 · other: —
 
 ### `@pierre/ecs/modules/timeline`
 
-value 0/11 · type 0/6 · examples: — · tests: 2 · other: —
+value 0/12 · type 0/7 · examples: — · tests: 2 · other: —
 
 - **`Cue`** _(interface)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
 - **`makeCueTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
-- **`makeTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`pauseTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`playTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`seekTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`makeSpanTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`makeTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`pauseTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`playTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`seekTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
 - **`SeekTimelineOptions`** _(interface)_ — no external consumer
+- **`SpanClip`** _(interface)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
 - **`stopTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`tickTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`tickTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
 - **`Timeline`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
 - **`TimelineDirection`** _(type)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
 - **`timelineDone`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
@@ -1132,7 +1134,7 @@ value 0/11 · type 0/6 · examples: — · tests: 2 · other: —
 - **`TimelineOptions`** _(interface)_ — no external consumer
 - **`timelineProgress`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
 - **`timelineTotalDuration`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`TimelineTrack`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`TimelineTrack`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
 
 ### `@pierre/ecs/modules/timer`
 

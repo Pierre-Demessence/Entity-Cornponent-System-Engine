@@ -9,9 +9,10 @@ Plain data plus functions that mutate it in place, like
 signature. Call `tickTimeline` from whatever updates your game.
 
 The timeline knows only time. What happens at a time is the track's business:
-this module ships the clock, the track interface and a **cue track** for
-one-off events. Write a track of your own (a camera mode, a dialogue runner) by
-returning an object with the four `TimelineTrack` members.
+this module ships the clock, the track interface, a **cue track** for one-off
+events and a **span track** for stretches of time. Write a track of your own (a
+camera mode, a dialogue runner) by returning an object with the four
+`TimelineTrack` members.
 
 ## API
 
@@ -55,6 +56,15 @@ interface TimelineTrack {
 
 interface Cue { atMs: number; fire(direction: 1 | -1): void }
 makeCueTrack(cues): TimelineTrack
+
+interface SpanClip {
+  startMs: number;
+  durationMs: number;
+  enter?(direction: 1 | -1, seeking: boolean): void;
+  update?(localMs: number, direction: 1 | -1, seeking: boolean): void;   // localMs: 0 to durationMs
+  exit?(direction: 1 | -1, seeking: boolean): void;
+}
+makeSpanTrack(clips): TimelineTrack
 ```
 
 - **Length.** One pass lasts `durationMs` when set, else the latest end among
@@ -94,8 +104,40 @@ makeCueTrack(cues): TimelineTrack
   on, with no `seek` first; seek it yourself if it needs a starting point.
 - **Errors.** `RangeError`, naming the value, for an unknown label, a time that
   is not finite, a negative or non-finite `dtMs` or `durationMs`, a cue time
-  that is negative or not finite, and a track that ends at a non-finite time
-  when `durationMs` is not set.
+  that is negative or not finite, a clip whose start or duration is negative or
+  not finite, and a track that ends at a non-finite time when `durationMs` is not
+  set.
+
+### Span track
+
+A clip is **active** on `[startMs, startMs + durationMs)` and gets three
+callbacks, all optional:
+
+- **Forward**, crossing the start calls `enter`, and crossing the end calls
+  `update(durationMs)` then `exit`. **Backward** the edges swap: `enter` at the
+  end, then `update(0)` and `exit` at the start.
+- Every `play` call ends with `update(localMs)` on each clip still active, where
+  `localMs` is the playhead inside the clip, `0` to `durationMs`: one `update`
+  per call, however far the playhead moved. Use it to scale a value (a fade, a
+  line of dialogue revealing).
+- A move that skips a whole clip calls all three. A zero-length clip gets all
+  three, with `localMs` `0`, when the playhead crosses it, or when the
+  timeline is fresh on it.
+- Adjacent clips exit before the next one enters. In one call, events come in
+  the order the playhead meets them, and clips at the same time in array order
+  (reversed going backward).
+- A silent seek calls `enter` or `exit` only on the clips whose state changes,
+  and `update` on the clips active at the new time, each with `seeking: true`.
+  The `direction` it reports is the last play's, `1` before any. A loop restart
+  is such a jump, so a clip that starts at `0` enters with `seeking: true` on
+  every loop after the first pass. With `fireCues: true` the seek plays the
+  stretch instead, and `seeking` is `false`.
+- A yoyo turnaround at a clip's edge exits on arrival and enters on the way
+  back.
+- A control call that moves the timeline from inside a clip callback
+  (`seekTimeline`, `playTimeline`, `stopTimeline`) stops the rest of that track
+  call, since the clips already stand at the new time; each clip is entered
+  and exited consistently.
 
 ### Writing a track
 
@@ -110,20 +152,30 @@ made from inside a track callback ends the tick when that track call returns:
 later passes and tracks are not called. A track that missed a stretch this way
 gets a `seek` to the playhead before its next call. The track call that made the
 control call still runs to its end, so a cue track fires the rest of that
-stretch's cues.
+stretch's cues. (The span track is the exception: it stops at once after a
+seek, as above.)
 
 ## Usage
 
 ```ts
-import { makeCueTrack, makeTimeline, pauseTimeline, playTimeline, seekTimeline, tickTimeline } from '@pierre/ecs/modules/timeline';
+import { makeCueTrack, makeSpanTrack, makeTimeline, pauseTimeline, playTimeline, seekTimeline, tickTimeline } from '@pierre/ecs/modules/timeline';
 
-// A 12-second scene: events at fixed times, three labelled moments.
+// A 12-second scene: events at fixed times, a line of dialogue, three labelled moments.
 const events = makeCueTrack([
   { atMs: 0, fire: () => log('Fade in') },
   { atMs: 4000, fire: () => log('The stranger arrives') },
   { atMs: 9000, fire: direction => direction > 0 && log('Curtain') },
 ]);
-const scene = makeTimeline([events], {
+const dialogue = makeSpanTrack([
+  {
+    startMs: 4500,
+    durationMs: 2000,
+    enter: () => showLine('Who goes there?'),
+    update: localMs => revealLetters(localMs / 2000),
+    exit: hideLine,
+  },
+]);
+const scene = makeTimeline([events, dialogue], {
   durationMs: 12000,
   labels: { intro: 0, meeting: 4000, finale: 9000 },
 });

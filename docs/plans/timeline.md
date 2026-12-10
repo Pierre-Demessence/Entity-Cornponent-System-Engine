@@ -14,7 +14,7 @@ rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
 labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
 autoplay).
 
-Status: approved; items 1 and 2 done, next is item 3.
+Status: approved; items 1 to 3 done, next is item 4.
 
 ## Goal
 
@@ -189,8 +189,39 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   for no length). A cue time that is negative or not finite, a non-finite track
   end with no `durationMs`, and a non-finite `speed` also throw `RangeError`.
   The alternatives are narrower checks; each is a one-line change.
-- [ ] **3. Span track.** `tracks.ts`, tests, README section. Verify AC4, AC12.
+- [x] **3. Span track.** `tracks.ts`, tests, README section. Verify AC4, AC12.
   Visible after: nothing: API only. Needs you: nothing.
+  Decided during the run: the span track keeps an active flag per clip and
+  settles it at the start of every `play` call to the clip set the playhead
+  faces (`[start, end)` forward, `(start, end]` backward), then plays the edge
+  crossings; a yoyo turnaround at a clip's edge therefore exits on arrival and
+  enters on the way back, and a stale state (a track added mid-run, a call cut
+  short by a control call) is repaired by the next `play`. A silent seek always
+  uses `[start, end)` as AC4 says. Alternative: crossings only, no state, which
+  loses the re-entry after a turnaround. Change: drop the settle loops at the
+  top of `play` in `tracks.ts`.
+  Decided during the run: `update(localMs)` is called once per `play` or `seek`
+  call on each active clip, with the local time at the end of the move (after
+  all enters and exits), not once per crossing. Alternative: also update at
+  each edge crossed, which only a skipped or ended clip needs (it already gets
+  `update(durationMs)` / `update(0)` before `exit`). Change: `play` in
+  `tracks.ts`.
+  Decided during the run: a `seek` reports the direction of the last `play`
+  (`1` before any), since the seam's `seek(toMs)` carries none; a loop restart
+  is a seek, so a clip starting at the loop's first frame enters with
+  `seeking: true` after the first pass. Alternative: add a direction (or a
+  "restart" flag) to `seek`. Change: the seam in `tracks.ts` and its calls in
+  `timeline.ts`.
+  Decided during the run: a control call that moves the timeline from inside a
+  span callback (a seek, which re-enters the track) stops the rest of that track
+  call through an epoch counter, so each clip is entered and exited once, in
+  step with the new playhead. Alternative: let the call run on, which can enter
+  a clip the jump already left. Change: the `epoch` checks in `makeSpanTrack`.
+  Decided during the run: a zero-length clip also fires when the playhead is
+  fresh on it, not only on a crossing, so a clip at 0 and a clip on a
+  zero-length timeline work (the same reading as AC2 and AC5 for cues).
+  Alternative: crossing only, as AC4's text reads, which never fires a clip at
+  time 0. Change: drop the `fresh && start === fromMs` terms in `play`.
 - [ ] **4. Tween track and nested timelines.** `tween-track.ts`, the nested
   clip in `tracks.ts`, README sections. Verify AC7, AC8, AC12.
   Visible after: nothing: API only. Needs you: nothing.

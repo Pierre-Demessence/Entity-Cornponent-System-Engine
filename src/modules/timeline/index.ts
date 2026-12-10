@@ -16,6 +16,8 @@ export {
 export {
   type Cue,
   makeCueTrack,
+  makeSpanTrack,
+  type SpanClip,
   type TimelineDirection,
   type TimelineTrack,
 } from './tracks';

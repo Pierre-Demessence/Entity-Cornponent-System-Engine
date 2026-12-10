@@ -16203,6 +16203,27 @@
           }
         },
         {
+          "name": "makeSpanTrack",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "makeTimeline",
           "coveredByExample": false,
           "example": {
@@ -16218,7 +16239,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": false
           }
@@ -16239,7 +16261,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": false
           }
@@ -16260,7 +16283,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": false
           }
@@ -16281,7 +16305,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": false
           }
@@ -16303,6 +16328,27 @@
           "test": {
             "consumers": [],
             "typeOnly": false
+          }
+        },
+        {
+          "name": "SpanClip",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/timeline/tracks.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -16342,7 +16388,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": false
           }
@@ -16508,7 +16555,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/timeline/timeline.test.ts"
+              "src/modules/timeline/timeline.test.ts",
+              "src/modules/timeline/tracks.test.ts"
             ],
             "typeOnly": true
           }
@@ -16518,9 +16566,9 @@
         "src/modules/timeline/timeline.test.ts",
         "src/modules/timeline/tracks.test.ts"
       ],
-      "typeTotal": 6,
+      "typeTotal": 7,
       "typeUsedByExample": 0,
-      "valueTotal": 11,
+      "valueTotal": 12,
       "valueUsedByExample": 0
     },
     {
@@ -20804,8 +20852,8 @@
     },
     {
       "importPath": "@pierre/ecs/modules/timeline",
-      "missing": 11,
-      "total": 11
+      "missing": 12,
+      "total": 12
     },
     {
       "importPath": "@pierre/ecs/modules/tween",
@@ -20945,10 +20993,10 @@
     "entriesWithoutExample": 9,
     "modules": 53,
     "noExternalConsumer": 231,
-    "symbols": 788,
-    "typeSymbols": 353,
-    "valueSymbols": 435,
+    "symbols": 790,
+    "typeSymbols": 354,
+    "valueSymbols": 436,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 190
+    "valueWithoutExample": 191
   }
 }
