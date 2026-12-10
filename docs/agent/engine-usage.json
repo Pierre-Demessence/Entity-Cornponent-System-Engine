@@ -15472,7 +15472,6 @@
         "game-of-life",
         "indy-500",
         "lunar-lander",
-        "minecraft",
         "pacman",
         "river-raid",
         "roguelike",
@@ -15496,7 +15495,6 @@
               "game-of-life",
               "indy-500",
               "lunar-lander",
-              "minecraft",
               "pacman",
               "river-raid",
               "roguelike",
@@ -21938,16 +21936,16 @@
       "value": 55
     },
     {
-      "name": "minecraft",
-      "entries": 19,
-      "type": 13,
-      "value": 50
-    },
-    {
       "name": "roguelike",
       "entries": 23,
       "type": 15,
       "value": 48
+    },
+    {
+      "name": "minecraft",
+      "entries": 18,
+      "type": 13,
+      "value": 49
     },
     {
       "name": "doom",

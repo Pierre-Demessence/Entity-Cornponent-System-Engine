@@ -26,7 +26,7 @@ import {
   Velocity3DDef,
 } from './components';
 import { CHUNK, CHUNKS, HEIGHT, inMap, surfaceY, WORLD_SIZE } from './voxels';
-import { generateTerrain } from './worldgen';
+import { generateChunk } from './worldgen';
 
 export const WORLD_SEED = 1337;
 
@@ -160,13 +160,21 @@ export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id:
     world.grid.set(x, y, z, id);
 }
 
+/** Generate the map one chunk at a time, as the streamer will, so the bounded map and the endless one share their terrain. */
+function fillWorld(grid: VoxelGrid): void {
+  for (let cz = 0; cz < CHUNKS; cz++) {
+    for (let cx = 0; cx < CHUNKS; cx++)
+      grid.writeRegion({ x: cx * CHUNK, y: 0, z: cz * CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }, generateChunk(cx, cz, WORLD_SEED));
+  }
+}
+
 /** Tear the world down and regenerate terrain, chunks, player and camera. */
 export function resetGame(state: GameState): void {
   const world = state.world;
   world.clearAll();
   state.events.clear();
   world.grid.clear();
-  generateTerrain(world.grid, WORLD_SEED, { x: WORLD_SIZE, y: HEIGHT, z: WORLD_SIZE });
+  fillWorld(world.grid);
   state.selected = 0;
   state.target = null;
   spawnChunks(world);

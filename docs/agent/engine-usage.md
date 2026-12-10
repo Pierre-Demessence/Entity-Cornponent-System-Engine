@@ -113,8 +113,8 @@ symbols.
 | pacman | 29 | 64 | 8 |
 | starfighter | 20 | 55 | 9 |
 | lunar-lander | 21 | 55 | 8 |
-| minecraft | 19 | 50 | 13 |
 | roguelike | 23 | 48 | 15 |
+| minecraft | 18 | 49 | 13 |
 | doom | 20 | 44 | 10 |
 | top-down-shooter | 21 | 47 | 7 |
 | game-of-life | 22 | 44 | 9 |
@@ -1066,9 +1066,9 @@ value 2/3 · type 1/6 · examples: doom, minecraft, platformer-3d, portal, starf
 
 ### `@pierre/ecs/modules/rng`
 
-value 4/5 · type 1/2 · examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, snake +2 more · tests: 5 · other: game-search, particles, pile
+value 4/5 · type 1/2 · examples: game-of-life, indy-500, lunar-lander, pacman, river-raid, roguelike, snake, solitaire +1 more · tests: 5 · other: game-search, particles, pile
 
-- **`makeSeededRng`** _(fn)_ — examples: game-of-life, indy-500, lunar-lander, minecraft, pacman, river-raid, roguelike, starfighter · tests: src/modules/game-search/alpha-beta.test.ts, src/modules/game-search/mcts.test.ts, src/modules/particles/particles.test.ts, src/modules/pile/pile.test.ts, src/modules/rng/rng.test.ts · other: —
+- **`makeSeededRng`** _(fn)_ — examples: game-of-life, indy-500, lunar-lander, pacman, river-raid, roguelike, starfighter · tests: src/modules/game-search/alpha-beta.test.ts, src/modules/game-search/mcts.test.ts, src/modules/particles/particles.test.ts, src/modules/pile/pile.test.ts, src/modules/rng/rng.test.ts · other: —
 - **`pick`** _(fn)_ — examples: pacman, river-raid, roguelike, snake, solitaire · tests: src/modules/rng/rng.test.ts · other: particles
 - **`randomFloat`** _(fn)_ — examples: — · tests: src/modules/rng/rng.test.ts · other: —
 - **`RandomFn`** _(type)_ — examples: indy-500, pacman, river-raid, roguelike, starfighter · tests: — · other: game-search, particles, pile
