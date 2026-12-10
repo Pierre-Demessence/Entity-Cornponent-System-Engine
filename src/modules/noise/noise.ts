@@ -554,6 +554,271 @@ export function simplex3D(x: number, y: number, z: number, seed = 0): number {
   return zeroSafe(n * 32);
 }
 
+/** How `cellular2D` / `cellular3D` measure the distance to a feature point. */
+export type CellularDistance = 'euclidean' | 'euclideanSquared' | 'hybrid' | 'manhattan';
+
+/**
+ * What `cellular2D` / `cellular3D` return. `distance` is the distance to the
+ * nearest feature point (F1) and `distance2` the one to the second nearest (F2);
+ * the combined types mix the two (`(F1 + F2) / 2`, `F2 − F1`, `F1 · F2 / 2`,
+ * `F1 / F2`), each shifted down by `1`. `cellValue` is a constant hashed value
+ * per cell.
+ */
+export type CellularReturnType
+  = | 'cellValue'
+    | 'distance'
+    | 'distance2'
+    | 'distance2Add'
+    | 'distance2Div'
+    | 'distance2Mul'
+    | 'distance2Sub';
+
+/** Options for `cellular2D` and `cellular3D`. */
+export interface CellularOptions {
+  /**
+   * Distance measure. `hybrid` is Manhattan plus squared Euclidean, a sharper
+   * falloff than either alone. Default `'euclidean'`.
+   */
+  distance?: CellularDistance;
+  /**
+   * How far each feature point strays from its cell's centre, clamped to
+   * `[0, 1]`. `0` is a regular grid; `1` is fully random. Default `1`.
+   */
+  jitter?: number;
+  /** What to return. Default `'distance'`. */
+  returnType?: CellularReturnType;
+}
+
+/**
+ * Largest distance from a cell's centre to its feature point at `jitter` 1,
+ * FastNoiseLite's values. It is the radius at which a 3 × 3 (3 × 3 × 3) search
+ * around the cell holding the sample still finds the two nearest points for the
+ * Euclidean distance: any cell outside it is at least as far as the second
+ * nearest point inside it. The Manhattan distance reaches farther and widens
+ * the search until its bound says it is done (`cellularRingFloor`).
+ */
+const CELLULAR_RADIUS_2D = 0.43701595;
+const CELLULAR_RADIUS_3D = 0.39614353;
+
+/**
+ * Per distance function, the divisor that keeps every return type inside
+ * `[-1, 1]`. `distance − 1` leaves the range once a distance passes `2`, and so
+ * do the combinations of two. The worst-case F2 is bounded by the farthest
+ * point of the sample's own cell or of its nearest neighbour, both pushed
+ * outward by the radius; a bound at or under `2` needs no divisor.
+ */
+function cellularScale(bound: number): number {
+  return Math.max(1, bound / 2);
+}
+
+const CELLULAR_SCALE_2D: Record<CellularDistance, number> = {
+  euclidean: cellularScale(1 + CELLULAR_RADIUS_2D),
+  euclideanSquared: cellularScale((1 + CELLULAR_RADIUS_2D) ** 2),
+  hybrid: cellularScale(2 + CELLULAR_RADIUS_2D ** 2 + CELLULAR_RADIUS_2D * Math.sqrt(10)),
+  manhattan: cellularScale(1 + CELLULAR_RADIUS_2D * Math.SQRT2),
+};
+
+const CELLULAR_SCALE_3D: Record<CellularDistance, number> = {
+  euclidean: cellularScale(1 + CELLULAR_RADIUS_3D),
+  euclideanSquared: cellularScale((1 + CELLULAR_RADIUS_3D) ** 2),
+  hybrid: cellularScale(2.25 + CELLULAR_RADIUS_3D ** 2 + 2 * CELLULAR_RADIUS_3D * Math.sqrt(3)),
+  manhattan: cellularScale(1.5 + CELLULAR_RADIUS_3D * Math.sqrt(3)),
+};
+
+/** Distance from the sample to a feature point at offset `(vx, vy)`. */
+function cellularMeasure2D(distance: CellularDistance, vx: number, vy: number): number {
+  const squared = vx * vx + vy * vy;
+  if (distance === 'manhattan')
+    return Math.abs(vx) + Math.abs(vy);
+  if (distance === 'hybrid')
+    return Math.abs(vx) + Math.abs(vy) + squared;
+  return squared;
+}
+
+/** `cellularMeasure2D`, 3D. */
+function cellularMeasure3D(distance: CellularDistance, vx: number, vy: number, vz: number): number {
+  const squared = vx * vx + vy * vy + vz * vz;
+  if (distance === 'manhattan')
+    return Math.abs(vx) + Math.abs(vy) + Math.abs(vz);
+  if (distance === 'hybrid')
+    return Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + squared;
+  return squared;
+}
+
+/**
+ * Map the nearest (`f1`) and second nearest (`f2`) measures and the nearest
+ * cell's hash (`cellHash`, in `[0, 1)`) to the requested return type. A
+ * `euclidean` measure arrives squared and leaves under a square root.
+ */
+function cellularResult(
+  distance: CellularDistance,
+  returnType: CellularReturnType,
+  f1: number,
+  f2: number,
+  cellHash: number,
+  scale: number,
+): number {
+  if (returnType === 'cellValue')
+    return cellHash * 2 - 1;
+  let d1 = f1;
+  let d2 = f2;
+  if (distance === 'euclidean') {
+    d1 = Math.sqrt(d1);
+    d2 = Math.sqrt(d2);
+  }
+  d1 /= scale;
+  d2 /= scale;
+  let result: number;
+  switch (returnType) {
+    case 'distance2':
+      result = d2 - 1;
+      break;
+    case 'distance2Add':
+      result = (d1 + d2) * 0.5 - 1;
+      break;
+    case 'distance2Sub':
+      result = d2 - d1 - 1;
+      break;
+    case 'distance2Mul':
+      result = d1 * d2 * 0.5 - 1;
+      break;
+    case 'distance2Div':
+      // `d2 = 0` means two points coincide on the sample, so `d1 = 0` too.
+      result = d2 > 0 ? d1 / d2 - 1 : 0;
+      break;
+    default:
+      result = d1 - 1;
+  }
+  return zeroSafe(Math.min(Math.max(result, -1), 1));
+}
+
+/**
+ * Lower bound on the Manhattan distance from the sample to any feature point in
+ * ring `k` (the cells `k` steps from its own). The nearest such cell centre lies
+ * `k − max` along the axis with the largest offset `max` and `sum − max` along
+ * the rest, where `sum` and `max` are the sample's offsets from its cell centre
+ * (`k + sum − 2 · max` in all); a feature point strays at most `slack` (its
+ * radius times `√dims`) from the centre. The search stops once the second
+ * nearest point found is no farther than this, since no later ring can beat it.
+ */
+function cellularRingFloor(k: number, sum: number, max: number, slack: number): number {
+  return k + sum - 2 * max - slack;
+}
+
+/**
+ * Cellular (Worley) noise, 2D: every cell of the integer grid holds one
+ * hashed feature point, and the result is built from the distance to the
+ * nearest one (`F1`) and the second nearest (`F2`). Cell and crack patterns:
+ * stone, cracked mud, scales, foam, stars, biome regions.
+ *
+ * Returns `[-1, 1]` for finite input and `NaN` for a non-finite coordinate. The
+ * returned range a combination really uses is narrower, and listed in the
+ * README. A `Noise2D`, so it also works as a fractal `source`.
+ */
+export function cellular2D(x: number, y: number, seed = 0, options: CellularOptions = {}): number {
+  if (!Number.isFinite(x) || !Number.isFinite(y))
+    return Number.NaN;
+  const { distance = 'euclidean', jitter = 1, returnType = 'distance' } = options;
+  const reach = CELLULAR_RADIUS_2D * (jitter > 0 ? Math.min(jitter, 1) : 0);
+
+  const xr = Math.floor(x + 0.5);
+  const yr = Math.floor(y + 0.5);
+  const ox = Math.abs(x - xr);
+  const oy = Math.abs(y - yr);
+  let f1 = Infinity;
+  let f2 = Infinity;
+  let nearestHash = 0;
+  // Ring `k` is the cells at Chebyshev distance `k` from the sample's own. The
+  // first two rings are the 3 × 3 search. Offsets, not a `xi++` counter: past
+  // `2^53` a counter stops advancing.
+  for (let k = 0; ; k++) {
+    for (let dx = -k; dx <= k; dx++) {
+      for (let dy = -k; dy <= k; dy++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== k)
+          continue;
+        const xi = xr + dx;
+        const yi = yr + dy;
+        const hash = hashLattice(seed, xi, yi);
+        const angle = hash * TAU;
+        const measure = cellularMeasure2D(
+          distance,
+          xi - x + Math.cos(angle) * reach,
+          yi - y + Math.sin(angle) * reach,
+        );
+        if (measure < f1) {
+          f2 = f1;
+          f1 = measure;
+          nearestHash = hash;
+        }
+        else if (measure < f2) {
+          f2 = measure;
+        }
+      }
+    }
+    if (k >= 1 && !(distance === 'manhattan' && f2 > cellularRingFloor(k + 1, ox + oy, Math.max(ox, oy), reach * Math.SQRT2)))
+      break;
+  }
+  return cellularResult(distance, returnType, f1, f2, nearestHash, CELLULAR_SCALE_2D[distance]);
+}
+
+/**
+ * Cellular (Worley) noise, 3D: the 3D sibling of `cellular2D`, with one hashed
+ * feature point per cell of the integer grid and a 3 × 3 × 3 search (wider for
+ * `'manhattan'` when needed).
+ */
+export function cellular3D(x: number, y: number, z: number, seed = 0, options: CellularOptions = {}): number {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z))
+    return Number.NaN;
+  const { distance = 'euclidean', jitter = 1, returnType = 'distance' } = options;
+  const reach = CELLULAR_RADIUS_3D * (jitter > 0 ? Math.min(jitter, 1) : 0);
+
+  const xr = Math.floor(x + 0.5);
+  const yr = Math.floor(y + 0.5);
+  const zr = Math.floor(z + 0.5);
+  const ox = Math.abs(x - xr);
+  const oy = Math.abs(y - yr);
+  const oz = Math.abs(z - zr);
+  let f1 = Infinity;
+  let f2 = Infinity;
+  let nearestHash = 0;
+  for (let k = 0; ; k++) {
+    for (let dx = -k; dx <= k; dx++) {
+      for (let dy = -k; dy <= k; dy++) {
+        for (let dz = -k; dz <= k; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) !== k)
+            continue;
+          const xi = xr + dx;
+          const yi = yr + dy;
+          const zi = zr + dz;
+          const hash = hashLattice3(seed, xi, yi, zi);
+          // One hash gives two independent-enough numbers: the value itself and
+          // its low 16 bits, which move the high ones by under `2^-16`.
+          const height = hash * 2 - 1;
+          const ring = Math.sqrt(1 - height * height) * reach;
+          const angle = ((hash * 65536) % 1) * TAU;
+          const measure = cellularMeasure3D(
+            distance,
+            xi - x + Math.cos(angle) * ring,
+            yi - y + Math.sin(angle) * ring,
+            zi - z + height * reach,
+          );
+          if (measure < f1) {
+            f2 = f1;
+            f1 = measure;
+            nearestHash = hash;
+          }
+          else if (measure < f2) {
+            f2 = measure;
+          }
+        }
+      }
+    }
+    if (k >= 1 && !(distance === 'manhattan' && f2 > cellularRingFloor(k + 1, ox + oy + oz, Math.max(ox, oy, oz), reach * Math.sqrt(3))))
+      break;
+  }
+  return cellularResult(distance, returnType, f1, f2, nearestHash, CELLULAR_SCALE_3D[distance]);
+}
+
 /** Fractal options for `fbm1D`, `ridged1D` and `pingPong1D`. */
 export interface Fractal1DOptions {
   /** Base frequency multiplier on `x`. Default `1`. */

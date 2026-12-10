@@ -1,8 +1,10 @@
-import type { Noise1D, Noise2D, Noise3D } from './noise';
+import type { CellularDistance, CellularOptions, CellularReturnType, Noise1D, Noise2D, Noise3D } from './noise';
 
 import { describe, expect, it } from 'vitest';
 
 import {
+  cellular2D,
+  cellular3D,
   fbm1D,
   fbm2D,
   fbm3D,
@@ -44,6 +46,7 @@ const SAMPLERS_2D: Array<[string, Noise2D]> = [
   ['valueCubic2D', valueCubic2D],
   ['perlin2D', perlin2D],
   ['simplex2D', simplex2D],
+  ['cellular2D', cellular2D],
   ['fbm2D', (x, y, seed) => fbm2D(x, y, { seed })],
   ['ridged2D', (x, y, seed) => ridged2D(x, y, { seed })],
   ['pingPong2D', (x, y, seed) => pingPong2D(x, y, { seed })],
@@ -54,6 +57,7 @@ const SAMPLERS_3D: Array<[string, Noise3D]> = [
   ['valueCubic3D', valueCubic3D],
   ['perlin3D', perlin3D],
   ['simplex3D', simplex3D],
+  ['cellular3D', cellular3D],
   ['fbm3D', (x, y, z, seed) => fbm3D(x, y, z, { seed })],
   ['ridged3D', (x, y, z, seed) => ridged3D(x, y, z, { seed })],
   ['pingPong3D', (x, y, z, seed) => pingPong3D(x, y, z, { seed })],
@@ -65,8 +69,10 @@ const SAMPLERS_3D: Array<[string, Noise3D]> = [
  * over its sweep. Ridged gets its own range check below. `valueCubic3D` divides
  * by the worst-case `1.5³` overshoot, which a hashed field essentially never
  * reaches (about `±0.5` under dense sampling); it has a check of its own too.
+ * `cellular`'s default `distance − 1` spans `[-1, ~0.1]`, so it never reaches the
+ * upper half; its brute-force check covers it.
  */
-const NARROW_RANGE = /^(?:ridged|pingPong1D|valueCubic3D)/;
+const NARROW_RANGE = /^(?:ridged|pingPong1D|valueCubic3D|cellular)/;
 
 const CELLS_1D = 64;
 const CELLS_2D = 8;
@@ -426,6 +432,318 @@ describe('valueCubic', () => {
       expect(Object.is(valueCubic1D(x, 2), -0)).toBe(false);
       expect(Object.is(valueCubic2D(x, x / 3, 2), -0)).toBe(false);
       expect(Object.is(valueCubic3D(x, x / 3, x / 7, 2), -0)).toBe(false);
+    }
+  });
+});
+
+const CELLULAR_DISTANCES: CellularDistance[] = ['euclidean', 'euclideanSquared', 'hybrid', 'manhattan'];
+const CELLULAR_RETURN_TYPES: CellularReturnType[] = [
+  'cellValue',
+  'distance',
+  'distance2',
+  'distance2Add',
+  'distance2Div',
+  'distance2Mul',
+  'distance2Sub',
+];
+
+/** Feature-point radius per dimension at jitter 1 (FastNoiseLite's constants). */
+const CELLULAR_RADIUS: Record<2 | 3, number> = { 2: 0.43701595, 3: 0.39614353 };
+
+function cellularAt(dims: 2 | 3, p: readonly number[], seed: number, options: CellularOptions = {}): number {
+  return dims === 2
+    ? cellular2D(p[0]!, p[1]!, seed, options)
+    : cellular3D(p[0]!, p[1]!, p[2]!, seed, options);
+}
+
+/**
+ * A brute-force reference for `cellular*`. A cell's hash is read back through
+ * the public `cellValue` at the cell's centre with jitter `0` (where the cell
+ * is certainly the nearest), and its feature point rebuilt from that hash by the
+ * documented construction: the centre plus a unit vector scaled by
+ * `radius * jitter` (an angle in 2D; a height and an angle on the sphere in 3D,
+ * the angle read from the hash's low 16 bits).
+ */
+function createCellularReference(dims: 2 | 3, seed: number, jitter: number) {
+  const features = new Map<number, number[]>();
+  const hashes = new Map<number, number>();
+  const key = (cell: readonly number[]): number =>
+    cell.reduce((acc, c) => acc * 256 + c + 64, 0);
+
+  function hashOf(cell: readonly number[]): number {
+    const k = key(cell);
+    let h = hashes.get(k);
+    if (h === undefined) {
+      h = (cellularAt(dims, cell, seed, { jitter: 0, returnType: 'cellValue' }) + 1) / 2;
+      hashes.set(k, h);
+    }
+    return h;
+  }
+
+  function featureOf(cell: readonly number[]): number[] {
+    const k = key(cell);
+    let f = features.get(k);
+    if (f === undefined) {
+      const h = hashOf(cell);
+      const r = CELLULAR_RADIUS[dims] * jitter;
+      if (dims === 2) {
+        const angle = h * Math.PI * 2;
+        f = [cell[0]! + Math.cos(angle) * r, cell[1]! + Math.sin(angle) * r];
+      }
+      else {
+        const height = h * 2 - 1;
+        const ring = Math.sqrt(1 - height * height) * r;
+        const angle = ((h * 65536) % 1) * Math.PI * 2;
+        f = [cell[0]! + Math.cos(angle) * ring, cell[1]! + Math.sin(angle) * ring, cell[2]! + height * r];
+      }
+      features.set(k, f);
+    }
+    return f;
+  }
+
+  function measure(distance: CellularDistance, feature: readonly number[], p: readonly number[]): number {
+    let squared = 0;
+    let manhattan = 0;
+    for (let axis = 0; axis < dims; axis++) {
+      const c = feature[axis]! - p[axis]!;
+      squared += c * c;
+      manhattan += Math.abs(c);
+    }
+    switch (distance) {
+      case 'euclidean': return Math.sqrt(squared);
+      case 'euclideanSquared': return squared;
+      case 'hybrid': return manhattan + squared;
+      case 'manhattan': return manhattan;
+    }
+  }
+
+  /** F1, F2 and the nearest cell's hash over the `5^dims` cells around `p`. */
+  function nearest(distance: CellularDistance, p: readonly number[]) {
+    const base = p.map(c => Math.floor(c + 0.5) - 2);
+    const total = 5 ** dims;
+    const cell = [0, 0, 0].slice(0, dims);
+    let f1 = Infinity;
+    let f2 = Infinity;
+    let nearestCell = 0;
+    for (let n = 0; n < total; n++) {
+      let rest = n;
+      for (let axis = 0; axis < dims; axis++) {
+        cell[axis] = base[axis]! + (rest % 5);
+        rest = Math.floor(rest / 5);
+      }
+      const m = measure(distance, featureOf(cell), p);
+      if (m < f1) {
+        f2 = f1;
+        f1 = m;
+        nearestCell = n;
+      }
+      else if (m < f2) {
+        f2 = m;
+      }
+    }
+    // The nearest cell's hash, from its recorded index.
+    let rest = nearestCell;
+    for (let axis = 0; axis < dims; axis++) {
+      cell[axis] = base[axis]! + (rest % 5);
+      rest = Math.floor(rest / 5);
+    }
+    return { f1, f2, hash: hashOf(cell) };
+  }
+
+  return { nearest };
+}
+
+/** Sample points off the lattice's special positions, over `cells` cells per axis. */
+function cellularSweep(dims: 2 | 3, cells: number, perCell: number): number[][] {
+  const n = cells * perCell;
+  const points: number[][] = [];
+  const coord = (i: number): number => i / perCell - 0.5 + 0.0371;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (dims === 2) {
+        points.push([coord(i), coord(j)]);
+        continue;
+      }
+      for (let k = 0; k < n; k++)
+        points.push([coord(i), coord(j), coord(k)]);
+    }
+  }
+  return points;
+}
+
+describe('cellular', () => {
+  const SWEEPS: Array<{ cells: number; dims: 2 | 3; jitters: number[]; perCell: number }> = [
+    { cells: 10, dims: 2, jitters: [1, 0.5], perCell: 13 },
+    { cells: 3, dims: 3, jitters: [1, 0.5], perCell: 10 },
+  ];
+
+  describe.each(SWEEPS.flatMap(sweep => CELLULAR_DISTANCES.map(distance => ({ ...sweep, distance }))))(
+    '$dims D $distance',
+    ({ cells, dims, distance, jitters, perCell }) => {
+      it('f1 and f2 equal a brute-force search, with no sample clamped', () => {
+        const seed = 7;
+        const points = cellularSweep(dims, cells, perCell);
+        for (const jitter of jitters) {
+          const reference = createCellularReference(dims, seed, jitter);
+          const refs = points.map(p => reference.nearest(distance, p));
+          const sample = (p: number[], returnType: CellularReturnType): number =>
+            cellularAt(dims, p, seed, { distance, jitter, returnType });
+
+          // The divisor that keeps combinations in range is a per-distance
+          // constant: recover it where F1 is large and check it everywhere.
+          let widest = 0;
+          for (let n = 0; n < points.length; n++) {
+            if (refs[n]!.f1 > refs[widest]!.f1)
+              widest = n;
+          }
+          const scale = refs[widest]!.f1 / (sample(points[widest]!, 'distance') + 1);
+          expect(scale).toBeGreaterThanOrEqual(1 - 1e-9);
+          if (distance === 'euclidean')
+            expect(scale).toBeCloseTo(1, 9);
+
+          let worstError = 0;
+          let worstExpected = 0;
+          for (let n = 0; n < points.length; n++) {
+            const p = points[n]!;
+            const d1 = refs[n]!.f1 / scale;
+            const d2 = refs[n]!.f2 / scale;
+            const expected: Record<CellularReturnType, number> = {
+              cellValue: refs[n]!.hash * 2 - 1,
+              distance: d1 - 1,
+              distance2: d2 - 1,
+              distance2Add: (d1 + d2) / 2 - 1,
+              distance2Div: d1 / d2 - 1,
+              distance2Mul: (d1 * d2) / 2 - 1,
+              distance2Sub: d2 - d1 - 1,
+            };
+            for (const returnType of CELLULAR_RETURN_TYPES) {
+              worstExpected = Math.max(worstExpected, Math.abs(expected[returnType]));
+              worstError = Math.max(worstError, Math.abs(sample(p, returnType) - expected[returnType]));
+            }
+          }
+          // An expected value outside the range would have been clamped.
+          expect(worstExpected).toBeLessThanOrEqual(1);
+          expect(worstError).toBeLessThan(1e-9);
+        }
+      });
+    },
+  );
+
+  it.each([2, 3] as const)('%i D cellValue is constant within a cell', (dims) => {
+    // With jitter 0 the cells are the unit squares / cubes around the integers.
+    const seed = 3;
+    const offsets = [-0.49, -0.2, 0, 0.13, 0.49];
+    for (const centre of [[0, 0, 0], [3, -2, 5], [-4, 7, -1]]) {
+      const expected = cellularAt(dims, centre, seed, { jitter: 0, returnType: 'cellValue' });
+      for (const a of offsets) {
+        for (const b of offsets) {
+          const p = [centre[0]! + a, centre[1]! + b, centre[2]! + a * b].slice(0, dims);
+          for (const distance of CELLULAR_DISTANCES) {
+            expect(cellularAt(dims, p, seed, { distance, jitter: 0, returnType: 'cellValue' })).toBe(expected);
+          }
+        }
+      }
+    }
+  });
+
+  it.each([2, 3] as const)('%i D cellValue takes many distinct values and stays in [-1, 1)', (dims) => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      for (let j = 0; j < 12; j++) {
+        const v = cellularAt(dims, [i, j, i - j], 5, { returnType: 'cellValue' });
+        expect(v).toBeGreaterThanOrEqual(-1);
+        expect(v).toBeLessThan(1);
+        seen.add(v);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(60);
+  });
+
+  it.each([2, 3] as const)('%i D distance with jitter 0 is -1 at integer points, for every distance', (dims) => {
+    for (const distance of CELLULAR_DISTANCES) {
+      for (let i = -3; i <= 3; i++)
+        expect(cellularAt(dims, [i, i + 2, i - 1], 4, { distance, jitter: 0 })).toBe(-1);
+    }
+  });
+
+  it.each([2, 3] as const)('%i D distance with jitter 0 is a regular grid: F2 is one cell away at integer points', (dims) => {
+    expect(cellularAt(dims, [2, 5, 3], 1, { jitter: 0, returnType: 'distance2' })).toBeCloseTo(0, 12);
+    expect(cellularAt(dims, [2, 5, 3], 1, { jitter: 0, returnType: 'distance2Add' })).toBeCloseTo(-0.5, 12);
+  });
+
+  it.each([2, 3] as const)('%i D clamps jitter to [0, 1]', (dims) => {
+    const p = [1.37, -2.61, 0.83];
+    const at = (jitter: number | undefined): number => cellularAt(dims, p, 2, { jitter });
+    expect(at(5)).toBe(at(1));
+    expect(at(Infinity)).toBe(at(1));
+    expect(at(undefined)).toBe(at(1));
+    expect(at(-1)).toBe(at(0));
+    expect(at(Number.NaN)).toBe(at(0));
+    expect(at(0.5)).not.toBe(at(1));
+  });
+
+  it('defaults to a euclidean distance at jitter 1 and seed 0', () => {
+    expect(cellular2D(1.37, 2.61)).toBe(cellular2D(1.37, 2.61, 0, { distance: 'euclidean', jitter: 1, returnType: 'distance' }));
+    expect(cellular3D(1.37, 2.61, -0.4)).toBe(cellular3D(1.37, 2.61, -0.4, 0, {}));
+  });
+
+  it('is deterministic per seed and differs between seeds', () => {
+    expect(cellular2D(1.3, 2.7, 9)).toBe(cellular2D(1.3, 2.7, 9));
+    expect(cellular2D(1.3, 2.7, 9)).not.toBe(cellular2D(1.3, 2.7, 10));
+    expect(cellular3D(1.3, 2.7, 0.1, 9)).not.toBe(cellular3D(1.3, 2.7, 0.1, 10));
+  });
+
+  it('is assignable to the Noise2D and Noise3D sampler types', () => {
+    const n2: Noise2D = cellular2D;
+    const n3: Noise3D = cellular3D;
+    expect([n2(0.5, 0.5, 1), n3(0.5, 0.5, 0.5, 1)].every(Number.isFinite)).toBe(true);
+  });
+
+  it('works as the source of a fractal', () => {
+    const v = fbm2D(1.5, 2.5, { octaves: 3, source: cellular2D });
+    expect(Math.abs(v)).toBeLessThanOrEqual(1);
+    expect(v).not.toBe(0);
+    expect(Math.abs(ridged3D(1.5, 2.5, 0.5, { octaves: 3, source: cellular3D }))).toBeLessThanOrEqual(1);
+  });
+
+  it.each([Infinity, -Infinity, Number.NaN])('returns NaN for a non-finite coordinate %s, whatever the return type', (bad) => {
+    for (const returnType of CELLULAR_RETURN_TYPES) {
+      expect(cellular2D(bad, 0.5, 1, { returnType })).toBeNaN();
+      expect(cellular2D(0.5, bad, 1, { returnType })).toBeNaN();
+      expect(cellular3D(bad, 0.5, 0.5, 1, { returnType })).toBeNaN();
+      expect(cellular3D(0.5, bad, 0.5, 1, { returnType })).toBeNaN();
+      expect(cellular3D(0.5, 0.5, bad, 1, { returnType })).toBeNaN();
+    }
+  });
+
+  it('never returns a signed zero, for any distance or return type', () => {
+    for (const distance of CELLULAR_DISTANCES) {
+      for (const returnType of CELLULAR_RETURN_TYPES) {
+        for (let i = 0; i < 400; i++) {
+          const x = i / 7 - 20;
+          // Integer points with jitter 0 land on exact zeros and ones.
+          for (const jitter of [0, 1]) {
+            expect(Object.is(cellular2D(x, x / 3, 2, { distance, jitter, returnType }), -0)).toBe(false);
+            expect(Object.is(cellular3D(x, x / 3, x / 7, 2, { distance, jitter, returnType }), -0)).toBe(false);
+          }
+        }
+        for (let i = -6; i <= 6; i++) {
+          expect(Object.is(cellular2D(i, i + 1, 2, { distance, jitter: 0, returnType }), -0)).toBe(false);
+          expect(Object.is(cellular3D(i, i + 1, i - 2, 2, { distance, jitter: 0, returnType }), -0)).toBe(false);
+        }
+      }
+    }
+  });
+
+  it.each([2, 3] as const)('%i D stays finite and in range at very large coordinates, for every combination', (dims) => {
+    for (const distance of CELLULAR_DISTANCES) {
+      for (const returnType of CELLULAR_RETURN_TYPES) {
+        for (const x of [2 ** 31, 2 ** 40, -(2 ** 31), 2 ** 60]) {
+          const v = cellularAt(dims, [x, x + 0.5, x], 3, { distance, returnType });
+          expect(Number.isFinite(v)).toBe(true);
+          expect(Math.abs(v)).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 });

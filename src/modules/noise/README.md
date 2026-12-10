@@ -20,6 +20,8 @@ valueNoise1D(x, seed = 0)   valueNoise2D(x, y, seed = 0)   valueNoise3D(x, y, z,
 valueCubic1D(x, seed = 0)   valueCubic2D(x, y, seed = 0)   valueCubic3D(x, y, z, seed = 0)
 perlin1D(x, seed = 0)       perlin2D(x, y, seed = 0)       perlin3D(x, y, z, seed = 0)
                             simplex2D(x, y, seed = 0)      simplex3D(x, y, z, seed = 0)
+                            cellular2D(x, y, seed = 0, options?)
+                                                           cellular3D(x, y, z, seed = 0, options?)
 
 fbm1D(x, options?)          fbm2D(x, y, options?)          fbm3D(x, y, z, options?)
 ridged1D(x, options?)       ridged2D(x, y, options?)       ridged3D(x, y, z, options?)
@@ -38,6 +40,22 @@ interface Fractal1DOptions {  // Fractal2DOptions / Fractal3DOptions are the sam
 interface PingPong1DOptions extends Fractal1DOptions {  // PingPong2D/3DOptions likewise
   strength?: number;          // folds across the sample's range      default 2
 }
+
+interface CellularOptions {   // for cellular2D / cellular3D
+  distance?: CellularDistance;      // how distance is measured       default 'euclidean'
+  jitter?: number;                  // feature-point spread, [0, 1]   default 1
+  returnType?: CellularReturnType;  // what to return                 default 'distance'
+}
+
+type CellularDistance = 'euclidean' | 'euclideanSquared' | 'hybrid' | 'manhattan';
+type CellularReturnType
+  = | 'cellValue'      // constant hashed value of the nearest cell
+    | 'distance'       // F1 - 1
+    | 'distance2'      // F2 - 1
+    | 'distance2Add'   // (F1 + F2) / 2 - 1
+    | 'distance2Div'   // F1 / F2 - 1
+    | 'distance2Mul'   // F1 * F2 / 2 - 1
+    | 'distance2Sub';  // F2 - F1 - 1
 ```
 
 Each dimension ships as a parallel sibling: the 3D samplers are the same
@@ -59,6 +77,13 @@ family.
 - **`simplex`** — gradient noise on a triangular (2D) / tetrahedral (3D)
   lattice: less directional bias than Perlin and no axis-aligned artifacts.
   The usual pick for organic terrain.
+- **`cellular`** — Worley (cell) noise, 2D and 3D only: every grid cell holds
+  one hashed feature point, and the result is built from the distance to the
+  nearest point (`F1`) and the second nearest (`F2`). Cell and crack patterns:
+  stone, cracked mud, scales, foam, biome regions. `returnType` picks the look:
+  `distance` is a dark spot at each feature point that lightens toward the cell
+  edges, `distance2Sub` is a network of dark cracks along the edges, and
+  `cellValue` is flat patches of one value each.
 - **`fbm`** — octave-summed `source`; the shape terrain, water and clouds
   actually sample.
 - **`ridged`** — each octave is `1 − 2|source|`, which turns the source's zero
@@ -87,7 +112,8 @@ family.
   outside, and a rare gradient configuration reaches `1.0364`. Scale by
   amplitude when you need the full swing.
 - **Non-finite coordinates propagate as `NaN`** from `valueNoise*`,
-  `valueCubic*`, `perlin*` and `simplex*`, as with any JS math function. The
+  `valueCubic*`, `perlin*`, `simplex*` and `cellular*` (every return type), as
+  with any JS math function. The
   fractals (`fbm`, `ridged`, `pingPong`) are the exception — see their bullets
   below.
 - **`perlin1D` / `perlin2D` / `perlin3D` are exactly `0` at integer
@@ -105,6 +131,44 @@ family.
   family shares only a lattice *plane* — `perlin1D` uses ±1 scalar gradients
   while `perlin2D` / `perlin3D` use hashed angles / edge vectors — so fields of
   different dimensions from one seed are related, not independent sources.
+- **`cellular` never leaves `[-1, 1]`, and every `distance`, `jitter` and
+  `returnType` is a different field.** Distances are in cell units and every
+  return type but `cellValue` is shifted down by `1`, so most of the field sits
+  in the lower half of the range. `euclideanSquared` and `hybrid` stretch
+  distances far enough that a combination could pass `1`, so each is divided by
+  a constant that keeps every return type in range (2D: about `1.03` and `1.8`;
+  3D: `1` and `1.9`; 3D `manhattan` `1.1`); nothing is clamped. The range a dense
+  sweep at `jitter` `1` uses (the rare extremes lie a little beyond it, still
+  inside `[-1, 1]`):
+
+  | 2D | `euclidean` | `euclideanSquared` | `manhattan` | `hybrid` |
+  | --- | --- | --- | --- | --- |
+  | `distance` | −1.00…0.10 | −1.00…0.16 | −1.00…0.47 | −1.00…0.54 |
+  | `distance2` | −0.93…0.40 | −1.00…0.91 | −0.92…0.57 | −0.95…0.97 |
+  | `distance2Add` | −0.93…0.10 | −1.00…0.17 | −0.93…0.48 | −0.96…0.54 |
+  | `distance2Div` | −1.00…0.00 | −1.00…0.00 | −1.00…0.00 | −1.00…0.00 |
+  | `distance2Mul` | −1.00…−0.40 | −1.00…−0.32 | −1.00…0.10 | −1.00…0.19 |
+  | `distance2Sub` | −1.00…0.13 | −1.00…0.74 | −1.00…0.42 | −1.00…0.56 |
+
+  | 3D | `euclidean` | `euclideanSquared` | `manhattan` | `hybrid` |
+  | --- | --- | --- | --- | --- |
+  | `distance` | −0.99…0.04 | −1.00…0.08 | −0.99…0.45 | −0.99…0.41 |
+  | `distance2` | −0.83…0.17 | −0.97…0.37 | −0.75…0.63 | −0.84…0.60 |
+  | `distance2Add` | −0.85…0.05 | −0.98…0.10 | −0.79…0.47 | −0.87…0.42 |
+  | `distance2Div` | −0.98…0.00 | −1.00…0.00 | −0.99…0.00 | −0.99…0.00 |
+  | `distance2Mul` | −1.00…−0.45 | −1.00…−0.40 | −0.99…0.08 | −1.00…0.00 |
+  | `distance2Sub` | −1.00…−0.01 | −1.00…0.26 | −1.00…0.29 | −1.00…0.34 |
+
+  `cellValue` is spread over `[-1, 1)`.
+- **`cellular` finds the two nearest feature points exactly.** At `jitter` `1` a
+  feature point lies within `0.437` (2D) / `0.396` (3D) of its cell's centre,
+  which is close enough that the 3 × 3 (3 × 3 × 3) cells around the sample hold
+  its two nearest points. The Manhattan distance reaches farther, so
+  `manhattan` widens the search ring by ring while a bound says a farther cell
+  could still matter; the result equals a search of every cell. `jitter` is
+  clamped to `[0, 1]` (`NaN` counts as `0`): `0` is a regular grid. `cellValue`
+  is the nearest point's cell value, constant while that point stays nearest,
+  and `distance` at `jitter` `0` is `-1` at every integer point.
 - **`fbm` normalizes by the summed *absolute* amplitude**, so its result stays
   in `[-1, 1]` (up to its `source`'s own rounding) for any finite `octaves` /
   `gain` / `lacunarity` combination — you cannot overflow the range by asking
@@ -134,20 +198,21 @@ family.
 
 ## Not included (by design)
 
-- **Other algorithm families** — **cellular / Worley** (Voronoi) and
-  **domain warp** (turbulence). Not yet implemented; each waits for a consumer
-  that needs it.
+- **Other algorithm families** — **domain warp** (turbulence). Not yet
+  implemented; it waits for a consumer that needs it.
 - **1D simplex.** The simplex construction degenerates in 1D to a gradient
   noise indistinguishable in shape from `perlin1D`.
+- **1D cellular.** A 1D cell field is a row of random spans, which
+  `perlin1D` crossings or `valueNoise1D` steps cover.
 
 The first is tracked in the
-[backlog](../../../docs/backlog.md); 1D simplex is
+[backlog](../../../docs/backlog.md); 1D simplex and 1D cellular are
 excluded permanently rather than deferred.
 
 ## Usage
 
 ```ts
-import { fbm2D, fbm3D, perlin1D, ridged2D, simplex2D, valueCubic2D } from '@pierre/ecs/modules/noise';
+import { cellular2D, fbm2D, fbm3D, perlin1D, ridged2D, simplex2D, valueCubic2D } from '@pierre/ecs/modules/noise';
 
 // Scrolling water: a wide, gentle band that varies along the track.
 const width = 90 + perlin1D(travel * 0.002, seed) * 30;
@@ -163,6 +228,9 @@ const moisture = simplex2D(x * 0.1, y * 0.1, 7);
 
 // Soft cloud cover: smooth variation with no lattice-aligned look.
 const cover = valueCubic2D(x * 0.03, y * 0.03, 11);
+
+// Cracked ground: dark lines along the edges between cells.
+const crack = cellular2D(x * 0.08, y * 0.08, 5, { returnType: 'distance2Sub' });
 
 // Volumetric density for a cave system: the 3D sibling of the height field.
 const density = fbm3D(x * 0.04, y * 0.04, z * 0.04, { seed: 1337, octaves: 5 });

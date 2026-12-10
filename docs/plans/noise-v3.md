@@ -15,7 +15,7 @@ ships `RidgedMulti`, `Worley` (euclidean, squared, manhattan, chebyshev;
 Unity.Mathematics ships `noise.cellular` (2D / 3D, F1 and F2, 3×3 / 3×3×3
 search, jitter 1). None of the three ships 1D cellular or 1D warp.
 
-Status: Items 1 and 2 done; next open item is Item 3 (cellular).
+Status: Items 1 to 3 done; next open item is Item 4 (domain warp).
 
 ## Goal
 
@@ -144,15 +144,33 @@ README part.
 - [x] **Item 2 — value-cubic** (AC2, AC5, AC6 part).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
-- [ ] **Item 3 — cellular** (AC3, AC5, AC6 part).
+- [x] **Item 3 — cellular** (AC3, AC5, AC6 part).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
+  - Decided during the run: the 3 × 3 (3 × 3 × 3) search is exact for
+    `euclidean`, `euclideanSquared` and `hybrid` but not for `manhattan`
+    (about 0.3 % of 2D samples missed F1 or F2 against a 5 × 5 search), so
+    `manhattan` keeps searching ring by ring until a Manhattan lower bound on the
+    next ring is no smaller than F2. The other three keep the fixed search.
+    Alternative: a fixed 5 × 5 (5 × 5 × 5) search for `manhattan`, simpler but
+    2.8× (4.6× in 3D) slower; change it in `cellular2D` / `cellular3D`.
+  - Decided during the run: distances are divided by a per-distance constant
+    only where a combination could pass `1` (`euclideanSquared` 2D `1.03`,
+    `hybrid` `1.79` / `1.89`, 3D `manhattan` `1.09`), from worst-case bounds on F2
+    checked against an adversarial random search. Alternative: clamp only (clips
+    the stretched distances); change the `CELLULAR_SCALE_*` tables in `noise.ts`.
+  - Decided during the run: the 3D feature direction takes its height from the
+    cell hash and its angle from the hash's low 16 bits (one hash per cell, not
+    two). Alternative: a second hash with another seed; change it in
+    `cellular3D`.
 - [ ] **Item 4 — domain warp** (AC4, AC5, AC6). Then in `docs/backlog.md`
   replace the V3 entry with an Examples adoption follow-up ("minecraft's
   mountains adopt ridged noise", pointing at this plan's item 5), drop `noise`
   from the "Backlog status in consumer docs" entry, and add to
   `docs/decisions.md` why ridged follows FastNoiseLite rather than Musgrave and
-  why warp returns a point rather than wrapping a sampler.
+  why warp returns a point rather than wrapping a sampler, and why 1D cellular
+  and 1D simplex are excluded (no reference noise library ships 1D cellular;
+  the README gives only the practical reason).
   - Visible after: the Manual's Noise page shows the new samplers.
   - Needs you: nothing.
 - [ ] **Item 5 — minecraft mountains** (AC7). Skipped while

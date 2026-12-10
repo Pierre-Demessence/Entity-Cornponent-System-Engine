@@ -1,4 +1,9 @@
 export {
+  cellular2D,
+  cellular3D,
+  type CellularDistance,
+  type CellularOptions,
+  type CellularReturnType,
   fbm1D,
   fbm2D,
   fbm3D,

@@ -11933,6 +11933,111 @@
       "other": [],
       "symbols": [
         {
+          "name": "cellular2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "cellular3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CellularDistance",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "CellularOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "CellularReturnType",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
           "name": "fbm1D",
           "coveredByExample": true,
           "example": {
@@ -12552,9 +12657,9 @@
       "tests": [
         "src/modules/noise/noise.test.ts"
       ],
-      "typeTotal": 9,
+      "typeTotal": 12,
       "typeUsedByExample": 0,
-      "valueTotal": 20,
+      "valueTotal": 22,
       "valueUsedByExample": 9
     },
     {
@@ -24320,14 +24425,14 @@
       "total": 33
     },
     {
+      "importPath": "@pierre/ecs/modules/noise",
+      "missing": 13,
+      "total": 22
+    },
+    {
       "importPath": "@pierre/ecs/modules/collision-3d",
       "missing": 12,
       "total": 17
-    },
-    {
-      "importPath": "@pierre/ecs/modules/noise",
-      "missing": 11,
-      "total": 20
     },
     {
       "importPath": "@pierre/ecs/modules/tween",
@@ -24482,10 +24587,10 @@
     "entriesWithoutExample": 7,
     "modules": 57,
     "noExternalConsumer": 309,
-    "symbols": 934,
-    "typeSymbols": 460,
-    "valueSymbols": 474,
+    "symbols": 939,
+    "typeSymbols": 463,
+    "valueSymbols": 476,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 187
+    "valueWithoutExample": 189
   }
 }
