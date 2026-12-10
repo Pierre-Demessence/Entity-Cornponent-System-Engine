@@ -13,7 +13,7 @@ main-thread apply budget, `VoxelStream` saving modified blocks only),
 `max_spawn_per_frame`, `max_active_chunk_threads`, nearest first). Transfer: MDN
 `postMessage(message, transfer)`, Comlink `transfer(value, buffers)`.
 
-Status: items 1 to 5 done; next open item is 6 (session edits).
+Status: items 1 to 6 done; next open item is 7 (workers).
 
 ## Goal
 
@@ -268,9 +268,15 @@ screenshot (the camera does not need pointer lock).
     counts data and mesh jobs together ("loading"). Why: both streamers use the
     key; the plan's stats wording (drawn, meshed, jobs pending) belongs to item
     7's look pass. To change: `main.ts` stats line.
-- [ ] **Item 6 — session edits** (AC9).
+- [x] **Item 6 — session edits** (AC9).
   - Visible after: edits survive walking away and back.
   - Needs you: nothing.
+  - Decided during the run: the edited set and the saved copies are fields of
+    `VoxelWorld` (`editedChunks`, `savedChunks`); a chunk loaded back from its
+    copy stays marked edited and its copy stays in the map until the next unload
+    overwrites it. Why: it is saved again at its next unload with later edits,
+    and a copy is 12 KB per edited chunk. Alternative: drop the copy on load.
+    To change: `makeDataStreamer` in `data-streamer.ts`.
 - [ ] **Item 7 — workers.** `terrain.worker.ts`, worker `TerrainJobs` in
   `main.ts`, pool split, fog, manifest summary and modules (AC11).
   - Visible after: the endless world streams without stutter.

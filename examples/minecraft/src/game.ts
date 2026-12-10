@@ -32,7 +32,7 @@ import {
 import { makeDataStreamer } from './data-streamer';
 import { inlineJobs } from './inline-jobs';
 import { makeMeshStreamer } from './mesh-streamer';
-import { CHUNK, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
+import { CHUNK, chunkKey, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
 
 export const WORLD_SEED = 1337;
 
@@ -81,6 +81,8 @@ export class VoxelWorld extends EcsWorld {
   /** Chunk entity by `chunkKey(cx, cz)`, one per meshed chunk. */
   readonly chunkEntities = new Map<string, EntityId>();
   readonly dataStreamer: ChunkStreamer<Uint8Array>;
+  /** The `chunkKey` of every chunk column the player changed a block in this session; only these are kept when their data unloads. */
+  readonly editedChunks = new Set<string>();
   /** One chunk tall: a chunk is a full column of the world. */
   readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
   /** Whether the chunk column `(cx, cz)` has its data loaded: what collision and picking read, and the only way to tell, since a column of air creates no grid chunk. */
@@ -89,6 +91,9 @@ export class VoxelWorld extends EcsWorld {
 
   /** The grid version each chunk's latest mesh job was built from, by `chunkKey`; a grid version that moved on means the mesh is stale. */
   readonly meshVersions = new Map<string, { cx: number; cz: number; version: number }>();
+
+  /** The cells of each edited chunk column that has unloaded, by `chunkKey`; its next load returns them instead of generating. */
+  readonly savedChunks = new Map<string, Uint8Array>();
 
   constructor(options: WorldOptions = {}) {
     super();
@@ -212,18 +217,25 @@ function spawnCamera(state: GameState): EntityId {
  * Change one block inside a loaded chunk. The grid gives new versions to the
  * chunk holding it and to the neighbours across any border it sits on;
  * `reloadStaleMeshes` (mesh-streamer.ts) compares them with the versions the
- * meshes were built from to know which chunks to remesh.
+ * meshes were built from to know which chunks to remesh. Only the chunk holding
+ * the block is marked edited (and so kept when it unloads): a neighbour's cells
+ * are unchanged and regenerate the same.
  */
 export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id: number): void {
-  if (inMap(world.hasData, x, y, z))
-    world.grid.set(x, y, z, id);
+  if (!inMap(world.hasData, x, y, z))
+    return;
+  world.grid.set(x, y, z, id);
+  world.editedChunks.add(chunkKey(chunkOf(x), chunkOf(z)));
 }
 
-/** Tear the world down: unload every mesh and chunk, then start a player held above the spawn column until its chunk streams in. */
+/** Tear the world down: forget every edit, unload every mesh and chunk, then start a player held above the spawn column until its chunk streams in. */
 export function resetGame(state: GameState): void {
   const world = state.world;
   world.meshStreamer.clear();
   world.dataStreamer.clear();
+  // After the clear, which saves the edited chunks it unloads.
+  world.editedChunks.clear();
+  world.savedChunks.clear();
   world.clearAll();
   state.events.clear();
   world.grid.clear();

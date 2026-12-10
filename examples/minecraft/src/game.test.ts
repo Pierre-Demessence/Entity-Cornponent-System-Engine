@@ -549,6 +549,109 @@ describe('setBlock', () => {
   });
 });
 
+describe('session edits', () => {
+  /** A cell inside chunk (1, 1), away from its borders, and a block that differs from what is generated there. */
+  const CELL = { x: CHUNK + 8, y: 20, z: CHUNK + 8 };
+
+  /** A block that is not `id`. */
+  function differentFrom(id: number): number {
+    return id === Block.Planks ? Block.Sand : Block.Planks;
+  }
+
+  function movePlayer(state: GameState, x: number): void {
+    Object.assign(state.world.getStore(Position3DDef).get(state.playerId!)!, { x, z: 48.5 });
+  }
+
+  it('keeps an edit through the unload and the load of its chunk', () => {
+    const state = makeState();
+    const { dataStreamer, grid } = state.world;
+    const generated = cachedChunk(1, 1).slice();
+    const other = differentFrom(grid.get(CELL.x, CELL.y, CELL.z));
+    setBlock(state.world, CELL.x, CELL.y, CELL.z, other);
+    dataStreamer.unload(1, 0, 1);
+    expect(grid.hasChunk(1, 0, 1)).toBe(false);
+    expect(state.world.savedChunks.has(chunkKey(1, 1))).toBe(true);
+    settle(state);
+    expect(dataStreamer.status(1, 0, 1)).toBe('loaded');
+    expect(grid.get(CELL.x, CELL.y, CELL.z)).toBe(other);
+    // Everything else in the chunk is what it was: one cell differs from the generated column.
+    const cells = grid.readRegion({ x: CHUNK, y: 0, z: CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK });
+    expect(cells.filter((v, i) => v !== generated[i])).toHaveLength(1);
+  });
+
+  it('keeps an edit through a walk away and back, and meshes it again', () => {
+    const state = makeState();
+    const { dataStreamer, grid } = state.world;
+    const other = differentFrom(grid.get(CELL.x, CELL.y, CELL.z));
+    setBlock(state.world, CELL.x, CELL.y, CELL.z, other);
+    movePlayer(state, 48.5 + 300);
+    settle(state);
+    expect(dataStreamer.status(1, 0, 1)).toBe('unloaded');
+    expect(grid.hasChunk(1, 0, 1)).toBe(false);
+    expect(state.world.chunkEntities.has(chunkKey(1, 1))).toBe(false);
+    movePlayer(state, 48.5);
+    settle(state);
+    expect(grid.get(CELL.x, CELL.y, CELL.z)).toBe(other);
+    expect(state.world.chunkEntities.has(chunkKey(1, 1))).toBe(true);
+  });
+
+  it('keeps a chunk edited twice across two unloads, with the later edit', () => {
+    const state = makeState();
+    const { dataStreamer, grid } = state.world;
+    const first = differentFrom(grid.get(CELL.x, CELL.y, CELL.z));
+    const second = differentFrom(grid.get(CELL.x + 1, CELL.y, CELL.z));
+    setBlock(state.world, CELL.x, CELL.y, CELL.z, first);
+    dataStreamer.unload(1, 0, 1);
+    settle(state);
+    setBlock(state.world, CELL.x + 1, CELL.y, CELL.z, second);
+    dataStreamer.unload(1, 0, 1);
+    settle(state);
+    expect(grid.get(CELL.x, CELL.y, CELL.z)).toBe(first);
+    expect(grid.get(CELL.x + 1, CELL.y, CELL.z)).toBe(second);
+  });
+
+  it('saves a reloaded chunk again unchanged when it is not edited a second time', () => {
+    const state = makeState();
+    const { dataStreamer, grid } = state.world;
+    const other = differentFrom(grid.get(CELL.x, CELL.y, CELL.z));
+    setBlock(state.world, CELL.x, CELL.y, CELL.z, other);
+    const region = [{ x: CHUNK, y: 0, z: CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }] as const;
+    const edited = grid.readRegion(...region).slice();
+    dataStreamer.unload(1, 0, 1);
+    settle(state);
+    dataStreamer.unload(1, 0, 1);
+    expect(state.world.savedChunks.has(chunkKey(1, 1))).toBe(true);
+    settle(state);
+    expect(grid.readRegion(...region)).toEqual(edited);
+  });
+
+  it('regenerates a chunk only touched by a neighbour\'s edit instead of storing it', () => {
+    const state = makeState();
+    const { dataStreamer, grid } = state.world;
+    // The west edge of chunk (1, 1): chunk (0, 1) gets a new version but no edit.
+    setBlock(state.world, CHUNK, HEIGHT - 1, CHUNK + 4, Block.Stone);
+    expect([...state.world.editedChunks]).toEqual([chunkKey(1, 1)]);
+    dataStreamer.unload(0, 0, 1);
+    expect(state.world.savedChunks.has(chunkKey(0, 1))).toBe(false);
+    settle(state);
+    expect(grid.readRegion({ x: 0, y: 0, z: CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK })).toEqual(cachedChunk(0, 1));
+  });
+
+  it('forgets every edit on a reset', () => {
+    const state = makeState();
+    const before = cachedChunk(1, 1).slice();
+    setBlock(state.world, CELL.x, CELL.y, CELL.z, Block.Planks);
+    state.world.dataStreamer.unload(1, 0, 1);
+    setBlock(state.world, 40, 20, 20, Block.Planks); // chunk (2, 1), still loaded
+    expect(state.world.editedChunks.size).toBe(2);
+    resetGame(state);
+    expect(state.world.editedChunks.size).toBe(0);
+    expect(state.world.savedChunks.size).toBe(0);
+    settle(state);
+    expect(state.world.grid.readRegion({ x: CHUNK, y: 0, z: CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK })).toEqual(before);
+  });
+});
+
 describe('mesh streaming', () => {
   /** Answers the pending mesh jobs and ticks, enough times for every chunk in range to be meshed and any rerun to finish. */
   async function settleDeferred(state: GameState, jobs: DeferredJobs): Promise<void> {
