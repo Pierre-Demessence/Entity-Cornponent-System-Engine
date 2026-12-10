@@ -42,8 +42,8 @@ references it.
 ## Headline
 
 - 69 public entries (16 core, 53 modules) · 793 symbols (438 value, 355 type)
-- 60 entries referenced by at least one example · 9 with none
-- 193 value symbols referenced by no example (5 of them with no external consumer at all)
+- 61 entries referenced by at least one example · 8 with none
+- 179 value symbols referenced by no example (5 of them with no external consumer at all)
 - 229 symbols with no external consumer
 
 ## Entries with no example reference
@@ -56,7 +56,6 @@ only by another module.
 - `@pierre/ecs/input-source` — tests: 4 · other: input
 - `@pierre/ecs/lifecycle` — tests: — · other: world.ts
 - `@pierre/ecs/modules/game-search` — tests: 2 · other: —
-- `@pierre/ecs/modules/timeline` — tests: 3 · other: —
 - `@pierre/ecs/query` — tests: 1 · other: world.ts
 - `@pierre/ecs/spatial-structure` — tests: 3 · other: spatial, world.ts
 - `@pierre/ecs/test-utils` — tests: 17 · other: —
@@ -69,11 +68,10 @@ the shortlist for the next game in
 [roadmap.md](../roadmap.md).
 
 - `@pierre/ecs/modules/math` — 27 of 53 value exports unreferenced by any example
-- `@pierre/ecs/modules/easing` — 23 of 31 value exports unreferenced by any example
+- `@pierre/ecs/modules/easing` — 21 of 31 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera-3d` — 17 of 33 value exports unreferenced by any example
-- `@pierre/ecs/modules/timeline` — 14 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/collision-3d` — 12 of 17 value exports unreferenced by any example
-- `@pierre/ecs/modules/tween` — 11 of 14 value exports unreferenced by any example
+- `@pierre/ecs/modules/tween` — 10 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 5 of 13 value exports unreferenced by any example
@@ -86,6 +84,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/input` — 3 of 10 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/texture-atlas` — 3 of 5 value exports unreferenced by any example
+- `@pierre/ecs/modules/timeline` — 3 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/noise` — 2 of 11 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
@@ -134,6 +133,7 @@ symbols.
 | boids | 12 | 21 | 7 |
 | physics-sandbox | 12 | 19 | 9 |
 | platformer | 14 | 22 | 6 |
+| cutscene | 8 | 22 | 5 |
 | critters | 13 | 18 | 7 |
 | local-pong | 14 | 19 | 5 |
 | tilemap | 10 | 17 | 3 |
@@ -473,7 +473,7 @@ value 16/33 · type 2/13 · examples: doom, minecraft, platformer-3d, portal, st
 
 ### `@pierre/ecs/modules/collision`
 
-value 9/12 · type 2/9 · examples: asteroids, breakout, critters, flappy, frogger, indy-500, jetpack, local-pong +11 more · tests: 8 · other: drag-drop, kinematics, steering, tween
+value 9/12 · type 2/9 · examples: asteroids, breakout, critters, cutscene, flappy, frogger, indy-500, jetpack +12 more · tests: 8 · other: drag-drop, kinematics, steering, tween
 
 - **`Aabb`** _(interface)_ — examples: frogger, river-raid, solitaire, space-invaders · tests: — · other: —
 - **`AabbAxis`** _(type)_ — no external consumer
@@ -495,7 +495,7 @@ value 9/12 · type 2/9 · examples: asteroids, breakout, critters, flappy, frogg
 - **`ShapeCircleDef`** _(const)_ — examples: asteroids, spacewar, top-down-shooter · tests: src/modules/collision/shapes.test.ts · other: —
 - **`SweptHit`** _(interface)_ — no external consumer
 - **`TriggerSystemOptions`** _(interface)_ — no external consumer
-- **`Vec2`** _(interface)_ — examples: critters, indy-500, roguelike, stealth-guard, woodcutter · tests: src/modules/drag-drop/drag-drop.test.ts, src/modules/steering/steering.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: drag-drop, steering, tween
+- **`Vec2`** _(interface)_ — examples: critters, cutscene, indy-500, roguelike, stealth-guard, woodcutter · tests: src/modules/drag-drop/drag-drop.test.ts, src/modules/steering/steering.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: drag-drop, steering, tween
 
 ### `@pierre/ecs/modules/collision-3d`
 
@@ -552,7 +552,7 @@ value 1/1 · type 1/4 · examples: card-battler, solitaire · tests: 1 · other:
 
 ### `@pierre/ecs/modules/easing`
 
-value 8/31 · type 1/1 · examples: game-of-life, lunar-lander, pacman, rhythm, roguelike · tests: 5 · other: camera, particles, tween
+value 10/31 · type 1/1 · examples: cutscene, game-of-life, lunar-lander, pacman, rhythm, roguelike · tests: 5 · other: camera, particles, tween
 
 - **`easeInBack`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInBounce`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
@@ -566,11 +566,11 @@ value 8/31 · type 1/1 · examples: game-of-life, lunar-lander, pacman, rhythm, 
 - **`easeInOutCubic`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInOutElastic`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInOutExpo`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
-- **`easeInOutQuad`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
+- **`easeInOutQuad`** _(const)_ — examples: cutscene · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInOutQuart`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInOutQuint`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInOutSine`** _(const)_ — examples: lunar-lander, pacman · tests: src/modules/easing/easing.test.ts · other: —
-- **`easeInQuad`** _(const)_ — examples: game-of-life, pacman · tests: src/modules/camera/wash.test.ts, src/modules/easing/easing.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
+- **`easeInQuad`** _(const)_ — examples: cutscene, game-of-life, pacman · tests: src/modules/camera/wash.test.ts, src/modules/easing/easing.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
 - **`easeInQuart`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInQuint`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeInSine`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
@@ -580,12 +580,12 @@ value 8/31 · type 1/1 · examples: game-of-life, lunar-lander, pacman, rhythm, 
 - **`easeOutCubic`** _(const)_ — examples: game-of-life, lunar-lander, rhythm · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeOutElastic`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeOutExpo`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
-- **`easeOutQuad`** _(const)_ — examples: roguelike · tests: src/modules/camera/wash.test.ts, src/modules/easing/easing.test.ts, src/modules/particles/particles.test.ts, src/modules/tween/tween.test.ts · other: —
+- **`easeOutQuad`** _(const)_ — examples: cutscene, roguelike · tests: src/modules/camera/wash.test.ts, src/modules/easing/easing.test.ts, src/modules/particles/particles.test.ts, src/modules/tween/tween.test.ts · other: —
 - **`easeOutQuart`** _(const)_ — examples: lunar-lander · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeOutQuint`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts · other: —
 - **`easeOutSine`** _(const)_ — examples: roguelike · tests: src/modules/easing/easing.test.ts · other: —
 - **`Easing`** _(type)_ — examples: roguelike · tests: src/modules/easing/easing.test.ts, src/modules/timeline/tween-track.test.ts · other: camera, particles, tween
-- **`linear`** _(const)_ — examples: — · tests: src/modules/easing/easing.test.ts, src/modules/timeline/tween-track.test.ts · other: camera, particles, tween
+- **`linear`** _(const)_ — examples: cutscene · tests: src/modules/easing/easing.test.ts, src/modules/timeline/tween-track.test.ts · other: camera, particles, tween
 
 ### `@pierre/ecs/modules/fsm`
 
@@ -630,9 +630,9 @@ value 3/3 · type 2/2 · examples: game-of-life, roguelike · tests: 1 · other:
 
 ### `@pierre/ecs/modules/input`
 
-value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 5 · other: —
+value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, critters, cutscene, doom, flappy +22 more · tests: 5 · other: —
 
-- **`createEventInput`** _(fn)_ — examples: pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
+- **`createEventInput`** _(fn)_ — examples: cutscene, pacman, rhythm, roguelike, snake · tests: src/modules/input/event-input.test.ts · other: —
 - **`createInput`** _(fn)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, game-of-life, indy-500 +15 more · tests: src/modules/input/gamepad-provider.test.ts, src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`EventInput`** _(interface)_ — no external consumer
 - **`Gamepad`** _(const)_ — examples: — · tests: src/modules/input/gamepad-provider.test.ts · other: —
@@ -644,10 +644,10 @@ value 7/10 · type 3/21 · examples: asteroids, boids, breakout, card-battler, c
 - **`InputEvent`** _(type)_ — examples: — · tests: src/modules/input/event-input.test.ts · other: —
 - **`InputMap`** _(type)_ — no external consumer
 - **`InputState`** _(interface)_ — examples: asteroids, breakout, card-battler, doom, flappy, frogger, indy-500, jetpack +13 more · tests: — · other: —
-- **`Key`** _(const)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +18 more · tests: src/modules/input/pointer-provider.test.ts · other: —
+- **`Key`** _(const)_ — examples: asteroids, breakout, cutscene, doom, flappy, frogger, game-of-life, indy-500 +19 more · tests: src/modules/input/pointer-provider.test.ts · other: —
 - **`KeyboardCode`** _(type)_ — no external consumer
 - **`KeyboardEmitSource`** _(type)_ — no external consumer
-- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, doom, flappy, frogger, game-of-life, indy-500, jetpack +18 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
+- **`KeyboardProvider`** _(class)_ — examples: asteroids, breakout, cutscene, doom, flappy, frogger, game-of-life, indy-500 +19 more · tests: src/modules/input/input.test.ts, src/modules/input/pointer-provider.test.ts · other: —
 - **`KeyboardProviderOptions`** _(interface)_ — examples: — · tests: src/modules/input/input.test.ts · other: —
 - **`LockSource`** _(interface)_ — examples: — · tests: src/modules/input/mouse-look.test.ts · other: —
 - **`LookDelta`** _(interface)_ — no external consumer
@@ -697,7 +697,7 @@ value 3/3 · type 1/3 · examples: asteroids, doom, frogger, game-of-life, jetpa
 
 ### `@pierre/ecs/modules/math`
 
-value 26/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-life, indy-500, jetpack, local-pong +16 more · tests: 20 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, render-three +4 more
+value 26/53 · type 2/4 · examples: breakout, critters, cutscene, doom, frogger, game-of-life, indy-500, jetpack +17 more · tests: 20 · other: camera, camera-3d, collision, collision-3d, drag-drop, kinematics-3d, particles, render-three +4 more
 
 - **`approximately`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`clamp`** _(fn)_ — examples: breakout, frogger, game-of-life, indy-500, jetpack, local-pong, lunar-lander, portal +4 more · tests: src/modules/math/math.test.ts · other: camera, camera-3d, collision, collision-3d
@@ -733,7 +733,7 @@ value 26/53 · type 2/4 · examples: breakout, critters, doom, frogger, game-of-
 - **`radToDeg`** _(fn)_ — examples: — · tests: src/modules/math/math.test.ts · other: render-three
 - **`remap`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`smoothstep`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
-- **`Vec2`** _(interface)_ — examples: critters, indy-500, roguelike, stealth-guard, woodcutter · tests: src/modules/drag-drop/drag-drop.test.ts, src/modules/steering/steering.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: collision, drag-drop, steering, tween
+- **`Vec2`** _(interface)_ — examples: critters, cutscene, indy-500, roguelike, stealth-guard, woodcutter · tests: src/modules/drag-drop/drag-drop.test.ts, src/modules/steering/steering.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: collision, drag-drop, steering, tween
 - **`vec2MoveToward`** _(fn)_ — examples: pacman · tests: src/modules/math/vec2.test.ts · other: —
 - **`vec2Normalize`** _(fn)_ — examples: — · tests: src/modules/math/vec2.test.ts · other: steering
 - **`vec2ScaleToLength`** _(fn)_ — examples: breakout, rpg, spacewar, stealth-guard, top-down-shooter · tests: src/modules/math/vec2.test.ts · other: steering
@@ -1089,9 +1089,9 @@ value 2/5 · type 0/5 · examples: pacman, render-pixi, roguelike, rpg, solitair
 
 ### `@pierre/ecs/modules/tick`
 
-value 3/4 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: 4 · other: —
+value 3/4 · type 0/2 · examples: asteroids, boids, breakout, card-battler, critters, cutscene, doom, flappy +22 more · tests: 4 · other: —
 
-- **`AnimationFrameTickSource`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, doom, flappy, frogger +21 more · tests: src/modules/tick/animation-frame-tick-source.test.ts · other: —
+- **`AnimationFrameTickSource`** _(class)_ — examples: asteroids, boids, breakout, card-battler, critters, cutscene, doom, flappy +22 more · tests: src/modules/tick/animation-frame-tick-source.test.ts · other: —
 - **`AnimationFrameTickSourceOptions`** _(interface)_ — no external consumer
 - **`FixedAccumulatorTickSource`** _(class)_ — examples: — · tests: src/modules/tick/fixed-accumulator-tick-source.test.ts · other: —
 - **`FixedAccumulatorTickSourceOptions`** _(interface)_ — no external consumer
@@ -1114,29 +1114,29 @@ value 4/4 · type 1/5 · examples: rpg, tilemap · tests: 4 · other: —
 
 ### `@pierre/ecs/modules/timeline`
 
-value 0/14 · type 0/8 · examples: — · tests: 3 · other: —
+value 11/14 · type 3/8 · examples: cutscene · tests: 3 · other: —
 
 - **`Cue`** _(interface)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
-- **`makeCueTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
-- **`makeSpanTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
-- **`makeTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
-- **`makeTimelineClip`** _(fn)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
-- **`makeTweenTrack`** _(fn)_ — examples: — · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
-- **`pauseTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
-- **`playTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
-- **`seekTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
+- **`makeCueTrack`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`makeSpanTrack`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`makeTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
+- **`makeTimelineClip`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`makeTweenTrack`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
+- **`pauseTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
+- **`playTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`seekTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
 - **`SeekTimelineOptions`** _(interface)_ — no external consumer
 - **`SpanClip`** _(interface)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
-- **`stopTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`tickTimeline`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
-- **`Timeline`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`TimelineDirection`** _(type)_ — examples: — · tests: src/modules/timeline/tracks.test.ts · other: —
-- **`timelineDone`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`stopTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`tickTimeline`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts · other: —
+- **`Timeline`** _(interface)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts · other: —
+- **`TimelineDirection`** _(type)_ — examples: cutscene · tests: src/modules/timeline/tracks.test.ts · other: —
+- **`timelineDone`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts · other: —
 - **`timelineDuration`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
 - **`TimelineOptions`** _(interface)_ — no external consumer
 - **`timelineProgress`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
 - **`timelineTotalDuration`** _(fn)_ — examples: — · tests: src/modules/timeline/timeline.test.ts · other: —
-- **`TimelineTrack`** _(interface)_ — examples: — · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
+- **`TimelineTrack`** _(interface)_ — examples: cutscene · tests: src/modules/timeline/timeline.test.ts, src/modules/timeline/tracks.test.ts · other: —
 - **`TweenClip`** _(interface)_ — examples: — · tests: src/modules/timeline/tween-track.test.ts · other: —
 
 ### `@pierre/ecs/modules/timer`
@@ -1219,10 +1219,10 @@ value 1/9 · type 0/2 · examples: roguelike · tests: 2 · other: —
 
 ### `@pierre/ecs/modules/tween`
 
-value 3/14 · type 2/4 · examples: roguelike · tests: 3 · other: timeline
+value 4/14 · type 2/4 · examples: cutscene, roguelike · tests: 3 · other: timeline
 
-- **`makeTween`** _(fn)_ — examples: roguelike · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
-- **`makeTweenSequence`** _(fn)_ — examples: — · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
+- **`makeTween`** _(fn)_ — examples: cutscene, roguelike · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
+- **`makeTweenSequence`** _(fn)_ — examples: cutscene · tests: src/modules/timeline/tracks.test.ts, src/modules/timeline/tween-track.test.ts, src/modules/tween/tween.test.ts · other: —
 - **`resetTween`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`resetTweenSequence`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
 - **`seekTween`** _(fn)_ — examples: — · tests: src/modules/tween/tween.test.ts · other: —
@@ -1242,9 +1242,9 @@ value 3/14 · type 2/4 · examples: roguelike · tests: 3 · other: timeline
 
 ### `@pierre/ecs/modules/viewport`
 
-value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +27 more · tests: 2 · other: —
+value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, cutscene, doom, flappy, frogger +28 more · tests: 2 · other: —
 
-- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, doom, flappy, frogger, game-of-life +27 more · tests: src/modules/viewport/viewport.test.ts · other: —
+- **`createViewport`** _(fn)_ — examples: asteroids, boids, breakout, critters, cutscene, doom, flappy, frogger +28 more · tests: src/modules/viewport/viewport.test.ts · other: —
 - **`ExpandAxis`** _(type)_ — no external consumer
 - **`ScaleMode`** _(type)_ — no external consumer
 - **`Viewport`** _(interface)_ — examples: physics-sandbox, tilemap · tests: src/modules/render-three/three-renderer.test.ts, src/modules/viewport/viewport.test.ts · other: —

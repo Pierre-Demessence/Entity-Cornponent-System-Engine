@@ -435,6 +435,14 @@ export const EXAMPLES = [
     ],
   },
   {
+    id: 'cutscene',
+    controls: 'Space play / pause · ←/→ seek 1 s · B reverse · L once / loop / yoyo · 1/2/3 jump to a label · R restart · M mute the camera track',
+    group: 'subsystem',
+    modules: ['easing', 'input', 'math', 'tick', 'timeline', 'tween', 'viewport'],
+    summary: 'Timeline playground: a 12-second scene scripted as seven tracks on one clock — camera and hero tweens, a nested hop timeline, a lamp and a fade, typed dialogue, and logged events — that plays, pauses, scrubs, reverses, loops and yoyos, with a strip showing every clip and the playhead.',
+    title: 'Cutscene (timeline)',
+  },
+  {
     id: 'render-pixi',
     controls: 'Canvas 2D / Pixi buttons, hover an object (Pixi), 10,000 sprites and Compare for ms per frame, Pause',
     group: 'subsystem',

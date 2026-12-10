@@ -14,7 +14,7 @@ rate, loop count), GSAP `Timeline` (`seek(position, suppressEvents = true)`,
 labels, `call()`, `repeat` / `repeatDelay` / `yoyo`, `timeScale`, nesting,
 autoplay).
 
-Status: approved; items 1 to 4 done, next is item 5.
+Status: approved; items 1 to 5 done, next is item 6.
 
 ## Goal
 
@@ -243,12 +243,31 @@ Tests use integer milliseconds, `speed` 1 or powers of two, and
   (an unmute's catch-up `seek` included), once per call, and a `Vec2` / `Vec3`
   track allocates a new object per call unless given `out`. Alternative: reuse
   one internal object. Change: `sample` in `tween-track.ts`.
-- [ ] **5. Cutscene example.** `examples/cutscene` with `game.test.ts`; manifest
+- [x] **5. Cutscene example.** `examples/cutscene` with `game.test.ts`; manifest
   entry whose `modules` equal its imports (`scripts/examples.test.ts`), loader,
   hub dependency, `npm install` for the workspace link and lockfile,
   regenerated docs. Verify AC10, AC12.
   Visible after: the Cutscene example in the hub. Needs you: play it in the hub
   (at the end).
+  Decided during the run: the strip has seven rows, not five: the hop timeline
+  needs a span track of its own (`hop`) and a `lamp` tween track (the lighthouse
+  lamp, lit at the finale label) makes the label visible. Alternative: five rows,
+  the hop clips inside the dialogue track. Change: `makeCutscene` in `game.ts`.
+  Decided during the run: keys 1 to 3 and the arrows are silent seeks, so they
+  keep the paused or playing state and the cue on a label fires when playback
+  next runs; the plan did not say. Alternative: `playTimeline(tl, label)`, which
+  also starts playback. Change: the `intro` / `meeting` / `finale` cases in `act`.
+  Decided during the run: L cycles once, loop, yoyo and the scene starts in loop;
+  a mode change resets `cycle` to 0 so the playhead never lands on a backward
+  yoyo pass. Alternative: keep `cycle`. Change: `applyMode` in `game.ts`.
+  Decided during the run: below 640 px of stage width the canvas switches to a
+  stacked phone layout (design size 400 x 560, scene at half scale, dialogue and
+  log in blocks of their own) and rebuilds on a resize across that width, since
+  the desktop text would be about 6 px on a phone. Alternative: one layout
+  scaled down. Change: `LAYOUTS` and `layoutFor` in `render.ts`.
+  Decided during the run: the opening fade starts at 0.5, not solid black, so
+  the `intro` label shows the scene. Alternative: 1. Change: `FADE_CLIPS` in
+  `game.ts`.
 - [ ] **6. Finish.** Move the two decisions above and the track seam replacing
   the backlog's flat clip list to `docs/decisions.md`; delete the backlog entry
   and its name in the Modules "Order by value" line; delete this plan.

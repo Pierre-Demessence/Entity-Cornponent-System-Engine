@@ -16,6 +16,7 @@ export const LOADERS: Record<ExampleId, () => Promise<ExampleModule>> = {
   'breakout': () => import('@pierre/ecs-example-breakout/src/main.ts'),
   'card-battler': () => import('@pierre/ecs-example-card-battler/src/main.ts'),
   'critters': () => import('@pierre/ecs-example-critters/src/main.ts'),
+  'cutscene': () => import('@pierre/ecs-example-cutscene/src/main.ts'),
   'doom': () => import('@pierre/ecs-example-doom/src/main.ts'),
   'flappy': () => import('@pierre/ecs-example-flappy/src/main.ts'),
   'frogger': () => import('@pierre/ecs-example-frogger/src/main.ts'),
