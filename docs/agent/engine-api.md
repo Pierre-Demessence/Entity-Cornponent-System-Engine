@@ -337,6 +337,20 @@ subpath-only). A `— —` marks an export whose JSDoc summary is missing.
 - **`ready`** _(fn)_ `(c: Cooldown): boolean` — Whether the cooldown has elapsed and the gated action may fire.
 - **`trigger`** _(fn)_ `(c: Cooldown, durationMs?: number): void` — Re-arm the cooldown after firing (optionally changing its duration).
 
+### `@pierre/ecs/modules/debug`
+- **`drawColliderShapes`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — Outline the collision shapes of `world` into `gizmos`: each entity with `PositionDef` and `ShapeAabbDef` as a rectangle with its top-left...
+- **`drawColliderShapes3`** _(fn)_ `(gizmos: Gizmos, world: EcsWorld, style?: GizmoStyle): void` — The 3D version of drawColliderShapes: each entity with `Position3DDef` and `ShapeAabb3Def` as a box centred on the position, and each wit...
+- **`drawGizmos`** _(fn)_ `(ctx2d: CanvasRenderingContext2D, gizmos: Gizmos, view?: RenderView): void` — Draw the 2D shapes `gizmos` holds into `ctx2d`. Pass the same `view` the scene was drawn with (see `Canvas2DRenderer`) and a world point ...
+- **`GizmoBox3`** _(interface)_ — An axis-aligned 3D box: centre plus half extents.
+- **`GizmoEntry`** _(type)_ `(EntryBase & { readonly kind: 'arc'; readonly end: number; readonly radius: number; readonly start: number; readonly x:…` — A recorded shape. drawGizmos and Gizmos.toLineBuffers read these.
+- **`GizmoLineBuffers`** _(interface)_ — The buffers Gizmos.toLineBuffers returns.
+- **`GizmoRect`** _(interface)_ — An axis-aligned 2D box: top-left `x` / `y`, width `w`, height `h`.
+- **`Gizmos`** _(class)_ `new (options?: GizmosOptions): Gizmos` — Debug shapes recorded now and drawn later. A game calls `line`, `circle`, `rect`… from its systems, draws the recorded Gizmos.entries eac...
+- **`GizmosOptions`** _(interface)_ — Construction options for Gizmos.
+- **`GizmoStyle`** _(interface)_ — Options every Gizmos call takes last.
+- **`LineBufferOptions`** _(interface)_ — Options of Gizmos.lineBuffers: the buffers' dimension, plus the common style (its `color` is unused, the buffers carry their own).
+- **`LineBuffers`** _(interface)_ — Line-list buffers: every two vertices make one segment, `colors` holds RGBA floats 0–1 per vertex.
+
 ### `@pierre/ecs/modules/drag-drop`
 - **`DragDrop`** _(class)_ `new <TPayload, TTarget>(options: DragDropOptions<TPayload, TTarget>): DragDrop<TPayload, TTarget>` — One drag-and-drop interaction at a time: grab a payload, follow the pointer, find the target under it that accepts the payload, drop ther...
 - **`DragDropOptions`** _(interface)_ — Options for DragDrop.

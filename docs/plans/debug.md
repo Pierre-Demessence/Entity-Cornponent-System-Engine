@@ -46,7 +46,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
   pixel `Canvas2DRenderer` does for the same `view` and base transform; line
   widths, point sizes and text keep one size in the context's base units at
   any zoom; the context state is unchanged afterwards; 3D entries are skipped.
-  Check: tests with the mock context `render-canvas2d.test.ts` uses.
+  Check: tests with a recording context (`draw-test-utils.ts`) that tracks the
+  transform like the mock `render-canvas2d.test.ts` uses, and a comparison with
+  `Canvas2DRenderer`.
 - **AC6** `gizmos.lineBuffers({ vertices, colors }, { dims })` keeps its own
   copy, with `colors` as RGBA floats 0–1 per point. `toLineBuffers(dims)`
   returns every entry in that layout: circles, arcs, capsules and spheres as
@@ -91,8 +93,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
   joint over the bodies; `debugRender()` is not called while the group is off.
   Check: headless screenshot; a test that the feed skips when off.
 - **AC14** The module imports core, `modules/stats`, `modules/collision`,
-  `modules/collision-3d`, `modules/transform`, `modules/transform-3d` and a
-  type from `modules/render-canvas2d`, each named in its README. Check:
+  `modules/collision-3d`, `modules/transform`, `modules/transform-3d`, the
+  `Vec2` / `Vec3` types from `modules/math` and a type from
+  `modules/render-canvas2d`, each named in its README. Check:
   `scripts/architecture.test.ts`.
 - **AC15** Gate green after every item: lint, `typecheck`,
   `typecheck:examples`, `test`, `docs:api` and `docs:usage` regenerated,
@@ -107,8 +110,9 @@ hitboxes and physics bodies, without any of it reaching a production build.
   (`scheduler.md` says so). `EcsWorld.componentNames()`, `tagNames()`,
   `inspectEntity(id): EntityInspection | undefined`, read through the
   archetype index. Both types exported from `src/index.ts`.
-- **Module.** `src/modules/debug/`: `color.ts`, `gizmos.ts`, `draw-gizmos.ts`,
-  `collider-shapes.ts`, `system-profiler.ts`, `panel-view.ts` (renders a
+- **Module.** `src/modules/debug/`: `color.ts`, `gizmos.ts`, `line-buffers.ts`
+  (shapes to line buffers), `draw-gizmos.ts`, `draw-test-utils.ts` (test
+  recorder), `collider-shapes.ts`, `system-profiler.ts`, `panel-view.ts` (renders a
   `DebugPanelSnapshot` into a root element, no timers), `overlay.ts` (data,
   keys, timers), `index.ts`, `README.md`, tests beside each. Listed next to
   `stats` in `MODULE_CATEGORIES`. README and JSDoc describe use only; its
@@ -150,7 +154,7 @@ hitboxes and physics bodies, without any of it reaching a production build.
   and `src/world.md` sections, regenerated docs. Verify AC1, AC2, AC15.
   - Visible after: nothing: engine surface only.
   - Needs you: nothing.
-- [ ] **2. Gizmos.** `color.ts`, `gizmos.ts`, `draw-gizmos.ts`,
+- [x] **2. Gizmos.** `color.ts`, `gizmos.ts`, `draw-gizmos.ts`,
   `collider-shapes.ts`, `index.ts`, the Rapier test, README (gizmos, physics,
   recipes, dev-only import), `MODULE_CATEGORIES`. Verify AC3–AC7, AC11
   (gizmo defaults), AC14, AC15.
