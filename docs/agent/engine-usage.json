@@ -12419,6 +12419,69 @@
           }
         },
         {
+          "name": "valueCubic1D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "valueCubic2D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "valueCubic3D",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/noise/noise.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "valueNoise1D",
           "coveredByExample": true,
           "example": {
@@ -12491,7 +12554,7 @@
       ],
       "typeTotal": 9,
       "typeUsedByExample": 0,
-      "valueTotal": 17,
+      "valueTotal": 20,
       "valueUsedByExample": 9
     },
     {
@@ -24262,14 +24325,14 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/noise",
+      "missing": 11,
+      "total": 20
+    },
+    {
       "importPath": "@pierre/ecs/modules/tween",
       "missing": 10,
       "total": 14
-    },
-    {
-      "importPath": "@pierre/ecs/modules/noise",
-      "missing": 8,
-      "total": 17
     },
     {
       "importPath": "@pierre/ecs/modules/turn-based",
@@ -24419,10 +24482,10 @@
     "entriesWithoutExample": 7,
     "modules": 57,
     "noExternalConsumer": 309,
-    "symbols": 931,
+    "symbols": 934,
     "typeSymbols": 460,
-    "valueSymbols": 471,
+    "valueSymbols": 474,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 184
+    "valueWithoutExample": 187
   }
 }

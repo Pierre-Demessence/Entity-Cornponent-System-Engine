@@ -17,6 +17,9 @@ import {
   ridged3D,
   simplex2D,
   simplex3D,
+  valueCubic1D,
+  valueCubic2D,
+  valueCubic3D,
   valueNoise1D,
   valueNoise2D,
   valueNoise3D,
@@ -29,6 +32,7 @@ import {
  */
 const SAMPLERS_1D: Array<[string, Noise1D]> = [
   ['valueNoise1D', valueNoise1D],
+  ['valueCubic1D', valueCubic1D],
   ['perlin1D', perlin1D],
   ['fbm1D', (x, seed) => fbm1D(x, { seed })],
   ['ridged1D', (x, seed) => ridged1D(x, { seed })],
@@ -37,6 +41,7 @@ const SAMPLERS_1D: Array<[string, Noise1D]> = [
 
 const SAMPLERS_2D: Array<[string, Noise2D]> = [
   ['valueNoise2D', valueNoise2D],
+  ['valueCubic2D', valueCubic2D],
   ['perlin2D', perlin2D],
   ['simplex2D', simplex2D],
   ['fbm2D', (x, y, seed) => fbm2D(x, y, { seed })],
@@ -46,6 +51,7 @@ const SAMPLERS_2D: Array<[string, Noise2D]> = [
 
 const SAMPLERS_3D: Array<[string, Noise3D]> = [
   ['valueNoise3D', valueNoise3D],
+  ['valueCubic3D', valueCubic3D],
   ['perlin3D', perlin3D],
   ['simplex3D', simplex3D],
   ['fbm3D', (x, y, z, seed) => fbm3D(x, y, z, { seed })],
@@ -56,9 +62,11 @@ const SAMPLERS_3D: Array<[string, Noise3D]> = [
 /**
  * Samplers that do not fill the range by design: ridged is mostly crests (its
  * -1 needs the source at ±1), and 1D ping-pong's four octaves rarely align
- * over its sweep. Ridged gets its own range check below.
+ * over its sweep. Ridged gets its own range check below. `valueCubic3D` divides
+ * by the worst-case `1.5³` overshoot, which a hashed field essentially never
+ * reaches (about `±0.5` under dense sampling); it has a check of its own too.
  */
-const NARROW_RANGE = /^(?:ridged|pingPong1D)/;
+const NARROW_RANGE = /^(?:ridged|pingPong1D|valueCubic3D)/;
 
 const CELLS_1D = 64;
 const CELLS_2D = 8;
@@ -248,6 +256,177 @@ describe('valueNoise3D', () => {
     const before = valueNoise3D(3 - 1e-6, 4 - 1e-6, 5 - 1e-6, 2);
     const after = valueNoise3D(3 + 1e-6, 4 + 1e-6, 5 + 1e-6, 2);
     expect(Math.abs(after - before)).toBeLessThan(1e-4);
+  });
+});
+
+/**
+ * A Hermite-form reference for `valueCubic*`, built differently from the
+ * implementation (basis functions, tangents `c − a` and `d − b`, explicit
+ * per-axis weights) over lattice values read through `valueNoise*` at integer
+ * points, where the fade is the identity.
+ */
+function hermite(a: number, b: number, c: number, d: number, t: number): number {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * b
+    + (t3 - 2 * t2 + t) * (c - a)
+    + (-2 * t3 + 3 * t2) * c
+    + (t3 - t2) * (d - b);
+}
+
+const OFFSETS = [-1, 0, 1, 2] as const;
+
+describe('valueCubic', () => {
+  it('equals the Hermite reference over the 4-point lattice neighbourhood', () => {
+    const seed = 5;
+    for (const x of [0.25, 3.7, -2.4, 11.5]) {
+      const xi = Math.floor(x);
+      const row = OFFSETS.map(o => valueNoise1D(xi + o, seed));
+      expect(valueCubic1D(x, seed)).toBeCloseTo(hermite(row[0]!, row[1]!, row[2]!, row[3]!, x - xi) / 1.5, 12);
+    }
+
+    for (const [x, y] of [[0.25, 0.75], [3.7, -1.2], [-2.4, 5.5], [8.1, 8.9]] as const) {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const rows = OFFSETS.map((oy) => {
+        const v = OFFSETS.map(ox => valueNoise2D(xi + ox, yi + oy, seed));
+        return hermite(v[0]!, v[1]!, v[2]!, v[3]!, x - xi);
+      });
+      const expected = hermite(rows[0]!, rows[1]!, rows[2]!, rows[3]!, y - yi) / 2.25;
+      expect(valueCubic2D(x, y, seed)).toBeCloseTo(expected, 12);
+    }
+
+    for (const [x, y, z] of [[0.25, 0.75, 0.5], [3.7, -1.2, 2.2], [-2.4, 5.5, -0.9]] as const) {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const zi = Math.floor(z);
+      const slices = OFFSETS.map((oz) => {
+        const rows = OFFSETS.map((oy) => {
+          const v = OFFSETS.map(ox => valueNoise3D(xi + ox, yi + oy, zi + oz, seed));
+          return hermite(v[0]!, v[1]!, v[2]!, v[3]!, x - xi);
+        });
+        return hermite(rows[0]!, rows[1]!, rows[2]!, rows[3]!, y - yi);
+      });
+      const expected = hermite(slices[0]!, slices[1]!, slices[2]!, slices[3]!, z - zi) / 3.375;
+      expect(valueCubic3D(x, y, z, seed)).toBeCloseTo(expected, 12);
+    }
+  });
+
+  it('is the lattice value over 1.5 per axis at integer coordinates', () => {
+    for (let i = -3; i <= 5; i++) {
+      expect(valueCubic1D(i, 4)).toBeCloseTo(valueNoise1D(i, 4) / 1.5, 12);
+      expect(valueCubic2D(i, i + 2, 4)).toBeCloseTo(valueNoise2D(i, i + 2, 4) / 2.25, 12);
+      expect(valueCubic3D(i, i + 2, i - 1, 4)).toBeCloseTo(valueNoise3D(i, i + 2, i - 1, 4) / 3.375, 12);
+    }
+  });
+
+  it('is C1 across cell boundaries: the slope matches from both sides', () => {
+    const h = 1e-4;
+    // One-sided differences straddling the boundary, each over a span of `h`.
+    const slope = (f: (t: number) => number): [number, number] => [
+      (f(0) - f(-h)) / h,
+      (f(h) - f(0)) / h,
+    ];
+    const checks: Array<(t: number) => number> = [
+      t => valueCubic1D(3 + t, 2),
+      t => valueCubic2D(3 + t, 4.3, 2),
+      t => valueCubic2D(5.6, 4 + t, 2),
+      t => valueCubic3D(3 + t, 4.3, 1.7, 2),
+      t => valueCubic3D(5.6, 4 + t, 1.7, 2),
+      t => valueCubic3D(5.6, 4.3, 2 + t, 2),
+    ];
+    for (const f of checks) {
+      const [left, right] = slope(f);
+      expect(Math.abs(left - right)).toBeLessThan(1e-2);
+    }
+  });
+
+  it.each([
+    ['valueCubic1D', (x: number) => valueCubic1D(x, 3)],
+    ['valueCubic2D', (x: number) => valueCubic2D(x, x * 0.37, 3)],
+    ['valueCubic3D', (x: number) => valueCubic3D(x, x * 0.37, x * 0.61, 3)],
+  ])('%s stays in [-1, 1] along a dense line sweep', (_name, f) => {
+    const { max, min } = minMax(Array.from({ length: 40000 }, (_, i) => f(i / 97)));
+    expect(max).toBeLessThanOrEqual(1);
+    expect(min).toBeGreaterThanOrEqual(-1);
+  });
+
+  it('the cubic overshoots the lattice values by at most 1.5 per axis', () => {
+    // Justifies the divisor: every sign pattern of four values in [-1, 1].
+    let peak = 0;
+    for (let bits = 0; bits < 16; bits++) {
+      const [a, b, c, d] = [0, 1, 2, 3].map(i => ((bits >> i) & 1) * 2 - 1);
+      for (let i = 0; i <= 1000; i++)
+        peak = Math.max(peak, Math.abs(hermite(a!, b!, c!, d!, i / 1000)));
+    }
+    expect(peak).toBeCloseTo(1.5, 10);
+  });
+
+  it('valueCubic1D stays in [-1, 1] on the cells with the most extreme neighbourhoods', () => {
+    // Pick, among many seeds and cells, the four-value neighbourhoods whose
+    // reference cubic peaks highest, then sample the implementation there.
+    const candidates: Array<{ peak: number; seed: number; xi: number }> = [];
+    for (let seed = 0; seed < 60; seed++) {
+      for (let xi = 0; xi < 60; xi++) {
+        const row = OFFSETS.map(o => valueNoise1D(xi + o, seed));
+        let peak = 0;
+        for (let i = 0; i <= 32; i++)
+          peak = Math.max(peak, Math.abs(hermite(row[0]!, row[1]!, row[2]!, row[3]!, i / 32)));
+        candidates.push({ peak, seed, xi });
+      }
+    }
+    candidates.sort((p, q) => q.peak - p.peak);
+    let worst = 0;
+    for (const { seed, xi } of candidates.slice(0, 20)) {
+      for (let i = 0; i <= 200; i++)
+        worst = Math.max(worst, Math.abs(valueCubic1D(xi + i / 200, seed)));
+    }
+    expect(worst).toBeLessThanOrEqual(1);
+    expect(worst).toBeGreaterThan(0.9);
+  });
+
+  it('valueCubic3D uses a usable part of the range', () => {
+    const { max, min } = minMax(sweep3D(valueCubic3D));
+    expect(max).toBeGreaterThan(0.3);
+    expect(min).toBeLessThan(-0.3);
+  });
+
+  it('is deterministic per seed and differs between seeds', () => {
+    expect(valueCubic2D(1.3, 2.7, 9)).toBe(valueCubic2D(1.3, 2.7, 9));
+    expect(valueCubic2D(1.3, 2.7, 9)).not.toBe(valueCubic2D(1.3, 2.7, 10));
+  });
+
+  it('is assignable to the Noise1D, Noise2D and Noise3D sampler types', () => {
+    const n1: Noise1D = valueCubic1D;
+    const n2: Noise2D = valueCubic2D;
+    const n3: Noise3D = valueCubic3D;
+    expect([n1(0.5, 1), n2(0.5, 0.5, 1), n3(0.5, 0.5, 0.5, 1)].every(Number.isFinite)).toBe(true);
+  });
+
+  it('works as the source of a fractal', () => {
+    const v = fbm2D(1.5, 2.5, { octaves: 3, source: valueCubic2D });
+    expect(Math.abs(v)).toBeLessThanOrEqual(1);
+    expect(v).not.toBe(0);
+  });
+
+  it.each([Infinity, -Infinity, Number.NaN])('returns NaN for a non-finite coordinate %s', (bad) => {
+    expect(valueCubic1D(bad, 1)).toBeNaN();
+    expect(valueCubic2D(bad, 0.5, 1)).toBeNaN();
+    expect(valueCubic2D(0.5, bad, 1)).toBeNaN();
+    expect(valueCubic3D(bad, 0.5, 0.5, 1)).toBeNaN();
+    expect(valueCubic3D(0.5, bad, 0.5, 1)).toBeNaN();
+    expect(valueCubic3D(0.5, 0.5, bad, 1)).toBeNaN();
+  });
+
+  it('never returns a signed zero', () => {
+    // A float sweep rarely lands on an exact zero, so this guards the contract
+    // (`zeroSafe` on every result) rather than proving it.
+    for (let i = 0; i < 20000; i++) {
+      const x = i / 211 - 40;
+      expect(Object.is(valueCubic1D(x, 2), -0)).toBe(false);
+      expect(Object.is(valueCubic2D(x, x / 3, 2), -0)).toBe(false);
+      expect(Object.is(valueCubic3D(x, x / 3, x / 7, 2), -0)).toBe(false);
+    }
   });
 });
 

@@ -225,6 +225,113 @@ export function valueNoise3D(x: number, y: number, z: number, seed = 0): number 
   return zeroSafe(mix(y0, y1, tz) * 2 - 1);
 }
 
+/** A hashed lattice value mapped from `[0, 1)` to `[-1, 1)`. */
+function latticeValue(seed: number, x: number, y: number): number {
+  return hashLattice(seed, x, y) * 2 - 1;
+}
+
+/** 3D sibling of `latticeValue`. */
+function latticeValue3(seed: number, x: number, y: number, z: number): number {
+  return hashLattice3(seed, x, y, z) * 2 - 1;
+}
+
+/**
+ * Cubic through four equally spaced values, evaluated between the middle two
+ * (`b` at `t = 0`, `c` at `t = 1`) — FastNoiseLite's `CubicLerp`, a Hermite
+ * cubic whose slopes are `c − a` at `b` and `d − b` at `c`. The slope at a
+ * lattice point comes from its two neighbours alone, so adjacent cells share it
+ * and the curve is C1 across cell boundaries.
+ */
+function cubicLerp(a: number, b: number, c: number, d: number, t: number): number {
+  const p = (d - c) - (a - b);
+  return t * t * t * p + t * t * ((a - b) - p) + t * (c - a) + b;
+}
+
+/** One row of four lattice values along `x`, cubic-interpolated at `tx`. */
+function cubicRow(seed: number, xi: number, yi: number, tx: number): number {
+  return cubicLerp(
+    latticeValue(seed, xi - 1, yi),
+    latticeValue(seed, xi, yi),
+    latticeValue(seed, xi + 1, yi),
+    latticeValue(seed, xi + 2, yi),
+    tx,
+  );
+}
+
+/** `cubicRow`, 3D: the row at lattice height `yi` of the slice `zi`. */
+function cubicRow3(seed: number, xi: number, yi: number, zi: number, tx: number): number {
+  return cubicLerp(
+    latticeValue3(seed, xi - 1, yi, zi),
+    latticeValue3(seed, xi, yi, zi),
+    latticeValue3(seed, xi + 1, yi, zi),
+    latticeValue3(seed, xi + 2, yi, zi),
+    tx,
+  );
+}
+
+/** One cubic through four rows of the slice `zi`, interpolated at `ty`. */
+function cubicSlice(seed: number, xi: number, yi: number, zi: number, tx: number, ty: number): number {
+  return cubicLerp(
+    cubicRow3(seed, xi, yi - 1, zi, tx),
+    cubicRow3(seed, xi, yi, zi, tx),
+    cubicRow3(seed, xi, yi + 1, zi, tx),
+    cubicRow3(seed, xi, yi + 2, zi, tx),
+    ty,
+  );
+}
+
+/**
+ * Peak magnitude of `cubicLerp` over inputs in `[-1, 1]`. Each axis can
+ * overshoot the lattice values by this much, so dividing by it per axis keeps
+ * the result in `[-1, 1]`.
+ */
+const CUBIC_PEAK = 1.5;
+
+/**
+ * Value-cubic noise, 1D: hashed lattice values interpolated with a cubic
+ * through four neighbours instead of a fade between two. The slope at a lattice
+ * point is not zero, so unlike `valueNoise1D` it has no grid-aligned plateaus;
+ * the cost is four lookups per sample instead of two.
+ */
+export function valueCubic1D(x: number, seed = 0): number {
+  const xi = Math.floor(x);
+  return zeroSafe(cubicRow(seed, xi, 0, x - xi) / CUBIC_PEAK);
+}
+
+/** Value-cubic noise, 2D: a cubic through a 4 × 4 lattice neighbourhood (16 lookups). */
+export function valueCubic2D(x: number, y: number, seed = 0): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const tx = x - xi;
+  const ty = y - yi;
+  const v = cubicLerp(
+    cubicRow(seed, xi, yi - 1, tx),
+    cubicRow(seed, xi, yi, tx),
+    cubicRow(seed, xi, yi + 1, tx),
+    cubicRow(seed, xi, yi + 2, tx),
+    ty,
+  );
+  return zeroSafe(v / (CUBIC_PEAK * CUBIC_PEAK));
+}
+
+/** Value-cubic noise, 3D: a cubic through a 4 × 4 × 4 lattice neighbourhood (64 lookups). */
+export function valueCubic3D(x: number, y: number, z: number, seed = 0): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const zi = Math.floor(z);
+  const tx = x - xi;
+  const ty = y - yi;
+  const tz = z - zi;
+  const v = cubicLerp(
+    cubicSlice(seed, xi, yi, zi - 1, tx, ty),
+    cubicSlice(seed, xi, yi, zi, tx, ty),
+    cubicSlice(seed, xi, yi, zi + 1, tx, ty),
+    cubicSlice(seed, xi, yi, zi + 2, tx, ty),
+    tz,
+  );
+  return zeroSafe(v / (CUBIC_PEAK * CUBIC_PEAK * CUBIC_PEAK));
+}
+
 /**
  * Perlin gradient noise, 1D. Exactly `0` at every integer coordinate — the
  * property that makes it well-behaved when a scrolling world samples it.

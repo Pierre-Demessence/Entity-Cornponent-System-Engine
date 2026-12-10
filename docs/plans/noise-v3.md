@@ -15,7 +15,7 @@ ships `RidgedMulti`, `Worley` (euclidean, squared, manhattan, chebyshev;
 Unity.Mathematics ships `noise.cellular` (2D / 3D, F1 and F2, 3×3 / 3×3×3
 search, jitter 1). None of the three ships 1D cellular or 1D warp.
 
-Status: Item 1 done; next open item is Item 2 (value-cubic).
+Status: Items 1 and 2 done; next open item is Item 3 (cellular).
 
 ## Goal
 
@@ -141,7 +141,7 @@ README part.
     clamped to `[0, 1]` / `[-1, 1]` so a source a hair outside its range
     (`perlin3D`'s ulp overshoot) cannot break the bound. Alternative: no clamp
     (a rare `-1.0000000000000004`); change it in `fractal()` in `noise.ts`.
-- [ ] **Item 2 — value-cubic** (AC2, AC5, AC6 part).
+- [x] **Item 2 — value-cubic** (AC2, AC5, AC6 part).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
 - [ ] **Item 3 — cellular** (AC3, AC5, AC6 part).
