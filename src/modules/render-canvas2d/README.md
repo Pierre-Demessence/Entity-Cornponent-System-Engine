@@ -168,6 +168,43 @@ renderer.render({ ctx2d, world, view: { x: camX, y: camY, zoom: 2 } });
 - **No `view` → no transform, no cull** — fully back-compatible with callers that
   bake their own transform or draw in raw world/screen coords.
 
+## Pixel scaling and DPI
+
+The renderer draws under whatever transform the context holds, so a canvas sized
+by [`modules/viewport`](../viewport/README.md) needs one call per frame before
+`render`: scale the context by the viewport's `resolution` and the scene is drawn
+in game units, sharp at any pixel density.
+
+```ts
+import type { EcsWorld } from '@pierre/ecs';
+
+import { Canvas2DRenderer } from '@pierre/ecs/modules/render-canvas2d';
+import { createViewport } from '@pierre/ecs/modules/viewport';
+
+declare const stage: HTMLElement;
+declare const world: EcsWorld;
+
+const vp = createViewport({ parent: stage, width: 800, height: 600, mode: 'fit' });
+const ctx2d = vp.canvas.getContext('2d')!;
+const renderer = new Canvas2DRenderer();
+
+function frame(): void {
+  ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
+  ctx2d.clearRect(0, 0, vp.width, vp.height);
+  renderer.render({ ctx2d, world });
+}
+```
+
+- **Culling follows the transform.** With a `view`, the visible rect is the
+  canvas's backing size divided by the context's scale and by `zoom`, so it is in
+  game units.
+- **The overlay pass draws in the context's base units**: the units the context
+  is scaled to before `render`, which are game units under a viewport. Screen-space
+  entities (`ScreenSpaceDef`) are placed on the viewport's `width × height`, not
+  on backing pixels.
+- A resize clears the canvas and resets context state such as
+  `imageSmoothingEnabled`; set it again in the viewport's `onResize`.
+
 ## Validation
 
 - `RenderableDef` declares `requires: ['position']` — not enforced at
@@ -204,6 +241,7 @@ Consumers handle:
 
 - Canvas clear / background
 - HUD, score, game-over screens
-- Pixel scaling and DPI. The **camera transform + off-screen cull** ship here
-  via the optional `view` (see [Camera view + culling](#camera-view--culling));
-  drive it from [`modules/camera`](../camera/README.md) or bespoke pan/zoom.
+- Canvas size and pixel density: see [Pixel scaling and DPI](#pixel-scaling-and-dpi).
+  The **camera transform + off-screen cull** ship here via the optional `view`
+  (see [Camera view + culling](#camera-view--culling)); drive it from
+  [`modules/camera`](../camera/README.md) or bespoke pan/zoom.

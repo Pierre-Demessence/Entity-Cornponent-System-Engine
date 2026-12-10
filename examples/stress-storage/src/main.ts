@@ -2,6 +2,7 @@ import type { EntityId } from '@pierre/ecs';
 
 import { EcsWorld, ENTITY_INDEX_MAX, entityIndex } from '@pierre/ecs';
 import { PositionDef, VelocityDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 /**
  * Storage stress harness — a live demo (and regression check) of the engine's
@@ -32,6 +33,7 @@ const H = 600;
 const SPEED = 60; // px/s
 const DT_MS = 1000 / 60;
 const HISTORY = W; // one sample per pixel column
+const GRAPH_H = 120;
 const CHURN_FRACTION = 0.01;
 // The slider stops at the engine's live-entity limit, rounded to its step.
 const MAX_COUNT = Math.floor((ENTITY_INDEX_MAX + 1) / 1000) * 1000;
@@ -193,7 +195,7 @@ function drawGraph(
   budgetMs: number,
 ): void {
   const gw = W;
-  const gh = 120;
+  const gh = GRAPH_H;
   gctx.fillStyle = '#0e141c';
   gctx.fillRect(0, 0, gw, gh);
 
@@ -277,11 +279,23 @@ export function start(container: HTMLElement): () => void {
 
   const stage = document.createElement('div');
   stage.style.cssText = 'position:relative;width:100%';
+  stage.style.aspectRatio = `${W} / ${H}`;
+  const graphStage = document.createElement('div');
+  graphStage.style.cssText = 'position:relative;width:100%;margin-top:8px';
+  graphStage.style.aspectRatio = `${W} / ${GRAPH_H}`;
+  const caption = document.createElement('div');
+  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
+  caption.textContent = 'Same simulation, two storage layouts. "sim" is the isolated storage cost (the B1 signal) — raise the count and watch it climb + sawtooth for the Map store while SoA stays flat. "render" is the per-entity draw loop (a separate bottleneck SoA does not fix). The graph plots total frame time against your measured vsync interval — when it pokes above the line, that is the FPS drop.';
 
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  canvas.style.cssText = 'display:block;background:#0b0f14;width:100%';
+  // Attached before the viewports are created so they can measure their stages.
+  container.append(controls, stage, graphStage, caption);
+
+  // Design backing: putImageData ignores the context transform, so the buffer
+  // must land 1:1 on the backing store; the browser scales it to the stage.
+  const vp = createViewport({ backing: 'design', height: H, mode: 'fit', parent: stage, width: W });
+  const canvas = vp.canvas;
+  canvas.style.display = 'block';
+  canvas.style.background = '#0b0f14';
   const ctx = canvas.getContext('2d')!;
 
   const panel = document.createElement('div');
@@ -309,19 +323,11 @@ export function start(container: HTMLElement): () => void {
   const entV = panelRow('entities');
   const maxIndexV = panelRow('max index');
   const vsyncV = panelRow('vsync');
-  stage.append(canvas, panel);
+  stage.append(panel);
 
-  const graph = document.createElement('canvas');
-  graph.width = W;
-  graph.height = 120;
-  graph.style.cssText = 'display:block;width:100%;margin-top:8px';
-  const gctx = graph.getContext('2d')!;
-
-  const caption = document.createElement('div');
-  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
-  caption.textContent = 'Same simulation, two storage layouts. "sim" is the isolated storage cost (the B1 signal) — raise the count and watch it climb + sawtooth for the Map store while SoA stays flat. "render" is the per-entity draw loop (a separate bottleneck SoA does not fix). The graph plots total frame time against your measured vsync interval — when it pokes above the line, that is the FPS drop.';
-
-  container.append(controls, stage, graph, caption);
+  const graphVp = createViewport({ height: GRAPH_H, mode: 'fit', parent: graphStage, width: W });
+  graphVp.canvas.style.display = 'block';
+  const gctx = graphVp.canvas.getContext('2d')!;
 
   const img = ctx.createImageData(W, H);
   const pixels = new Uint32Array(img.data.buffer);
@@ -398,6 +404,7 @@ export function start(container: HTMLElement): () => void {
       frameHistory.shift();
 
     const budget = refreshMs || DT_MS;
+    gctx.setTransform(graphVp.resolution, 0, 0, graphVp.resolution, 0, 0);
     drawGraph(gctx, frameHistory, budget);
 
     let framePeak = 0;
@@ -421,6 +428,8 @@ export function start(container: HTMLElement): () => void {
 
   return (): void => {
     window.cancelAnimationFrame(rafId);
+    graphVp.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

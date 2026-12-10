@@ -22,6 +22,7 @@ import { SceneTransitionQueue, transferEntities } from '@pierre/ecs/modules/scen
 import { TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
 import { PositionDef } from '@pierre/ecs/modules/transform';
 import { TurnCycler } from '@pierre/ecs/modules/turn-based';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import sheetUrl from '../../assets/kenney_tiny-dungeon/Tilemap/tilemap_packed.png?url';
 import { takeMonsterTurn } from './ai';
@@ -62,17 +63,17 @@ interface Hud { log: EntityId[]; status: EntityId }
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
 
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
-  canvas.style.cssText = `width:${VIEW_W * SCALE}px;height:${VIEW_H * SCALE}px;display:block;`
-    + 'margin:0 auto;image-rendering:pixelated;background:#000';
+  const vp = createViewport({ backing: 'design', height: VIEW_H, parent: container, pixelArt: true, width: VIEW_W, zoom: SCALE });
+  const { canvas } = vp;
+  canvas.style.display = 'block';
+  canvas.style.margin = '0 auto';
+  canvas.style.background = '#000';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#888';
   hint.textContent = 'Loading…';
   const status = document.createElement('div');
   status.style.cssText = 'text-align:center;font:12px system-ui;color:#6a6';
-  container.append(canvas, hint, status);
+  container.append(hint, status);
 
   const ctx2d = canvas.getContext('2d')!;
   const abort = new AbortController();
@@ -432,6 +433,7 @@ export function start(container: HTMLElement): () => void {
     cancelAnimationFrame(raf);
     input.dispose();
     abort.abort();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

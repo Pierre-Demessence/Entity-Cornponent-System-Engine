@@ -283,6 +283,19 @@ additionally scales by `canvas.width / rect.width` so the returned
 coordinates are in **canvas-internal pixel space** even when the
 canvas is CSS-stretched (high-DPI layouts, fullscreen).
 
+A canvas sized by [`modules/viewport`](../viewport/README.md) is scaled for the
+screen's pixel density, so the default would report backing pixels (device pixels with the default `backing: 'device'`); pass
+`project: vp.projectPointer` to get game units, in every scale mode.
+
+```ts
+import { PointerProvider } from '@pierre/ecs/modules/input';
+import type { Viewport } from '@pierre/ecs/modules/viewport';
+
+declare const vp: Viewport;
+
+const pointer = new PointerProvider({ target: vp.canvas, project: vp.projectPointer });
+```
+
 That default projection is also exported as the pure function
 `projectPointer(ev, target)` — reach for it when you read the pointer at
 **event time** (inside your own `pointerdown`/`pointermove` handlers) instead

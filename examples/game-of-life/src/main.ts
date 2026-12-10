@@ -14,7 +14,7 @@ import type { LifeEvent, Sim, SimCtx } from './systems';
 import { EventBus, TickRunner } from '@pierre/ecs';
 import { cameraToView, cameraViewRect, clampCameraToLimits, makeCamera, viewToWorld } from '@pierre/ecs/modules/camera';
 import { bresenhamLine } from '@pierre/ecs/modules/grid-based';
-import { createInput, Key, KeyboardProvider, Pointer, PointerProvider, projectPointer } from '@pierre/ecs/modules/input';
+import { createInput, Key, KeyboardProvider, Pointer, PointerProvider } from '@pierre/ecs/modules/input';
 import { clamp } from '@pierre/ecs/modules/math';
 import { Canvas2DRenderer, RenderableDef, RenderOrderDef, ScreenSpaceDef } from '@pierre/ecs/modules/render-canvas2d';
 import { makeSeededRng, randomInt } from '@pierre/ecs/modules/rng';
@@ -22,6 +22,7 @@ import { LocalStorageBackend } from '@pierre/ecs/modules/save';
 import { AnimationFrameTickSource, ManualTickSource } from '@pierre/ecs/modules/tick';
 import { finished, justFinished, makeTimer, restart, tickTimer } from '@pierre/ecs/modules/timer';
 import { PositionDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { AGE_PALETTE, AgeDef, BOARD_H, BOARD_W, CELL, CellTag, HudTag, LifeWorld } from './defs';
 import { PRESETS } from './patterns';
@@ -57,14 +58,17 @@ const HINT = 'LMB paint · RMB erase · Space pause · N step · +/− speed · 
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
-  canvas.style.cssText = 'display:block;margin:0 auto;background:#07080c;touch-action:none;cursor:crosshair';
+  const vp = createViewport({ height: VIEW_H, parent: container, width: VIEW_W });
+  const { canvas } = vp;
+  canvas.style.display = 'block';
+  canvas.style.margin = '0 auto';
+  canvas.style.background = '#07080c';
+  canvas.style.touchAction = 'none';
+  canvas.style.cursor = 'crosshair';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#888';
   hint.textContent = HINT;
-  container.append(canvas, hint);
+  container.append(hint);
 
   const ctx2d = canvas.getContext('2d')!;
   const abort = new AbortController();
@@ -229,7 +233,7 @@ export function start(container: HTMLElement): () => void {
 
   // ── Input ──────────────────────────────────────────────────────────────────
 
-  const pointer = new PointerProvider({ buttons: [0, 2], target: canvas });
+  const pointer = new PointerProvider({ buttons: [0, 2], project: vp.projectPointer, target: canvas });
   const keyboard = new KeyboardProvider({
     preventDefaultCodes: [Key.ArrowDown, Key.ArrowLeft, Key.ArrowRight, Key.ArrowUp, Key.Space],
   });
@@ -273,7 +277,7 @@ export function start(container: HTMLElement): () => void {
   // The input module has no wheel delta, so the wheel is a plain listener.
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
-    const p = projectPointer(event, canvas);
+    const p = vp.projectPointer(event);
     zoomAt(p.x, p.y, Math.exp(-event.deltaY * 0.0015));
   }, { passive: false, signal: abort.signal });
 
@@ -388,6 +392,7 @@ export function start(container: HTMLElement): () => void {
   }
 
   function draw(): void {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     const view = cameraToView(camera);
     const z = view.zoom;
     ctx2d.fillStyle = '#07080c';
@@ -440,6 +445,7 @@ export function start(container: HTMLElement): () => void {
     runner.stop();
     input.dispose();
     abort.abort();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

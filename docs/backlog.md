@@ -68,8 +68,7 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: `modules/viewport` with the audio unlock; canvas
-hit-testing; `modules/debug`;
+Order by value: the audio unlock; canvas hit-testing; `modules/debug`;
 `modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
 `modules/scene` V2; the atlas formats and `modules/ldtk`;
 `modules/render-three`. Other Ready entries are unranked.
@@ -132,6 +131,22 @@ hit-testing; `modules/debug`;
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
+- **`modules/voxel`** — **Ready**: the shared core of every voxel library
+  (Zylann's `godot_voxel` `VoxelTool.raycast` + blocky mesher, noa-engine's
+  `fast-voxel-raycast` + `voxel-aabb-sweep`, Bevy's `block-mesh`); minecraft
+  hand-rolls all of it (`voxels.ts` `VoxelGrid`, `sweepBox`, `raycastVoxels`;
+  `mesher.ts` `meshChunk`), testing every cell in a box where a traversal
+  visits only the crossed ones (`collision-3d/narrowphase3.ts` has no grid
+  test). Gate: build slot; minecraft adopts it in the same change.
+  - Scope: a chunked block-id grid keyed by chunk coordinates (unbounded, typed
+    array per chunk) whose edits bump a per-chunk version, the neighbour chunk
+    too on a border cell; a grid ray walk (Amanatides–Woo) returning the cell,
+    the face normal and the cell before it; a box sweep against solid cells
+    taking `collision-3d`'s `Aabb3` (a dependency its README documents); and
+    renderer-neutral meshers emitting typed arrays — visible faces and greedy
+    quads.
+  - Loading and unloading chunks around the player stays with the World
+    streaming entry.
 
 ### Rigid-body physics
 
@@ -219,12 +234,6 @@ hit-testing; `modules/debug`;
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
-- **`modules/viewport`** — **Ready**: create and size the game canvas — scale
-  modes (fit with letterbox, fill, fixed), a high-DPI backing store, resize
-  tracking, and a letterbox-aware `projectPointer` (Phaser `ScaleManager`, Pixi
-  `Application` `resizeTo` + `autoDensity`, Godot stretch modes). It owns size
-  and pixel ratio; renderer adapters apply them. No 2D example reads the pixel
-  ratio, so their canvases blur on high-DPI screens. Gate: build slot.
 - **`modules/ldtk`** — **Ready**: an LDtk project importer beside
   `modules/tmx` — levels, layers, IntGrid and entities with their fields
   (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
@@ -391,6 +400,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **examples** — fill the hub stage in fullscreen (`fit` mode of
+  `modules/viewport`).
 
 ## Untriaged engine gaps
 
@@ -421,4 +432,3 @@ deletes it. Rules: [extending-the-engine.md](extending-the-engine.md#how-gaps-re
 | A `Timer` that starts already finished is built by ticking a fresh one for its full duration. | frogger, pacman | ABSENT: `timer/timer.ts` `makeTimer` starts full. frogger `game.ts:332`, pacman `game.ts` (`spentTimer`) | Kept local. |
 | `enableSpatial` indexes every `PositionDef` holder, so HUD text and ghosts share the cells' index. | game-of-life | `world.ts:185`; no filter option. game-of-life `defs.ts:101` (`cellAt`) | Kept local. |
 | Registering a list of component defs in a loop needs a cast. | roguelike, game-of-life | `world.ts:465` `registerComponent<T>`. roguelike `defs.ts:85`, game-of-life `defs.ts:43` | Kept local. |
-| Sweeping and picking against a dense voxel grid loops over cells by hand. | minecraft | ABSENT: `collision-3d/narrowphase3.ts` has box, ray and plane tests, no grid traversal. minecraft `voxels.ts` (`sweepBox`, `raycastVoxels`) | |

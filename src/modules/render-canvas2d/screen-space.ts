@@ -4,7 +4,7 @@ import { simpleComponent } from '#index';
 
 /**
  * Marks an entity for screen-space rendering — its `PositionDef` is
- * interpreted as pixel coordinates on the canvas, independent of any
+ * interpreted in the context's base units (canvas pixels when the context is unscaled), independent of any
  * camera `view` transform.  Entities without this tag are drawn in
  * world space through the camera.
  */

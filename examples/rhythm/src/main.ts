@@ -3,6 +3,7 @@ import type { RenderFeedback } from './render';
 
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { AudioClockTickSource, AudioEngine } from './audio';
 import { makeWorld, resetGame } from './game';
@@ -15,9 +16,8 @@ const LANE_OF: Record<Exclude<RhythmAction, 'reset'>, Lane> = { lane0: 0, lane1:
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = CANVAS_W;
-  canvas.height = CANVAS_H;
+  const vp = createViewport({ height: CANVAS_H, parent: container, width: CANVAS_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   canvas.style.margin = '0 auto';
   canvas.style.background = '#0a0a12';
@@ -26,7 +26,7 @@ export function start(container: HTMLElement): () => void {
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#888';
   hint.textContent = 'Click to start  ·  D F J K to hit notes  ·  R to reset';
 
-  container.append(canvas, hint);
+  container.append(hint);
   const ctx2d = canvas.getContext('2d')!;
 
   const audio = new AudioEngine();
@@ -70,6 +70,7 @@ export function start(container: HTMLElement): () => void {
   let feedback: RenderFeedback | null = null;
   const laneFlashUntilS = [0, 0, 0, 0];
   const unsubscribeRender = tickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, { feedback, laneFlashUntilS, state });
   });
 
@@ -128,6 +129,7 @@ export function start(container: HTMLElement): () => void {
     tickSource.stop();
     runner.stop();
     audio.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

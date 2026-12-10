@@ -10,7 +10,7 @@ this maps closely to `Camera2D`.
 interface Camera {
   x: number; // anchor centre, world coords
   y: number;
-  viewportW: number; // viewport size, screen pixels
+  viewportW: number; // viewport size, screen units
   viewportH: number;
   zoom: number; // magnification; screen = (world − topLeft) · zoom
   offsetX: number; // view shift from the anchor (Godot Camera2D.offset)
@@ -31,7 +31,7 @@ function makeCamera(options: {
   limitLeft?: number; limitTop?: number; limitRight?: number; limitBottom?: number;
 }): Camera;
 
-// Zoom- and offset-aware transforms (vx/vy are screen pixels):
+// Zoom- and offset-aware transforms (vx/vy are screen units):
 function worldToView(wx: number, wy: number, cam: Camera): { vx: number; vy: number };
 function viewToWorld(vx: number, vy: number, cam: Camera): { wx: number; wy: number };
 
@@ -76,11 +76,15 @@ canonical unproject (replaces hand-rolled `(px − tx) / zoom`).
 
 - `cam.x, cam.y` is the **anchor centre** of the view in world coords
   (Bevy/Godot convention, not top-left). `offsetX/Y` shift the view from it.
-- `viewportW, viewportH` are **screen pixels**; the world span seen on an axis
-  is `viewport / zoom`. When driving `modules/render-canvas2d`, set these to the
-  **canvas backing size** (`canvas.width`/`canvas.height`) — the renderer derives
-  its cull rect from the canvas dimensions, so a mismatch would offset culling.
-- `worldToView` returns **screen-pixel** offset from the viewport top-left
+- `viewportW, viewportH` are the size of the view in **screen units**; the world
+  span seen on an axis is `viewport / zoom`. When driving
+  `modules/render-canvas2d`, set these to the game-unit size of the canvas:
+  [`modules/viewport`](../viewport/README.md)'s `vp.width` and `vp.height`, set
+  again in `onResize`. Without a viewport, a canvas drawn at one pixel per unit
+  uses `canvas.width` and `canvas.height`. The renderer derives its cull rect from
+  the canvas's backing size and the context's scale, so a mismatch would offset
+  culling.
+- `worldToView` returns a **screen-unit** offset from the viewport top-left
   (zoom-applied). A world point at the camera centre maps to
   `(viewportW/2, viewportH/2)` at any zoom.
 - `limit*` are world coords; `clampCameraToLimits` (and the follow system) keep
@@ -171,7 +175,6 @@ order).
 - **Rotation** — not yet implemented. It needs a full affine transform and a
   conservative rotated-AABB cull, which the axis-aligned cull does not give.
 - **Parallax layers** — a layer/scroll-factor model; also planned.
-- **Pixel-space / DPI helpers** — stay in app code (DOM/canvas-specific).
 
 Import via `@pierre/ecs/modules/camera`. Depends on
 [`modules/math`](../math/README.md) (`clamp`, `lerp`).
