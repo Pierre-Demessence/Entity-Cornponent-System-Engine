@@ -178,13 +178,21 @@ grid, collision, picking and mesher deleted.
     a zero motion and `resting`; `t` is `1` for an ordinary miss. Simultaneous
     contacts report the earlier axis (x, y, z), the opposite tie-break of
     `aabb3VsAabb3Swept`; only the axis differs, never `t`.
-  - Decided during the run: on the cross axes of a leading-face test, a moving axis
-    also takes the cell it is about to enter (`crossRange`), so a box arriving
-    diagonally at the exact corner of a cell is stopped by it (the brute force
-    agrees), while a box that only grazes an edge for an instant passes, which
-    `aabb3VsAabb3Swept` would count as a hit: nothing is penetrated, so no stop.
-    A contact reached exactly at the end of the motion counts. Alternative: stop
-    on grazes too. Change it in `crossRange`.
+  - Decided during the run: faces that reach a cell boundary at the same moment
+    (within 1e-9 of the motion) are tested together, first each against the cells
+    it truly overlaps, then, as `crossRange` with `entering`, each against the cell
+    the other tied faces are about to enter. So a box arriving diagonally at the
+    exact corner of a cell is stopped by it (the brute force agrees), a box that
+    only grazes an edge for an instant passes (`aabb3VsAabb3Swept` would count a
+    hit: nothing is penetrated), and a box standing on a floor and walking is
+    stopped by the floor, not by the floor's far edge (found in review of item 4:
+    walking into a just-removed wall stopped dead). A contact reached exactly at
+    the end of the motion counts. A moving cross axis whose face is not at a
+    boundary now takes the cell its leading face is in, to the exact edge, so a
+    corner met by faces arriving a hair apart (1e-9 to 1e-6) is still stopped
+    (second review round; checked on 280,000 perturbed random cases with no
+    penetration). Alternative: stop on grazes too. Change it in `findContact` /
+    `crossRange`.
   - Decided during the run: a sweep looks at no more than 4,096 cell boundaries
     (all axes together, `MAX_CROSSINGS`); the rest of a longer motion is free, so
     `1e300` returns at once and finite. Alternative: clamp the motion, or throw.
@@ -243,9 +251,41 @@ grid, collision, picking and mesher deleted.
     `voxelQuadsToMesh`.
   - Visible after: nothing: no example uses it yet.
   - Needs you: nothing.
-- [ ] **4. Minecraft logic.** First, on the current code, record the terrain
+- [x] **4. Minecraft logic.** First, on the current code, record the terrain
   hash, the AC9 timings and the AC8 screenshot. Then migrate as in Design.
   Verify AC7, AC8 (tests), AC9 (generation), AC11.
+  - Baseline (recorded before the change): seed 1337 on the 96×48×96 map hashes
+    to FNV-1a `4c9cab91` (offset `0x811C9DC5`, prime `0x01000193`, cells in x, z,
+    y order); terrain generation median of 5 is 171 ms (AC9 bound 256 ms); the old
+    per-cell mesher takes a median of 44 ms for all 36 chunks (item 5's baseline,
+    bound 66 ms). After this item: same hash, generation 177 ms (ratio 1.04); the
+    old mesher on the new grid, kept only until item 5, takes 59 ms.
+  - Decided during the run: the map layout constants `CHUNK`, `CHUNKS`, `HEIGHT`
+    and `WORLD_SIZE` move from `game.ts` to `voxels.ts`, and their importers
+    (`main.ts`, `mesher.ts`, the tests) follow. `inMap`, `collidesAt` and
+    `surfaceY` need them, and `worldgen.ts` needs `surfaceY`, so leaving them in
+    `game.ts` makes `game` → `worldgen` → `voxels` → `game` a cycle. Alternative:
+    a local column scan in `worldgen.ts`, or a new `layout.ts`. Change it by
+    moving the four lines.
+  - Decided during the run: `generateTerrain(grid, seed, size)` takes `size` as a
+    `Vec3` (`{ x: WORLD_SIZE, y: HEIGHT, z: WORLD_SIZE }`), since the generator
+    also loops over height and the tests use a 48-cell map; it never writes
+    outside it. `surfaceY` scans from `HEIGHT`, not from `size.y`. Alternative: a
+    single number for a square map. Change it in `worldgen.ts`.
+  - Decided during the run: until item 5 deletes `mesher.ts`, `meshChunk` keeps
+    its own logic and reads the map height from `HEIGHT` instead of `grid.sy`, and
+    `render.ts` remeshes when `grid.getChunk(cx, 0, cz)?.version ?? 0` differs from
+    the version last meshed. Alternative: start item 5's renderer here. Item 5
+    replaces both.
+  - Decided during the run: `interact` ignores a target whose normal is zero (the
+    ray starts inside a block): it neither breaks nor places. The old picking
+    skipped the eye's own cell and chose the next one; this case is practically
+    unreachable, since the player's box keeps the eye out of solid cells. A placement
+    cell outside the map is refused as before. `movementSystem` zeroes the
+    velocity of a blocked axis, a ceiling included, as the old per-axis sweeps did.
+  - Decided during the run: the `ChunkDef` component keeps `cx`, `cz` and
+    `visible` and nothing else; the chunk entities' `version` is gone and the
+    renderer reads the grid's.
   - Visible after: nothing: play is unchanged.
   - Needs you: nothing.
 - [ ] **5. Minecraft render.** As in Design. Verify AC8 (screenshots), AC9

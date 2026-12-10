@@ -282,9 +282,7 @@ function voxelCellBox(x: number, y: number, z: number): Aabb3;
 - Overlap of up to `1e-6` counts as touching. A box standing on a face, even one
   that rounding left a hair inside, is blocked from moving into it and never falls
   through; a box touching a face slides along it, since motion parallel to the
-  face never meets it. The band also counts on an axis the box moves along, however
-  slowly: a box within `1e-6` of a face it moves toward, while crossing a cell
-  boundary on another axis, is stopped by the cell beyond that face.
+  face never meets it.
 - A box that sits deeper than that inside a solid cell ignores that cell, and
   only that cell: the cells around it still block. An embedded box can therefore
   move out of the cell (up, when only the floor is below), but it cannot slide
@@ -300,8 +298,10 @@ function voxelCellBox(x: number, y: number, z: number): Aabb3;
 - A box that reaches the edge or corner of a cell head-on (two faces arriving at
   the same moment) is stopped by it; one that only grazes it, touching for an
   instant while moving past, is not. When two faces are reached at the same moment,
-  `sweepVoxelBox` reports the one on the earlier axis (x, then y, then z);
-  `moveVoxelBox` resolves both.
+  a face that meets a cell it overlaps wins over a cell only diagonally ahead
+  (a box standing on a floor and walking is stopped by the floor, not by the
+  floor's far edge), and among equals `sweepVoxelBox` reports the earlier axis
+  (x, then y, then z); `moveVoxelBox` resolves both.
 
 ## Meshing
 

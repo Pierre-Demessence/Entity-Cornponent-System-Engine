@@ -2,14 +2,15 @@ import type { EntityId, EventBus } from '@pierre/ecs';
 import type { FirstPersonRig } from '@pierre/ecs/modules/camera-3d';
 import type { InputState, MouseLookState } from '@pierre/ecs/modules/input';
 import type { Vec3 } from '@pierre/ecs/modules/math';
+import type { VoxelRayHit } from '@pierre/ecs/modules/voxel';
 
 import type { BlockId } from './blocks';
-import type { VoxelHit } from './voxels';
 
 import { EcsWorld } from '@pierre/ecs';
 import { Camera3DDef, FirstPersonRigDef, makeCamera3D, makeFirstPersonRig } from '@pierre/ecs/modules/camera-3d';
 import { degToRad } from '@pierre/ecs/modules/math';
 import { Rotation3DDef } from '@pierre/ecs/modules/transform-3d';
+import { VoxelGrid } from '@pierre/ecs/modules/voxel';
 
 import { Block, HOTBAR } from './blocks';
 import {
@@ -24,14 +25,9 @@ import {
   ShapeAabb3DDef,
   Velocity3DDef,
 } from './components';
-import { VoxelGrid } from './voxels';
+import { CHUNK, CHUNKS, HEIGHT, inMap, surfaceY, WORLD_SIZE } from './voxels';
 import { generateTerrain } from './worldgen';
 
-// World layout: a square of CHUNKS × CHUNKS chunks, each CHUNK × HEIGHT × CHUNK blocks.
-export const CHUNK = 16;
-export const CHUNKS = 6;
-export const HEIGHT = 48;
-export const WORLD_SIZE = CHUNK * CHUNKS;
 export const WORLD_SEED = 1337;
 
 // Physics (1 world unit = 1 block ≈ 1 m).
@@ -62,7 +58,8 @@ export type MinecraftEvent = { type: 'BlockBroken'; block: number } | { type: 'B
 export class VoxelWorld extends EcsWorld {
   /** Chunk entity by `cz * CHUNKS + cx`. */
   readonly chunkIds: EntityId[] = [];
-  readonly grid = new VoxelGrid(WORLD_SIZE, HEIGHT, WORLD_SIZE);
+  /** One chunk tall: a chunk is a full column of the map. */
+  readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
 
   constructor() {
     super();
@@ -91,7 +88,7 @@ export interface GameState {
   /** Hotbar slot in use. */
   selected: number;
   /** The block under the crosshair, refreshed every frame after the camera is posed. */
-  target: VoxelHit | null;
+  target: VoxelRayHit | null;
   world: VoxelWorld;
 }
 
@@ -110,7 +107,7 @@ export function selectedBlock(state: GameState): BlockId {
 /** The world point a fresh (or respawned) player starts from: above the terrain at the map centre. */
 export function spawnPoint(world: VoxelWorld): Vec3 {
   const x = Math.floor(WORLD_SIZE / 2);
-  return { x: x + 0.5, y: world.grid.surfaceY(x, x) + PLAYER_H / 2 + 0.05, z: x + 0.5 };
+  return { x: x + 0.5, y: surfaceY(world.grid, x, x) + PLAYER_H / 2 + 0.05, z: x + 0.5 };
 }
 
 function spawnChunks(world: VoxelWorld): void {
@@ -118,7 +115,7 @@ function spawnChunks(world: VoxelWorld): void {
   for (let cz = 0; cz < CHUNKS; cz++) {
     for (let cx = 0; cx < CHUNKS; cx++) {
       const id = world.createEntity();
-      world.getStore(ChunkDef).set(id, { cx, cz, version: 0, visible: 1 });
+      world.getStore(ChunkDef).set(id, { cx, cz, visible: 1 });
       world.getStore(Position3DDef).set(id, { x: cx * CHUNK + CHUNK / 2, y: HEIGHT / 2, z: cz * CHUNK + CHUNK / 2 });
       world.getStore(ShapeAabb3DDef).set(id, { d: CHUNK, h: HEIGHT, w: CHUNK });
       world.getTag(ChunkTag).add(id);
@@ -154,34 +151,13 @@ function spawnCamera(state: GameState): EntityId {
 }
 
 /**
- * Change one block and mark the chunk holding it — plus the neighbour across
- * any border it sits on, whose faces it exposes or hides — for remeshing.
+ * Change one block inside the map. The grid gives new versions to the chunk
+ * holding it and to the neighbours across any border it sits on, which the
+ * renderer reads to know what to remesh.
  */
 export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id: number): void {
-  if (!world.grid.inBounds(x, y, z))
-    return;
-  world.grid.set(x, y, z, id);
-  const cx = Math.floor(x / CHUNK);
-  const cz = Math.floor(z / CHUNK);
-  const lx = x - cx * CHUNK;
-  const lz = z - cz * CHUNK;
-  touchChunk(world, cx, cz);
-  if (lx === 0)
-    touchChunk(world, cx - 1, cz);
-  if (lx === CHUNK - 1)
-    touchChunk(world, cx + 1, cz);
-  if (lz === 0)
-    touchChunk(world, cx, cz - 1);
-  if (lz === CHUNK - 1)
-    touchChunk(world, cx, cz + 1);
-}
-
-function touchChunk(world: VoxelWorld, cx: number, cz: number): void {
-  if (cx < 0 || cx >= CHUNKS || cz < 0 || cz >= CHUNKS)
-    return;
-  const chunk = world.getStore(ChunkDef).get(world.chunkIds[cz * CHUNKS + cx]!);
-  if (chunk)
-    chunk.version += 1;
+  if (inMap(x, y, z))
+    world.grid.set(x, y, z, id);
 }
 
 /** Tear the world down and regenerate terrain, chunks, player and camera. */
@@ -189,8 +165,8 @@ export function resetGame(state: GameState): void {
   const world = state.world;
   world.clearAll();
   state.events.clear();
-  world.grid.data.fill(0);
-  generateTerrain(world.grid, WORLD_SEED);
+  world.grid.clear();
+  generateTerrain(world.grid, WORLD_SEED, { x: WORLD_SIZE, y: HEIGHT, z: WORLD_SIZE });
   state.selected = 0;
   state.target = null;
   spawnChunks(world);

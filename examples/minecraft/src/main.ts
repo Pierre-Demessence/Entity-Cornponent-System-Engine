@@ -9,9 +9,10 @@ import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/m
 import { BLOCK_COLOR, BLOCK_NAME, HOTBAR } from './blocks';
 import { CameraTag, PlayerTag, Position3DDef } from './components';
 import { projectPoint, updateView } from './frame';
-import { CHUNKS, makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, RESPAWN_Y, spawnPoint, VIEW_H, VIEW_W } from './game';
+import { makeWorld, MOUSE_SENSITIVITY, playerLook, resetGame, RESPAWN_Y, spawnPoint, VIEW_H, VIEW_W } from './game';
 import { makeRenderer } from './render';
 import { inputSystem, interactSystem, movementSystem } from './systems';
+import { CHUNKS } from './voxels';
 
 const LOGIC_TICK_MS = 1000 / 60;
 

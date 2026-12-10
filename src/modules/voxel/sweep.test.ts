@@ -305,13 +305,49 @@ describe('sweepVoxelBox', () => {
     expect(aabb3VsAabb3Swept(b, motion, voxelCellBox(5, 0, 5)).hit).toBe(true);
   });
 
-  it('counts a box within the tolerance of a face as touching it, on an axis that barely moves', () => {
+  it('does not let a box that is merely close to a face on a barely-moving axis be stopped by it', () => {
     const wall = (_x: number, _y: number, z: number): boolean => z >= 5;
     const b = box(0.5, 0.5, 4.7 - 5e-7, 0.3, 0.3, 0.3);
-    // Standing still on z, the box slides past the wall cell at the next x boundary.
+    // Within the tolerance of the wall, but it never reaches it: both moves pass.
     expect(sweepVoxelBox(wall, b, { x: 3, y: 0, z: 0 }).hit).toBe(false);
-    // Moving toward it at any speed, it is within the band, so it is stopped there.
-    expect(sweepVoxelBox(wall, b, { x: 3, y: 0, z: 1e-7 }).hit).toBe(true);
+    expect(sweepVoxelBox(wall, b, { x: 3, y: 0, z: 1e-7 }).hit).toBe(false);
+  });
+
+  it('stops at a cell corner when the two faces arrive a hair apart, in either order and direction', () => {
+    const corner = (x: number, _y: number, z: number): boolean => x === 5 && z === 5;
+    const cornerBelow = (x: number, _y: number, z: number): boolean => x === 4 && z === 4;
+    for (const dz of [-1e-9, -5e-8, 5e-8, 1e-7, 9e-7, 1e-6, 5e-6]) {
+      const a = sweepVoxelBox(corner, box(4.5, 0.5, 4.5 + dz, 0.3, 0.3, 0.3), { x: 1, y: 0, z: 1 });
+      expect(a.hit, `+ dz ${dz}`).toBe(true);
+      expect(a.t).toBeLessThan(0.21);
+      const swapped = sweepVoxelBox(corner, box(4.5 + dz, 0.5, 4.5, 0.3, 0.3, 0.3), { x: 1, y: 0, z: 1 });
+      expect(swapped.hit, `swapped dz ${dz}`).toBe(true);
+      const down = sweepVoxelBox(cornerBelow, box(5.5, 0.5, 5.5 - dz, 0.3, 0.3, 0.3), { x: -1, y: 0, z: -1 });
+      expect(down.hit, `- dz ${dz}`).toBe(true);
+      expect(down.t).toBeLessThan(0.21);
+    }
+  });
+
+  it('stops at a cell corner met by a long diagonal move whose faces arrive a hair apart', () => {
+    const corner = (x: number, _y: number, z: number): boolean => x === 5000 && z === 5000;
+    const hit = sweepVoxelBox(corner, box(4999.7, 0.5, 4999.7 - 5e-6, 0.3, 0.3, 0.3), { x: 1e4, y: 0, z: 1e4 });
+    expect(hit.hit).toBe(true);
+    expect(hit.motion.x).toBeLessThan(1e-3);
+  });
+
+  it('keeps walking along a floor into a wall that was just removed, with gravity pulling down', () => {
+    // The box's leading face sits exactly on the cell boundary x = 20 and its feet on the floor
+    // at y = 31, so the x and y faces both touch at t = 0: the floor stops y, and x walks on.
+    const floorSlab = (x: number, y: number, z: number): boolean => y === 30 && x >= 8 && x < 24 && z >= 8 && z < 24;
+    const b = box(19.7, 31.9, 16, 0.3, 0.9, 0.3);
+    const move = moveVoxelBox(floorSlab, b, { x: 0.0833, y: -0.00833, z: 0 });
+    expect(move.resting).toEqual({ x: 0, y: -1, z: 0 });
+    expect(move.motion.x).toBeCloseTo(0.0833, 12);
+    expect(move.motion.y).toBe(0);
+    // Mirrored: walking toward negative x along the same floor.
+    const back = moveVoxelBox(floorSlab, box(12.3, 31.9, 16, 0.3, 0.9, 0.3), { x: -0.0833, y: -0.00833, z: 0 });
+    expect(back.resting).toEqual({ x: 0, y: -1, z: 0 });
+    expect(back.motion.x).toBeCloseTo(-0.0833, 12);
   });
 
   it('stops at the brute-force swept-box fraction and normal on 500 seeded cases', () => {

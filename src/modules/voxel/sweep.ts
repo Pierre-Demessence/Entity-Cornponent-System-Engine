@@ -80,19 +80,30 @@ function isFiniteBox(box: Aabb3, motion: Vec3): boolean {
     && Number.isFinite(motion.x) && Number.isFinite(motion.y) && Number.isFinite(motion.z);
 }
 
+/** Two boundaries reached within this fraction of the motion of each other count as reached at the same moment. */
+const TIE = 1e-9;
+
+/** How {@link crossRange} treats the cells beyond a box's leading face on a cross axis. */
+const CrossMode = { Entering: 1, Leading: 2, Overlapping: 0 } as const;
+type CrossMode = (typeof CrossMode)[keyof typeof CrossMode];
+
 /**
  * The cells a box covers on an axis at fraction `t` of its motion, as an
- * inclusive range. An axis that stands still drops overlaps within the
- * tolerance; an axis that moves also takes the cell it is about to enter, so a
- * box arriving diagonally at the corner of a cell is stopped by it rather than
- * slipping between the two faces that meet there.
+ * inclusive range. `Overlapping` drops overlaps within the tolerance, so a face the
+ * box merely touches is not part of its space. `Leading` is for an axis that moves
+ * but whose face is not at a boundary now: it takes the cell its leading face is in,
+ * to the exact edge, so a face that has just passed a boundary by less than the
+ * tolerance is already inside the next cell. `Entering` is for an axis whose face
+ * reaches a boundary at this very moment: it also takes the cell about to be
+ * entered, so a box arriving diagonally at the corner of a cell is stopped by it
+ * rather than slipping between the two faces that meet there.
  */
-function crossRange(center: number, half: number, motion: number, t: number): [number, number] {
+function crossRange(center: number, half: number, motion: number, t: number, mode: CrossMode): [number, number] {
   const at = center + t * motion;
-  if (motion > 0)
-    return [Math.floor(at - half + TOLERANCE), Math.floor(at + half + TOLERANCE)];
-  if (motion < 0)
-    return [Math.ceil(at - half - TOLERANCE) - 1, Math.ceil(at + half - TOLERANCE) - 1];
+  if (mode !== CrossMode.Overlapping && motion > 0)
+    return [Math.floor(at - half + TOLERANCE), Math.floor(at + half + (mode === CrossMode.Entering ? TOLERANCE : 0))];
+  if (mode !== CrossMode.Overlapping && motion < 0)
+    return [Math.ceil(at - half - (mode === CrossMode.Entering ? TOLERANCE : 0)) - 1, Math.ceil(at + half - TOLERANCE) - 1];
   return [Math.floor(at - half + TOLERANCE), Math.ceil(at + half - TOLERANCE) - 1];
 }
 
@@ -100,8 +111,12 @@ function crossRange(center: number, half: number, motion: number, t: number): [n
  * Finds the first solid cell the box runs into. A leading face crosses the cell
  * boundaries of its axis one after another (the walk of `traverseVoxels`, run
  * on the box's leading corner); at each crossing the cells of the new layer that
- * the box overlaps on the other two axes are the only ones tested. Gives up, as
- * free, after {@link MAX_CROSSINGS} boundaries.
+ * the box overlaps on the other two axes are the only ones tested. Faces that
+ * reach a boundary at the same moment are tested together: first each against the
+ * cells it truly overlaps (a box standing on a floor is stopped by the floor, not
+ * by what lies diagonally beyond it), then each against the cell the other faces
+ * are about to enter (the corner of a cell met head-on). Gives up, as free,
+ * after {@link MAX_CROSSINGS} boundaries.
  */
 function findContact(
   isSolid: (x: number, y: number, z: number) => boolean,
@@ -125,29 +140,60 @@ function findContact(
   }
 
   const cells: Triple = [0, 0, 0];
-  for (let crossings = 0; crossings < MAX_CROSSINGS; crossings++) {
-    const a: 0 | 1 | 2 = when[0] <= when[1] && when[0] <= when[2] ? 0 : when[1] <= when[2] ? 1 : 2;
-    const t = when[a];
-    if (!(t <= 1))
-      return undefined;
-    const m = motion[a];
+  const tied: [boolean, boolean, boolean] = [false, false, false];
+  const crossMode = (o: 0 | 1 | 2, entering: boolean): CrossMode =>
+    !tied[o] ? CrossMode.Leading : entering ? CrossMode.Entering : CrossMode.Overlapping;
+  // Tests the layer of cells that axis `a`'s leading face enters at fraction `t`.
+  const layerHit = (a: 0 | 1 | 2, t: number, entering: boolean): Contact | undefined => {
     const o1 = a === 0 ? 1 : 0;
     const o2 = a === 2 ? 1 : 2;
-    const [lo1, hi1] = crossRange(center[o1], half[o1], motion[o1], t);
-    const [lo2, hi2] = crossRange(center[o2], half[o2], motion[o2], t);
-    cells[a] = m > 0 ? boundary[a] : boundary[a] - 1;
-    for (let i = lo1; i <= hi1; i++) {
-      cells[o1] = i;
-      for (let j = lo2; j <= hi2; j++) {
-        cells[o2] = j;
+    const [lo1, hi1] = crossRange(center[o1], half[o1], motion[o1], t, crossMode(o1, entering));
+    const [lo2, hi2] = crossRange(center[o2], half[o2], motion[o2], t, crossMode(o2, entering));
+    cells[a] = motion[a] > 0 ? boundary[a] : boundary[a] - 1;
+    // Counted, not stepped by `i++`, so a coordinate too large to change by one still ends.
+    for (let i = 0; i <= hi1 - lo1; i++) {
+      cells[o1] = lo1 + i;
+      for (let j = 0; j <= hi2 - lo2; j++) {
+        cells[o2] = lo2 + j;
         if (isSolid(cells[0], cells[1], cells[2])) {
           const gap = boundary[a] - lead[a];
-          return { axis: a, t, travel: m > 0 ? Math.max(0, gap) : Math.min(0, gap) };
+          return { axis: a, t, travel: motion[a] > 0 ? Math.max(0, gap) : Math.min(0, gap) };
         }
       }
     }
-    boundary[a] += m > 0 ? 1 : -1;
-    when[a] = (boundary[a] - lead[a]) / m;
+    return undefined;
+  };
+
+  for (let crossings = 0; crossings < MAX_CROSSINGS;) {
+    const first: 0 | 1 | 2 = when[0] <= when[1] && when[0] <= when[2] ? 0 : when[1] <= when[2] ? 1 : 2;
+    const t = when[first];
+    if (!(t <= 1))
+      return undefined;
+    let count = 0;
+    for (const a of AXES) {
+      tied[a] = when[a] <= t + TIE;
+      if (tied[a])
+        count++;
+    }
+    for (const a of AXES) {
+      const hit = tied[a] ? layerHit(a, t, false) : undefined;
+      if (hit)
+        return hit;
+    }
+    if (count > 1) {
+      for (const a of AXES) {
+        const hit = tied[a] ? layerHit(a, t, true) : undefined;
+        if (hit)
+          return hit;
+      }
+    }
+    for (const a of AXES) {
+      if (!tied[a])
+        continue;
+      boundary[a] += motion[a] > 0 ? 1 : -1;
+      when[a] = (boundary[a] - lead[a]) / motion[a];
+    }
+    crossings += count;
   }
   return undefined;
 }
@@ -181,7 +227,9 @@ function unitNormal(axis: 0 | 1 | 2, motion: number): Vec3 {
  *
  * Nothing moves when the box or the motion holds a non-finite number: the result
  * has `hit: false`, `t: 0` and a zero motion. When several faces are reached at
- * the same moment, the one on the earlier axis (x, then y, then z) is reported.
+ * the same moment, a face that meets a cell it overlaps wins over a cell only
+ * diagonally ahead, and among equals the one on the earlier axis (x, then y,
+ * then z) is reported.
  * A box that reaches the edge or corner of a cell head-on is stopped by it; one
  * that only grazes it while moving past, touching for an instant, is not.
  */

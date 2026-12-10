@@ -20,7 +20,7 @@ const SKY = 0x8EC5F0;
 
 /**
  * three.js adapter. Each chunk entity gets one `THREE.Mesh`; its geometry is
- * rebuilt only when the entity's `Chunk.version` moves past the version last
+ * rebuilt only when the grid's version of its chunk differs from the one last
  * meshed, and the mesh is hidden when the frustum cull marked it out of view.
  */
 export function makeRenderer(width: number, height: number): Renderer3D {
@@ -44,9 +44,11 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     },
     sync: (mesh, [, chunk], world) => {
       mesh.visible = chunk.visible === 1;
-      if (meshVersion.get(mesh) === chunk.version || !mesh.visible)
+      const grid = (world as GameState['world']).grid;
+      const version = grid.getChunk(chunk.cx, 0, chunk.cz)?.version ?? 0;
+      if (meshVersion.get(mesh) === version || !mesh.visible)
         return;
-      const data = meshChunk((world as GameState['world']).grid, chunk.cx, chunk.cz);
+      const data = meshChunk(grid, chunk.cx, chunk.cz);
       mesh.geometry.dispose();
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
@@ -55,7 +57,7 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       geo.computeBoundingSphere();
       mesh.geometry = geo;
       mesh.frustumCulled = false; // the ECS cull already decided
-      meshVersion.set(mesh, chunk.version);
+      meshVersion.set(mesh, version);
     },
   });
 

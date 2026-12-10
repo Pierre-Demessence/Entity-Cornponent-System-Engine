@@ -1,7 +1,7 @@
-import type { VoxelGrid } from './voxels';
+import type { VoxelGrid } from '@pierre/ecs/modules/voxel';
 
 import { BLOCK_COLOR, isSolid } from './blocks';
-import { CHUNK } from './game';
+import { CHUNK, HEIGHT } from './voxels';
 
 export interface MeshData {
   colors: Float32Array;
@@ -34,7 +34,7 @@ export function meshChunk(grid: VoxelGrid, cx: number, cz: number): MeshData {
   const z0 = cz * CHUNK;
   for (let x = x0; x < x0 + CHUNK; x++) {
     for (let z = z0; z < z0 + CHUNK; z++) {
-      for (let y = 0; y < grid.sy; y++) {
+      for (let y = 0; y < HEIGHT; y++) {
         const id = grid.get(x, y, z);
         if (!isSolid(id))
           continue;
