@@ -4,6 +4,7 @@ import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { makeSeededRng } from '@pierre/ecs/modules/rng';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { initialMenu, makeWorld } from './game';
 import { render, VIEW_H, VIEW_W } from './render';
@@ -14,14 +15,13 @@ const LOGIC_TICK_MS = 1000 / 60;
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
+  const vp = createViewport({ height: VIEW_H, parent: container, width: VIEW_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#9fb';
   hint.textContent = 'P1: W throttle, S brake/reverse, A/D steer  ·  P2: ↑ ↓ ← →  ·  Esc menu';
-  container.append(canvas, hint);
+  container.append(hint);
   const ctx2d = canvas.getContext('2d')!;
 
   const keyboard = new KeyboardProvider({
@@ -107,6 +107,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state, performance.now());
   });
   renderTickSource.start();
@@ -118,6 +119,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

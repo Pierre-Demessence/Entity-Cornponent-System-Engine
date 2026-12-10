@@ -2,7 +2,7 @@ import type { ExampleEntry, ExampleId } from '../../manifest';
 
 import { LOADERS } from '../../loaders';
 import { EXAMPLE_GROUPS, EXAMPLES } from '../../manifest';
-import { bestMatch, filterWords, matchesFilter } from './filter';
+import { bestMatch, filterWords, matchesFilter, moduleQuery } from './filter';
 
 import './style.css';
 
@@ -27,6 +27,8 @@ let currentTeardown: Teardown | null = null;
 let loadToken = 0;
 let filterQuery: string[] = [];
 let overviewScroll = 0;
+/** Set by a module tag, whose button the page change destroys, so focus has somewhere to land. */
+let focusFilterOnRender = false;
 
 function escapeHtml(input: string): string {
   return input
@@ -113,6 +115,11 @@ function applyFilter(): void {
     group.hidden = visible === 0;
   }
   nav.querySelector<HTMLElement>('.empty')!.hidden = EXAMPLES.some(isShown);
+  const activeFilter = main.querySelector<HTMLElement>('.active-filter');
+  if (activeFilter) {
+    activeFilter.hidden = filterQuery.length === 0;
+    activeFilter.querySelector('code')!.textContent = filterInput.value.trim();
+  }
 }
 
 function setFilter(value: string): void {
@@ -168,6 +175,7 @@ function renderOverview(): void {
   document.title = HUB_TITLE;
   main.innerHTML = `
     <div class="overview">
+      <p class="active-filter" hidden>Showing <code></code> <button type="button">Clear</button></p>
       ${EXAMPLE_GROUPS.map(group => `
         <section class="group" data-group="${group.id}">
           <h2>${escapeHtml(group.title)}</h2>
@@ -184,8 +192,15 @@ function renderOverview(): void {
       `).join('')}
     </div>
   `;
+  const clear = main.querySelector<HTMLButtonElement>('.active-filter button')!;
+  clear.addEventListener('click', () => setFilter(''));
   applyFilter();
   main.scrollTop = overviewScroll;
+  if (focusFilterOnRender) {
+    focusFilterOnRender = false;
+    // On a phone the filter box is folded away in the menu; its Clear button stands in.
+    (filterInput.checkVisibility() ? filterInput : clear).focus();
+  }
 }
 
 function renderExample(spec: ExampleEntry): void {
@@ -206,7 +221,7 @@ function renderExample(spec: ExampleEntry): void {
       <div class="stage" tabindex="0" role="application" aria-label="${escapeHtml(spec.title)}"></div>
       <footer class="meta">
         <ul class="modules" aria-label="Modules used">
-          ${spec.modules.map(name => `<li>${escapeHtml(name)}</li>`).join('')}
+          ${spec.modules.map(name => `<li><button type="button" data-module="${escapeHtml(name)}" aria-label="Show examples using ${escapeHtml(name)}">${escapeHtml(name)}</button></li>`).join('')}
         </ul>
         <a href="${REPO_TREE}/examples/${spec.id}" target="_blank" rel="noopener">Source ↗</a>
       </footer>
@@ -219,6 +234,15 @@ function renderExample(spec: ExampleEntry): void {
     const change = document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen();
     change.catch((error: unknown) => console.error('Fullscreen request failed', error));
   });
+  // A module tag shows every example that uses the module.
+  for (const tag of main.querySelectorAll<HTMLButtonElement>('[data-module]')) {
+    tag.addEventListener('click', () => {
+      setFilter(moduleQuery(tag.dataset.module!));
+      overviewScroll = 0;
+      focusFilterOnRender = true;
+      window.location.hash = '';
+    });
+  }
   void start(spec, stage);
 }
 

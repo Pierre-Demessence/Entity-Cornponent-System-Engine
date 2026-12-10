@@ -48,12 +48,6 @@ export class AudioEngine {
     osc.stop(t + 0.06);
   }
 
-  /** Browsers require a user gesture to start the audio clock. */
-  async resume(): Promise<void> {
-    if (this.ctx.state !== 'running')
-      await this.ctx.resume();
-  }
-
   /**
    * Schedule a short metronome click at the given audio-clock time.
    * Beat-1 of every bar gets a higher pitch to mark the downbeat.

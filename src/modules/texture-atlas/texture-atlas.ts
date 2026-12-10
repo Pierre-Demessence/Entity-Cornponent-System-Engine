@@ -10,8 +10,8 @@ export interface AtlasFrame {
 }
 
 /**
- * Result of parsing a TexturePacker / Kenney "Generic XML" atlas: the
- * referenced image path plus a map of frame name → source rectangle.
+ * Result of parsing a sprite-atlas document (XML or JSON): the referenced
+ * image path plus a map of frame name → source rectangle.
  */
 export interface ParsedAtlas {
   frames: Record<string, AtlasFrame>;

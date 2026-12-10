@@ -177,6 +177,48 @@ the full Rapier API of the build the game chose. A compile test pins
 - **Rejected:** `import type` from `@dimforge/rapier2d-compat` (breaks the
   `file:` consumer, and ties the module to one build).
 
+`modules/render-three` follows the same rule with `ThreeCamera` and
+`ThreeRenderer`, pinned by a compile test against the real `THREE.*` classes.
+It differs from `modules/render-pixi`, which imports `pixi.js` at runtime to
+build its display objects: render-three only calls methods on a camera and a
+renderer the game already made, so it has no runtime import of `three` at all.
+
+### The canvas is the game area; renderers stay unaware of the viewport
+
+`modules/viewport` sizes the canvas to the game area only: letterbox bars are
+the parent's background, and the canvas's own rect drives `projectPointer`. A
+renderer never imports the viewport. The consumer applies its numbers: Canvas 2D
+starts each frame with `ctx.setTransform(vp.resolution, …)` and draws in game
+units (`Canvas2DRenderer` culls by the context's scale for that reason), Pixi
+gets `renderer.resize(vp.width, vp.height, vp.resolution)` with `autoDensity`
+off, three.js gets `resizeThreeRenderer(renderer, vp, { updateStyle: false })`.
+
+- **Why:** a camera, a HUD or a second canvas needs the game area to be the
+  canvas, not a letterboxed region inside a larger one; keeping renderers
+  unaware means one viewport serves all of them and every renderer module
+  stays usable without it.
+- **Left out:** Godot's distorting `ignore` stretch (it stretches pixels and
+  skews pointer axes); min/max size clamps (the parent's CSS does it);
+  fullscreen (the page chooses which element goes fullscreen, and the viewport
+  follows the size change).
+- **Rejected:** the viewport owning a context or a renderer (couples it to one
+  library); a wrapper element the viewport creates (the parent already has a
+  size and a position).
+
+### Camera flash and fade ease per kind on the system, not per effect
+
+`CameraWash` is plain data on the camera entity, so it saves and loads like any
+component. An easing function is not data, so the curve is a
+`makeCameraWashSystem` option for each of flash, fade-in and fade-out (the shape
+of the particle system's `fadeEasing`); duration, colour and intensity are per
+call.
+
+- **Why:** a per-effect curve would have to be dropped on save, or named through
+  a registry of the 31 curves in `modules/easing`.
+- **Rejected:** a curve field on the component that serializes to nothing (a
+  restored wash silently changes curve); an easing-name registry in `camera`.
+- **Revisit when:** a game needs two flashes with different curves on one camera.
+
 ### Pixi-only effects are code, not components
 
 `modules/render-pixi` draws `PositionDef + RenderableDef` unchanged, so one
@@ -261,8 +303,10 @@ The `clamp` boundary mode keeps pinning the origin to `[0, width] × [0, height]
 
 ### Pixel / tile coordinate helpers stay in app code
 
-Converting between cells, pixels and DOM/canvas coordinates is
-renderer-specific; each example keeps its own.
+Converting between cells and pixels is game-specific (tile size, grid origin,
+isometric or not); each example keeps its own. Converting between page and
+canvas coordinates is not: that is [`modules/viewport`](../src/modules/viewport/README.md)'s
+`projectPointer`.
 
 ## Docs and site
 

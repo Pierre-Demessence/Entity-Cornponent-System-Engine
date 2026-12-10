@@ -79,7 +79,7 @@ interface DrawEntry {
  *    through the optional camera `view` transform, with view-rect
  *    culling when a view is set.
  * 2. **Overlay pass** — entities with `ScreenSpaceDef` are drawn in
- *    screen-pixel coordinates, bypassing the camera and culling.
+ *    the context's base units (canvas pixels when the context is unscaled), bypassing the camera and culling.
  *
  * When no entity carries `RenderOrderDef`, each pass short-circuits
  * to component-store iteration order.  The overlay pass is skipped
@@ -183,14 +183,20 @@ function drawPass(
     drawEntity(ctx2d, e.id, e.x, e.y, e.renderable, e.rot, e.scale, opacityStore, atlases);
 }
 
-/** Apply the camera transform to `ctx2d` and return the visible world rect. */
+/**
+ * Apply the camera transform to `ctx2d` and return the visible world rect. The
+ * canvas's backing size is divided by the transform the context already holds
+ * (a viewport's `resolution`), read before the camera scales it, so the rect is
+ * in the units the scene draws in.
+ */
 function applyView(ctx2d: CanvasRenderingContext2D, view: RenderView): ViewRect {
   const zoom = view.zoom ?? 1;
+  const { a: baseScaleX, d: baseScaleY } = ctx2d.getTransform();
   ctx2d.scale(zoom, zoom);
   ctx2d.translate(-view.x, -view.y);
   return {
-    maxX: view.x + ctx2d.canvas.width / zoom,
-    maxY: view.y + ctx2d.canvas.height / zoom,
+    maxX: view.x + ctx2d.canvas.width / (baseScaleX * zoom),
+    maxY: view.y + ctx2d.canvas.height / (baseScaleY * zoom),
     minX: view.x,
     minY: view.y,
   };

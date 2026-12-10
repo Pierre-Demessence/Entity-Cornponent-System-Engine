@@ -189,20 +189,27 @@ function drawFrame(ctx: Ctx, name: string): void {
   }
 }
 
-/** Draws the whole sprite sheet once, procedurally, and registers every frame under the atlas name `sprites`. */
-export function buildAtlas(doc: Document): TextureAtlasRegistry {
+/**
+ * Draws the whole sprite sheet once, procedurally, and registers every frame under the atlas name `sprites`.
+ * `resolution` is the backing pixels per game unit of the canvas the sheet is drawn on; the sheet is baked at
+ * that density and stays sharp (renderables are sized in game units, not in sheet pixels).
+ */
+export function buildAtlas(doc: Document, resolution = 1): TextureAtlasRegistry {
   const names = frameNames();
+  const cell = Math.max(1, Math.round(FRAME * resolution));
+  const factor = cell / FRAME;
   const sheet = doc.createElement('canvas');
-  sheet.width = COLUMNS * FRAME;
-  sheet.height = Math.ceil(names.length / COLUMNS) * FRAME;
+  sheet.width = COLUMNS * cell;
+  sheet.height = Math.ceil(names.length / COLUMNS) * cell;
   const ctx = sheet.getContext('2d')!;
   const frames: Record<string, { h: number; w: number; x: number; y: number }> = {};
   names.forEach((name, i) => {
-    const x = (i % COLUMNS) * FRAME;
-    const y = Math.floor(i / COLUMNS) * FRAME;
-    frames[name] = { h: FRAME, w: FRAME, x, y };
+    const x = (i % COLUMNS) * cell;
+    const y = Math.floor(i / COLUMNS) * cell;
+    frames[name] = { h: cell, w: cell, x, y };
     ctx.save();
     ctx.translate(x, y);
+    ctx.scale(factor, factor);
     drawFrame(ctx, name);
     ctx.restore();
   });

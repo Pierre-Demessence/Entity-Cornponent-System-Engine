@@ -6,6 +6,7 @@ import { makeSeededRng } from '@pierre/ecs/modules/rng';
 import { makeSpawner } from '@pierre/ecs/modules/spawner';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
 import { makeTimer } from '@pierre/ecs/modules/timer';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import {
   DEATH_MS,
@@ -49,15 +50,14 @@ function saveBest(value: number): void {
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
+  const vp = createViewport({ height: SCREEN_H, parent: container, width: SCREEN_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   canvas.style.cursor = 'none';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#9fb';
   hint.textContent = '← → move  ·  ↑ accelerate  ·  ↓ brake  ·  Space fire  ·  R restart';
-  container.append(canvas, hint);
+  container.append(hint);
 
   const ctx2d = canvas.getContext('2d')!;
   const world = makeWorld();
@@ -138,6 +138,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderTickSource.start();
@@ -146,5 +147,6 @@ export function start(container: HTMLElement): () => void {
     input.dispose();
     tickRunner.stop();
     unsubscribeRender();
+    vp.dispose();
   };
 }

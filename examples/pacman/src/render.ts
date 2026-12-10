@@ -9,12 +9,17 @@ function open(c: number, r: number): boolean {
   return c < 0 || c >= COLS || r < 0 || r >= ROWS || !isWall(c, r);
 }
 
-/** Draws the walls once, as outlines along every edge where a wall meets open floor or the screen border. */
-export function bakeMaze(doc: Document, color: string): HTMLCanvasElement {
+/**
+ * Draws the walls once, as outlines along every edge where a wall meets open floor or the screen border.
+ * `resolution` is the backing pixels per game unit of the canvas it is drawn on, so it stays sharp; draw the
+ * result `COLS * TILE` by `ROWS * TILE` game units.
+ */
+export function bakeMaze(doc: Document, color: string, resolution = 1): HTMLCanvasElement {
   const canvas = doc.createElement('canvas');
-  canvas.width = COLS * TILE;
-  canvas.height = ROWS * TILE;
+  canvas.width = Math.round(COLS * TILE * resolution);
+  canvas.height = Math.round(ROWS * TILE * resolution);
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(canvas.width / (COLS * TILE), canvas.height / (ROWS * TILE));
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.lineCap = 'square';

@@ -1,8 +1,9 @@
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
+
 import type { GameState } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import { meshVisibleFaces, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
 import * as THREE from 'three';
 
@@ -15,6 +16,8 @@ export interface Renderer3D {
   render: (state: GameState) => void;
   /** Drop every chunk mesh; call after `resetGame`, whose entity ids restart. */
   reset: () => void;
+  /** Resize the drawing buffer to the viewport's size. The aspect follows the camera's `Camera3D` viewport. */
+  resize: (size: RenderSize) => void;
 }
 
 const SKY = 0x8EC5F0;
@@ -41,15 +44,14 @@ function jitter(x: number, y: number, z: number): number {
  * grid's version of its chunk differs from the one last meshed, and the mesh is
  * hidden when the frustum cull marked it out of view.
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(SKY, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(SKY, 50, 130);
-  const camera = new THREE.PerspectiveCamera(70, width / height, 0.05, 220);
+  const camera = new THREE.PerspectiveCamera(70, size.width / size.height, 0.05, 220);
 
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });
   const meshVersion = new WeakMap<THREE.Mesh, number>();
@@ -92,22 +94,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   outline.visible = false;
   scene.add(outline);
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   return {
     domElement: renderer.domElement,
     dispose() {
@@ -123,12 +109,15 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       outline.visible = t != null;
       if (t)
         outline.position.set(t.cell.x + 0.5, t.cell.y + 0.5, t.cell.z + 0.5);
-      updateCamera(state);
-      camera.updateMatrixWorld();
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       renderer.render(scene, camera);
     },
     reset() {
       chunks.dispose(scene);
+    },
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
     },
   };
 }

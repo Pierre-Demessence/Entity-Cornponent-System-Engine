@@ -3,7 +3,7 @@ import type { GameState, MetaAction, ShipAction, SpacewarEvent } from './game';
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { AssetLoader, audioBufferAsset } from '@pierre/ecs/modules/asset-loader';
 import { makeAttachSystem } from '@pierre/ecs/modules/attach';
-import { WebAudioProvider } from '@pierre/ecs/modules/audio';
+import { unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { makeCooldownSystem } from '@pierre/ecs/modules/cooldown';
 import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
@@ -11,6 +11,7 @@ import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
 import { makeParticleSystem } from '@pierre/ecs/modules/particles';
 import { ContinuousHashGrid2D, makeGridSyncOnMove } from '@pierre/ecs/modules/spatial';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import fireSfxUrl from '../../assets/kenney_space-shooter-remastered/Bonus/sfx_laser1.ogg?url';
 import gameOverSfxUrl from '../../assets/kenney_space-shooter-remastered/Bonus/sfx_lose.ogg?url';
@@ -35,15 +36,14 @@ const LOGIC_TICK_MS = 1000 / 60;
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
+  const vp = createViewport({ height: SCREEN_H, parent: container, width: SCREEN_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   canvas.style.background = '#000';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#888';
   hint.textContent = 'P1: A/D rotate · W thrust · S fire  |  P2: ← → rotate · ↑ thrust · ↓ fire  ·  R restart';
-  container.append(canvas, hint);
+  container.append(hint);
 
   const ctx2d = canvas.getContext('2d')!;
   const world = makeWorld();
@@ -85,11 +85,7 @@ export function start(container: HTMLElement): () => void {
       }
     })();
   }
-  const resumeAudio = (): void => {
-    if (audioCtx?.state === 'suspended')
-      void audioCtx.resume().catch(() => undefined);
-  };
-  window.addEventListener('keydown', resumeAudio);
+  const stopUnlockingAudio = audioCtx ? unlockAudioContext(audioCtx) : undefined;
   const unsubFired = events.on('TorpedoFired', () => playSfx('fire', 0.25));
   const unsubDestroyed = events.on('ShipDestroyed', () => playSfx('explode', 0.5));
   const unsubGameOver = events.on('GameOver', () => playSfx('gameOver', 0.6));
@@ -188,6 +184,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderTickSource.start();
@@ -195,7 +192,7 @@ export function start(container: HTMLElement): () => void {
   return (): void => {
     audioDisposed = true;
     audioAbort.abort();
-    window.removeEventListener('keydown', resumeAudio);
+    stopUnlockingAudio?.();
     unsubFired();
     unsubDestroyed();
     unsubGameOver();
@@ -209,6 +206,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

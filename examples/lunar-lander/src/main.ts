@@ -11,6 +11,7 @@ import { makeLifetimeSystem } from '@pierre/ecs/modules/lifetime';
 import { makeVelocityIntegrationSystem } from '@pierre/ecs/modules/motion';
 import { makeParticleSystem } from '@pierre/ecs/modules/particles';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { CameraTag, LanderDef, LanderTag, PositionDef } from './components';
 import { makeWorld, newRun, startLevel, VIEW_H, VIEW_W } from './game';
@@ -24,14 +25,13 @@ const CAMERA_SMOOTHING = 5;
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = VIEW_W;
-  canvas.height = VIEW_H;
+  const vp = createViewport({ height: VIEW_H, parent: container, width: VIEW_W });
+  const { canvas } = vp;
   canvas.style.display = 'block';
   const hint = document.createElement('div');
   hint.style.cssText = 'text-align:center;padding:8px;font:13px system-ui;color:#9fb';
   hint.textContent = '↑/W/Space thrust  ·  ←/→ or A/D rotate  ·  Enter/R next level or new run';
-  container.append(canvas, hint);
+  container.append(hint);
 
   const ctx2d = canvas.getContext('2d')!;
   const seed0 = Math.floor(Math.random() * 100000) + 1;
@@ -131,6 +131,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderTickSource.start();
@@ -140,6 +141,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

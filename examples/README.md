@@ -94,7 +94,8 @@ Workspaces are configured (root `package.json` has
 ### Hub mode (single dev server)
 
 Run every example from one page, grouped like the site's Examples
-section, with a filter by name or module:
+section, with a filter by name or module. Clicking a module tag on an
+example lists every example that uses it (`module:<name>` in the filter):
 
 ```sh
 # From repository root

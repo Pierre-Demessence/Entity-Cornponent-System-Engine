@@ -1,5 +1,6 @@
 import { EcsWorld } from '@pierre/ecs';
 import { PositionDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 /**
  * Parallel-kernel harness — step B2 (parallel dispatch over SharedArrayBuffer).
@@ -22,6 +23,7 @@ const W = 800;
 const H = 600;
 const STEP = 6; // px/s pull toward the net attractor direction
 const HISTORY = W;
+const GRAPH_H = 120;
 const ISOLATED = typeof SharedArrayBuffer !== 'undefined';
 const CORES = Math.max(2, Math.min(navigator.hardwareConcurrency || 4, 8));
 
@@ -106,7 +108,7 @@ function ranges(count: number, n: number): Array<[number, number]> {
 
 function drawGraph(gctx: CanvasRenderingContext2D, history: number[], refreshMs: number): void {
   const gw = W;
-  const gh = 120;
+  const gh = GRAPH_H;
   gctx.fillStyle = '#0e141c';
   gctx.fillRect(0, 0, gw, gh);
 
@@ -179,10 +181,23 @@ export function start(container: HTMLElement): () => void {
 
   const stage = document.createElement('div');
   stage.style.cssText = 'position:relative;width:100%';
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  canvas.style.cssText = 'display:block;background:#0b0f14;width:100%';
+  stage.style.aspectRatio = `${W} / ${H}`;
+  const graphStage = document.createElement('div');
+  graphStage.style.cssText = 'position:relative;width:100%;margin-top:8px';
+  graphStage.style.aspectRatio = `${W} / ${GRAPH_H}`;
+  const caption = document.createElement('div');
+  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
+  caption.textContent = 'Raise Entities / Kernel K until the single-threaded sim spikes past vsync, then toggle Parallel: the kernel is split across workers over shared-memory columns, the main thread stops blocking, and the graph flattens. On light kernels the barrier overhead makes parallel slower — the crossover is the point.';
+
+  // Attached before the viewports are created so they can measure their stages.
+  container.append(controls, stage, graphStage, caption);
+
+  // Design backing: putImageData ignores the context transform, so the buffer
+  // must land 1:1 on the backing store; the browser scales it to the stage.
+  const vp = createViewport({ backing: 'design', height: H, mode: 'fit', parent: stage, width: W });
+  const canvas = vp.canvas;
+  canvas.style.display = 'block';
+  canvas.style.background = '#0b0f14';
   const ctx = canvas.getContext('2d')!;
 
   const panel = document.createElement('div');
@@ -205,19 +220,11 @@ export function start(container: HTMLElement): () => void {
   const modeV = panelRow('mode');
   const entV = panelRow('entities');
   const kV = panelRow('kernel K');
-  stage.append(canvas, panel);
+  stage.append(panel);
 
-  const graph = document.createElement('canvas');
-  graph.width = W;
-  graph.height = 120;
-  graph.style.cssText = 'display:block;width:100%;margin-top:8px';
-  const gctx = graph.getContext('2d')!;
-
-  const caption = document.createElement('div');
-  caption.style.cssText = 'padding:8px 0;font:12px system-ui;color:#6f8296';
-  caption.textContent = 'Raise Entities / Kernel K until the single-threaded sim spikes past vsync, then toggle Parallel: the kernel is split across workers over shared-memory columns, the main thread stops blocking, and the graph flattens. On light kernels the barrier overhead makes parallel slower — the crossover is the point.';
-
-  container.append(controls, stage, graph, caption);
+  const graphVp = createViewport({ height: GRAPH_H, mode: 'fit', parent: graphStage, width: W });
+  graphVp.canvas.style.display = 'block';
+  const gctx = graphVp.canvas.getContext('2d')!;
 
   const img = ctx.createImageData(W, H);
   const pixels = new Uint32Array(img.data.buffer);
@@ -344,6 +351,7 @@ export function start(container: HTMLElement): () => void {
         pixels[y * W + x] = DOT;
     }
     ctx.putImageData(img, 0, 0);
+    gctx.setTransform(graphVp.resolution, 0, 0, graphVp.resolution, 0, 0);
     drawGraph(gctx, history, refreshMs || (1000 / 60));
 
     fpsV.textContent = fps.toFixed(0);
@@ -360,6 +368,8 @@ export function start(container: HTMLElement): () => void {
   return (): void => {
     window.cancelAnimationFrame(rafId);
     for (const w of workers) w.terminate();
+    graphVp.dispose();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

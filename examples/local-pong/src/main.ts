@@ -5,6 +5,7 @@ import type { GameState, LocalPongEvent, MetaAction, PongAction } from './game';
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { createInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import { Player } from './components';
 import { LOGIC_TICK_MS, makeWorld, resetGame, SCREEN_H, SCREEN_W } from './game';
@@ -21,10 +22,10 @@ export function start(container: HTMLElement): () => void {
   const frame = document.createElement('div');
   frame.style.cssText = 'min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box;background:radial-gradient(circle at top, #16314e 0%, #081119 58%);';
 
-  const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
-  canvas.style.cssText = 'display:block;max-width:100%;height:auto;border:1px solid rgba(231,237,246,0.18);box-shadow:0 18px 46px rgba(0,0,0,0.35);';
+  const stage = document.createElement('div');
+  stage.style.position = 'relative';
+  stage.style.border = '1px solid rgba(231,237,246,0.18)';
+  stage.style.boxShadow = '0 18px 46px rgba(0,0,0,0.35)';
 
   const hint = document.createElement('div');
   hint.style.cssText = 'font:600 13px Georgia, serif;color:#d5deea;text-align:center;letter-spacing:0.03em;';
@@ -33,9 +34,24 @@ export function start(container: HTMLElement): () => void {
   const status = document.createElement('div');
   status.style.cssText = 'font:500 13px Georgia, serif;color:#97a9bd;text-align:center;min-height:1.4em;';
 
-  frame.append(canvas, hint, status);
+  // The page sizes this example from its content, and a canvas with a percentage max-width is
+  // the one thing that gives a shrink-to-fit box the design width yet lets it shrink with the
+  // page. The viewport's canvas is absolutely positioned, so a blank one of the same shape
+  // stays in flow to size the stage.
+  const sizer = document.createElement('canvas');
+  sizer.width = SCREEN_W;
+  sizer.height = SCREEN_H;
+  sizer.style.display = 'block';
+  sizer.style.maxWidth = '100%';
+  sizer.style.height = 'auto';
+  sizer.style.visibility = 'hidden';
+  stage.append(sizer);
+
+  frame.append(stage, hint, status);
   container.append(frame);
 
+  const vp = createViewport({ height: SCREEN_H, mode: 'fit', parent: stage, width: SCREEN_W });
+  const { canvas } = vp;
   const ctx2d = canvas.getContext('2d');
   if (!ctx2d)
     throw new Error('Could not create 2D rendering context');
@@ -128,6 +144,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
   });
   renderSource.start();
@@ -141,6 +158,7 @@ export function start(container: HTMLElement): () => void {
     disposeInput(state.inputs.left);
     disposeInput(state.inputs.right);
     disposeInput(state.metaInput);
+    vp.dispose();
     container.innerHTML = '';
   };
 }

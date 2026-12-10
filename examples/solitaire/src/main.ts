@@ -19,16 +19,16 @@ import type { Run } from './render';
 
 import { EcsWorld } from '@pierre/ecs';
 import { AssetLoader, audioBufferAsset, imageAsset, textAsset } from '@pierre/ecs/modules/asset-loader';
-import { WebAudioProvider } from '@pierre/ecs/modules/audio';
+import { unlockAudioContext, WebAudioProvider } from '@pierre/ecs/modules/audio';
 import { aabbContainsPoint } from '@pierre/ecs/modules/collision';
 import { DragDrop } from '@pierre/ecs/modules/drag-drop';
-import { projectPointer } from '@pierre/ecs/modules/input';
 import { addToPile, installPiles, movePileAll, movePileTop, pileSize, pileTop } from '@pierre/ecs/modules/pile';
 import { RenderableDef, RenderOrderDef } from '@pierre/ecs/modules/render-canvas2d';
 import { pick } from '@pierre/ecs/modules/rng';
 import { parseTexturePackerAtlas, TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
 import { AnimationFrameTickSource } from '@pierre/ecs/modules/tick';
 import { PositionDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import place1Url from '../../assets/kenney_boardgame-pack/Bonus/cardPlace1.ogg?url';
 import place2Url from '../../assets/kenney_boardgame-pack/Bonus/cardPlace2.ogg?url';
@@ -97,13 +97,6 @@ function makeWorld(): EcsWorld {
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
 
-  const canvas = document.createElement('canvas');
-  canvas.width = CANVAS_W;
-  canvas.height = CANVAS_H;
-  canvas.style.cssText = `display:block;width:${CANVAS_W}px;height:${CANVAS_H}px;`
-    + 'margin:0 auto;border-radius:10px;touch-action:none;cursor:pointer';
-  const ctx2d = canvas.getContext('2d')!;
-
   const bar = document.createElement('div');
   bar.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:center;'
     + 'padding:10px;font:13px system-ui;color:#cde';
@@ -117,13 +110,23 @@ export function start(container: HTMLElement): () => void {
   hint.textContent = 'Loading cards…';
 
   bar.append(newDealBtn, hint);
-  container.append(bar, canvas);
+  container.append(bar);
+
+  const vp = createViewport({ height: CANVAS_H, parent: container, width: CANVAS_W });
+  const { canvas } = vp;
+  canvas.style.display = 'block';
+  canvas.style.margin = '0 auto';
+  canvas.style.borderRadius = '10px';
+  canvas.style.touchAction = 'none';
+  canvas.style.cursor = 'pointer';
+  const ctx2d = canvas.getContext('2d')!;
 
   const assetLoader = new AssetLoader();
   const abort = new AbortController();
   const audioCtx = new (window.AudioContext ?? (window as unknown as {
     webkitAudioContext: typeof AudioContext;
   }).webkitAudioContext)();
+  const stopUnlockingAudio = unlockAudioContext(audioCtx);
 
   let disposed = false;
   let state: GameState | null = null;
@@ -161,12 +164,11 @@ export function start(container: HTMLElement): () => void {
   // --- Input ---
 
   const toWorld = (event: PointerEvent | MouseEvent): { x: number; y: number } =>
-    projectPointer(event, canvas);
+    vp.projectPointer(event);
 
   const onPointerDown = (event: PointerEvent): void => {
     if (!state || state.won)
       return;
-    void audioCtx.resume();
     const point = toWorld(event);
 
     if (aabbContainsPoint(cardRect(slotPosition({ index: 0, kind: 'stock' })), point)) {
@@ -273,6 +275,7 @@ export function start(container: HTMLElement): () => void {
     if (!state)
       return;
     syncLayout(state, drag.session);
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     renderFrame(ctx2d, atlasesOrEmpty(), state);
   });
 
@@ -322,6 +325,8 @@ export function start(container: HTMLElement): () => void {
     disposed = true;
     abort.abort();
     renderTickSource.stop();
+    vp.dispose();
+    stopUnlockingAudio();
     audio?.provider.dispose();
     void audioCtx.close().catch(() => undefined);
     container.innerHTML = '';

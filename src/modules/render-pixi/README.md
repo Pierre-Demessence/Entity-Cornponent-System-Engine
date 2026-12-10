@@ -348,10 +348,12 @@ custom object still resolves to its entity.
 
 ```ts
 import type { PixiRenderer } from '@pierre/ecs/modules/render-pixi';
+import type { Viewport } from '@pierre/ecs/modules/viewport';
 import type { Application } from 'pixi.js';
 
 declare const app: Application;
 declare const renderer: PixiRenderer;
+declare const vp: Viewport; // the viewport that sizes app.canvas
 
 // Created with:
 // new PixiRenderer({
@@ -360,13 +362,15 @@ declare const renderer: PixiRenderer;
 //   interactive: true,
 // });
 app.canvas.addEventListener('pointermove', (ev) => {
-  const rect = app.canvas.getBoundingClientRect();
-  const id = renderer.entityAt(ev.clientX - rect.left, ev.clientY - rect.top);
-  console.log('hovered entity', id);
+  const { x, y } = vp.projectPointer(ev);
+  console.log('hovered entity', renderer.entityAt(x, y));
 });
 ```
 
-- Coordinates are PixiJS screen coordinates (canvas pixels). `render-dom`'s
+- Coordinates are PixiJS screen coordinates: the size passed to `app.renderer.resize`, which
+  under a [`modules/viewport`](../viewport/README.md) is game units, so `vp.projectPointer`
+  gives them. For a canvas drawn at one pixel per CSS pixel, they are the offset from
+  `getBoundingClientRect()`. `render-dom`'s
   `entityAtPoint` also returns an id or `null`, but takes client coordinates.
 - `interactive` (default `false`) sets `eventMode = 'static'` on every object still at
   PixiJS's default mode so PixiJS can hit-test it, which wakes PixiJS's event system. While it is off,

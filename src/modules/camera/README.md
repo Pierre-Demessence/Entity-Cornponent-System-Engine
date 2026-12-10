@@ -1,8 +1,9 @@
 # `@pierre/ecs/modules/camera`
 
 2D camera component, follow system, and world↔view transforms. Zoom, offset,
-limits, exponential smoothing, and a drag-margin deadzone. Coming from Godot,
-this maps closely to `Camera2D`.
+limits, exponential smoothing, and a drag-margin deadzone, plus full-view colour
+flashes and fades. Coming from Godot, the camera maps closely to `Camera2D`; the
+flash and fade follow Phaser's `Camera.flash` and `Camera.fade`.
 
 ## API
 
@@ -10,7 +11,7 @@ this maps closely to `Camera2D`.
 interface Camera {
   x: number; // anchor centre, world coords
   y: number;
-  viewportW: number; // viewport size, screen pixels
+  viewportW: number; // viewport size, screen units
   viewportH: number;
   zoom: number; // magnification; screen = (world − topLeft) · zoom
   offsetX: number; // view shift from the anchor (Godot Camera2D.offset)
@@ -31,7 +32,7 @@ function makeCamera(options: {
   limitLeft?: number; limitTop?: number; limitRight?: number; limitBottom?: number;
 }): Camera;
 
-// Zoom- and offset-aware transforms (vx/vy are screen pixels):
+// Zoom- and offset-aware transforms (vx/vy are screen units):
 function worldToView(wx: number, wy: number, cam: Camera): { vx: number; vy: number };
 function viewToWorld(vx: number, vy: number, cam: Camera): { wx: number; wy: number };
 
@@ -55,6 +56,39 @@ interface CameraFollowOptions {
 function makeFollowCameraSystem<TCtx extends CameraFollowTickCtx>(
   options: CameraFollowOptions,
 ): SchedulableSystem<TCtx>;
+
+// Flash and fade — a colour wash over the whole view, one per camera entity:
+interface CameraWash {
+  color: string; // any CSS colour
+  alpha: number; // current opacity 0..1, rewritten by the wash system each tick
+  from: number; // alpha at the start
+  to: number; // alpha at the end
+  durationMs: number;
+  elapsedMs: number;
+  kind: 'flash' | 'fade';
+}
+
+const CameraWashDef: ComponentDef<CameraWash>;
+
+function makeCameraFlash(options: {
+  durationMs: number; color?: string; intensity?: number; // defaults '#fff', 1
+}): CameraWash;
+function makeCameraFade(options: {
+  durationMs: number; color?: string; direction?: 'in' | 'out'; // defaults '#000', 'out'
+}): CameraWash;
+
+interface CameraWashSystemOptions {
+  cameraTag: TagDef;
+  flashEasing?: Easing; // default linear
+  fadeInEasing?: Easing; // default linear
+  fadeOutEasing?: Easing; // default linear
+  name?: string;
+  runAfter?: string[];
+}
+
+function makeCameraWashSystem<TCtx extends { world: EcsWorld; dtMs?: number }>(
+  options: CameraWashSystemOptions,
+): SchedulableSystem<TCtx>;
 ```
 
 ## Driving a renderer
@@ -76,20 +110,80 @@ canonical unproject (replaces hand-rolled `(px − tx) / zoom`).
 
 - `cam.x, cam.y` is the **anchor centre** of the view in world coords
   (Bevy/Godot convention, not top-left). `offsetX/Y` shift the view from it.
-- `viewportW, viewportH` are **screen pixels**; the world span seen on an axis
-  is `viewport / zoom`. When driving `modules/render-canvas2d`, set these to the
-  **canvas backing size** (`canvas.width`/`canvas.height`) — the renderer derives
-  its cull rect from the canvas dimensions, so a mismatch would offset culling.
-- `worldToView` returns **screen-pixel** offset from the viewport top-left
+- `viewportW, viewportH` are the size of the view in **screen units**; the world
+  span seen on an axis is `viewport / zoom`. When driving
+  `modules/render-canvas2d`, set these to the game-unit size of the canvas:
+  [`modules/viewport`](../viewport/README.md)'s `vp.width` and `vp.height`, set
+  again in `onResize`. Without a viewport, a canvas drawn at one pixel per unit
+  uses `canvas.width` and `canvas.height`. The renderer derives its cull rect from
+  the canvas's backing size and the context's scale, so a mismatch would offset
+  culling.
+- `worldToView` returns a **screen-unit** offset from the viewport top-left
   (zoom-applied). A world point at the camera centre maps to
   `(viewportW/2, viewportH/2)` at any zoom.
 - `limit*` are world coords; `clampCameraToLimits` (and the follow system) keep
   the visible rect inside them, centring on the midpoint when a limit span is
   narrower than the view.
 
+## Flash and fade
+
+A wash is a `CameraWashDef` component on the camera entity. Set one to start an
+effect; it replaces any wash already running there. `makeCameraWashSystem`
+advances every `cameraTag`-tagged camera's wash by `ctx.dtMs`, eases `alpha`
+(clamped to `[0, 1]`) and removes the component once the colour has cleared.
+
+- **Flash** — the colour appears at `intensity` and clears over `durationMs`:
+  a hit, a pickup, a lightning strike.
+- **Fade-out** (`direction: 'out'`) — the view dissolves into the colour and
+  stays there until you delete the component, so the scene stays hidden across a
+  level change.
+- **Fade-in** (`direction: 'in'`) — the view clears from the colour; the
+  component is removed at the end.
+
+```ts
+import { easeOutQuad } from '@pierre/ecs/modules/easing';
+import { CameraWashDef, makeCameraFade, makeCameraFlash, makeCameraWashSystem } from '@pierre/ecs/modules/camera';
+
+world.registerComponent(CameraWashDef);
+scheduler.add(makeCameraWashSystem({ cameraTag: CameraTag, flashEasing: easeOutQuad }));
+
+const washes = world.getStore(CameraWashDef);
+washes.set(cameraId, makeCameraFlash({ color: '#f33', durationMs: 250, intensity: 0.6 }));
+
+// Level change: fade out, swap the level, then fade back in.
+washes.set(cameraId, makeCameraFade({ durationMs: 400 }));
+// …once the fade-out has finished (wash.elapsedMs >= wash.durationMs) and the
+// level is loaded:
+washes.set(cameraId, makeCameraFade({ direction: 'in', durationMs: 400 }));
+```
+
+The module has no completion event: read `wash.elapsedMs >= wash.durationMs` to
+know a held fade-out has finished. A camera has one wash slot, so a flash set
+while a fade-out is held replaces it, and the flash's end then reveals the
+scene. Skip the flash while a fade-out is held.
+
+The module draws nothing. After the world, fill the whole view with the wash in
+the same units as `viewportW` and `viewportH`:
+
+```ts
+const wash = world.getStore(CameraWashDef).get(cameraId);
+if (wash) {
+  ctx2d.globalAlpha = wash.alpha;
+  ctx2d.fillStyle = wash.color;
+  ctx2d.fillRect(0, 0, cam.viewportW, cam.viewportH);
+  ctx2d.globalAlpha = 1;
+}
+```
+
+Each effect's duration is set per call. Its curve is set per kind on the
+system (`flashEasing`, `fadeInEasing`, `fadeOutEasing`), so a wash saves as plain
+data and restores with the curves its system is configured with.
+`modules/easing`'s ease-out curves give a flash a bright start that settles
+quickly.
+
 ## Tags
 
-The follow system requires **two** tags:
+The follow system requires **two** tags (the wash system needs only the first):
 
 - `cameraTag` — identifies the camera entity (the observer). The
   system updates `CameraDef` components on every entity with this tag.
@@ -171,7 +265,8 @@ order).
 - **Rotation** — not yet implemented. It needs a full affine transform and a
   conservative rotated-AABB cull, which the axis-aligned cull does not give.
 - **Parallax layers** — a layer/scroll-factor model; also planned.
-- **Pixel-space / DPI helpers** — stay in app code (DOM/canvas-specific).
+- **Shake** — not yet implemented.
 
 Import via `@pierre/ecs/modules/camera`. Depends on
-[`modules/math`](../math/README.md) (`clamp`, `lerp`).
+[`modules/math`](../math/README.md) (`clamp`, `clamp01`, `lerp`) and
+[`modules/easing`](../easing/README.md) (the wash curves).

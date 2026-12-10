@@ -5,6 +5,7 @@ import { Canvas2DRenderer } from '@pierre/ecs/modules/render-canvas2d';
 import { PixiRenderer, pixiTextureSource } from '@pierre/ecs/modules/render-pixi';
 import { TextureAtlasRegistry } from '@pierre/ecs/modules/texture-atlas';
 import { PositionDef, RotationDef } from '@pierre/ecs/modules/transform';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 import { Application, BitmapText, BlurFilter, Container, Graphics, NineSliceSprite, Sprite, Texture } from 'pixi.js';
 
 import sheetUrl from '../../assets/kenney_tiny-dungeon/Tilemap/tilemap_packed.png?url';
@@ -130,18 +131,24 @@ export function start(container: HTMLElement): () => void {
 
   const stage = document.createElement('div');
   stage.style.cssText = `position:relative;width:100%;max-width:${WIDTH}px;aspect-ratio:${WIDTH}/${HEIGHT};background:${BACKGROUND}`;
-  const canvas2d = document.createElement('canvas');
-  canvas2d.width = WIDTH;
-  canvas2d.height = HEIGHT;
-  canvas2d.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
-  stage.append(canvas2d);
   const status = document.createElement('div');
   status.style.cssText = 'font:12px system-ui;color:#8b93a6;padding:6px 0;min-height:16px';
   status.textContent = 'Loading…';
   container.append(bar, stage, status);
 
+  // Two stacked 'fit' viewports share the stage, one per renderer: a canvas holds one context type.
+  const vp2d = createViewport({ height: HEIGHT, mode: 'fit', parent: stage, width: WIDTH });
+  const canvas2d = vp2d.canvas;
+  canvas2d.style.display = 'block';
+  const vpPixi = createViewport({ height: HEIGHT, mode: 'fit', parent: stage, width: WIDTH });
+  vpPixi.canvas.style.display = 'none';
+
   const ctx = canvas2d.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
+  // A resize rewrites the backing store, which clears it and resets the context state.
+  vp2d.onResize(() => {
+    ctx.imageSmoothingEnabled = false;
+  });
 
   // ── State ────────────────────────────────────────────────────────────────
   const atlases = new TextureAtlasRegistry();
@@ -168,6 +175,7 @@ export function start(container: HTMLElement): () => void {
 
   // Pixi is created asynchronously; until `pixi` is set the Pixi button stays off.
   let app: Application | undefined;
+  let unsubscribePixiResize: (() => void) | undefined;
   let pixi: PixiRendererType | undefined;
   let objectOf: (id: EntityId) => Container | undefined = () => undefined;
   let panelTex: Texture | undefined;
@@ -236,8 +244,7 @@ export function start(container: HTMLElement): () => void {
     warmup = WARMUP_FRAMES;
     // A canvas holds one context type, so the two stack and one is shown.
     canvas2d.style.display = kind === 'canvas' ? 'block' : 'none';
-    if (app)
-      app.canvas.style.display = kind === 'pixi' ? 'block' : 'none';
+    vpPixi.canvas.style.display = kind === 'pixi' ? 'block' : 'none';
     if (!showSprites) {
       if (kind === 'pixi' && pixiOnly.length === 0) {
         pixiOnly = buildPixiOnly(world, hoverText);
@@ -294,6 +301,7 @@ export function start(container: HTMLElement): () => void {
       app.render();
     }
     else {
+      ctx.setTransform(vp2d.resolution, 0, 0, vp2d.resolution, 0, 0);
       ctx.fillStyle = BACKGROUND;
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       canvasRenderer.render({ atlases, ctx2d: ctx, world });
@@ -356,9 +364,9 @@ export function start(container: HTMLElement): () => void {
   function onPointerMove(ev: PointerEvent): void {
     if (kind !== 'pixi' || !pixi || !app)
       return;
-    // The canvas shrinks to fit a narrow window; entityAt takes canvas pixels.
-    const rect = app.canvas.getBoundingClientRect();
-    hovered = pixi.entityAt((ev.clientX - rect.left) * WIDTH / rect.width, (ev.clientY - rect.top) * HEIGHT / rect.height);
+    // entityAt takes game units, which the viewport projects whatever the window or pixel ratio.
+    const { x, y } = vpPixi.projectPointer(ev);
+    hovered = pixi.entityAt(x, y);
   }
   const onPointerLeave = (): void => {
     hovered = null;
@@ -378,22 +386,28 @@ export function start(container: HTMLElement): () => void {
       raf = requestAnimationFrame(frame);
 
       const application = new Application();
+      // autoDensity is off so Pixi writes only the backing store; the viewport owns the CSS size.
       await application.init({
         antialias: true,
+        autoDensity: false,
         autoStart: false,
         background: BACKGROUND,
-        height: HEIGHT,
+        canvas: vpPixi.canvas,
+        height: vpPixi.height,
         preference: 'webgl',
-        resolution: 1,
-        width: WIDTH,
+        resolution: vpPixi.resolution,
+        width: vpPixi.width,
       });
       if (disposed) {
         application.destroy(true, { children: true });
         return;
       }
       app = application;
-      app.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none';
-      stage.append(app.canvas);
+      unsubscribePixiResize = vpPixi.onResize(() => {
+        application.renderer.resize(vpPixi.width, vpPixi.height, vpPixi.resolution);
+      });
+      // The pixel ratio may have changed while Pixi was starting.
+      application.renderer.resize(vpPixi.width, vpPixi.height, vpPixi.resolution);
 
       const textures = pixiTextureSource(atlases, { scaleMode: 'nearest' });
       const renderer = new PixiRenderer({
@@ -509,7 +523,10 @@ export function start(container: HTMLElement): () => void {
     pixi?.dispose();
     app?.canvas.removeEventListener('pointermove', onPointerMove);
     app?.canvas.removeEventListener('pointerleave', onPointerLeave);
+    unsubscribePixiResize?.();
     app?.destroy({ removeView: true }, { children: true });
+    vpPixi.dispose();
+    vp2d.dispose();
     panelTex?.destroy(true);
     container.replaceChildren();
   };

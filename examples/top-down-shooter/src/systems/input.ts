@@ -17,7 +17,7 @@ import {
  *
  * WASD / arrows drive velocity (normalized so diagonal is not faster).
  * Rotation is continuous: the `PointerProvider` state on `ctx.pointer`
- * gives the aim vector in canvas-internal pixels; we just
+ * gives the aim vector in game units; we just
  * `atan2(y - py, x - px)` to get the barrel angle.
  * Fire is hold-to-shoot with a fixed cooldown — the `fire` action
  * binds both `Pointer.LeftButton` and `Key.Space`, so the input

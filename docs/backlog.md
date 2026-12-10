@@ -68,19 +68,17 @@ once a profile or consumer asks for them; 3.5 is the storage endgame.
 
 ## Modules
 
-Order by value: `modules/viewport` with the audio unlock; canvas
-hit-testing; `modules/debug`;
-`modules/tween` V2, 2D camera flash and fade, `modules/timeline`;
-`modules/scene` V2; the atlas formats and `modules/ldtk`;
-`modules/render-three`. Other Ready entries are unranked.
+Order by value: canvas hit-testing; `modules/debug`;
+`modules/timeline`;
+`modules/scene` V2; `modules/ldtk`. Other Ready entries
+are unranked.
 
 ### 2D module extensions
 
-- **`modules/camera` — flash, fade and shake** — **Ready** for flash and fade:
-  a full-view colour overlay with its own duration and easing (Phaser
-  `Camera.flash` / `fade`, Unity and Godot screen fades). Shake waits on the
-  model choice the `camera-3d` shake entry names, made once for both. Gate:
-  build slot; for shake, that choice.
+- **`modules/camera` — shake** — **Deferred**: engines split between a trauma
+  model and an impulse model (Cinemachine), and the `camera-3d` shake entry
+  names the same open choice. Gate: a consumer that shakes, choosing a model for
+  this and the 3D shake at once.
 - **`RenderableDef` composite renderables** — **Ready**: one entity drawing
   several primitives, as a drawable list rather than a bigger union (Unity
   several `Renderer`s, Godot `CanvasItem` children, Phaser `Container`). Gate:
@@ -123,12 +121,6 @@ hit-testing; `modules/debug`;
 - **`modules/camera-3d` — blending + active-camera priority** — **Deferred**:
   Cinemachine brain, Godot `Camera3D.current`, Bevy `Camera::order`; every 3D
   example has one camera. Gate: a consumer that switches cameras.
-- **`modules/render-three`** — **Ready**: the three.js side of
-  `render-scene-graph` (an `Object3D` is already a `SceneGraph`) — a copy of
-  `Camera3D` + `CameraPose` onto a three.js camera, and applying
-  `modules/viewport`'s size and pixel ratio to the three.js renderer; `three` is
-  an optional peer. doom, portal, platformer-3d and starfighter repeat the same
-  eight-line camera copy. Gate: build slot.
 - **`modules/navmesh-3d`** — **Ready**: Recast/Detour, Godot
   `NavigationRegion3D`, Unity `NavMesh` (bake → regions → links → agent-radius
   inflation). Gate: a 3D consumer.
@@ -224,12 +216,6 @@ hit-testing; `modules/debug`;
   a scripted sequence.
   - The engine ships the clock and a clip list (`{ startMs, durationMs, track }`);
     tracks (tween, camera, dialogue) are small adapters.
-- **`modules/viewport`** — **Ready**: create and size the game canvas — scale
-  modes (fit with letterbox, fill, fixed), a high-DPI backing store, resize
-  tracking, and a letterbox-aware `projectPointer` (Phaser `ScaleManager`, Pixi
-  `Application` `resizeTo` + `autoDensity`, Godot stretch modes). It owns size
-  and pixel ratio; renderer adapters apply them. No 2D example reads the pixel
-  ratio, so their canvases blur on high-DPI screens. Gate: build slot.
 - **`modules/ldtk`** — **Ready**: an LDtk project importer beside
   `modules/tmx` — levels, layers, IntGrid and entities with their fields
   (`bevy_ecs_ldtk`, the Godot and Unity LDtk importers); the format fixes the
@@ -322,27 +308,19 @@ hit-testing; `modules/debug`;
   and conflict detection are settled canon (Godot `InputMap`, Unity Input
   System); the modifier-chord model is not, and no example remaps. Gate: a
   remapping consumer plus a chord model.
-- **`modules/audio` — unlock on first input** — **Ready**: resume a suspended
-  `AudioContext` on the first user gesture, as Phaser and Howler do; browsers
-  start it suspended. pacman, rhythm, solitaire, spacewar and top-down-shooter
-  each hand-roll the `resume()`. Gate: build slot.
 - **`modules/render-canvas2d` — pointer hit-testing** — **Ready**: the entity
   under a canvas point — camera-aware, topmost by `RenderOrderDef`, tested
   against each `Renderable`'s shape — plus enter/leave tracking for hover
   (Phaser `setInteractive`, Pixi `eventMode`, Godot
   `CollisionObject2D.input_event`). `render-dom` ships the DOM version
   (`entityAtPoint`). Gate: build slot.
-- **`modules/texture-atlas` — JSON, Aseprite and grid sheets** — **Ready**:
-  TexturePacker JSON (hash and array), Aseprite JSON with frame tags as
-  `SpriteClip`s, and slicing any sheet by frame size, as `buildTilemapAtlas`
-  does for TMX tilesets (Phaser `load.atlas` / `load.aseprite` /
-  `load.spritesheet`, Pixi `Spritesheet`); only the XML format parses today.
-  Gate: build slot.
-- **`modules/tween` V2 — delay, yoyo, repeat count, sequences** — **Ready** for
-  the plain `Tween` struct, with `Vec2` / `Vec3` values (Phaser tweens, GSAP,
-  Godot `Tween`). A sequence chains tweens one after another; placing clips on
-  parallel tracks is `modules/timeline`. The component form stays in the
-  `modules/animation` V2 entry. Gate: build slot.
+- **`modules/texture-atlas` — rotated and trimmed frames** — **Deferred**: every
+  parser rejects a rotated frame (JSON and XML) and the JSON ones a trimmed
+  one; the XML parser reads a trimmed frame without its offset, so it draws
+  shifted. TexturePacker trims by default, so supporting both needs an
+  `AtlasFrame` rotation flag and trim offset that the renderers honour
+  (Phaser, Pixi `Spritesheet`). Gate: a consumer whose art ships packed that
+  way.
 - **`modules/render-canvas2d` — stroke width in the cull bound** — **Ready**:
   a stroked `rect` / `circle` whose line straddles the view edge is culled by up
   to half its `lineWidth` (times scale), because `isCulled` bounds the fill
@@ -384,6 +362,10 @@ hit-testing; `modules/debug`;
   Code docs give for reliable adherence, and every request loads it whole: move
   how parts behave into the docs it points to, keeping where things are,
   commands, conventions and invariants.
+- **`engine-api.test.ts` times out in a full `npm test` run** — the catalog sync
+  test builds a TypeScript program and passes alone in ~2 s, but exceeds
+  Vitest's 5 s default when the whole suite runs in parallel (seen on `main` and
+  on branches). Give it its own timeout.
 
 ## Examples
 
@@ -396,6 +378,8 @@ Adoption follow-ups: an example still hand-rolls something the engine ships.
 - **doom** — move enemy AI onto `modules/fsm` (an `AiDef` schema change:
   `mode: number` → `current: string` + `elapsedMs`); needs a playtest.
 - **doom** — move pickups onto `makeTriggerSystem`, as platformer does.
+- **examples** — fill the hub stage in fullscreen (`fit` mode of
+  `modules/viewport`).
 
 ## Untriaged engine gaps
 

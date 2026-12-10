@@ -1,7 +1,20 @@
+import type { Vec2, Vec3 } from '../math';
+
 import { describe, expect, it } from 'vitest';
 
 import { easeInQuad, easeOutQuad } from '../easing';
-import { makeTween, resetTween, tickTween, tweenDone, tweenValue } from './tween';
+import {
+  makeTween,
+  makeTweenSequence,
+  resetTween,
+  resetTweenSequence,
+  tickTween,
+  tickTweenSequence,
+  tweenDone,
+  tweenSequenceDone,
+  tweenSequenceValue,
+  tweenValue,
+} from './tween';
 
 describe('makeTween', () => {
   it('starts at `from` (fraction 0) with linear default', () => {
@@ -20,7 +33,7 @@ describe('tickTween (linear)', () => {
     expect(tweenDone(tw)).toBe(true);
   });
 
-  it('clamps at `to` once finished (once mode)', () => {
+  it('clamps at `to` once finished', () => {
     const tw = makeTween(100, 0, 5);
     tickTween(tw, 100);
     expect(tweenValue(tw)).toBe(5);
@@ -49,14 +62,211 @@ describe('tickTween (eased)', () => {
   });
 });
 
-describe('repeating mode', () => {
-  it('wraps and keeps animating', () => {
-    const tw = makeTween(100, 0, 100, undefined, 'repeating');
-    tickTween(tw, 100); // wraps to full; justFinished edge
-    expect(tweenDone(tw)).toBe(true);
-    const v = tickTween(tw, 30);
-    expect(v).toBeCloseTo(30, 10);
+describe('delay', () => {
+  it('holds `from` until the delay has passed', () => {
+    const tw = makeTween(100, 0, 100, undefined, { delayMs: 50 });
+    expect(tickTween(tw, 30)).toBe(0);
+    expect(tickTween(tw, 20)).toBe(0);
+    expect(tickTween(tw, 50)).toBeCloseTo(50, 10);
+  });
+
+  it('spends the tick\'s remainder on the first leg', () => {
+    const tw = makeTween(100, 0, 100, undefined, { delayMs: 50 });
+    expect(tickTween(tw, 80)).toBeCloseTo(30, 10);
+  });
+
+  it('is not done while the delay runs, even for a zero-length tween', () => {
+    const tw = makeTween(0, 0, 10, undefined, { delayMs: 40 });
     expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 30)).toBe(0);
+    expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 10)).toBe(10);
+    expect(tweenDone(tw)).toBe(true);
+  });
+});
+
+describe('repeat', () => {
+  it('plays `repeat + 1` legs, each from `from` to `to`', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 2 });
+    expect(tickTween(tw, 75)).toBeCloseTo(75, 10);
+    expect(tickTween(tw, 25)).toBe(0); // the first leg ends and the second starts
+    expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 25)).toBeCloseTo(25, 10);
+    expect(tickTween(tw, 75)).toBe(0); // the third and last leg starts
+    expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 100)).toBe(100);
+    expect(tweenDone(tw)).toBe(true);
+    expect(tickTween(tw, 100)).toBe(100);
+  });
+
+  it('carries a long tick across several legs', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: Infinity });
+    expect(tickTween(tw, 1250)).toBeCloseTo(50, 10);
+    expect(tweenDone(tw)).toBe(false);
+  });
+
+  it('finishes on `to` when a long tick passes the last leg', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 2 });
+    expect(tickTween(tw, 10_000)).toBe(100);
+    expect(tweenDone(tw)).toBe(true);
+  });
+
+  it('never finishes when repeating forever', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: Infinity });
+    tickTween(tw, 100);
+    expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 30)).toBeCloseTo(30, 10);
+  });
+
+  it('waits `repeatDelayMs` between legs, holding the value the leg ended on', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 1, repeatDelayMs: 50 });
+    expect(tickTween(tw, 100)).toBe(100);
+    expect(tickTween(tw, 40)).toBe(100);
+    expect(tickTween(tw, 10)).toBe(0); // the wait is over, the second leg starts
+    expect(tickTween(tw, 100)).toBe(100);
+    expect(tweenDone(tw)).toBe(true);
+  });
+
+  it('does not wait after the last leg', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 1, repeatDelayMs: 50 });
+    tickTween(tw, 250);
+    expect(tweenDone(tw)).toBe(true);
+  });
+
+  it('terminates for zero-length legs', () => {
+    const finite = makeTween(0, 0, 1, undefined, { repeat: 3 });
+    expect(tickTween(finite, 10)).toBe(1);
+    expect(tweenDone(finite)).toBe(true);
+    const forever = makeTween(0, 0, 1, undefined, { repeat: Infinity });
+    expect(tickTween(forever, 10)).toBe(1);
+  });
+});
+
+describe('yoyo', () => {
+  it('swings `from → to → from` over two legs', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 1, yoyo: true });
+    expect(tickTween(tw, 50)).toBeCloseTo(50, 10);
+    expect(tickTween(tw, 50)).toBeCloseTo(100, 10);
+    expect(tickTween(tw, 25)).toBeCloseTo(75, 10);
+    expect(tickTween(tw, 75)).toBeCloseTo(0, 10);
+    expect(tweenDone(tw)).toBe(true);
+  });
+
+  it('ends on `to` after an odd number of legs', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 2, yoyo: true });
+    tickTween(tw, 300);
+    expect(tweenValue(tw)).toBe(100);
+    expect(tweenDone(tw)).toBe(true);
+  });
+
+  it('plays the return leg as the outbound curve run backward', () => {
+    const tw = makeTween(100, 0, 100, easeInQuad, { repeat: 1, yoyo: true });
+    tickTween(tw, 100);
+    // Backward at half time: the same value the outbound leg had at half time.
+    expect(tickTween(tw, 50)).toBeCloseTo(25, 10);
+  });
+
+  it('keeps swinging when repeating forever', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: Infinity, yoyo: true });
+    expect(tickTween(tw, 150)).toBeCloseTo(50, 10); // back down
+    expect(tickTween(tw, 100)).toBeCloseTo(50, 10); // and up again
+  });
+
+  it('holds the leg\'s end between legs', () => {
+    const tw = makeTween(100, 0, 100, undefined, { repeat: 1, repeatDelayMs: 20, yoyo: true });
+    expect(tickTween(tw, 110)).toBe(100);
+    expect(tickTween(tw, 10)).toBe(100);
+    expect(tickTween(tw, 50)).toBeCloseTo(50, 10);
+  });
+});
+
+describe('chunked ticks', () => {
+  it('reach the same state as one long tick', () => {
+    const options = { delayMs: 35, repeat: 4, repeatDelayMs: 15, yoyo: true };
+    for (const total of [0, 20, 35, 80, 135, 400, 612, 2000]) {
+      const whole = makeTween(60, 0, 1, easeOutQuad, options);
+      const pieces = makeTween(60, 0, 1, easeOutQuad, options);
+      tickTween(whole, total);
+      for (let spent = 0; spent < total; spent += 7)
+        tickTween(pieces, Math.min(7, total - spent));
+      expect(tweenValue(pieces)).toBeCloseTo(tweenValue(whole), 9);
+      expect(tweenDone(pieces)).toBe(tweenDone(whole));
+    }
+  });
+
+  it('agree when a tick skips several legs mid-run, with and without yoyo or forever', () => {
+    const variants = [
+      { repeat: 6, repeatDelayMs: 15 },
+      { repeat: 6, repeatDelayMs: 15, yoyo: true },
+      { repeat: Infinity, repeatDelayMs: 15 },
+      { repeat: Infinity, repeatDelayMs: 15, yoyo: true },
+    ];
+    for (const options of variants) {
+      const whole = makeTween(40, 0, 1, undefined, options);
+      const pieces = makeTween(40, 0, 1, undefined, options);
+      tickTween(whole, 200); // 200 / 55 per leg: three whole legs skipped, mid-fourth
+      for (let spent = 0; spent < 200; spent += 5)
+        tickTween(pieces, 5);
+      expect(whole.cycle).toBe(3);
+      expect(pieces.cycle).toBe(3);
+      expect(tweenValue(pieces)).toBeCloseTo(tweenValue(whole), 9);
+      expect(tweenDone(whole)).toBe(false);
+    }
+  });
+});
+
+describe('numeric type', () => {
+  it('keeps a scalar tween assignable from any number', () => {
+    const tw = makeTween(100, 0, 1);
+    tw.from = 5;
+    tw.to = 9;
+    expect(tweenValue(tw)).toBe(5);
+  });
+});
+
+describe('repeat count', () => {
+  it('rounds a fractional count down', () => {
+    const tw = makeTween(100, 0, 1, undefined, { repeat: 1.5, yoyo: true });
+    expect(tw.repeat).toBe(1);
+    tickTween(tw, 5000);
+    expect(tweenDone(tw)).toBe(true);
+    expect(tweenValue(tw)).toBe(0);
+  });
+});
+
+describe('vector values', () => {
+  it('interpolates a Vec2 component-wise', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 10 }, { x: 100, y: 30 });
+    expect(tickTween(tw, 50)).toEqual({ x: 50, y: 20 });
+  });
+
+  it('interpolates a Vec3 component-wise', () => {
+    const tw = makeTween<Vec3>(100, { x: 0, y: 0, z: 4 }, { x: 10, y: 20, z: 8 });
+    expect(tickTween(tw, 50)).toEqual({ x: 5, y: 10, z: 6 });
+  });
+
+  it('leaves `z` off a Vec2 result', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 0 }, { x: 1, y: 1 });
+    expect('z' in tickTween(tw, 50)).toBe(false);
+  });
+
+  it('fills the `out` object it is given', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 0 }, { x: 10, y: 20 });
+    const out = { x: -1, y: -1 };
+    expect(tickTween(tw, 50, out)).toBe(out);
+    expect(out).toEqual({ x: 5, y: 10 });
+  });
+
+  it('does not alias `from` or `to`', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 0 }, { x: 10, y: 10 });
+    const value = tweenValue(tw);
+    value.x = 99;
+    expect(tw.from).toEqual({ x: 0, y: 0 });
+  });
+
+  it('yoyos a vector back to its start', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 0 }, { x: 10, y: 20 }, undefined, { repeat: 1, yoyo: true });
+    expect(tickTween(tw, 200)).toEqual({ x: 0, y: 0 });
   });
 });
 
@@ -76,5 +286,102 @@ describe('resetTween', () => {
     expect(tweenValue(tw)).toBe(50);
     expect(tickTween(tw, 100)).toBeCloseTo(55, 10); // halfway of 200ms
     expect(tickTween(tw, 100)).toBeCloseTo(60, 10);
+  });
+
+  it('re-arms the delay and the repeat count', () => {
+    const tw = makeTween(100, 0, 100, undefined, { delayMs: 20, repeat: 1, repeatDelayMs: 10 });
+    tickTween(tw, 500);
+    expect(tweenDone(tw)).toBe(true);
+    resetTween(tw);
+    expect(tweenDone(tw)).toBe(false);
+    expect(tickTween(tw, 20)).toBe(0);
+    expect(tickTween(tw, 100)).toBe(100);
+    expect(tweenDone(tw)).toBe(false); // the second leg is still to come
+  });
+
+  it('retargets a vector tween', () => {
+    const tw = makeTween<Vec2>(100, { x: 0, y: 0 }, { x: 10, y: 10 });
+    resetTween(tw, { from: { x: 5, y: 5 }, to: { x: 15, y: 25 } });
+    expect(tickTween(tw, 50)).toEqual({ x: 10, y: 15 });
+  });
+});
+
+describe('tween sequence', () => {
+  it('plays its steps one after another', () => {
+    const seq = makeTweenSequence(makeTween(100, 0, 10), makeTween(100, 20, 30));
+    expect(tickTweenSequence(seq, 50)).toBeCloseTo(5, 10);
+    expect(tickTweenSequence(seq, 50)).toBe(20); // the second step starts where it says
+    expect(tickTweenSequence(seq, 50)).toBeCloseTo(25, 10);
+    expect(tweenSequenceDone(seq)).toBe(false);
+    expect(tickTweenSequence(seq, 50)).toBe(30);
+    expect(tweenSequenceDone(seq)).toBe(true);
+  });
+
+  it('hands the rest of a tick to the next step', () => {
+    const seq = makeTweenSequence(makeTween(100, 0, 10), makeTween(100, 20, 30), makeTween(100, 40, 50));
+    expect(tickTweenSequence(seq, 275)).toBeCloseTo(47.5, 10);
+    expect(seq.index).toBe(2);
+  });
+
+  it('runs to the end on a tick longer than the whole sequence', () => {
+    const seq = makeTweenSequence(makeTween(100, 0, 10), makeTween(100, 20, 30));
+    expect(tickTweenSequence(seq, 5000)).toBe(30);
+    expect(tweenSequenceDone(seq)).toBe(true);
+  });
+
+  it('leaves a pause between steps with a step delay', () => {
+    const seq = makeTweenSequence(
+      makeTween(100, 0, 10),
+      makeTween(100, 10, 20, undefined, { delayMs: 50 }),
+    );
+    expect(tickTweenSequence(seq, 130)).toBe(10); // 20 ms of the second step's delay left
+    expect(tickTweenSequence(seq, 70)).toBeCloseTo(15, 10);
+  });
+
+  it('plays each step with its own repeat and yoyo', () => {
+    const seq = makeTweenSequence(
+      makeTween(100, 0, 10, undefined, { repeat: 1, yoyo: true }),
+      makeTween(100, 50, 60),
+    );
+    expect(tickTweenSequence(seq, 150)).toBeCloseTo(5, 10);
+    expect(seq.index).toBe(0);
+    expect(tickTweenSequence(seq, 100)).toBeCloseTo(55, 10);
+    expect(seq.index).toBe(1);
+  });
+
+  it('stays on a step that repeats forever', () => {
+    const seq = makeTweenSequence(
+      makeTween(100, 0, 10, undefined, { repeat: Infinity }),
+      makeTween(100, 20, 30),
+    );
+    tickTweenSequence(seq, 10_000);
+    expect(seq.index).toBe(0);
+    expect(tweenSequenceDone(seq)).toBe(false);
+  });
+
+  it('passes through zero-length steps', () => {
+    const seq = makeTweenSequence(makeTween(0, 0, 1), makeTween(0, 2, 3), makeTween(100, 4, 8));
+    expect(tickTweenSequence(seq, 50)).toBeCloseTo(6, 10);
+  });
+
+  it('chains vector steps and fills `out`', () => {
+    const seq = makeTweenSequence<Vec2>(
+      makeTween(100, { x: 0, y: 0 }, { x: 10, y: 0 }),
+      makeTween(100, { x: 10, y: 0 }, { x: 10, y: 10 }),
+    );
+    const out = { x: 0, y: 0 };
+    expect(tickTweenSequence(seq, 150, out)).toBe(out);
+    expect(out).toEqual({ x: 10, y: 5 });
+    expect(tweenSequenceValue(seq)).toEqual({ x: 10, y: 5 });
+  });
+
+  it('resets to its first step', () => {
+    const seq = makeTweenSequence(makeTween(100, 0, 10), makeTween(100, 20, 30));
+    tickTweenSequence(seq, 500);
+    resetTweenSequence(seq);
+    expect(seq.index).toBe(0);
+    expect(tweenSequenceValue(seq)).toBe(0);
+    expect(tweenSequenceDone(seq)).toBe(false);
+    expect(tickTweenSequence(seq, 150)).toBeCloseTo(25, 10);
   });
 });

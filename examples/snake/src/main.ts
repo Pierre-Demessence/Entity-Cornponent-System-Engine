@@ -3,6 +3,7 @@ import type { GameState, SnakeEvent } from './game';
 import { EventBus, Scheduler, TickRunner } from '@pierre/ecs';
 import { createEventInput, Key, KeyboardProvider } from '@pierre/ecs/modules/input';
 import { AnimationFrameTickSource, FixedIntervalTickSource } from '@pierre/ecs/modules/tick';
+import { createViewport } from '@pierre/ecs/modules/viewport';
 
 import {
   CANVAS_PX,
@@ -27,15 +28,13 @@ const DIRECTIONS: Record<Exclude<SnakeAction, 'reset'>, { dx: number; dy: number
 
 export function start(container: HTMLElement): () => void {
   container.innerHTML = '';
-  const canvas = document.createElement('canvas');
-  canvas.width = CANVAS_PX;
-  canvas.height = CANVAS_PX;
+  const vp = createViewport({ height: CANVAS_PX, parent: container, pixelArt: true, width: CANVAS_PX });
+  const { canvas } = vp;
   canvas.style.display = 'block';
-  canvas.style.imageRendering = 'pixelated';
   canvas.style.background = '#181818';
   const scoreEl = document.createElement('div');
   scoreEl.style.cssText = 'text-align:center;padding:8px;font:14px system-ui;color:#ccc';
-  container.append(canvas, scoreEl);
+  container.append(scoreEl);
 
   const ctx2d = canvas.getContext('2d')!;
   const world = makeWorld();
@@ -73,6 +72,7 @@ export function start(container: HTMLElement): () => void {
 
   const renderTickSource = new AnimationFrameTickSource();
   const unsubscribeRender = renderTickSource.subscribe(() => {
+    ctx2d.setTransform(vp.resolution, 0, 0, vp.resolution, 0, 0);
     render(ctx2d, state);
     scoreEl.textContent = `Score: ${state.score}`;
   });
@@ -119,6 +119,7 @@ export function start(container: HTMLElement): () => void {
     unsubscribeRender();
     renderTickSource.stop();
     tickRunner.stop();
+    vp.dispose();
     container.innerHTML = '';
   };
 }

@@ -715,6 +715,7 @@
               "src/archetype-cache.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/camera/camera.test.ts",
+              "src/modules/camera/wash.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
               "src/modules/motion/motion.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
@@ -757,6 +758,7 @@
         "src/component-store.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/camera/camera.test.ts",
+        "src/modules/camera/wash.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
         "src/modules/motion/motion.test.ts",
@@ -842,6 +844,7 @@
         "render-dom",
         "render-pixi",
         "render-scene-graph",
+        "render-three",
         "scene-transition",
         "spatial",
         "spatial-structure.ts",
@@ -1018,6 +1021,7 @@
               "render-dom",
               "render-pixi",
               "render-scene-graph",
+              "render-three",
               "scene-transition",
               "spatial",
               "spatial-structure.ts",
@@ -1038,6 +1042,7 @@
               "src/modules/animation/sprite-clip.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/camera/camera.test.ts",
+              "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
@@ -1177,6 +1182,7 @@
         "src/modules/animation/sprite-clip.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/camera/camera.test.ts",
+        "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
@@ -1433,7 +1439,9 @@
       ],
       "importPath": "@pierre/ecs/modules/animation",
       "isModule": true,
-      "other": [],
+      "other": [
+        "texture-atlas"
+      ],
       "symbols": [
         {
           "name": "currentAnimatorFrame",
@@ -1731,8 +1739,10 @@
           "kind": "interface",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "texture-atlas"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [
@@ -1798,7 +1808,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/animation/sprite-clip.test.ts"
+              "src/modules/animation/sprite-clip.test.ts",
+              "src/modules/texture-atlas/json-atlas.test.ts"
             ],
             "typeOnly": false
           }
@@ -1848,7 +1859,8 @@
       ],
       "tests": [
         "src/modules/animation/sprite-animation.test.ts",
-        "src/modules/animation/sprite-clip.test.ts"
+        "src/modules/animation/sprite-clip.test.ts",
+        "src/modules/texture-atlas/json-atlas.test.ts"
       ],
       "typeTotal": 7,
       "typeUsedByExample": 0,
@@ -2418,6 +2430,7 @@
       "coveredByExample": true,
       "examples": [
         "pacman",
+        "rhythm",
         "solitaire",
         "spacewar",
         "top-down-shooter"
@@ -2629,6 +2642,27 @@
           }
         },
         {
+          "name": "DEFAULT_UNLOCK_EVENTS",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/audio/unlock-audio-context.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "makeAudioSystem",
           "coveredByExample": true,
           "example": {
@@ -2654,6 +2688,52 @@
         },
         {
           "name": "SpatialDefaults",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "unlockAudioContext",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "pacman",
+              "rhythm",
+              "solitaire",
+              "spacewar",
+              "top-down-shooter"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/audio/unlock-audio-context.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "UnlockAudioContextOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -2719,12 +2799,13 @@
       ],
       "tests": [
         "src/modules/audio/audio.test.ts",
+        "src/modules/audio/unlock-audio-context.test.ts",
         "src/modules/audio/web-audio-provider.test.ts"
       ],
-      "typeTotal": 10,
+      "typeTotal": 11,
       "typeUsedByExample": 0,
-      "valueTotal": 4,
-      "valueUsedByExample": 4
+      "valueTotal": 6,
+      "valueUsedByExample": 5
     },
     {
       "coveredByExample": true,
@@ -2992,6 +3073,63 @@
           }
         },
         {
+          "name": "CameraFadeDirection",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraFadeOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraFlashOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "CameraFollowOptions",
           "coveredByExample": false,
           "example": {
@@ -3101,6 +3239,103 @@
           }
         },
         {
+          "name": "CameraWash",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraWashDef",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/camera/wash.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraWashKind",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraWashSystemOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "CameraWashTickCtx",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "clampCameraToLimits",
           "coveredByExample": true,
           "example": {
@@ -3148,6 +3383,69 @@
           "test": {
             "consumers": [
               "src/modules/camera/camera.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeCameraFade",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/camera/wash.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeCameraFlash",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/camera/wash.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "makeCameraWashSystem",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/camera/wash.test.ts"
             ],
             "typeOnly": false
           }
@@ -3226,11 +3524,12 @@
         }
       ],
       "tests": [
-        "src/modules/camera/camera.test.ts"
+        "src/modules/camera/camera.test.ts",
+        "src/modules/camera/wash.test.ts"
       ],
-      "typeTotal": 4,
+      "typeTotal": 11,
       "typeUsedByExample": 1,
-      "valueTotal": 9,
+      "valueTotal": 13,
       "valueUsedByExample": 8
     },
     {
@@ -3244,7 +3543,9 @@
       ],
       "importPath": "@pierre/ecs/modules/camera-3d",
       "isModule": true,
-      "other": [],
+      "other": [
+        "render-three"
+      ],
       "symbols": [
         {
           "name": "addLookDelta",
@@ -3302,10 +3603,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-three"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -3323,7 +3626,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3350,12 +3655,15 @@
           "kind": "const",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3437,7 +3745,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3458,7 +3767,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/camera-3d/camera3d.test.ts"
+              "src/modules/camera-3d/camera3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -3514,10 +3824,12 @@
           },
           "isValue": false,
           "kind": "interface",
-          "noExternalConsumer": true,
+          "noExternalConsumer": false,
           "other": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "render-three"
+            ],
+            "typeOnly": true
           },
           "test": {
             "consumers": [],
@@ -3868,11 +4180,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "doom",
-              "minecraft",
-              "platformer-3d",
-              "portal",
-              "starfighter"
+              "minecraft"
             ],
             "typeOnly": false
           },
@@ -3880,7 +4188,9 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -3935,7 +4245,8 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/frustum.test.ts",
-              "src/modules/camera-3d/project.test.ts"
+              "src/modules/camera-3d/project.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -4255,7 +4566,8 @@
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/frustum.test.ts",
         "src/modules/camera-3d/project.test.ts",
-        "src/modules/camera-3d/rigs.test.ts"
+        "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/render-three/three-camera.test.ts"
       ],
       "typeTotal": 13,
       "typeUsedByExample": 2,
@@ -4277,6 +4589,7 @@
         "platformer",
         "platformer-3d",
         "river-raid",
+        "roguelike",
         "solitaire",
         "space-invaders",
         "spacewar",
@@ -4289,7 +4602,8 @@
       "other": [
         "drag-drop",
         "kinematics",
-        "steering"
+        "steering",
+        "tween"
       ],
       "symbols": [
         {
@@ -4756,6 +5070,7 @@
             "consumers": [
               "critters",
               "indy-500",
+              "roguelike",
               "stealth-guard",
               "woodcutter"
             ],
@@ -4767,14 +5082,16 @@
           "other": {
             "consumers": [
               "drag-drop",
-              "steering"
+              "steering",
+              "tween"
             ],
             "typeOnly": true
           },
           "test": {
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
-              "src/modules/steering/steering.test.ts"
+              "src/modules/steering/steering.test.ts",
+              "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
           }
@@ -4786,7 +5103,8 @@
         "src/modules/collision/trigger.test.ts",
         "src/modules/drag-drop/drag-drop.test.ts",
         "src/modules/kinematics/kinematics-system.test.ts",
-        "src/modules/steering/steering.test.ts"
+        "src/modules/steering/steering.test.ts",
+        "src/modules/tween/tween.test.ts"
       ],
       "typeTotal": 9,
       "typeUsedByExample": 2,
@@ -5742,6 +6060,7 @@
       "importPath": "@pierre/ecs/modules/easing",
       "isModule": true,
       "other": [
+        "camera",
         "particles",
         "tween"
       ],
@@ -6106,6 +6425,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/camera/wash.test.ts",
               "src/modules/easing/easing.test.ts",
               "src/modules/tween/tween.test.ts"
             ],
@@ -6193,6 +6513,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/camera/wash.test.ts",
               "src/modules/easing/easing.test.ts"
             ],
             "typeOnly": false
@@ -6325,6 +6646,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/camera/wash.test.ts",
               "src/modules/easing/easing.test.ts",
               "src/modules/particles/particles.test.ts",
               "src/modules/tween/tween.test.ts"
@@ -6413,6 +6735,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "camera",
               "particles",
               "tween"
             ],
@@ -6437,6 +6760,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "camera",
               "particles",
               "tween"
             ],
@@ -6451,6 +6775,7 @@
         }
       ],
       "tests": [
+        "src/modules/camera/wash.test.ts",
         "src/modules/easing/easing.test.ts",
         "src/modules/particles/particles.test.ts",
         "src/modules/tween/tween.test.ts"
@@ -7015,7 +7340,6 @@
         "roguelike",
         "rpg",
         "snake",
-        "solitaire",
         "space-invaders",
         "spacewar",
         "starfighter",
@@ -7782,12 +8106,9 @@
         },
         {
           "name": "projectPointer",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "game-of-life",
-              "solitaire"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -7815,7 +8136,7 @@
       "typeTotal": 21,
       "typeUsedByExample": 3,
       "valueTotal": 10,
-      "valueUsedByExample": 8
+      "valueUsedByExample": 7
     },
     {
       "coveredByExample": true,
@@ -8297,6 +8618,7 @@
         "drag-drop",
         "kinematics-3d",
         "particles",
+        "render-three",
         "steering",
         "transform-3d",
         "tween",
@@ -8383,6 +8705,7 @@
           "noExternalConsumer": false,
           "other": {
             "consumers": [
+              "camera",
               "particles"
             ],
             "typeOnly": false
@@ -8456,7 +8779,6 @@
               "jetpack",
               "lunar-lander",
               "pacman",
-              "roguelike",
               "top-down-shooter"
             ],
             "typeOnly": false
@@ -8771,8 +9093,7 @@
           "coveredByExample": true,
           "example": {
             "consumers": [
-              "pacman",
-              "roguelike"
+              "pacman"
             ],
             "typeOnly": false
           },
@@ -8916,7 +9237,8 @@
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
-              "src/modules/math/quat.test.ts"
+              "src/modules/math/quat.test.ts",
+              "src/modules/render-three/three-camera.test.ts"
             ],
             "typeOnly": false
           }
@@ -9065,22 +9387,18 @@
         },
         {
           "name": "radToDeg",
-          "coveredByExample": true,
+          "coveredByExample": false,
           "example": {
-            "consumers": [
-              "doom",
-              "minecraft",
-              "platformer-3d",
-              "portal",
-              "starfighter"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [],
+            "consumers": [
+              "render-three"
+            ],
             "typeOnly": false
           },
           "test": {
@@ -9143,6 +9461,7 @@
             "consumers": [
               "critters",
               "indy-500",
+              "roguelike",
               "stealth-guard",
               "woodcutter"
             ],
@@ -9155,14 +9474,16 @@
             "consumers": [
               "collision",
               "drag-drop",
-              "steering"
+              "steering",
+              "tween"
             ],
             "typeOnly": true
           },
           "test": {
             "consumers": [
               "src/modules/drag-drop/drag-drop.test.ts",
-              "src/modules/steering/steering.test.ts"
+              "src/modules/steering/steering.test.ts",
+              "src/modules/tween/tween.test.ts"
             ],
             "typeOnly": true
           }
@@ -9263,6 +9584,7 @@
               "collision-3d",
               "kinematics-3d",
               "transform-3d",
+              "tween",
               "voxel"
             ],
             "typeOnly": true
@@ -9275,6 +9597,7 @@
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
               "src/modules/math/mat4.test.ts",
+              "src/modules/tween/tween.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
               "src/modules/voxel/traversal.test.ts",
@@ -9715,7 +10038,9 @@
         "src/modules/math/quat.test.ts",
         "src/modules/math/vec2.test.ts",
         "src/modules/math/vec3.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/steering/steering.test.ts",
+        "src/modules/tween/tween.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
@@ -9724,7 +10049,7 @@
       "typeTotal": 4,
       "typeUsedByExample": 2,
       "valueTotal": 53,
-      "valueUsedByExample": 27
+      "valueUsedByExample": 26
     },
     {
       "coveredByExample": true,
@@ -13283,6 +13608,231 @@
     {
       "coveredByExample": true,
       "examples": [
+        "doom",
+        "minecraft",
+        "platformer-3d",
+        "portal",
+        "starfighter"
+      ],
+      "importPath": "@pierre/ecs/modules/render-three",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "copyCamera3DToThree",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-camera.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "RenderSize",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "resizeThreeRenderer",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-renderer.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ResizeThreeRendererOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "syncThreeCamera",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "doom",
+              "minecraft",
+              "platformer-3d",
+              "portal",
+              "starfighter"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-camera.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ThreeCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ThreeOrthographicCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ThreePerspectiveCamera",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ThreeRenderer",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-types.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/render-three/three-camera.test.ts",
+        "src/modules/render-three/three-renderer.test.ts",
+        "src/modules/render-three/three-types.test.ts"
+      ],
+      "typeTotal": 6,
+      "typeUsedByExample": 1,
+      "valueTotal": 3,
+      "valueUsedByExample": 2
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
         "game-of-life",
         "indy-500",
         "lunar-lander",
@@ -14945,6 +15495,46 @@
           }
         },
         {
+          "name": "parseAsepriteAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ParsedAsepriteAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "ParsedAtlas",
           "coveredByExample": false,
           "example": {
@@ -14960,6 +15550,27 @@
           },
           "test": {
             "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "parseJsonAtlas",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts"
+            ],
             "typeOnly": false
           }
         },
@@ -14981,6 +15592,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/texture-atlas/json-atlas.test.ts",
               "src/modules/texture-atlas/texture-atlas.test.ts"
             ],
             "typeOnly": false
@@ -14988,6 +15600,48 @@
         },
         {
           "name": "ResolvedAtlasFrame",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "sliceGrid",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [
+              "tilemap"
+            ],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/texture-atlas/grid.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "SliceGridOptions",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -15039,11 +15693,13 @@
       ],
       "tests": [
         "src/modules/render-pixi/texture-source.test.ts",
+        "src/modules/texture-atlas/grid.test.ts",
+        "src/modules/texture-atlas/json-atlas.test.ts",
         "src/modules/texture-atlas/texture-atlas.test.ts"
       ],
-      "typeTotal": 3,
+      "typeTotal": 5,
       "typeUsedByExample": 0,
-      "valueTotal": 2,
+      "valueTotal": 5,
       "valueUsedByExample": 2
     },
     {
@@ -15721,12 +16377,10 @@
           },
           "isValue": false,
           "kind": "type",
-          "noExternalConsumer": false,
+          "noExternalConsumer": true,
           "other": {
-            "consumers": [
-              "tween"
-            ],
-            "typeOnly": true
+            "consumers": [],
+            "typeOnly": false
           },
           "test": {
             "consumers": [],
@@ -15787,13 +16441,12 @@
           "kind": "fn",
           "noExternalConsumer": false,
           "other": {
-            "consumers": [
-              "tilemap"
-            ],
+            "consumers": [],
             "typeOnly": false
           },
           "test": {
             "consumers": [
+              "src/modules/tilemap/atlas.test.ts",
               "src/modules/tmx/tmx.test.ts"
             ],
             "typeOnly": false
@@ -15818,6 +16471,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/tilemap/atlas.test.ts",
               "src/modules/tmx/tmx.test.ts"
             ],
             "typeOnly": false
@@ -16586,6 +17240,7 @@
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/motion-3d/motion-3d.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
             "typeOnly": false
@@ -16636,6 +17291,7 @@
             "consumers": [
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/transform-3d/transform-3d.test.ts"
             ],
             "typeOnly": false
@@ -16737,6 +17393,7 @@
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/motion-3d/motion-3d.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/transform-3d/transform-3d.test.ts"
       ],
       "typeTotal": 4,
@@ -17025,7 +17682,49 @@
           }
         },
         {
+          "name": "makeTweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "resetTween",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "resetTweenSequence",
           "coveredByExample": false,
           "example": {
             "consumers": [],
@@ -17052,6 +17751,27 @@
             "consumers": [
               "roguelike"
             ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tickTweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -17113,12 +17833,111 @@
           }
         },
         {
-          "name": "tweenValue",
+          "name": "TweenOptions",
           "coveredByExample": true,
           "example": {
             "consumers": [
               "roguelike"
             ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TweenSequence",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenSequenceDone",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenSequenceValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/tween/tween.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "TweenValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "tweenValue",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
             "typeOnly": false
           },
           "isValue": true,
@@ -17139,10 +17958,204 @@
       "tests": [
         "src/modules/tween/tween.test.ts"
       ],
-      "typeTotal": 1,
+      "typeTotal": 4,
+      "typeUsedByExample": 2,
+      "valueTotal": 10,
+      "valueUsedByExample": 3
+    },
+    {
+      "coveredByExample": true,
+      "examples": [
+        "asteroids",
+        "boids",
+        "breakout",
+        "critters",
+        "doom",
+        "flappy",
+        "frogger",
+        "game-of-life",
+        "indy-500",
+        "jetpack",
+        "local-pong",
+        "lunar-lander",
+        "minecraft",
+        "pacman",
+        "parallel-kernel",
+        "physics-sandbox",
+        "platformer",
+        "platformer-3d",
+        "portal",
+        "render-pixi",
+        "rhythm",
+        "river-raid",
+        "roguelike",
+        "rpg",
+        "snake",
+        "solitaire",
+        "space-invaders",
+        "spacewar",
+        "starfighter",
+        "stealth-guard",
+        "stress-storage",
+        "tilemap",
+        "top-down-shooter",
+        "woodcutter",
+        "worker-offload"
+      ],
+      "importPath": "@pierre/ecs/modules/viewport",
+      "isModule": true,
+      "other": [],
+      "symbols": [
+        {
+          "name": "createViewport",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "asteroids",
+              "boids",
+              "breakout",
+              "critters",
+              "doom",
+              "flappy",
+              "frogger",
+              "game-of-life",
+              "indy-500",
+              "jetpack",
+              "local-pong",
+              "lunar-lander",
+              "minecraft",
+              "pacman",
+              "parallel-kernel",
+              "physics-sandbox",
+              "platformer",
+              "platformer-3d",
+              "portal",
+              "render-pixi",
+              "rhythm",
+              "river-raid",
+              "roguelike",
+              "rpg",
+              "snake",
+              "solitaire",
+              "space-invaders",
+              "spacewar",
+              "starfighter",
+              "stealth-guard",
+              "stress-storage",
+              "tilemap",
+              "top-down-shooter",
+              "woodcutter",
+              "worker-offload"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ExpandAxis",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "ScaleMode",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "type",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "Viewport",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "physics-sandbox",
+              "tilemap"
+            ],
+            "typeOnly": true
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/render-three/three-renderer.test.ts",
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "ViewportOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/viewport/viewport.test.ts"
+            ],
+            "typeOnly": true
+          }
+        }
+      ],
+      "tests": [
+        "src/modules/render-three/three-renderer.test.ts",
+        "src/modules/viewport/viewport.test.ts"
+      ],
+      "typeTotal": 4,
       "typeUsedByExample": 1,
-      "valueTotal": 5,
-      "valueUsedByExample": 4
+      "valueTotal": 1,
+      "valueUsedByExample": 1
     },
     {
       "coveredByExample": true,
@@ -18662,6 +19675,7 @@
         "render-canvas2d",
         "render-dom",
         "render-pixi",
+        "texture-atlas",
         "world.ts"
       ],
       "symbols": [
@@ -18682,7 +19696,8 @@
               "entity-allocator.ts",
               "physics-rapier",
               "pile",
-              "render-canvas2d"
+              "render-canvas2d",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18763,7 +19778,8 @@
               "component-store.ts",
               "entity-allocator.ts",
               "physics-rapier",
-              "render-canvas2d"
+              "render-canvas2d",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18795,6 +19811,7 @@
               "render-canvas2d",
               "render-dom",
               "render-pixi",
+              "texture-atlas",
               "world.ts"
             ],
             "typeOnly": false
@@ -18824,7 +19841,8 @@
               "physics-rapier",
               "render-canvas2d",
               "render-dom",
-              "render-pixi"
+              "render-pixi",
+              "texture-atlas"
             ],
             "typeOnly": false
           },
@@ -18905,6 +19923,7 @@
         "render-dom",
         "render-pixi",
         "render-scene-graph",
+        "render-three",
         "scene-transition",
         "test-utils.ts",
         "tick-runner.ts",
@@ -18979,6 +19998,7 @@
               "render-dom",
               "render-pixi",
               "render-scene-graph",
+              "render-three",
               "scene-transition",
               "test-utils.ts",
               "tick-runner.ts",
@@ -18997,6 +20017,7 @@
               "src/modules/camera-3d/camera3d.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
               "src/modules/camera/camera.test.ts",
+              "src/modules/camera/wash.test.ts",
               "src/modules/collision/trigger.test.ts",
               "src/modules/cooldown/cooldown.test.ts",
               "src/modules/kinematics-3d/kinematics3d-system.test.ts",
@@ -19013,6 +20034,7 @@
               "src/modules/render-pixi/pixi-renderer.test.ts",
               "src/modules/render-pixi/renderable-pass.test.ts",
               "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+              "src/modules/render-three/three-camera.test.ts",
               "src/modules/scene-transition/scene-transition.test.ts",
               "src/modules/spatial/hash-grid-3d.test.ts",
               "src/modules/spatial/recycled-ids.test.ts",
@@ -19052,6 +20074,7 @@
         "src/modules/camera-3d/camera3d.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
         "src/modules/camera/camera.test.ts",
+        "src/modules/camera/wash.test.ts",
         "src/modules/collision/trigger.test.ts",
         "src/modules/cooldown/cooldown.test.ts",
         "src/modules/kinematics-3d/kinematics3d-system.test.ts",
@@ -19068,6 +20091,7 @@
         "src/modules/render-pixi/pixi-renderer.test.ts",
         "src/modules/render-pixi/renderable-pass.test.ts",
         "src/modules/render-scene-graph/scene-graph-renderer.test.ts",
+        "src/modules/render-three/three-camera.test.ts",
         "src/modules/scene-transition/scene-transition.test.ts",
         "src/modules/spatial/hash-grid-3d.test.ts",
         "src/modules/spatial/recycled-ids.test.ts",
@@ -19084,105 +20108,105 @@
   "examples": [
     {
       "name": "pacman",
-      "entries": 28,
+      "entries": 29,
       "type": 8,
-      "value": 62
-    },
-    {
-      "name": "lunar-lander",
-      "entries": 20,
-      "type": 8,
-      "value": 54
-    },
-    {
-      "name": "roguelike",
-      "entries": 21,
-      "type": 12,
-      "value": 50
+      "value": 64
     },
     {
       "name": "starfighter",
-      "entries": 18,
+      "entries": 20,
+      "type": 9,
+      "value": 55
+    },
+    {
+      "name": "lunar-lander",
+      "entries": 21,
       "type": 8,
-      "value": 54
+      "value": 55
     },
     {
       "name": "minecraft",
-      "entries": 17,
-      "type": 12,
+      "entries": 19,
+      "type": 13,
+      "value": 50
+    },
+    {
+      "name": "roguelike",
+      "entries": 23,
+      "type": 15,
       "value": 48
     },
     {
-      "name": "game-of-life",
+      "name": "doom",
+      "entries": 20,
+      "type": 10,
+      "value": 44
+    },
+    {
+      "name": "top-down-shooter",
       "entries": 21,
+      "type": 7,
+      "value": 47
+    },
+    {
+      "name": "game-of-life",
+      "entries": 22,
       "type": 9,
       "value": 44
     },
     {
-      "name": "doom",
-      "entries": 18,
-      "type": 9,
+      "name": "spacewar",
+      "entries": 21,
+      "type": 5,
       "value": 43
     },
     {
-      "name": "top-down-shooter",
-      "entries": 20,
-      "type": 7,
-      "value": 45
-    },
-    {
-      "name": "spacewar",
-      "entries": 20,
-      "type": 5,
-      "value": 41
-    },
-    {
       "name": "asteroids",
-      "entries": 18,
+      "entries": 19,
       "type": 6,
-      "value": 39
+      "value": 40
     },
     {
       "name": "space-invaders",
-      "entries": 17,
+      "entries": 18,
       "type": 9,
-      "value": 36
-    },
-    {
-      "name": "frogger",
-      "entries": 16,
-      "type": 9,
-      "value": 33
+      "value": 37
     },
     {
       "name": "portal",
-      "entries": 15,
-      "type": 11,
-      "value": 31
-    },
-    {
-      "name": "jetpack",
-      "entries": 16,
-      "type": 6,
-      "value": 34
-    },
-    {
-      "name": "river-raid",
-      "entries": 16,
-      "type": 9,
-      "value": 30
-    },
-    {
-      "name": "rpg",
-      "entries": 15,
-      "type": 6,
+      "entries": 17,
+      "type": 12,
       "value": 32
     },
     {
-      "name": "platformer-3d",
+      "name": "frogger",
+      "entries": 17,
+      "type": 9,
+      "value": 34
+    },
+    {
+      "name": "jetpack",
+      "entries": 17,
+      "type": 6,
+      "value": 35
+    },
+    {
+      "name": "river-raid",
+      "entries": 17,
+      "type": 9,
+      "value": 31
+    },
+    {
+      "name": "rpg",
       "entries": 16,
-      "type": 8,
-      "value": 28
+      "type": 6,
+      "value": 33
+    },
+    {
+      "name": "platformer-3d",
+      "entries": 18,
+      "type": 9,
+      "value": 29
     },
     {
       "name": "card-battler",
@@ -19192,117 +20216,117 @@
     },
     {
       "name": "breakout",
-      "entries": 13,
+      "entries": 14,
       "type": 7,
-      "value": 23
+      "value": 24
     },
     {
       "name": "solitaire",
       "entries": 13,
       "type": 4,
-      "value": 26
+      "value": 27
     },
     {
       "name": "flappy",
-      "entries": 13,
+      "entries": 14,
       "type": 7,
-      "value": 22
+      "value": 23
     },
     {
       "name": "indy-500",
-      "entries": 13,
+      "entries": 14,
       "type": 9,
-      "value": 20
+      "value": 21
     },
     {
       "name": "stealth-guard",
-      "entries": 12,
+      "entries": 13,
       "type": 7,
-      "value": 22
+      "value": 23
     },
     {
       "name": "boids",
-      "entries": 11,
+      "entries": 12,
       "type": 7,
-      "value": 20
-    },
-    {
-      "name": "platformer",
-      "entries": 13,
-      "type": 6,
       "value": 21
     },
     {
       "name": "physics-sandbox",
-      "entries": 11,
-      "type": 8,
-      "value": 18
+      "entries": 12,
+      "type": 9,
+      "value": 19
+    },
+    {
+      "name": "platformer",
+      "entries": 14,
+      "type": 6,
+      "value": 22
     },
     {
       "name": "critters",
-      "entries": 12,
-      "type": 7,
-      "value": 17
-    },
-    {
-      "name": "local-pong",
       "entries": 13,
-      "type": 5,
+      "type": 7,
       "value": 18
     },
     {
+      "name": "local-pong",
+      "entries": 14,
+      "type": 5,
+      "value": 19
+    },
+    {
       "name": "tilemap",
-      "entries": 9,
-      "type": 2,
-      "value": 16
+      "entries": 10,
+      "type": 3,
+      "value": 17
     },
     {
       "name": "snake",
-      "entries": 11,
+      "entries": 12,
       "type": 4,
-      "value": 13
+      "value": 14
     },
     {
       "name": "woodcutter",
-      "entries": 11,
+      "entries": 12,
       "type": 6,
-      "value": 11
+      "value": 12
     },
     {
       "name": "render-pixi",
-      "entries": 7,
+      "entries": 8,
       "type": 3,
-      "value": 13
+      "value": 14
     },
     {
       "name": "rhythm",
-      "entries": 10,
+      "entries": 12,
       "type": 4,
-      "value": 10
+      "value": 12
     },
     {
       "name": "stress-storage",
-      "entries": 3,
+      "entries": 4,
       "type": 1,
-      "value": 5
+      "value": 6
     },
     {
       "name": "parallel-kernel",
-      "entries": 2,
+      "entries": 3,
       "type": 0,
-      "value": 2
+      "value": 3
     },
     {
       "name": "worker-offload",
-      "entries": 1,
+      "entries": 2,
       "type": 0,
-      "value": 2
+      "value": 3
     }
   ],
   "candidates": [
     {
       "importPath": "@pierre/ecs/modules/math",
-      "missing": 26,
+      "missing": 27,
       "total": 53
     },
     {
@@ -19329,6 +20353,16 @@
       "importPath": "@pierre/ecs/modules/pile",
       "missing": 7,
       "total": 17
+    },
+    {
+      "importPath": "@pierre/ecs/modules/tween",
+      "missing": 7,
+      "total": 10
+    },
+    {
+      "importPath": "@pierre/ecs/modules/camera",
+      "missing": 5,
+      "total": 13
     },
     {
       "importPath": "@pierre/ecs/modules/tmx",
@@ -19361,14 +20395,19 @@
       "total": 3
     },
     {
+      "importPath": "@pierre/ecs/modules/input",
+      "missing": 3,
+      "total": 10
+    },
+    {
       "importPath": "@pierre/ecs/modules/physics-rapier",
       "missing": 3,
       "total": 7
     },
     {
-      "importPath": "@pierre/ecs/modules/input",
-      "missing": 2,
-      "total": 10
+      "importPath": "@pierre/ecs/modules/texture-atlas",
+      "missing": 3,
+      "total": 5
     },
     {
       "importPath": "@pierre/ecs/modules/noise",
@@ -19396,14 +20435,19 @@
       "total": 14
     },
     {
-      "importPath": "@pierre/ecs/modules/camera",
+      "importPath": "@pierre/ecs/modules/audio",
       "missing": 1,
-      "total": 9
+      "total": 6
     },
     {
       "importPath": "@pierre/ecs/modules/kinematics-3d",
       "missing": 1,
       "total": 2
+    },
+    {
+      "importPath": "@pierre/ecs/modules/render-three",
+      "missing": 1,
+      "total": 3
     },
     {
       "importPath": "@pierre/ecs/modules/rng",
@@ -19429,24 +20473,19 @@
       "importPath": "@pierre/ecs/modules/transform-3d",
       "missing": 1,
       "total": 4
-    },
-    {
-      "importPath": "@pierre/ecs/modules/tween",
-      "missing": 1,
-      "total": 5
     }
   ],
   "headline": {
     "coreEntries": 16,
-    "entries": 66,
-    "entriesWithExample": 58,
+    "entries": 68,
+    "entriesWithExample": 60,
     "entriesWithoutExample": 8,
-    "modules": 50,
-    "noExternalConsumer": 214,
-    "symbols": 726,
-    "typeSymbols": 324,
-    "valueSymbols": 402,
+    "modules": 52,
+    "noExternalConsumer": 229,
+    "symbols": 767,
+    "typeSymbols": 347,
+    "valueSymbols": 420,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 158
+    "valueWithoutExample": 175
   }
 }

@@ -1,12 +1,12 @@
 import type { EcsWorld, Query } from '@pierre/ecs';
 import type { SceneGraphEntry } from '@pierre/ecs/modules/render-scene-graph';
+import type { RenderSize } from '@pierre/ecs/modules/render-three';
 
 import type { Position3D, ShapeAabb3D } from './components';
 import type { GameState, Portal } from './game';
 
-import { Camera3DDef, getCameraPose } from '@pierre/ecs/modules/camera-3d';
-import { radToDeg } from '@pierre/ecs/modules/math';
 import { SceneGraphRenderer } from '@pierre/ecs/modules/render-scene-graph';
+import { resizeThreeRenderer, syncThreeCamera } from '@pierre/ecs/modules/render-three';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -38,7 +38,7 @@ export interface Renderer3D {
   dispose: () => void;
   render: (state: GameState) => void;
   /** Resize the drawing buffer. The aspect follows the camera's `Camera3D` viewport — update that too. */
-  resize: (w: number, h: number) => void;
+  resize: (size: RenderSize) => void;
 }
 
 // Scratch for the portal-view transform. Calls are strictly sequential within
@@ -175,16 +175,15 @@ function disposeModel(root: THREE.Object3D): void {
  * `THREE.Mesh`, and copy the camera entity's pose and `Camera3D` lens onto the
  * three.js camera. The player's own body is not drawn (we're inside it).
  */
-export function makeRenderer(width: number, height: number): Renderer3D {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(width, height);
+export function makeRenderer(canvas: HTMLCanvasElement, size: RenderSize): Renderer3D {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+  resizeThreeRenderer(renderer, size, { updateStyle: false });
   renderer.setClearColor(0x0A0C10, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0A0C10, 26, 64);
 
-  const camera = new THREE.PerspectiveCamera(75, width / height, 0.05, 200);
+  const camera = new THREE.PerspectiveCamera(75, size.width / size.height, 0.05, 200);
   scene.add(camera); // so the first-person gun viewmodel (a camera child) renders
 
   scene.add(new THREE.AmbientLight(0xFFFFFF, 0.6));
@@ -233,9 +232,13 @@ export function makeRenderer(width: number, height: number): Renderer3D {
   scene.add(blueRing, orangeRing);
 
   // See-through plumbing: a virtual camera + one render target per portal.
-  const dpr = renderer.getPixelRatio();
+  // One texel per drawing-buffer pixel, so the portal views stay as sharp as the main pass.
+  const targetPixels = (s: RenderSize): [number, number] => {
+    const scale = (s.scale ?? 1) * s.pixelRatio;
+    return [Math.floor(s.width * scale), Math.floor(s.height * scale)];
+  };
   const makeTarget = (): THREE.WebGLRenderTarget =>
-    new THREE.WebGLRenderTarget(Math.floor(width * dpr), Math.floor(height * dpr), {
+    new THREE.WebGLRenderTarget(...targetPixels(size), {
       magFilter: THREE.LinearFilter,
       minFilter: THREE.LinearFilter,
     });
@@ -540,22 +543,6 @@ export function makeRenderer(width: number, height: number): Renderer3D {
     .without(w.getTag(DoorTag), w.getTag(PlateTag), w.getTag(CubeTag)));
   const passes = [doors, plates, cubes, statics];
 
-  function updateCamera(state: GameState): void {
-    if (state.cameraId == null)
-      return;
-    const lens = state.world.getStore(Camera3DDef).get(state.cameraId);
-    if (!lens)
-      return;
-    const { position: p, rotation: q } = getCameraPose(state.world, state.cameraId);
-    camera.position.set(p.x, p.y, p.z);
-    camera.quaternion.set(q.x, q.y, q.z, q.w);
-    camera.fov = radToDeg(lens.fovY);
-    camera.aspect = lens.viewportW / lens.viewportH;
-    camera.near = lens.near;
-    camera.far = lens.far;
-    camera.updateProjectionMatrix();
-  }
-
   function updatePlayerBody(state: GameState): void {
     if (state.playerId == null)
       return;
@@ -750,7 +737,8 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       placePortal(orangePortal, state.portals.orange);
       placeRing(blueRing, state.portals.blue);
       placeRing(orangeRing, state.portals.orange);
-      updateCamera(state);
+      if (state.cameraId != null)
+        syncThreeCamera(state.world, state.cameraId, camera);
       updatePlayerBody(state);
       camera.updateMatrixWorld();
 
@@ -846,11 +834,9 @@ export function makeRenderer(width: number, height: number): Renderer3D {
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
     },
-    resize(w, h) {
-      renderer.setSize(w, h);
-      const r = renderer.getPixelRatio();
-      const tw = Math.floor(w * r);
-      const th = Math.floor(h * r);
+    resize(next) {
+      resizeThreeRenderer(renderer, next, { updateStyle: false });
+      const [tw, th] = targetPixels(next);
       rtBlue.setSize(tw, th);
       rtBlue2.setSize(tw, th);
       rtOrange.setSize(tw, th);

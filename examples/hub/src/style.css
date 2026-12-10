@@ -213,6 +213,25 @@ nav {
   font-size: 0.85rem;
 }
 
+/* Desktop shows the filter in the sidebar; a phone folds it away and needs this. */
+.active-filter {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.active-filter button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+}
+
 .empty {
   margin: 1rem 0.5rem;
   color: var(--muted);
@@ -336,14 +355,26 @@ nav {
   list-style: none;
 }
 
-.modules li {
+.modules button {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--panel);
   color: var(--muted);
+  cursor: pointer;
   font-family: var(--mono);
   font-size: 0.75rem;
-  padding: 0.1rem 0.55rem;
+  min-height: 1.6rem;
+  padding: 0.25rem 0.6rem;
+}
+
+.modules button:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.modules button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .meta a {
@@ -390,6 +421,10 @@ nav {
   }
 
   .nav-open .sidebar-body {
+    display: flex;
+  }
+
+  .active-filter {
     display: flex;
   }
 
