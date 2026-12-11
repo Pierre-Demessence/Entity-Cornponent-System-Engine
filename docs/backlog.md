@@ -130,16 +130,6 @@ are unranked.
   separate data model and module from `modules/voxel`; one library ships the
   pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
   consumer.
-- **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
-  light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
-  undimmed through open cells and loses one level per sideways step, emitting
-  ids seed block light, and an edit runs a removal pass before refilling. Which
-  ids emit or pass light is a callback, like `visibility`; `voxelQuadsToMesh`
-  reads the result per vertex, as it reads ambient occlusion. Minecraft and
-  Luanti (`light_source`, `sunlight_propagates`) ship this model; 0fps' "Voxel
-  lighting" describes it. Plan: [voxel-light](plans/voxel-light.md). Gate: build
-  slot; light crosses into neighbour chunks that may not be loaded, and
-  minecraft, with a torch block, is the consumer.
 - **GPU voxel ray tracing for three.js** — **Deferred**: draws a `VoxelGrid` by
   walking rays through it on the GPU instead of meshing it. Chunks are copied to
   GPU textures and re-copied when their version changes, the shader walks the

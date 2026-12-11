@@ -375,6 +375,34 @@ the upper one is empty).
   lone trunk) disappears at that level.
 - **Rejected:** "any solid" and "all solid" groups.
 
+### Light is stored beside the grid, with unlit chunks passing no light
+
+`VoxelLight` keeps one byte per cell (`sky << 4 | block`) per lit chunk, in its
+own store with its own versions, and treats every chunk that is not lit as solid
+opaque. The store therefore always equals one flood fill over the lit chunks
+alone, which is exact after any add, remove or edit and has one reference to
+test against. A chunk's light is final once its 8 neighbours are lit; unloading a
+chunk darkens its neighbours' border cells until it loads again.
+
+- **Why:** a game scales sky light at draw time (day and night) without
+  relighting, and a chunk that streams in later only adds light, which cannot
+  lower what the lit chunks already hold.
+- **Rejected:** light packed into the grid's cells (a light change would version
+  the grid and re-mesh chunks whose data did not change); unlit chunks as open
+  sky or as air (the store would then depend on load order, and a later load
+  would have to remove light).
+
+### One opacity per id covers both light channels
+
+`opacity(id)` (0 to 15) gives what a cell takes from the light that crosses it:
+`max(1, opacity)` from either channel, and opacity 0 only for the undimmed sky
+falling straight down. Leaves and water are opacity 1, glass and air 0, stone 15,
+which reproduces Minecraft Java's rules.
+
+- **Why:** the callback stays one number per id, like `visibility`.
+- **Rejected:** separate sky and block opacities, and a transmission flag per
+  id, which no block game the engine follows needs.
+
 ### Timeline tracks are objects on a small seam, not a clip list
 
 `modules/timeline` owns one clock and a list of tracks; a track is an object
