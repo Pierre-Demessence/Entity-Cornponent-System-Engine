@@ -304,3 +304,65 @@ describe('voxelQuadsToMesh', () => {
     expect([...mesh.indices.slice(other * 6, other * 6 + 6)].map(i => i - other * 4)).toEqual([0, 1, 2, 0, 2, 3]);
   });
 });
+
+describe('voxelQuadsToMesh scale', () => {
+  const slab = (): VoxelQuads => {
+    const grid = new VoxelGrid({ idType: 'uint8' });
+    grid.fill(v3(1, 2, 3), v3(3, 1, 2), 1);
+    return meshGreedyQuads(grid, { min: v3(1, 2, 3), size: v3(3, 1, 2) });
+  };
+
+  it('multiplies positions and uvs, and leaves normals, indices and occlusion alone', () => {
+    const grid = new VoxelGrid({ idType: 'uint8' });
+    grid.fill(v3(1, 2, 3), v3(3, 1, 2), 1);
+    grid.set(2, 3, 3, 1);
+    const quads = meshGreedyQuads(grid, { min: v3(1, 2, 3), size: v3(3, 1, 2) }, { ambientOcclusion: true });
+    const one = voxelQuadsToMesh(quads);
+    const four = voxelQuadsToMesh(quads, { scale: 4 });
+    expect([...four.positions]).toEqual([...one.positions].map(n => n * 4));
+    expect([...four.uvs]).toEqual([...one.uvs].map(n => n * 4));
+    expect(four.normals).toEqual(one.normals);
+    expect(four.indices).toEqual(one.indices);
+    expect(four.occlusion).toEqual(one.occlusion);
+    expect(voxelQuadsToMesh(quads, { scale: 1 })).toEqual(one);
+  });
+
+  it('accepts a fractional scale', () => {
+    const quads = slab();
+    const half = voxelQuadsToMesh(quads, { scale: 0.5 });
+    expect([...half.positions]).toEqual([...voxelQuadsToMesh(quads).positions].map(n => n * 0.5));
+  });
+
+  it('gives color and brightness the world cells: the first cell times the scale', () => {
+    const quads = slab();
+    const plain: number[][] = [];
+    voxelQuadsToMesh(quads, {
+      color: (id, f, x, y, z) => {
+        plain.push([id, f, x, y, z]);
+        return 0;
+      },
+    });
+    const scaled: number[][] = [];
+    const shaded: number[][] = [];
+    voxelQuadsToMesh(quads, {
+      scale: 8,
+      brightness: (id, f, x, y, z) => {
+        shaded.push([id, f, x, y, z]);
+        return 1;
+      },
+      color: (id, f, x, y, z) => {
+        scaled.push([id, f, x, y, z]);
+        return 0;
+      },
+    });
+    expect(scaled.length).toBe(quads.count);
+    expect(scaled).toEqual(plain.map(([id, f, x, y, z]) => [id, f, x! * 8, y! * 8, z! * 8]));
+    expect(shaded).toEqual(scaled);
+  });
+
+  it('throws a RangeError for a scale that is not positive and finite', () => {
+    const quads = slab();
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])
+      expect(() => voxelQuadsToMesh(quads, { scale: bad })).toThrow(RangeError);
+  });
+});

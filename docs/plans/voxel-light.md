@@ -22,8 +22,8 @@ godot_voxel documents no per-cell light.
 Status: plan awaiting approval. Implementation starts once
 `docs/plans/world-streaming.md` is finished (deleted); Item 1 then re-reads
 `src/modules/chunk-streaming/README.md` and the minecraft sources and adapts the
-names below to what shipped. It does not wait for `docs/plans/voxel-lod.md`;
-whichever of the two lands second applies "Block LOD" below.
+names below to what shipped. Block LOD (voxel-lod) has landed, so "Block LOD"
+below applies.
 
 ## Goal
 
@@ -169,7 +169,7 @@ so a torch or leaves cell is never averaged into its neighbours' vertices; its
 neighbours hold its light minus one. Known cost: faces under a light gradient
 (around a torch, at a shadow's edge) stay single quads.
 
-**Block LOD** (`docs/plans/voxel-lod.md`). The mesher keeps the source's
+**Block LOD** (landed with voxel-lod). The mesher keeps the source's
 visibility for light beside the one `emptySides` overrides (AC7). Coarse nodes
 are meshed without light and drawn as sky 15, block 0: far terrain is mostly
 open ground, and the store covers only data chunks.

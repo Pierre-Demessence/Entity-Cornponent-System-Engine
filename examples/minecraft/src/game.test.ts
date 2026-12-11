@@ -4,17 +4,18 @@ import type { GameState, MinecraftAction, WorldOptions } from './game';
 import type { MeshData, TerrainJobs } from './terrain-jobs';
 
 import { EventBus } from '@pierre/ecs';
-import { makeCameraRigSystem } from '@pierre/ecs/modules/camera-3d';
-import { raycastVoxels } from '@pierre/ecs/modules/voxel';
+import { Camera3DDef, camera3DFrustum, frustumIntersectsAabb, getCameraPose, makeCameraRigSystem } from '@pierre/ecs/modules/camera-3d';
+import { raycastVoxels, VoxelFace } from '@pierre/ecs/modules/voxel';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
-import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, Velocity3DDef } from './components';
+import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, ShapeAabb3DDef, Velocity3DDef } from './components';
 import { updateView } from './frame';
 import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
+import { facesOf, nodesPerLevel } from './mesh-streamer';
 import { interactSystem, movementSystem, streamingSystem } from './systems';
-import { meshChunk } from './terrain-jobs';
-import { CHUNK, chunkKey, chunkOf, HEIGHT, pickableAt, surfaceY } from './voxels';
+import { meshChunk, meshCoarse, paddedBox } from './terrain-jobs';
+import { CHUNK, chunkKey, chunkOf, HEIGHT, nodeKey, pickableAt, surfaceY } from './voxels';
 import { generateChunk } from './worldgen';
 
 const generated = new Map<string, Uint8Array>();
@@ -30,27 +31,46 @@ function cachedChunk(cx: number, cz: number): Uint8Array {
   return cells;
 }
 
-/** In-process jobs that answer at once, with the cached terrain, and note the column of every mesh job. */
+/** The coarse job over the cached terrain. */
+const coarseCached: TerrainJobs['coarse'] = (x, z, level, edits) => meshCoarse(x, z, level, edits, cachedChunk);
+
+/** A coarse job as the tests saw it: the node, each edited column's cells as they were when the job started, and the arrays the job was given. */
+interface CoarseCall {
+  edits: { cells: Uint8Array; cx: number; cz: number }[];
+  level: number;
+  sent: Uint8Array[];
+  x: number;
+  z: number;
+}
+
+/** In-process jobs that answer at once, with the cached terrain, and note the column of every mesh job and every coarse job. */
 interface RecordingJobs extends TerrainJobs {
+  coarseCalls: CoarseCall[];
   meshCalls: string[];
 }
 
 function recordingJobs(): RecordingJobs {
   const meshCalls: string[] = [];
+  const coarseCalls: CoarseCall[] = [];
   return {
+    coarseCalls,
     generate: cachedChunk,
     meshCalls,
-    mesh: (cx, cz, padded) => {
+    coarse: (x, z, level, edits) => {
+      coarseCalls.push({ edits: edits.map(edit => ({ cells: edit.cells.slice(), cx: edit.cx, cz: edit.cz })), level, sent: edits.map(edit => edit.cells), x, z });
+      return coarseCached(x, z, level, edits);
+    },
+    mesh: (cx, cz, padded, openSides) => {
       meshCalls.push(chunkKey(cx, cz));
-      return meshChunk(cx, cz, padded);
+      return meshChunk(cx, cz, padded, openSides);
     },
   };
 }
 
 /** The radii the tests stream with unless they say otherwise: a mesh radius plus a chunk diagonal fits inside the data radius. */
-const SMALL = { data: { loadRadius: 64, unloadRadius: 64 }, mesh: { loadRadius: 24, unloadRadius: 24 } };
+const SMALL = { data: { loadRadius: 64, unloadRadius: 64 }, mesh: { loadRadius: 24, lodRadii: [], unloadRadius: 24 } };
 /** A radius that meshes the nine chunks (0..2 on both axes) around chunk (1, 1) the edit tests use. */
-const WIDE = { data: { loadRadius: 80, unloadRadius: 80 }, mesh: { loadRadius: 48, unloadRadius: 48 } };
+const WIDE = { data: { loadRadius: 80, unloadRadius: 80 }, mesh: { loadRadius: 48, lodRadii: [], unloadRadius: 48 } };
 
 /** A state whose world has streamed nothing yet: the player is held above the spawn column. */
 function makeFreshState(options: WorldOptions = {}): GameState {
@@ -65,7 +85,7 @@ function makeFreshState(options: WorldOptions = {}): GameState {
     selected: 0,
     spawning: true,
     target: null,
-    world: makeWorld({ jobs: { generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
+    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
   } as unknown as GameState;
   resetGame(state);
   return state;
@@ -77,12 +97,16 @@ function tick(state: GameState, ticks = 1): void {
     streamingSystem.run(state);
 }
 
-/** Stream until nothing more loads: every chunk within the load radii of the player is loaded and meshed and the player is placed. */
+/** Stream until nothing more loads: every node within the load radii of the player is loaded and meshed and the player is placed. */
 function settle(state: GameState): void {
   const { dataStreamer, meshStreamer } = state.world;
   let loaded = -1;
-  while (dataStreamer.loadedCount + meshStreamer.loadedCount !== loaded) {
-    loaded = dataStreamer.loadedCount + meshStreamer.loadedCount;
+  let steady = 0;
+  // A swap of nodes can wait a tick or two for the rest of its group, so one tick without a change is not the end.
+  while (steady < 3) {
+    const now = dataStreamer.loadedCount + meshStreamer.loadedCount;
+    steady = now === loaded && dataStreamer.pendingCount + meshStreamer.pendingCount === 0 ? steady + 1 : 0;
+    loaded = now;
     tick(state);
   }
 }
@@ -216,6 +240,7 @@ describe('resetGame', () => {
   it('keeps holding the player while the spawn chunk has no data', () => {
     const state = makeFreshState({
       jobs: {
+        coarse: coarseCached,
         mesh: meshChunk,
         generate: () => {
           throw new Error('no terrain yet');
@@ -260,7 +285,7 @@ describe('resetGame', () => {
 
 describe('streamingSystem', () => {
   it('loads and meshes ahead of the player and unloads behind, keeping both counts bounded over a 30-chunk walk', () => {
-    const state = makeState({ data: { loadRadius: 64, unloadRadius: 80 }, mesh: { loadRadius: 32, unloadRadius: 48 } });
+    const state = makeState({ data: { loadRadius: 64, unloadRadius: 80 }, mesh: { loadRadius: 32, lodRadii: [], unloadRadius: 48 } });
     const { dataStreamer, grid, meshStreamer } = state.world;
     const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
     expect(dataStreamer.status(3, 0, 3)).toBe('loaded');
@@ -304,26 +329,67 @@ describe('streamingSystem', () => {
     // Takes about 2 s alone; the default 5 s cap trips when the whole suite runs in parallel.
   }, 30_000);
 
-  it('unloads a data chunk at once with its grid chunk and the meshes that read it, and loads and meshes it again while the player is near', () => {
-    const state = makeState();
+  it('unloads a data chunk at once with its grid chunk but leaves the meshes that read it drawn, and meshes them again once the data is back', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ jobs });
     const { chunkEntities, dataStreamer, grid, meshStreamer } = state.world;
     const meshed = chunkEntities.size;
     expect(meshStreamer.status(2, 0, 2)).toBe('loaded');
+    const before = new Map([1, 2, 3].flatMap(cz => [1, 2, 3].map(cx => [chunkKey(cx, cz), meshStreamer.get(cx, 0, cz)!] as const)));
     dataStreamer.unload(2, 0, 2);
     expect(state.world.hasData(2, 2)).toBe(false);
     expect(grid.hasChunk(2, 0, 2)).toBe(false);
     for (let cz = 1; cz <= 3; cz++) {
       for (let cx = 1; cx <= 3; cx++) {
-        expect(meshStreamer.status(cx, 0, cz)).toBe('unloaded');
-        expect(chunkEntities.has(chunkKey(cx, cz))).toBe(false);
+        expect(meshStreamer.status(cx, 0, cz)).toBe('loaded');
+        expect(chunkEntities.has(chunkKey(cx, cz))).toBe(true);
       }
     }
-    expect(meshStreamer.status(4, 0, 4)).toBe('loaded');
-    expect(chunkEntities.size).toBe(meshed - 9);
-    expect(state.world.getTag(ChunkTag).size).toBe(meshed - 9);
+    expect(chunkEntities.size).toBe(meshed);
+    expect(state.world.getTag(ChunkTag).size).toBe(meshed);
+
+    jobs.meshCalls.length = 0;
     settle(state);
     expect(state.world.hasData(2, 2)).toBe(true);
     expect(chunkEntities.size).toBe(meshed);
+    // The grid chunk is a new one: every mesh that reads across a border it shares is rebuilt from it.
+    const beside = ['1,2', '2,1', '2,2', '2,3', '3,2'];
+    expect(jobs.meshCalls).toEqual(expect.arrayContaining(beside));
+    expect(jobs.meshCalls.every(key => before.has(key))).toBe(true);
+    for (const key of beside) {
+      const [cx, cz] = key.split(',').map(Number) as [number, number];
+      expect(meshStreamer.get(cx, 0, cz)).not.toBe(before.get(key));
+      expect(meshStreamer.get(cx, 0, cz)!.version).toBe(version(state, cx, cz));
+    }
+  });
+
+  it('keeps the old mesh drawn and starts no re-mesh while the data around a chunk is missing, then re-meshes it', async () => {
+    let held = false;
+    const waiting: (() => void)[] = [];
+    const jobs: RecordingJobs = {
+      ...recordingJobs(),
+      generate: (cx, cz) => held ? new Promise<Uint8Array>(resolve => waiting.push(() => resolve(cachedChunk(cx, cz)))) : cachedChunk(cx, cz),
+    };
+    const state = makeState({ jobs });
+    const { chunkEntities, dataStreamer, meshStreamer } = state.world;
+    const old = meshStreamer.get(2, 0, 2)!;
+    held = true;
+    dataStreamer.unload(2, 0, 2);
+    jobs.meshCalls.length = 0;
+    tick(state, 4);
+    expect(dataStreamer.status(2, 0, 2)).toBe('loading');
+    expect(jobs.meshCalls).toEqual([]);
+    expect(meshStreamer.get(2, 0, 2)).toBe(old);
+    expect(chunkEntities.has(chunkKey(2, 2))).toBe(true);
+
+    held = false;
+    for (const answer of waiting)
+      answer();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    tick(state, 6);
+    expect(dataStreamer.status(2, 0, 2)).toBe('loaded');
+    expect(jobs.meshCalls).toContain('2,2');
+    expect(meshStreamer.get(2, 0, 2)).not.toBe(old);
   });
 });
 
@@ -750,6 +816,321 @@ describe('mesh streaming', () => {
     expect(jobs.meshCalls).toEqual([]);
     settle(state);
     expect(state.world.meshStreamer.status(3, 0, 3)).toBe('loaded');
+  });
+});
+
+describe('levels of detail', () => {
+  /**
+   * Two rings of coarser blocks inside a 128-unit view. The data radius covers the
+   * farthest level-0 chunk (the ring and its margin, half a level-1 node's diagonal)
+   * and one column beyond it.
+   */
+  const LOD = {
+    data: { loadRadius: 96, unloadRadius: 112 },
+    mesh: { loadRadius: 128, lodMargin: 16, lodRadii: [32, 64], unloadRadius: 144 },
+  };
+
+  const NO_FACES: readonly VoxelFace[] = [];
+
+  function playerPos(state: GameState): { x: number; y: number; z: number } {
+    return state.world.getStore(Position3DDef).get(state.playerId!)!;
+  }
+
+  /** The level of the shown node over each chunk column, by `chunkKey`, and how many shown nodes cover it. */
+  function shown(state: GameState): { count: Map<string, number>; level: Map<string, number> } {
+    const count = new Map<string, number>();
+    const level = new Map<string, number>();
+    for (const [coord, , nodeLevel] of state.world.meshStreamer.entries()) {
+      const span = 1 << nodeLevel;
+      for (let cz = coord.z * span; cz < (coord.z + 1) * span; cz++) {
+        for (let cx = coord.x * span; cx < (coord.x + 1) * span; cx++) {
+          const key = chunkKey(cx, cz);
+          count.set(key, (count.get(key) ?? 0) + 1);
+          level.set(key, nodeLevel);
+        }
+      }
+    }
+    return { count, level };
+  }
+
+  function boxDistance(px: number, pz: number, cx: number, cz: number): number {
+    return Math.hypot(Math.max(cx * CHUNK - px, 0, px - (cx + 1) * CHUNK), Math.max(cz * CHUNK - pz, 0, pz - (cz + 1) * CHUNK));
+  }
+
+  /** The faces a level-0 chunk should be meshed with open: those towards a column a coarser node covers. */
+  function expectedFaces(level: Map<string, number>, cx: number, cz: number): VoxelFace[] {
+    const sides = [[-1, 0, VoxelFace.NegX], [1, 0, VoxelFace.PosX], [0, -1, VoxelFace.NegZ], [0, 1, VoxelFace.PosZ]] as const;
+    return sides.filter(([dx, dz]) => (level.get(chunkKey(cx + dx, cz + dz)) ?? 0) > 0).map(([, , face]) => face);
+  }
+
+  /** After a settle: the shown nodes tile every column within the load radius once, each level-0 chunk has its data and the right open sides. */
+  function expectLayout(state: GameState): void {
+    const { count, level } = shown(state);
+    const { dataStreamer, meshStreamer } = state.world;
+    const { x, z } = playerPos(state);
+    for (const [key, n] of count)
+      expect(n, `columns ${key} covered ${n} times`).toBe(1);
+    for (let cz = chunkOf(z) - 10; cz <= chunkOf(z) + 10; cz++) {
+      for (let cx = chunkOf(x) - 10; cx <= chunkOf(x) + 10; cx++) {
+        const key = chunkKey(cx, cz);
+        if (boxDistance(x, z, cx, cz) <= LOD.mesh.loadRadius)
+          expect(count.get(key), `column ${key} not covered`).toBe(1);
+        if (meshStreamer.levelOf(cx, 0, cz) !== 0)
+          continue;
+        for (let dz = -1; dz <= 1; dz++) {
+          for (let dx = -1; dx <= 1; dx++)
+            expect(dataStreamer.status(cx + dx, 0, cz + dz), `data of ${cx + dx},${cz + dz} beside the level-0 column ${key}`).toBe('loaded');
+        }
+        expect(level.get(key)).toBe(0);
+        expect(facesOf(state.world.meshVersions.get(key)!.sides).sort()).toEqual(expectedFaces(level, cx, cz).sort());
+      }
+    }
+  }
+
+  /** A shown level-1 node whose four columns have data, so an edit can land in it. */
+  function levelOneNode(state: GameState): { cx: number; cz: number; x: number; z: number } {
+    for (const [coord, , level] of state.world.meshStreamer.entries()) {
+      if (level !== 1)
+        continue;
+      const [cx, cz] = [coord.x * 2, coord.z * 2];
+      if ([0, 1].every(dz => [0, 1].every(dx => state.world.hasData(cx + dx, cz + dz))))
+        return { cx, cz, x: coord.x, z: coord.z };
+    }
+    throw new Error('no level-1 node with data');
+  }
+
+  /** A solid slab over the top of a 4 × 4 patch of the column (`cx`, `cz`): enough to show in a node of 2-wide blocks. */
+  function raiseSlab(state: GameState, cx: number, cz: number): void {
+    for (let y = HEIGHT - 12; y < HEIGHT; y++) {
+      for (let dz = 0; dz < 4; dz++) {
+        for (let dx = 0; dx < 4; dx++)
+          setBlock(state.world, cx * CHUNK + dx, y, cz * CHUNK + dz, Block.Stone);
+      }
+    }
+  }
+
+  function columnCells(state: GameState, cx: number, cz: number): Uint8Array {
+    return state.world.grid.readRegion({ x: cx * CHUNK, y: 0, z: cz * CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }, new Uint8Array(CHUNK * HEIGHT * CHUNK)) as Uint8Array;
+  }
+
+  it('shows nodes that tile every column within the view once, with their data and open sides, around the spawn', () => {
+    const state = makeState(LOD);
+    expectLayout(state);
+    const levels = new Set([...state.world.meshStreamer.entries()].map(([, , level]) => level));
+    expect([...levels].sort()).toEqual([0, 1, 2]);
+    expect(state.world.chunkEntities.size).toBe(state.world.meshStreamer.loadedCount);
+    for (const [coord, , level] of state.world.meshStreamer.entries()) {
+      const id = state.world.chunkEntities.get(nodeKey(coord.x, coord.z, level))!;
+      const span = CHUNK << level;
+      expect(state.world.getStore(ChunkDef).get(id)).toMatchObject({ cx: coord.x, cz: coord.z, level, mesh: 1 });
+      expect(state.world.getStore(Position3DDef).get(id)).toMatchObject({ x: coord.x * span + span / 2, y: HEIGHT / 2, z: coord.z * span + span / 2 });
+      expect(state.world.getStore(ShapeAabb3DDef).get(id)).toEqual({ d: span, h: HEIGHT, w: span });
+    }
+  });
+
+  it('counts the shown nodes at each level, none for a level the layout does not reach', () => {
+    const state = makeState(LOD);
+    const counts = nodesPerLevel(state.world);
+    expect(counts).toHaveLength(3);
+    for (const level of [0, 1, 2])
+      expect(counts[level]).toBe([...state.world.meshStreamer.entries()].filter(([, , nodeLevel]) => nodeLevel === level).length);
+    expect(counts.reduce((sum, n) => sum + n, 0)).toBe(state.world.chunkEntities.size);
+    expect(nodesPerLevel(makeFreshState(LOD).world)).toEqual([0, 0, 0]);
+    expect(nodesPerLevel(makeState({ mesh: { ...SMALL.mesh, lodRadii: [] } }).world)).toEqual([expect.any(Number)]);
+  });
+
+  it('meshes a level-0 chunk beside a coarser node with that side open', () => {
+    const state = makeState(LOD);
+    const { level } = shown(state);
+    let beside = 0;
+    for (const [coord, entry, nodeLevel] of state.world.meshStreamer.entries()) {
+      const faces = nodeLevel === 0 ? expectedFaces(level, coord.x, coord.z) : [];
+      if (faces.length === 0)
+        continue;
+      beside++;
+      const box = paddedBox(coord.x, coord.z);
+      const padded = state.world.grid.readRegion(box.min, box.size, new Uint8Array(box.size.x * box.size.y * box.size.z)) as Uint8Array;
+      const open = meshChunk(coord.x, coord.z, padded, faces);
+      expect(entry.mesh.positions).toEqual(open.positions);
+      expect(entry.mesh.indices).toEqual(open.indices);
+      expect(open.indices.length).toBeGreaterThan(meshChunk(coord.x, coord.z, padded, NO_FACES).indices.length);
+    }
+    expect(beside).toBeGreaterThan(0);
+  });
+
+  it('meshes a level-0 chunk again when the level beside it changes', () => {
+    const state = makeState(LOD);
+    const meshes = (): Map<string, number> => new Map([...state.world.meshStreamer.entries()]
+      .filter(([, , level]) => level === 0)
+      .map(([coord]) => [chunkKey(coord.x, coord.z), state.world.getStore(ChunkDef).get(state.world.chunkEntities.get(chunkKey(coord.x, coord.z))!)!.mesh]));
+    const before = meshes();
+    const facesBefore = new Map([...before.keys()].map(key => [key, state.world.meshVersions.get(key)!.sides]));
+    const pos = playerPos(state);
+    for (let step = 0; step < 4; step++) {
+      pos.x += 16;
+      tick(state, 3);
+    }
+    settle(state);
+    expectLayout(state);
+    let changed = 0;
+    for (const [key, count] of meshes()) {
+      if (!before.has(key) || state.world.meshVersions.get(key)!.sides === facesBefore.get(key))
+        continue;
+      changed++;
+      expect(count, `column ${key} kept its mesh after a side opened or closed`).toBeGreaterThan(before.get(key)!);
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it('moves the rings with the player and drops what is left behind', () => {
+    const state = makeState(LOD);
+    const pos = playerPos(state);
+    expect(state.world.meshStreamer.levelOf(3, 0, 3)).toBe(0);
+    for (let step = 0; step < 10; step++) {
+      pos.x += 20;
+      tick(state, 3);
+    }
+    settle(state);
+    expectLayout(state);
+    expect(state.world.meshStreamer.levelOf(chunkOf(pos.x), 0, chunkOf(pos.z))).toBe(0);
+    expect(state.world.meshStreamer.levelOf(3, 0, 3)).toBeUndefined();
+    expect(state.world.meshStreamer.status(3, 0, 3)).toBe('unloaded');
+    expect(state.world.chunkEntities.has(chunkKey(3, 3))).toBe(false);
+    expect(state.world.getTag(ChunkTag).size).toBe(state.world.meshStreamer.loadedCount);
+  });
+
+  it('marks each node visible by its own box, a coarse one included', () => {
+    const state = makeState(LOD);
+    for (let i = 0; i < 120; i++)
+      movementSystem.run(state);
+    const rig = makeCameraRigSystem({ cameraTag: CameraTag, targetTag: PlayerTag });
+    rig.run(state);
+    const drawn = updateView(state);
+    const lens = state.world.getStore(Camera3DDef).get(state.cameraId!)!;
+    const frustum = camera3DFrustum(lens, getCameraPose(state.world, state.cameraId!));
+    const seen = new Set<number>();
+    let visible = 0;
+    for (const id of state.world.chunkEntities.values()) {
+      const chunk = state.world.getStore(ChunkDef).get(id)!;
+      const span = CHUNK << chunk.level;
+      const box = { center: { x: (chunk.cx + 0.5) * span, y: HEIGHT / 2, z: (chunk.cz + 0.5) * span }, half: { x: span / 2, y: HEIGHT / 2, z: span / 2 } };
+      const inView = frustumIntersectsAabb(frustum, box);
+      expect(chunk.visible).toBe(inView ? 1 : 0);
+      if (inView) {
+        visible++;
+        seen.add(chunk.level);
+      }
+    }
+    expect(visible).toBe(drawn);
+    expect(visible).toBeLessThan(state.world.chunkEntities.size);
+    expect(seen.has(0) && seen.has(2)).toBe(true);
+  });
+
+  it('gives a coarse job the edited columns of its node as copies, from the grid when loaded', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...LOD, jobs });
+    const node = levelOneNode(state);
+    raiseSlab(state, node.cx, node.cz);
+    jobs.coarseCalls.length = 0;
+    state.world.meshStreamer.reload(node.x, 0, node.z, 1);
+    tick(state, 2);
+    const call = jobs.coarseCalls.find(c => c.level === 1 && c.x === node.x && c.z === node.z)!;
+    expect(call.edits.map(edit => [edit.cx, edit.cz])).toEqual([[node.cx, node.cz]]);
+    expect(call.edits[0]!.cells).toEqual(columnCells(state, node.cx, node.cz));
+    // The job owns what it was given: spoiling it leaves the grid as it was.
+    const expected = columnCells(state, node.cx, node.cz).slice();
+    call.sent[0]!.fill(0);
+    expect(columnCells(state, node.cx, node.cz)).toEqual(expected);
+    const plain = meshCoarse(node.x, node.z, 1, [], cachedChunk);
+    expect(state.world.meshStreamer.get(node.x, 0, node.z, 1)!.mesh.positions).not.toEqual(plain.positions);
+  });
+
+  it('gives a coarse job the edited columns whose data is unloaded from their saved copy', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...LOD, jobs });
+    const { dataStreamer, meshStreamer, savedChunks } = state.world;
+    const cell = { x: CHUNK + 8, y: 20, z: CHUNK + 8 };
+    setBlock(state.world, cell.x, cell.y, cell.z, state.world.grid.get(cell.x, cell.y, cell.z) === Block.Planks ? Block.Sand : Block.Planks);
+    const edited = columnCells(state, 1, 1).slice();
+    const pos = playerPos(state);
+    for (let step = 0; step < 5; step++) {
+      pos.x += 20;
+      tick(state, 3);
+    }
+    settle(state);
+    expect(dataStreamer.status(1, 0, 1)).toBe('unloaded');
+    const saved = savedChunks.get(chunkKey(1, 1))!;
+    expect(saved).toEqual(edited);
+    const level = [1, 2].find(l => meshStreamer.has(1 >> l, 0, 1 >> l, l))!;
+    expect(level).toBeDefined();
+    jobs.coarseCalls.length = 0;
+    meshStreamer.reload(1 >> level, 0, 1 >> level, level);
+    tick(state, 2);
+    const call = jobs.coarseCalls.find(c => c.level === level)!;
+    expect(call.edits.map(edit => [edit.cx, edit.cz])).toEqual([[1, 1]]);
+    expect(call.edits[0]!.cells).toEqual(edited);
+    expect(call.sent[0]).not.toBe(saved);
+    call.sent[0]!.fill(0);
+    expect(savedChunks.get(chunkKey(1, 1))).toEqual(edited);
+  });
+
+  it('sends new copies of the edited cells when a coarse job is retried after a failure', () => {
+    const calls: { cells: Uint8Array; copy: Uint8Array }[] = [];
+    let failNext = false;
+    const jobs: TerrainJobs = {
+      ...recordingJobs(),
+      coarse: (x, z, level, edits) => {
+        for (const edit of edits)
+          calls.push({ cells: edit.cells, copy: edit.cells.slice() });
+        // What a worker job does to its input: the buffers move away.
+        for (const edit of edits)
+          structuredClone(edit.cells.buffer, { transfer: [edit.cells.buffer] });
+        if (failNext) {
+          failNext = false;
+          throw new Error('worker crashed');
+        }
+        return meshCoarse(x, z, level, [], cachedChunk);
+      },
+    };
+    const state = makeState({ ...LOD, jobs });
+    const node = levelOneNode(state);
+    raiseSlab(state, node.cx, node.cz);
+    const expected = columnCells(state, node.cx, node.cz).slice();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    failNext = true;
+    state.world.meshStreamer.reload(node.x, 0, node.z, 1);
+    tick(state, 2);
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(state.world.meshStreamer.status(node.x, 0, node.z, 1)).toBe('failed');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.cells.byteLength).toBe(0);
+    expect(calls[0]!.copy).toEqual(expected);
+    expect(columnCells(state, node.cx, node.cz)).toEqual(expected);
+
+    state.world.meshStreamer.reload(node.x, 0, node.z, 1);
+    tick(state, 2);
+    log.mockRestore();
+    expect(state.world.meshStreamer.status(node.x, 0, node.z, 1)).toBe('loaded');
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.cells === calls[0]!.cells).toBe(false);
+    expect(calls[1]!.copy).toEqual(expected);
+    expect(calls[1]!.copy.byteLength).toBe(CHUNK * HEIGHT * CHUNK);
+    expect(state.world.getStore(ChunkDef).get(state.world.chunkEntities.get(nodeKey(node.x, node.z, 1))!)!.mesh).toBe(2);
+  });
+
+  it('meshes every node from generated terrain again after a reset, the ones that held an edit included', () => {
+    const state = makeState(LOD);
+    const node = levelOneNode(state);
+    raiseSlab(state, node.cx, node.cz);
+    state.world.meshStreamer.reload(node.x, 0, node.z, 1);
+    tick(state, 2);
+    const plain = meshCoarse(node.x, node.z, 1, [], cachedChunk);
+    expect(state.world.meshStreamer.get(node.x, 0, node.z, 1)!.mesh.positions).not.toEqual(plain.positions);
+    resetGame(state);
+    expect(state.world.chunkEntities.size).toBe(0);
+    settle(state);
+    expectLayout(state);
+    expect(state.world.meshStreamer.get(node.x, 0, node.z, 1)!.mesh.positions).toEqual(plain.positions);
   });
 });
 

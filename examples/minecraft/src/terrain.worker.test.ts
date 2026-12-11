@@ -1,11 +1,12 @@
 import type { TerrainRequest, TerrainResponse } from './terrain-jobs';
 
+import { VoxelFace } from '@pierre/ecs/modules/voxel';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
 import { PADDED_SIZE } from './terrain-jobs';
 import { CHUNK, HEIGHT } from './voxels';
-import { workerJobs } from './worker-jobs';
+import { poolSizes, workerJobs } from './worker-jobs';
 
 // A worker script installs its protocol on the worker global (`handleJobs`), so these tests import
 // it in the test's own global and drive it by hand, then through `workerJobs` over a loopback Worker.
@@ -53,7 +54,7 @@ describe('terrain.worker', () => {
   });
 
   it('answers a mesh request with the mesh and moves its three distinct buffers', async () => {
-    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: paddedWithStone(), type: 'mesh' });
+    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: paddedWithStone(), sides: [], type: 'mesh' });
     const result = reply.result!;
     if (result.type !== 'mesh')
       throw new Error('expected a mesh response');
@@ -65,23 +66,68 @@ describe('terrain.worker', () => {
       expect(buffer).toBeInstanceOf(ArrayBuffer);
   });
 
+  it('opens the sides a mesh request lists', async () => {
+    const closed = await send({ cx: 0, cz: 0, padded: paddedWithStone(), sides: [], type: 'mesh' });
+    const padded = paddedWithStone();
+    // A solid cell just west of the stone cell, on the border, hides its west face unless that side is open.
+    padded[0 + PADDED_SIZE.x * (11 + PADDED_SIZE.y * 1)] = Block.Dirt;
+    const hidden = await send({ cx: 0, cz: 0, padded: padded.slice(), sides: [], type: 'mesh' });
+    const open = await send({ cx: 0, cz: 0, padded, sides: [VoxelFace.NegX], type: 'mesh' });
+    const count = (reply: { reply: Reply }): number => (reply.reply.result as { mesh: { indices: Uint32Array } }).mesh.indices.length / 6;
+    expect(count(closed)).toBe(6);
+    expect(count(hidden)).toBe(5);
+    expect(count(open)).toBe(6);
+  });
+
+  it('answers a coarse request with the node mesh, moves its three buffers, and reads the edits it is given', async () => {
+    const column = new Uint8Array(CHUNK * HEIGHT * CHUNK).fill(Block.Stone);
+    const edits = Array.from({ length: 4 }, (_, i) => ({ cells: column.slice(), cx: i % 2, cz: i >> 1 }));
+    const { reply, transfer } = await send({ edits, level: 1, seed: 7, type: 'coarse', x: 0, z: 0 });
+    const result = reply.result!;
+    if (result.type !== 'coarse')
+      throw new Error('expected a coarse response');
+    const { colors, indices, positions } = result.mesh;
+    // Every column of the node is edited to solid stone, so the node is one block: six faces.
+    expect(indices).toHaveLength(6 * 6);
+    expect(Math.max(...positions)).toBe(HEIGHT);
+    expect(transfer).toEqual([positions.buffer, colors.buffer, indices.buffer]);
+  });
+
   it('reports a request it cannot serve instead of posting a result', async () => {
-    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: new Uint8Array(10), type: 'mesh' });
+    const { reply, transfer } = await send({ cx: 0, cz: 0, padded: new Uint8Array(10), sides: [], type: 'mesh' });
     expect(reply.error).toContain('RangeError');
     expect(transfer).toBeUndefined();
   });
 });
 
+describe('poolSizes', () => {
+  it('gives the mesh pool one worker, half of the rest to generation and the remainder to coarse nodes', () => {
+    expect(poolSizes(31)).toEqual({ coarse: 15, data: 15, mesh: 1 });
+    expect(poolSizes(7)).toEqual({ coarse: 3, data: 3, mesh: 1 });
+    expect(poolSizes(6)).toEqual({ coarse: 3, data: 2, mesh: 1 });
+    expect(poolSizes(3)).toEqual({ coarse: 1, data: 1, mesh: 1 });
+  });
+
+  it('keeps at least one worker in each pool', () => {
+    expect(poolSizes(1)).toEqual({ coarse: 1, data: 1, mesh: 1 });
+  });
+});
+
 describe('workerJobs', () => {
+  /** Every request the pools posted, with its transfer list. */
+  const posted: { request: TerrainRequest; transfer: Transferable[] | undefined }[] = [];
+
   /** A Worker that runs the worker script in this thread and hands its replies back to the pool. */
   function stubWorker(respond?: (request: TerrainRequest) => TerrainResponse): void {
+    posted.length = 0;
     class LoopbackWorker {
       private listener: ((e: MessageEvent) => void) | null = null;
       addEventListener(_type: 'message', listener: (e: MessageEvent) => void): void {
         this.listener = listener;
       }
 
-      postMessage(message: { id: number; input: TerrainRequest }): void {
+      postMessage(message: { id: number; input: TerrainRequest }, transfer?: Transferable[]): void {
+        posted.push({ request: message.input, transfer });
         if (respond) {
           const result = respond(message.input);
           queueMicrotask(() => this.listener?.({ data: { id: message.id, result } } as MessageEvent));
@@ -108,10 +154,32 @@ describe('workerJobs', () => {
     jobs.dispose();
   });
 
+  it('sizes each pool from the poolSizes of its total', () => {
+    stubWorker();
+    const jobs = workerJobs(7, 7);
+    expect(jobs.dataSize).toBe(3);
+    expect(jobs.coarseSize).toBe(3);
+    jobs.dispose();
+  });
+
+  it('runs a coarse job through the pool and moves each edit buffer once', async () => {
+    stubWorker();
+    const jobs = workerJobs(7, 3);
+    const solid = new Uint8Array(CHUNK * HEIGHT * CHUNK).fill(Block.Stone);
+    const edits = [{ cells: solid, cx: 0, cz: 0 }, { cells: solid.slice(), cx: 1, cz: 0 }, { cells: solid.slice(), cx: 0, cz: 1 }, { cells: solid.slice(), cx: 1, cz: 1 }];
+    const buffers = edits.map(edit => edit.cells.buffer);
+    const mesh = await jobs.coarse(0, 0, 1, edits);
+    expect(mesh.indices).toHaveLength(6 * 6);
+    expect(posted[0]!.request.type).toBe('coarse');
+    expect(posted[0]!.transfer).toEqual(buffers);
+    jobs.dispose();
+  });
+
   it('rejects a response of the wrong type', async () => {
     stubWorker(() => ({ cells: new Uint8Array(0), type: 'generate' }));
     const jobs = workerJobs(7, 1);
     await expect(jobs.mesh(0, 0, paddedWithStone())).rejects.toThrow('unexpected generate response to a mesh job');
+    await expect(jobs.coarse(0, 0, 1, [])).rejects.toThrow('unexpected generate response to a coarse job');
     jobs.dispose();
   });
 });

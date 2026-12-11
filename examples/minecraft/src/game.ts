@@ -7,7 +7,7 @@ import type { VoxelRayHit } from '@pierre/ecs/modules/voxel';
 
 import type { BlockId } from './blocks';
 import type { StreamOptions } from './data-streamer';
-import type { MeshEntry } from './mesh-streamer';
+import type { MeshEntry, MeshStreamOptions } from './mesh-streamer';
 import type { TerrainJobs } from './terrain-jobs';
 
 import { EcsWorld } from '@pierre/ecs';
@@ -31,7 +31,7 @@ import {
 } from './components';
 import { makeDataStreamer } from './data-streamer';
 import { inlineJobs } from './inline-jobs';
-import { makeMeshStreamer } from './mesh-streamer';
+import { makeMeshStreamer, MESH_LOD_RADII } from './mesh-streamer';
 import { CHUNK, chunkKey, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
 
 export const WORLD_SEED = 1337;
@@ -52,6 +52,10 @@ export const REACH = 6;
 export const ACTION_COOLDOWN_MS = 220;
 export const RESPAWN_Y = -10;
 
+/** The camera's clip planes: far reaches past the mesh load radius, near is as close as the depth buffer holds at that range. */
+export const CAMERA_NEAR = 0.1;
+export const CAMERA_FAR = 1100;
+
 export const MOUSE_SENSITIVITY = 0.0022;
 export const VIEW_W = 800;
 export const VIEW_H = 640;
@@ -64,21 +68,22 @@ export type MinecraftEvent = { type: 'BlockBroken'; block: number } | { type: 'B
 export const SPAWN_X = 48;
 export const SPAWN_Z = 48;
 
-/** What a world streams with: where its chunks are generated and meshed, and the radii and budgets of the data and mesh streamers. */
+/** What a world streams with: where its chunks are generated and meshed, and the radii and budgets of the data and mesh streamers, the levels of detail included. */
 export interface WorldOptions {
   data?: StreamOptions;
   /** Default: `inlineJobs(WORLD_SEED)`, on the calling thread. */
   jobs?: TerrainJobs;
-  mesh?: StreamOptions;
+  mesh?: MeshStreamOptions;
 }
 
 /**
  * The game's world: the ECS world plus the voxel grid, the streamer that fills
  * the grid with the chunk columns around the player, and the streamer that
- * meshes them for the chunk entities the renderer draws.
+ * meshes them, near ones one by one and far ones in coarser nodes, for the chunk
+ * entities the renderer draws.
  */
 export class VoxelWorld extends EcsWorld {
-  /** Chunk entity by `chunkKey(cx, cz)`, one per meshed chunk. */
+  /** Chunk entity by `nodeKey(x, z, level)`, one per shown mesh node. */
   readonly chunkEntities = new Map<string, EntityId>();
   readonly dataStreamer: ChunkStreamer<Uint8Array>;
   /** The `chunkKey` of every chunk column the player changed a block in this session; only these are kept when their data unloads. */
@@ -89,8 +94,15 @@ export class VoxelWorld extends EcsWorld {
   readonly hasData = (cx: number, cz: number): boolean => this.dataStreamer.status(cx, 0, cz) === 'loaded';
   readonly meshStreamer: ChunkStreamer<MeshEntry>;
 
-  /** The grid version each chunk's latest mesh job was built from, by `chunkKey`; a grid version that moved on means the mesh is stale. */
-  readonly meshVersions = new Map<string, { cx: number; cz: number; version: number }>();
+  /** The coarsest level of the mesh streamer's nodes: its `lodRadii` count. */
+  readonly meshTopLevel: number;
+
+  /**
+   * What each level-0 chunk's latest mesh job was built from, by `chunkKey`: the
+   * grid version and the sides opened towards coarser nodes (a bit mask, see
+   * mesh-streamer.ts). Either having moved on means the mesh is stale.
+   */
+  readonly meshVersions = new Map<string, { cx: number; cz: number; sides: number; version: number }>();
 
   /** The cells of each edited chunk column that has unloaded, by `chunkKey`; its next load returns them instead of generating. */
   readonly savedChunks = new Map<string, Uint8Array>();
@@ -110,6 +122,7 @@ export class VoxelWorld extends EcsWorld {
     this.registerTag(CameraTag);
     this.registerTag(ChunkTag);
     const jobs = options.jobs ?? inlineJobs(WORLD_SEED);
+    this.meshTopLevel = (options.mesh?.lodRadii ?? MESH_LOD_RADII).length;
     this.dataStreamer = makeDataStreamer(this, jobs, options.data);
     this.meshStreamer = makeMeshStreamer(this, jobs, options.mesh);
   }
@@ -202,9 +215,9 @@ function spawnPlayer(state: GameState): EntityId {
 function spawnCamera(state: GameState): EntityId {
   const id = state.world.createEntity();
   state.world.getStore(Camera3DDef).set(id, makeCamera3D({
-    far: 220,
+    far: CAMERA_FAR,
     fovY: degToRad(70),
-    near: 0.05,
+    near: CAMERA_NEAR,
     viewportH: VIEW_H,
     viewportW: VIEW_W,
   }));

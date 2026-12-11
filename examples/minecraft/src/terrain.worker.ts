@@ -2,14 +2,19 @@ import type { TerrainRequest, TerrainResponse } from './terrain-jobs';
 
 import { handleJobs } from '@pierre/ecs/modules/worker-pool';
 
-import { meshChunk } from './terrain-jobs';
+import { meshChunk, meshCoarse } from './terrain-jobs';
 import { generateChunk } from './worldgen';
 
 handleJobs<TerrainRequest, TerrainResponse>(
   (request) => {
-    if (request.type === 'generate')
-      return { cells: generateChunk(request.cx, request.cz, request.seed), type: 'generate' };
-    return { mesh: meshChunk(request.cx, request.cz, request.padded), type: 'mesh' };
+    switch (request.type) {
+      case 'coarse':
+        return { mesh: meshCoarse(request.x, request.z, request.level, request.edits, (cx, cz) => generateChunk(cx, cz, request.seed)), type: 'coarse' };
+      case 'generate':
+        return { cells: generateChunk(request.cx, request.cz, request.seed), type: 'generate' };
+      case 'mesh':
+        return { mesh: meshChunk(request.cx, request.cz, request.padded, request.sides), type: 'mesh' };
+    }
   },
   {
     // The worker keeps nothing of a result, so its buffers move to the main thread.

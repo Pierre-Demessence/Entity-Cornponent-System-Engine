@@ -3,10 +3,10 @@
 A block world: a sparse 3D grid of integer cell ids kept in chunks, with a
 version on every chunk so a renderer knows which ones to rebuild, plus the
 queries a game asks of it: which block a ray points at, how far a box can move
-before it hits one, and the faces of a region as quads and as renderer-ready
-arrays. It holds plain data and functions and works without a world or any
-entities; a game decides what each id means, which ids are solid and how each
-looks.
+before it hits one, the faces of a region as quads and as renderer-ready
+arrays, and a region shrunk to coarser cells for far views. It holds plain data
+and functions and works without a world or any entities; a game decides what
+each id means, which ids are solid and how each looks.
 
 ## Storage
 
@@ -355,6 +355,7 @@ interface VoxelRegion { min: Vec3; size: Vec3 }                // [min, min + si
 
 interface VoxelMeshOptions {
   ambientOcclusion?: boolean;                                  // default false
+  emptySides?: readonly VoxelFace[];                           // sides whose border reads as empty; default none
   visibility?: (id: number) => VoxelVisibility;
 }
 
@@ -370,9 +371,11 @@ cells one by one.
 - `meshGreedyQuads` draws the same faces and merges neighbouring ones of the same
   direction and id into larger rectangles: a flat 16 × 16 slab is six quads. It
   never merges across ids.
-- Both throw a `RangeError` for a `size` that is not non-negative integers or a
-  `visibility` that answers something else than the three words. A fractional
-  `min` is floored.
+- `emptySides` reads the border beyond the listed sides as empty (see
+  [Seams between levels](#seams-between-levels)).
+- Both throw a `RangeError` for a `size` that is not non-negative integers, an
+  `emptySides` entry that is not a `VoxelFace` or a `visibility` that answers
+  something else than the three words. A fractional `min` is floored.
 
 ### Ambient occlusion
 
@@ -447,6 +450,7 @@ interface VoxelGeometryOptions {
   aoLevels?: readonly number[];                                                   // default [1, 0.8, 0.6, 0.45]
   brightness?: (id: number, face: number, x: number, y: number, z: number) => number;  // multiplies the colour, once per quad
   color?: (id: number, face: number, x: number, y: number, z: number) => number;  // 0xRRGGBB, once per quad
+  scale?: number;                                                                 // blocks per cell, default 1
 }
 
 function voxelQuadsToMesh(quads: VoxelQuads, options?: VoxelGeometryOptions): VoxelMesh;
@@ -471,6 +475,11 @@ function voxelQuadsToMesh(quads: VoxelQuads, options?: VoxelGeometryOptions): Vo
   clamping, so a shade never steps to the nearest byte as a packed `0xRRGGBB`
   would. It needs `color` (without it there are no colours) and leaves
   `occlusion` alone.
+- **Scale.** `scale` (default `1`, positive and finite, else a `RangeError`) is how
+  many blocks one cell of the quads stands for. Positions and UVs are multiplied
+  by it, and `color` and `brightness` receive the quad's first cell times `scale`,
+  in blocks: use `2 ** level` for the quads of a downsampled region (see
+  [Level of detail](#level-of-detail)).
 - **Occlusion.** Present only when the quads carry ambient occlusion: per vertex,
   `aoLevels[count]`, a multiplier to darken the vertex colour or to feed a
   shader. `aoLevels` needs at least four entries.
@@ -554,6 +563,93 @@ function rebuild(cx: number, cy: number, cz: number): void {
 A write beside a chunk's border changes the faces of the chunk next to it, which
 is why it gives that chunk a new version too (see [Versions](#versions)). The
 winding is the one three.js treats as front-facing.
+
+## Level of detail
+
+```ts
+import { downsampleVoxels, meshGreedyQuads, VoxelFace, VoxelGrid, voxelArraySource, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+
+const grid = new VoxelGrid({ chunkSize: { x: 16, y: 48, z: 16 }, idType: 'uint8' });
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 32, y: 10, z: 32 }, 2);    // dirt
+grid.fill({ x: 0, y: 10, z: 0 }, { x: 32, y: 1, z: 32 }, 1);    // grass on top
+const color = (id: number): number => (id === 1 ? 0x5DA13E : 0x86603D);
+
+// The chunk at x 16..32 is far away, drawn 4 times coarser (level 2): one cell stands for 4 × 4 × 4 blocks.
+const level = 2;
+const far = { min: { x: 16, y: 0, z: 0 }, size: { x: 16, y: 48, z: 16 } };
+const coarse = downsampleVoxels(grid, far, level);             // 4 × 12 × 4 ids, x fastest
+
+// Mesh the shrunk array like any source: a box of 4 × 12 × 4 cells starting at cell (4, 0, 0).
+const cells = { min: { x: 4, y: 0, z: 0 }, size: { x: 4, y: 12, z: 4 } };
+const farQuads = meshGreedyQuads(voxelArraySource(coarse, cells.min, cells.size), cells);
+const farMesh = voxelQuadsToMesh(farQuads, { color, scale: 2 ** level });   // positions in blocks; place it at (16, 0, 0)
+
+// The full-detail chunk beside it, with its east side open so a wall closes the step down to the far one.
+const near = { min: { x: 0, y: 0, z: 0 }, size: { x: 16, y: 48, z: 16 } };
+const nearQuads = meshGreedyQuads(grid, near, { emptySides: [VoxelFace.PosX] });
+console.log(coarse.length, farMesh.indices.length, nearQuads.count);
+```
+
+`downsampleVoxels` turns a region of any `VoxelSource` into the same region
+at a lower resolution, so far terrain can be meshed with a fraction of the cells.
+
+```ts
+interface VoxelDownsampleOptions {
+  out?: VoxelData;                                     // reused as the result; otherwise a new Uint32Array
+  visibility?: (id: number) => VoxelVisibility;        // default: 0 is empty, any other id is not
+}
+
+function downsampleVoxels(source: VoxelSource, region: VoxelRegion, level: number, options?: VoxelDownsampleOptions): VoxelData;
+function voxelArraySource(data: ArrayLike<number>, min: Vec3, size: Vec3): VoxelSource;
+```
+
+- **Size and layout.** The result has `ceil(size / 2^level)` cells on each axis, laid
+  out like `readRegion` (x fastest, then y, then z). Cell `(i, j, k)` of the result
+  stands for the cells `2^level · (i, j, k)` onward of the region. A region whose
+  size is not a multiple of `2^level` ends in a smaller group of cells.
+- **Halvings.** The result is built by `level` halvings, each merging every 2 × 2 × 2
+  group of cells into one (fewer cells at an odd edge); level `0` copies the region.
+- **Empty or filled.** A group is empty (id `0`) when fewer than half of its cells
+  are non-empty, so a landscape keeps its average height: a bump one block wide
+  vanishes at level 2, and a hill does not grow taller. Ids that `visibility`
+  calls `'empty'` count as empty, and `'translucent'` and `'opaque'` both count as
+  filled; id `0` is always empty.
+- **Which id.** A filled group takes the most common non-empty id of its upper layer
+  (the larger `y`), or of its lower layer when the upper one has none, so grass over
+  dirt shows as grass. A tie goes to the smaller id.
+- **`out`** is written from its start and must hold the result (a shorter one throws
+  `RangeError`); cells past the result are left as they were. Pick an array wide
+  enough for the ids, since a `Uint8Array` truncates a larger one.
+- **Errors.** A `level` that is not an integer from `0` to `16`, a `region.size` that
+  is not non-negative integers, a non-finite `region.min` and a `visibility` that
+  answers something else than the three words throw a `RangeError`.
+
+`voxelArraySource` makes a `VoxelSource` out of an array laid out as
+`readRegion` returns it: `data` holds the box `[min, min + size)` and every cell
+outside it reads `0`. Use it to mesh a downsampled array, or to read a chunk copy
+that a worker sent back; the array is read in place, not copied.
+
+### Seams between levels
+
+Where a full-detail region meets a coarser one, the two surfaces differ in height,
+and a gap shows between them. Mesh the finer region with the side toward the coarser
+one listed in `emptySides`, and mesh the coarser one from an array source: its
+border reads empty on every side.
+
+- **`emptySides`** takes `VoxelFace` values. The one-cell slab beyond each listed side
+  of the region, its edge and corner cells included, reads as empty whatever the
+  source holds, so the cells along that side draw their faces toward it as a wall
+  from the region's bottom to its surface. Ambient occlusion treats the slab as
+  open. Unlisted sides keep reading their real neighbours; an entry that is not a
+  `VoxelFace` throws a `RangeError`.
+- **Which wall shows.** Wherever the finer surface is higher, its wall closes the
+  step; wherever the coarser one is, the coarser region's own wall does. The two
+  surfaces can differ either way, so both regions are open toward each other.
+- **Cost.** A cave or overhang that crosses an open side is walled off there.
+- **`scale`** of `voxelQuadsToMesh` is the number of blocks one cell of the mesh
+  stands for, `2 ** level` for a downsampled region: positions and UVs grow by it,
+  and `color` and `brightness` receive blocks. Place the mesh at the region's `min`
+  times `scale`.
 
 ## Dependencies
 

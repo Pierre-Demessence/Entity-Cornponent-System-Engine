@@ -4731,6 +4731,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts"
             ],
             "typeOnly": false
@@ -4752,6 +4753,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts"
             ],
             "typeOnly": true
@@ -4759,6 +4761,7 @@
         }
       ],
       "tests": [
+        "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
         "src/modules/chunk-streaming/chunk-streamer.test.ts"
       ],
       "typeTotal": 3,
@@ -11175,6 +11178,7 @@
               "src/modules/camera-3d/frustum.test.ts",
               "src/modules/camera-3d/project.test.ts",
               "src/modules/camera-3d/rigs.test.ts",
+              "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
               "src/modules/chunk-streaming/chunk-streamer.test.ts",
               "src/modules/collision-3d/narrowphase3.test.ts",
               "src/modules/collision-3d/obb3.test.ts",
@@ -11183,6 +11187,8 @@
               "src/modules/physics-rapier-3d/rapier-physics-shapes.test.ts",
               "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
               "src/modules/voxel/traversal.test.ts",
@@ -11622,6 +11628,7 @@
         "src/modules/camera-3d/frustum.test.ts",
         "src/modules/camera-3d/project.test.ts",
         "src/modules/camera-3d/rigs.test.ts",
+        "src/modules/chunk-streaming/chunk-streamer-lod.test.ts",
         "src/modules/chunk-streaming/chunk-streamer.test.ts",
         "src/modules/collision-3d/narrowphase3.test.ts",
         "src/modules/collision-3d/obb3.test.ts",
@@ -11641,6 +11648,8 @@
         "src/modules/steering/steering.test.ts",
         "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts",
+        "src/modules/voxel/downsample.test.ts",
+        "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
@@ -22231,10 +22240,36 @@
       "other": [],
       "symbols": [
         {
-          "name": "meshGreedyQuads",
-          "coveredByExample": false,
+          "name": "downsampleVoxels",
+          "coveredByExample": true,
           "example": {
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
             "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "meshGreedyQuads",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -22247,6 +22282,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -22271,6 +22307,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -22410,6 +22447,30 @@
           }
         },
         {
+          "name": "voxelArraySource",
+          "coveredByExample": true,
+          "example": {
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "voxelCellBox",
           "coveredByExample": true,
           "example": {
@@ -22474,6 +22535,25 @@
           }
         },
         {
+          "name": "VoxelDownsampleOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "VoxelFace",
           "coveredByExample": true,
           "example": {
@@ -22492,6 +22572,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": false
@@ -22534,6 +22615,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/geometry.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/voxel-grid.test.ts"
@@ -22597,7 +22679,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/geometry.test.ts"
+              "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": true
           }
@@ -22642,10 +22725,12 @@
         },
         {
           "name": "VoxelQuads",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -22657,6 +22742,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22680,7 +22766,8 @@
           },
           "test": {
             "consumers": [
-              "src/modules/voxel/geometry.test.ts"
+              "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": false
           }
@@ -22723,8 +22810,10 @@
             "typeOnly": false
           },
           "test": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "src/modules/voxel/lod-seams.test.ts"
+            ],
+            "typeOnly": true
           }
         },
         {
@@ -22745,6 +22834,8 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22785,6 +22876,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
             "typeOnly": true
@@ -22811,16 +22903,18 @@
         }
       ],
       "tests": [
+        "src/modules/voxel/downsample.test.ts",
         "src/modules/voxel/geometry.test.ts",
+        "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
-      "typeTotal": 16,
-      "typeUsedByExample": 5,
-      "valueTotal": 11,
-      "valueUsedByExample": 7
+      "typeTotal": 17,
+      "typeUsedByExample": 6,
+      "valueTotal": 13,
+      "valueUsedByExample": 10
     },
     {
       "coveredByExample": true,
@@ -24325,8 +24419,8 @@
     {
       "name": "minecraft",
       "entries": 20,
-      "type": 15,
-      "value": 55
+      "type": 16,
+      "value": 58
     },
     {
       "name": "roguelike",
@@ -24608,11 +24702,6 @@
       "total": 8
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 4,
-      "total": 11
-    },
-    {
       "importPath": "@pierre/ecs/modules/animation",
       "missing": 3,
       "total": 12
@@ -24656,6 +24745,11 @@
       "importPath": "@pierre/ecs/modules/timeline",
       "missing": 3,
       "total": 14
+    },
+    {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 3,
+      "total": 13
     },
     {
       "importPath": "@pierre/ecs/modules/particles",
@@ -24729,11 +24823,11 @@
     "entriesWithExample": 66,
     "entriesWithoutExample": 7,
     "modules": 57,
-    "noExternalConsumer": 313,
-    "symbols": 946,
-    "typeSymbols": 468,
-    "valueSymbols": 478,
+    "noExternalConsumer": 314,
+    "symbols": 949,
+    "typeSymbols": 469,
+    "valueSymbols": 480,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 189
+    "valueWithoutExample": 188
   }
 }

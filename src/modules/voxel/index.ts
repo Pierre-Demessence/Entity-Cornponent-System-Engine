@@ -1,4 +1,9 @@
 export {
+  downsampleVoxels,
+  voxelArraySource,
+  type VoxelDownsampleOptions,
+} from './downsample';
+export {
   type VoxelGeometryOptions,
   type VoxelMesh,
   voxelQuadsToMesh,

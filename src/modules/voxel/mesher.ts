@@ -57,6 +57,14 @@ export interface VoxelMeshOptions {
    */
   ambientOcclusion?: boolean;
   /**
+   * Sides of the region whose border reads as empty, whatever the source holds
+   * there (default none): the one-cell slab beyond each listed side, its edge and
+   * corner cells included. The region's cells along such a side draw their faces
+   * toward it, and ambient occlusion treats it as open. Use it for a region beside
+   * a coarser level of detail, so the surface it ends in is closed by walls.
+   */
+  emptySides?: readonly VoxelFace[];
+  /**
    * How an id looks (default: `0` is empty, any other id opaque). Called once per
    * distinct id in the region and its border, not once per cell.
    */
@@ -199,6 +207,19 @@ function resolveVisibility(visibility: (id: number) => VoxelVisibility, id: numb
   }
 }
 
+/** The listed sides as a bit mask by {@link VoxelFace} value; throws on anything that is not a face. */
+function emptySidesMask(sides: readonly VoxelFace[] | undefined): number {
+  let mask = 0;
+  if (sides === undefined)
+    return mask;
+  for (const side of sides) {
+    if (!Number.isInteger(side) || side < 0 || side > 5)
+      throw new RangeError(`voxel mesher: emptySides holds ${String(side)}, not a VoxelFace`);
+    mask |= 1 << side;
+  }
+  return mask;
+}
+
 const defaultVisibility = (id: number): VoxelVisibility => (id === 0 ? 'empty' : 'opaque');
 
 /** The cells of the region plus a one-cell border, as ids and as 0 empty / 1 translucent / 2 opaque. */
@@ -209,6 +230,7 @@ function readPadded(
   h: number,
   d: number,
   visibility: (id: number) => VoxelVisibility,
+  emptyMask: number,
 ): { ids: ArrayLike<number>; vis: Uint8Array } {
   const pw = w + 2;
   const ph = h + 2;
@@ -255,7 +277,30 @@ function readPadded(
       vis[i] = known;
     }
   }
+  if (emptyMask !== 0)
+    clearSides(vis, pw, ph, pd, emptyMask);
   return { ids, vis };
+}
+
+/** Marks the padded slab beyond each side of `mask` (a bit per {@link VoxelFace}) empty. */
+function clearSides(vis: Uint8Array, pw: number, ph: number, pd: number, mask: number): void {
+  let i = 0;
+  for (let z = 0; z < pd; z++) {
+    for (let y = 0; y < ph; y++) {
+      for (let x = 0; x < pw; x++, i++) {
+        if (
+          ((mask & 1) !== 0 && x === pw - 1)
+          || ((mask & 2) !== 0 && x === 0)
+          || ((mask & 4) !== 0 && y === ph - 1)
+          || ((mask & 8) !== 0 && y === 0)
+          || ((mask & 16) !== 0 && z === pd - 1)
+          || ((mask & 32) !== 0 && z === 0)
+        ) {
+          vis[i] = 0;
+        }
+      }
+    }
+  }
 }
 
 /** One meshing run over a padded copy of the region. */
@@ -278,9 +323,10 @@ class Scan {
     this.min = min;
     this.dims = [w, h, d];
     this.ambientOcclusion = options.ambientOcclusion === true;
+    const emptyMask = emptySidesMask(options.emptySides);
     const { ids, vis } = w * h * d === 0
       ? { ids: [] as number[], vis: new Uint8Array(0) }
-      : readPadded(source, min, w, h, d, options.visibility ?? defaultVisibility);
+      : readPadded(source, min, w, h, d, options.visibility ?? defaultVisibility, emptyMask);
     this.ids = ids;
     this.vis = vis;
     const sy = w + 2;
@@ -448,8 +494,9 @@ class Scan {
  * one-cell border are read as in {@link meshVisibleFaces}.
  *
  * @throws RangeError for a `region.size` that is not non-negative integers, a
- * non-finite `region.min`, or a `visibility` that returns something else than
- * `'empty'`, `'translucent'` or `'opaque'`.
+ * non-finite `region.min`, an `emptySides` entry that is not a {@link VoxelFace},
+ * or a `visibility` that returns something else than `'empty'`, `'translucent'`
+ * or `'opaque'`.
  */
 export function meshGreedyQuads(source: VoxelSource, region: VoxelRegion, options: VoxelMeshOptions = {}): VoxelQuads {
   return new Scan(source, region, options).greedy();
@@ -468,9 +515,12 @@ export function meshGreedyQuads(source: VoxelSource, region: VoxelRegion, option
  * judged by its real neighbour. Quads are produced only for cells inside the
  * region; their coordinates are region-local (see {@link VoxelQuads}).
  *
+ * With `emptySides`, the border beyond each listed side reads as empty instead.
+ *
  * @throws RangeError for a `region.size` that is not non-negative integers, a
- * non-finite `region.min`, or a `visibility` that returns something else than
- * `'empty'`, `'translucent'` or `'opaque'`.
+ * non-finite `region.min`, an `emptySides` entry that is not a {@link VoxelFace},
+ * or a `visibility` that returns something else than `'empty'`, `'translucent'`
+ * or `'opaque'`.
  */
 export function meshVisibleFaces(source: VoxelSource, region: VoxelRegion, options: VoxelMeshOptions = {}): VoxelQuads {
   return new Scan(source, region, options).visibleFaces();

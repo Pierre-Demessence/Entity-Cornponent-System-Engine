@@ -130,17 +130,6 @@ are unranked.
   separate data model and module from `modules/voxel`; one library ships the
   pair, which pins the algorithms but not a module shape. Gate: a smooth-terrain
   consumer.
-- **`modules/voxel` — block LOD** — **Ready**: a level pyramid of the grid (each
-  level halves every 2×2×2 group into one cell, the most common block when at
-  least half is filled) meshed at 2×, 4×,
-  8× scale for distant chunks, with the seams between levels hidden. Distant
-  Horizons does this for Minecraft (most common block per merged slice, walls
-  against cracks) and bevy_voxel_world ships it (`chunk_lod`, coarser chunks
-  covering more ground); Unity `LODGroup`, Godot `visibility_range_*` and Unreal
-  HLOD ship the distance-to-level switch for meshes; godot_voxel gives blocky
-  meshers only limited LOD support. Plan: [voxel-lod](plans/voxel-lod.md). Gate:
-  build slot; `modules/chunk-streaming` picks each chunk's level by distance
-  and the endless minecraft is the consumer.
 - **`modules/voxel` — block light** — **Ready**: per-cell sky light and block
   light (two channels, 0–15) spread by breadth-first flood fill. Sky light falls
   undimmed through open cells and loses one level per sideways step, emitting

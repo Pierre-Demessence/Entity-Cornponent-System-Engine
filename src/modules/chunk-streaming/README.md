@@ -47,13 +47,18 @@ interface ChunkStreamerOptions<T> {
   bounds?: { min: Vec3; max: Vec3 };       // inclusive chunk coordinates
   maxInFlight?: number;                    // default 4
   maxAppliedPerUpdate?: number;            // default Infinity
-  load: (coord: Readonly<Vec3>) => T | PromiseLike<T>;
-  ready?: (coord: Readonly<Vec3>) => boolean;
-  onLoad?: (coord: Readonly<Vec3>, value: T, previous: T | undefined) => void;
-  onUnload?: (coord: Readonly<Vec3>, value: T) => void;
-  onError?: (coord: Readonly<Vec3>, error: unknown) => void;
+  lodRadii?: readonly number[];            // default none, see Level of detail
+  lodMargin?: number;                      // default 0
+  load: (coord: Readonly<Vec3>, level: number) => T | PromiseLike<T>;
+  ready?: (coord: Readonly<Vec3>, level: number) => boolean;
+  onLoad?: (coord: Readonly<Vec3>, value: T, previous: T | undefined, level: number) => void;
+  onUnload?: (coord: Readonly<Vec3>, value: T, level: number) => void;
+  onError?: (coord: Readonly<Vec3>, error: unknown, level: number) => void;
 }
 ```
+
+Every callback ends with the node's `level`, which is always `0` without
+`lodRadii`; a callback that ignores it is unaffected.
 
 - `bounds` limits the chunks that exist; nothing outside it loads. A 2D game
   sets the `z` range to `0..0`, a world made of columns sets the `y` range to
@@ -61,10 +66,13 @@ interface ChunkStreamerOptions<T> {
 - `maxInFlight` caps the jobs running or finished but not yet applied. A
   synchronous `load` counts until the same `update` applies it, so an `update`
   starts at most `maxInFlight` of them. A job whose chunk was unloaded keeps its
-  slot until it settles, so a pool behind `load` never queues work.
+  slot until it settles, so a pool behind `load` never queues work. A node of a
+  swap that waits for the rest of its swap is the exception (see
+  [Swaps](#swaps)).
 - `maxAppliedPerUpdate` caps how many results `onLoad` receives in one
   `update`, nearest first, to spread the cost of applying them over frames. A
-  result that waits keeps its in-flight slot.
+  result that waits keeps its in-flight slot, except a swap node (see
+  [Swaps](#swaps)).
 - `ready` holds a chunk back: while it returns `false` the chunk is
   `'waiting'`, asked again on every `update`, and takes no slot. Use it for a
   chunk whose job needs other data first, such as a neighbour's. `ready` is
@@ -81,13 +89,14 @@ interface ChunkStreamerOptions<T> {
 class ChunkStreamer<T> {
   update(sources: Iterable<Readonly<Vec3>>): void;
   chunkCoordOf(position: Readonly<Vec3>): Vec3;
-  get(cx: number, cy: number, cz: number): T | undefined;
-  has(cx: number, cy: number, cz: number): boolean;
-  status(cx: number, cy: number, cz: number): ChunkStatus;
-  reload(cx: number, cy: number, cz: number): void;
-  unload(cx: number, cy: number, cz: number): void;
+  get(cx: number, cy: number, cz: number, level?: number): T | undefined;
+  has(cx: number, cy: number, cz: number, level?: number): boolean;
+  status(cx: number, cy: number, cz: number, level?: number): ChunkStatus;
+  reload(cx: number, cy: number, cz: number, level?: number): void;
+  unload(cx: number, cy: number, cz: number, level?: number): void;
+  levelOf(cx: number, cy: number, cz: number): number | undefined;
   clear(): void;
-  entries(): IterableIterator<[Readonly<Vec3>, T]>;
+  entries(): IterableIterator<[Readonly<Vec3>, T, number]>;
   readonly loadedCount: number;
   readonly pendingCount: number;
 }
@@ -118,6 +127,69 @@ type ChunkStatus = 'unloaded' | 'waiting' | 'loading' | 'loaded' | 'failed';
 Callbacks may call `reload`, `unload` and the read methods, and an exception in
 one propagates out of `update` with the streamer left consistent. Calling
 `update` from a callback throws.
+
+## Level of detail
+
+Far from a source a world can be loaded coarser. With `lodRadii`, a chunk is
+part of a node of level `k`, which covers `2^k` chunks per axis, and the streamer
+loads fine nodes near a source and coarse ones farther out:
+
+```ts
+import { ChunkStreamer } from '@pierre/ecs/modules/chunk-streaming';
+
+const terrain = new ChunkStreamer<Uint8Array>({
+  chunkSize: { x: 16, y: 16, z: 16 },
+  loadRadius: 256,
+  lodRadii: [64, 128],  // level 0 within 64, level 1 within 128, level 2 beyond
+  lodMargin: 16,
+  load: (coord, level) => buildNode(coord.x, coord.y, coord.z, level),
+  onLoad: (coord, cells, _previous, level) => showNode(coord, cells, level),
+  onUnload: (coord, _cells, level) => hideNode(coord, level),
+});
+
+terrain.update([player.position]);
+```
+
+- `lodRadii[k]` is how far level `k` reaches. Nodes of level `lodRadii.length`
+  tile the world within `loadRadius`; each is split into its eight children
+  (fewer where `bounds` clips them) while a source is nearer than the radius
+  below it, and the children split the same way down to level 0. Strictly
+  ascending, positive, each below `loadRadius`, at most 16.
+- A node of level `k` at `(x, y, z)` covers the chunks `x·2^k … (x+1)·2^k − 1`
+  on the x axis and likewise on y and z, clipped to `bounds`. Its coordinates
+  stay on a grid aligned to the origin, so nodes do not move with a source. The
+  distance to a node is measured to its clipped box.
+- `lodMargin` is extra distance a source must pass before a split node merges
+  back: it splits at `lodRadii[k]` and merges at `lodRadii[k] + lodMargin`.
+- `get`, `has`, `status`, `reload` and `unload` take the node's level as a last
+  argument, default `0`. `entries` yields it as the third item, and
+  `levelOf(cx, cy, cz)` returns the level the wanted layout gives a chunk as of
+  the latest `update`, or `undefined` for a chunk it does not cover.
+- `unloadRadius` applies to the top-level nodes: one that has loaded or running
+  nodes stays until it is beyond `unloadRadius` of every source.
+
+### Swaps
+
+A node that replaces shown ones (a split, a merge, a teleport) is not applied
+alone. The streamer loads every node of the swap, applies them together in one
+`update` (each new node's `onLoad`, then each replaced node's `onUnload`), and
+until then keeps showing the old nodes, so the shown nodes never leave a hole or
+overlap. A node with nothing shown under it loads and applies alone.
+
+- A node of a swap that is loaded and waiting for the others holds no
+  `maxInFlight` slot, so a swap larger than `maxInFlight` completes.
+- A swap counts as many results as it has new nodes towards
+  `maxAppliedPerUpdate` and is never split: it waits for an update where it
+  fits, or is applied alone when it is the first thing applied.
+- When a node of a swap fails, `onError` is called and the old nodes stay shown.
+  `reload` of the failed node retries it.
+- When the wanted layout changes before a swap completes (the source came back),
+  the swap is dropped: its loaded nodes are discarded without `onLoad` and the
+  old nodes stay.
+- `reload` of a shown node reloads it by itself, keeping its value until the new
+  one arrives.
+
+Loads start nearest first across all levels.
 
 ## Jobs off the main thread
 

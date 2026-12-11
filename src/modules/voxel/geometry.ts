@@ -13,9 +13,9 @@ export interface VoxelMesh {
    * count. Present only when the quads carry ambient occlusion.
    */
   occlusion?: Float32Array;
-  /** Per vertex, three: x, y, z in cells, relative to the region's minimum corner. */
+  /** Per vertex, three: x, y, z in cells (times `scale`), relative to the region's minimum corner. */
   positions: Float32Array;
-  /** Per vertex, two: `0…w` along the quad's `u` axis and `0…h` along `v`, in cells. */
+  /** Per vertex, two: `0…w` along the quad's `u` axis and `0…h` along `v`, in cells (times `scale`). */
   uvs: Float32Array;
 }
 
@@ -26,6 +26,13 @@ export interface VoxelGeometryOptions {
    * `[1, 0.8, 0.6, 0.45]`. Needs at least four entries.
    */
   aoLevels?: readonly number[];
+  /**
+   * How many world cells one quad cell stands for (default `1`): positions and UVs
+   * are multiplied by it, and `color` and `brightness` receive world cells, the
+   * quad's first cell times `scale`. For a mesh of downsampled cells, `2^level`.
+   * Must be positive and finite.
+   */
+  scale?: number;
   /**
    * A multiplier for the colour channels of a quad, applied in floating point
    * after the byte is divided by 255 (no rounding, no clamping): per-face shading
@@ -60,14 +67,19 @@ const CORNERS: readonly (readonly [number, number])[][] = [
  * diagonal.
  *
  * Positions are relative to the region's minimum corner: place the mesh at the
- * region's `min`. Only the `color` callback sees world cell coordinates.
+ * region's `min` times `scale`. Only the `color` and `brightness` callbacks see
+ * world cell coordinates.
  *
- * @throws RangeError when `aoLevels` has fewer than four entries.
+ * @throws RangeError when `aoLevels` has fewer than four entries, or `scale` is
+ * not positive and finite.
  */
 export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOptions = {}): VoxelMesh {
   const levels = options.aoLevels ?? DEFAULT_AO_LEVELS;
   if (levels.length < 4)
     throw new RangeError(`voxelQuadsToMesh: aoLevels needs 4 entries, got ${levels.length}`);
+  const cellScale = options.scale ?? 1;
+  if (!(cellScale > 0) || !Number.isFinite(cellScale))
+    throw new RangeError(`voxelQuadsToMesh: scale must be positive and finite, got ${cellScale}`);
   const color = options.color;
   const n = quads.count;
   const positions = new Float32Array(n * 12);
@@ -99,19 +111,19 @@ export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOption
       const [cu, cv] = corners[k]!;
       const vertex = (a + k) * 3;
       for (let t = 0; t < 3; t++)
-        positions[vertex + t] = origin[t]! + (t === ua ? cu * w : 0) + (t === va ? cv * h : 0);
+        positions[vertex + t] = (origin[t]! + (t === ua ? cu * w : 0) + (t === va ? cv * h : 0)) * cellScale;
       normals[vertex] = nx;
       normals[vertex + 1] = ny;
       normals[vertex + 2] = nz;
-      uvs[(a + k) * 2] = cu * w;
-      uvs[(a + k) * 2 + 1] = cv * h;
+      uvs[(a + k) * 2] = cu * w * cellScale;
+      uvs[(a + k) * 2 + 1] = cv * h * cellScale;
       if (occlusion !== undefined)
         occlusion[a + k] = levels[quads.ao[a + k]!]!;
     }
     if (colors !== undefined) {
-      const cx = mx + origin[0]! - (axis === 0 && positive ? 1 : 0);
-      const cy = my + origin[1]! - (axis === 1 && positive ? 1 : 0);
-      const cz = mz + origin[2]! - (axis === 2 && positive ? 1 : 0);
+      const cx = (mx + origin[0]! - (axis === 0 && positive ? 1 : 0)) * cellScale;
+      const cy = (my + origin[1]! - (axis === 1 && positive ? 1 : 0)) * cellScale;
+      const cz = (mz + origin[2]! - (axis === 2 && positive ? 1 : 0)) * cellScale;
       const rgb = color!(quads.id[q]!, f, cx, cy, cz);
       const scale = brightness === undefined ? 1 : brightness(quads.id[q]!, f, cx, cy, cz);
       const r = ((rgb >> 16) & 255) / 255 * scale;
