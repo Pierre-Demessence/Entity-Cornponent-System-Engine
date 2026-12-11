@@ -1,5 +1,5 @@
 import type { VoxelWorld } from './game';
-import type { TerrainJobs } from './terrain-jobs';
+import type { ChunkData, TerrainJobs } from './terrain-jobs';
 
 import { ChunkStreamer } from '@pierre/ecs/modules/chunk-streaming';
 import { VOXEL_MAX_CHUNK_COORD } from '@pierre/ecs/modules/voxel';
@@ -29,15 +29,16 @@ export interface StreamOptions {
 /**
  * The streamer of the world's data: it generates the chunk columns around the
  * player through `jobs`, writes them into the grid when they are applied, and
- * deletes them when it unloads them. A mesh that read them stays drawn: its
+ * deletes them when it unloads them. A chunk is lit once its cells are written
+ * (with the light a job computed with them, when it did) and unlit when it unloads. A mesh that read them stays drawn: its
  * re-mesh waits until the data around it is loaded again (`ready`, mesh-streamer.ts).
  * A chunk the player edited is copied out before it goes and comes back from the
  * copy instead of the job.
  * A chunk is "loaded" exactly while the streamer says so: the grid alone cannot
  * tell, since a column of air creates no grid chunk.
  */
-export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: StreamOptions = {}): ChunkStreamer<Uint8Array> {
-  return new ChunkStreamer<Uint8Array>({
+export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: StreamOptions = {}): ChunkStreamer<ChunkData> {
+  return new ChunkStreamer<ChunkData>({
     chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK },
     loadRadius: options.loadRadius ?? DATA_LOAD_RADIUS,
     maxAppliedPerUpdate: options.maxAppliedPerUpdate ?? DATA_APPLIED_PER_TICK,
@@ -47,12 +48,16 @@ export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
       max: { x: VOXEL_MAX_CHUNK_COORD, y: 0, z: VOXEL_MAX_CHUNK_COORD },
       min: { x: -VOXEL_MAX_CHUNK_COORD, y: 0, z: -VOXEL_MAX_CHUNK_COORD },
     },
-    load: coord => world.savedChunks.get(chunkKey(coord.x, coord.z)) ?? jobs.generate(coord.x, coord.z),
+    load: (coord) => {
+      const saved = world.savedChunks.get(chunkKey(coord.x, coord.z));
+      return saved ? { cells: saved } : jobs.generate(coord.x, coord.z);
+    },
     onError: (coord, error) => {
       console.error(`chunk (${coord.x}, ${coord.z}) failed to generate`, error);
     },
-    onLoad: (coord, cells) => {
+    onLoad: (coord, { cells, light }) => {
       world.grid.writeRegion({ x: coord.x * CHUNK, y: 0, z: coord.z * CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }, cells);
+      world.light.addChunk(coord.x, 0, coord.z, light);
     },
     onUnload: (coord) => {
       // Only a chunk the player edited is kept; any other regenerates the same.
@@ -62,6 +67,7 @@ export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
         world.savedChunks.set(chunkKey(coord.x, coord.z), cells);
       }
       world.grid.deleteChunk(coord.x, 0, coord.z);
+      world.light.removeChunk(coord.x, 0, coord.z);
     },
   });
 }

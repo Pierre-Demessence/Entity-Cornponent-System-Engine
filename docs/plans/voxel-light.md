@@ -19,7 +19,7 @@ is Ben Arnold's (Seed of Andromeda, "Fast Flood Fill Lighting", site unreachable
 when checked: TLS failure); Voxelize and Canvas describe the same pass.
 godot_voxel documents no per-cell light.
 
-Status: Item 4 is next; Items 1, 2 and 3 are done. Block LOD (voxel-lod) has landed, so
+Status: Item 5 is next; Items 1 to 4 are done. Block LOD (voxel-lod) has landed, so
 "Block LOD" below applies.
 
 ## Goal
@@ -231,19 +231,38 @@ flowchart LR
     is opaque (only possible with `emptySides`) and gives 0 when every cell is
     skipped. Why: an open side must not darken its vertices (AC7). Alternative:
     always count the front cell. Change it in `Scan.vertexLight` in `mesher.ts`.
-- [ ] **Item 4 — minecraft light data.** Rules and Torch in `blocks.ts`, `slot6`
+- [x] **Item 4 — minecraft light data.** Rules and Torch in `blocks.ts`, `slot6`
   in `main.ts` and the input system, a `VoxelLight` in the world, own light in the
   generate job, data load and unload, `setBlock`, reset, padded light in the mesh
   job, version scan, coarse nodes unlit if voxel-lod has landed; `game.test.ts`
   (AC8–AC10).
   - Visible after: key 6 places a torch block; the lighting does not show yet.
   - Needs you: nothing.
+  - Decided during the run: the generate job answers `{ cells, light? }` (`ChunkData`
+    in `terrain-jobs.ts`) and the data streamer carries that value; a saved
+    session copy has no `light`, so the main thread computes it in `addChunk`.
+    Why: AC9 asks for the own light computed in the job, and a copy lit on the main
+    thread is the other case. Alternative: a separate light job. Change it in
+    `data-streamer.ts` `load` and `onLoad`.
+  - Decided during the run: `meshChunk` passes the padded light to the mesher, so
+    its quads already carry light and the seam diagonal already follows it, while
+    the colours stay unlit until Item 5. Why: the job must read the light for the
+    bake anyway. Alternative: ignore it until Item 5 (an unused parameter). Change
+    it in `meshChunk` in `terrain-jobs.ts`.
+  - Decided during the run: `resetGame` clears the light store before the data
+    streamer unloads its chunks, so those unloads find it empty. Why: avoids a
+    removal pass per chunk on a reset that clears everything. Alternative: clear it
+    after. Change it in `game.ts` `resetGame`.
 - [ ] **Item 5 — the look.** Bake in the mesh job, `game.test.ts` colour checks,
   headless screenshots (AC11).
   - Visible after: caves are dark, trees cast faint shade, torches light the area
     around them.
   - Needs you: nothing.
 - [ ] **Item 6 — cost.** AC12 measurements; the main-thread fallback if they fail.
+  Since Item 4 the mesh job passes light to the mesher, so greedy merging splits
+  faces under a light gradient and chunks get more quads before Item 5 bakes any
+  colour: record the mesh job's quad count and time before (light omitted) and
+  after, so the cost of the split is not read as the cost of the bake.
   - Visible after: nothing new, unless the fallback is needed: then light can
     settle a few frames after a chunk appears at the edge of the loaded area.
   - Needs you: play test in the hub: walk into a cave, place torches, break and

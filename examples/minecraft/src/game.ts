@@ -8,13 +8,13 @@ import type { VoxelRayHit } from '@pierre/ecs/modules/voxel';
 import type { BlockId } from './blocks';
 import type { StreamOptions } from './data-streamer';
 import type { MeshEntry, MeshStreamOptions } from './mesh-streamer';
-import type { TerrainJobs } from './terrain-jobs';
+import type { ChunkData, TerrainJobs } from './terrain-jobs';
 
 import { EcsWorld } from '@pierre/ecs';
 import { Camera3DDef, FirstPersonRigDef, makeCamera3D, makeFirstPersonRig } from '@pierre/ecs/modules/camera-3d';
 import { degToRad } from '@pierre/ecs/modules/math';
 import { Rotation3DDef } from '@pierre/ecs/modules/transform-3d';
-import { VoxelGrid } from '@pierre/ecs/modules/voxel';
+import { VoxelGrid, VoxelLight } from '@pierre/ecs/modules/voxel';
 
 import { Block, HOTBAR } from './blocks';
 import {
@@ -32,7 +32,7 @@ import {
 import { makeDataStreamer } from './data-streamer';
 import { inlineJobs } from './inline-jobs';
 import { makeMeshStreamer, MESH_LOD_RADII } from './mesh-streamer';
-import { CHUNK, chunkKey, chunkOf, HEIGHT, inMap, surfaceY } from './voxels';
+import { CHUNK, chunkKey, chunkOf, HEIGHT, inMap, LIGHT_RULES, surfaceY } from './voxels';
 
 export const WORLD_SEED = 1337;
 
@@ -60,7 +60,7 @@ export const MOUSE_SENSITIVITY = 0.0022;
 export const VIEW_W = 800;
 export const VIEW_H = 640;
 
-export type MinecraftAction = 'back' | 'break' | 'forward' | 'jump' | 'left' | 'place' | 'reset' | 'right' | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'sprint';
+export type MinecraftAction = 'back' | 'break' | 'forward' | 'jump' | 'left' | 'place' | 'reset' | 'right' | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'slot6' | 'sprint';
 
 export type MinecraftEvent = { type: 'BlockBroken'; block: number } | { type: 'BlockPlaced'; block: number };
 
@@ -85,13 +85,15 @@ export interface WorldOptions {
 export class VoxelWorld extends EcsWorld {
   /** Chunk entity by `nodeKey(x, z, level)`, one per shown mesh node. */
   readonly chunkEntities = new Map<string, EntityId>();
-  readonly dataStreamer: ChunkStreamer<Uint8Array>;
+  readonly dataStreamer: ChunkStreamer<ChunkData>;
   /** The `chunkKey` of every chunk column the player changed a block in this session; only these are kept when their data unloads. */
   readonly editedChunks = new Set<string>();
   /** One chunk tall: a chunk is a full column of the world. */
   readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
   /** Whether the chunk column `(cx, cz)` has its data loaded: what collision and picking read, and the only way to tell, since a column of air creates no grid chunk. */
   readonly hasData = (cx: number, cz: number): boolean => this.dataStreamer.status(cx, 0, cz) === 'loaded';
+  /** The light of the loaded chunk columns: added with their data, removed when it unloads, and kept up to date by `setBlock`. */
+  readonly light = new VoxelLight(this.grid, LIGHT_RULES);
   readonly meshStreamer: ChunkStreamer<MeshEntry>;
 
   /** The coarsest level of the mesh streamer's nodes: its `lodRadii` count. */
@@ -99,10 +101,10 @@ export class VoxelWorld extends EcsWorld {
 
   /**
    * What each level-0 chunk's latest mesh job was built from, by `chunkKey`: the
-   * grid version and the sides opened towards coarser nodes (a bit mask, see
-   * mesh-streamer.ts). Either having moved on means the mesh is stale.
+   * grid and light versions and the sides opened towards coarser nodes (a bit
+   * mask, see mesh-streamer.ts). Any having moved on means the mesh is stale.
    */
-  readonly meshVersions = new Map<string, { cx: number; cz: number; sides: number; version: number }>();
+  readonly meshVersions = new Map<string, { cx: number; cz: number; lightVersion: number; sides: number; version: number }>();
 
   /** The cells of each edited chunk column that has unloaded, by `chunkKey`; its next load returns them instead of generating. */
   readonly savedChunks = new Map<string, Uint8Array>();
@@ -228,7 +230,8 @@ function spawnCamera(state: GameState): EntityId {
 
 /**
  * Change one block inside a loaded chunk. The grid gives new versions to the
- * chunk holding it and to the neighbours across any border it sits on;
+ * chunk holding it and to the neighbours across any border it sits on, and the
+ * light store relights around it and versions the chunks whose light changed;
  * `reloadStaleMeshes` (mesh-streamer.ts) compares them with the versions the
  * meshes were built from to know which chunks to remesh. Only the chunk holding
  * the block is marked edited (and so kept when it unloads): a neighbour's cells
@@ -237,7 +240,9 @@ function spawnCamera(state: GameState): EntityId {
 export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id: number): void {
   if (!inMap(world.hasData, x, y, z))
     return;
+  const previous = world.grid.get(x, y, z);
   world.grid.set(x, y, z, id);
+  world.light.updateCell(x, y, z, previous);
   world.editedChunks.add(chunkKey(chunkOf(x), chunkOf(z)));
 }
 
@@ -245,6 +250,8 @@ export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id:
 export function resetGame(state: GameState): void {
   const world = state.world;
   world.meshStreamer.clear();
+  // Before the data streamer unloads its chunks, so each of them leaves an already empty light store.
+  world.light.clear();
   world.dataStreamer.clear();
   // After the clear, which saves the edited chunks it unloads.
   world.editedChunks.clear();

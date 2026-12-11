@@ -78,6 +78,7 @@ export function start(container: HTMLElement): () => void {
       Key.Digit3,
       Key.Digit4,
       Key.Digit5,
+      Key.Digit6,
     ],
   });
   const look = new MouseLookProvider({ sensitivity: MOUSE_SENSITIVITY, target: renderer.domElement });
@@ -97,6 +98,7 @@ export function start(container: HTMLElement): () => void {
       slot3: [Key.Digit3],
       slot4: [Key.Digit4],
       slot5: [Key.Digit5],
+      slot6: [Key.Digit6],
       sprint: [Key.ShiftLeft],
     },
     [keyboard, pointer],
@@ -181,7 +183,7 @@ export function start(container: HTMLElement): () => void {
     if (state.spawning)
       hint.textContent = 'Generating world…';
     else
-      hint.textContent = look.state.locked ? '' : 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–5 block · R new world';
+      hint.textContent = look.state.locked ? '' : 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–6 block · R new world';
     slots.forEach((slot, i) => {
       slot.style.borderColor = i === state.selected ? '#fff' : '#333';
     });

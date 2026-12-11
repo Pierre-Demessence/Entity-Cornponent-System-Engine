@@ -1,21 +1,21 @@
 import type { InputState } from '@pierre/ecs/modules/input';
 
 import type { GameState, MinecraftAction, WorldOptions } from './game';
-import type { MeshData, TerrainJobs } from './terrain-jobs';
+import type { ChunkData, MeshData, TerrainJobs } from './terrain-jobs';
 
 import { EventBus } from '@pierre/ecs';
 import { Camera3DDef, camera3DFrustum, frustumIntersectsAabb, getCameraPose, makeCameraRigSystem } from '@pierre/ecs/modules/camera-3d';
-import { raycastVoxels, VoxelFace } from '@pierre/ecs/modules/voxel';
+import { computeVoxelLight, raycastVoxels, VoxelFace } from '@pierre/ecs/modules/voxel';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Block } from './blocks';
+import { Block, BLOCK_EMISSION, BLOCK_OPACITY, HOTBAR } from './blocks';
 import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, ShapeAabb3DDef, Velocity3DDef } from './components';
 import { updateView } from './frame';
-import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
+import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, selectedBlock, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
 import { facesOf, nodesPerLevel } from './mesh-streamer';
-import { interactSystem, movementSystem, streamingSystem } from './systems';
-import { meshChunk, meshCoarse, paddedBox } from './terrain-jobs';
-import { CHUNK, chunkKey, chunkOf, HEIGHT, nodeKey, pickableAt, surfaceY } from './voxels';
+import { inputSystem, interactSystem, movementSystem, streamingSystem } from './systems';
+import { litChunk, meshChunk, meshCoarse, paddedBox } from './terrain-jobs';
+import { CHUNK, chunkKey, chunkOf, HEIGHT, LIGHT_RULES, nodeKey, pickableAt, surfaceY } from './voxels';
 import { generateChunk } from './worldgen';
 
 const generated = new Map<string, Uint8Array>();
@@ -29,6 +29,20 @@ function cachedChunk(cx: number, cz: number): Uint8Array {
     generated.set(key, cells);
   }
   return cells;
+}
+
+/** `cachedChunk` with its own light, as a generate job answers it; the light is computed once per chunk like the cells. */
+const litCache = new Map<string, ChunkData>();
+
+function cachedData(cx: number, cz: number): ChunkData {
+  const key = chunkKey(cx, cz);
+  let data = litCache.get(key);
+  if (!data) {
+    data = litChunk(cachedChunk(cx, cz));
+    litCache.set(key, data);
+  }
+  // Fresh copies: the world may keep what a job answers.
+  return { cells: data.cells.slice(), light: data.light!.slice() };
 }
 
 /** The coarse job over the cached terrain. */
@@ -46,23 +60,28 @@ interface CoarseCall {
 /** In-process jobs that answer at once, with the cached terrain, and note the column of every mesh job and every coarse job. */
 interface RecordingJobs extends TerrainJobs {
   coarseCalls: CoarseCall[];
+  /** The light each mesh job was given, by call. */
+  meshCallLights: { cx: number; cz: number; light: Uint8Array | undefined }[];
   meshCalls: string[];
 }
 
 function recordingJobs(): RecordingJobs {
   const meshCalls: string[] = [];
+  const meshCallLights: RecordingJobs['meshCallLights'] = [];
   const coarseCalls: CoarseCall[] = [];
   return {
     coarseCalls,
-    generate: cachedChunk,
+    generate: cachedData,
+    meshCallLights,
     meshCalls,
     coarse: (x, z, level, edits) => {
       coarseCalls.push({ edits: edits.map(edit => ({ cells: edit.cells.slice(), cx: edit.cx, cz: edit.cz })), level, sent: edits.map(edit => edit.cells), x, z });
       return coarseCached(x, z, level, edits);
     },
-    mesh: (cx, cz, padded, openSides) => {
+    mesh: (cx, cz, padded, openSides, light) => {
       meshCalls.push(chunkKey(cx, cz));
-      return meshChunk(cx, cz, padded, openSides);
+      meshCallLights.push({ cx, cz, light: light?.slice() });
+      return meshChunk(cx, cz, padded, openSides, light);
     },
   };
 }
@@ -85,7 +104,7 @@ function makeFreshState(options: WorldOptions = {}): GameState {
     selected: 0,
     spawning: true,
     target: null,
-    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedChunk, mesh: meshChunk }, ...SMALL, ...options }),
+    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedData, mesh: meshChunk }, ...SMALL, ...options }),
   } as unknown as GameState;
   resetGame(state);
   return state;
@@ -368,7 +387,7 @@ describe('streamingSystem', () => {
     const waiting: (() => void)[] = [];
     const jobs: RecordingJobs = {
       ...recordingJobs(),
-      generate: (cx, cz) => held ? new Promise<Uint8Array>(resolve => waiting.push(() => resolve(cachedChunk(cx, cz)))) : cachedChunk(cx, cz),
+      generate: (cx, cz) => held ? new Promise<ChunkData>(resolve => waiting.push(() => resolve(cachedData(cx, cz)))) : cachedData(cx, cz),
     };
     const state = makeState({ jobs });
     const { chunkEntities, dataStreamer, meshStreamer } = state.world;
@@ -950,10 +969,11 @@ describe('levels of detail', () => {
       beside++;
       const box = paddedBox(coord.x, coord.z);
       const padded = state.world.grid.readRegion(box.min, box.size, new Uint8Array(box.size.x * box.size.y * box.size.z)) as Uint8Array;
-      const open = meshChunk(coord.x, coord.z, padded, faces);
+      const light = state.world.light.readRegion(box.min, box.size, new Uint8Array(padded.length)) as Uint8Array;
+      const open = meshChunk(coord.x, coord.z, padded, faces, light);
       expect(entry.mesh.positions).toEqual(open.positions);
       expect(entry.mesh.indices).toEqual(open.indices);
-      expect(open.indices.length).toBeGreaterThan(meshChunk(coord.x, coord.z, padded, NO_FACES).indices.length);
+      expect(open.indices.length).toBeGreaterThan(meshChunk(coord.x, coord.z, padded, NO_FACES, light).indices.length);
     }
     expect(beside).toBeGreaterThan(0);
   });
@@ -1043,6 +1063,20 @@ describe('levels of detail', () => {
     expect(columnCells(state, node.cx, node.cz)).toEqual(expected);
     const plain = meshCoarse(node.x, node.z, 1, [], cachedChunk);
     expect(state.world.meshStreamer.get(node.x, 0, node.z, 1)!.mesh.positions).not.toEqual(plain.positions);
+  });
+
+  it('gives a coarse job no light, and its node carries none', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...LOD, jobs });
+    expect(jobs.coarseCalls.length).toBeGreaterThan(0);
+    for (const call of jobs.coarseCalls) {
+      for (const edit of call.edits)
+        expect(Object.keys(edit).sort()).toEqual(['cells', 'cx', 'cz']);
+    }
+    const nodes = [...state.world.meshStreamer.entries()].filter(([, , level]) => level > 0);
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const [, entry] of nodes)
+      expect('light' in entry.mesh).toBe(false);
   });
 
   it('gives a coarse job the edited columns whose data is unloaded from their saved copy', () => {
@@ -1230,6 +1264,220 @@ describe('interactSystem', () => {
     interactSystem.run(state);
     expect(state.world.grid.get(10, 42, 10)).toBe(Block.Air);
   });
+});
+
+describe('block light', () => {
+  /** The light of the chunk's 3 × 3 neighbourhood computed from the grid alone: what a mesh job's padded box must equal inside the world. */
+  function neighbourhoodLight(state: GameState, cx: number, cz: number): (x: number, y: number, z: number) => number {
+    const min = { x: (cx - 1) * CHUNK, y: 0, z: (cz - 1) * CHUNK };
+    const size = { x: 3 * CHUNK, y: HEIGHT, z: 3 * CHUNK };
+    const light = computeVoxelLight(state.world.grid, { min, size }, LIGHT_RULES);
+    return (x, y, z) => light[(x - min.x) + size.x * (y + size.y * (z - min.z))]!;
+  }
+
+  /** The light box of the latest mesh job of chunk (`cx`, `cz`). */
+  function lastLight(jobs: RecordingJobs, cx: number, cz: number): Uint8Array {
+    const call = jobs.meshCallLights.findLast(entry => entry.cx === cx && entry.cz === cz);
+    if (!call?.light)
+      throw new Error(`no mesh job with light for chunk (${cx}, ${cz})`);
+    return call.light;
+  }
+
+  /** The packed light a mesh job saw at a world cell of its padded box. */
+  function seenAt(jobs: RecordingJobs, cx: number, cz: number, x: number, y: number, z: number): number {
+    const box = paddedBox(cx, cz);
+    return lastLight(jobs, cx, cz)[(x - box.min.x) + box.size.x * ((y - box.min.y) + box.size.y * (z - box.min.z))]!;
+  }
+
+  /** Every mesh job's padded light box of the meshed chunks with data all around equals the light of their 3 × 3 neighbourhood. */
+  function expectPaddedLightsExact(state: GameState, jobs: RecordingJobs): number {
+    let checked = 0;
+    for (const [coord] of state.world.meshStreamer.entries()) {
+      const { x: cx, z: cz } = coord;
+      let nine = true;
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++)
+          nine &&= state.world.hasData(cx + dx, cz + dz);
+      }
+      if (!nine)
+        continue;
+      const expected = neighbourhoodLight(state, cx, cz);
+      const box = paddedBox(cx, cz);
+      const seen = lastLight(jobs, cx, cz);
+      for (let z = 0; z < box.size.z; z++) {
+        for (let y = 0; y < box.size.y; y++) {
+          for (let x = 0; x < box.size.x; x++) {
+            const wy = box.min.y + y;
+            // Under the world nothing is lit, above it the sky is open.
+            const want = wy < 0 ? 0 : wy >= HEIGHT ? 0xF0 : expected(box.min.x + x, wy, box.min.z + z);
+            if (seen[x + box.size.x * (y + box.size.y * z)] !== want)
+              expect.fail(`chunk (${cx}, ${cz}) padded light at (${box.min.x + x}, ${wy}, ${box.min.z + z}): ${seen[x + box.size.x * (y + box.size.y * z)]} is not ${want}`);
+          }
+        }
+      }
+      checked++;
+    }
+    return checked;
+  }
+
+  /** A closed stone box with a `[x0, x1] × [4, 8] × [z0, z1]` air room, dug with `setBlock`, so the light follows. */
+  function digRoom(state: GameState, x0: number, x1: number, z0: number, z1: number): void {
+    for (let z = z0 - 1; z <= z1 + 1; z++) {
+      for (let y = 3; y <= 9; y++) {
+        for (let x = x0 - 1; x <= x1 + 1; x++) {
+          const inside = x >= x0 && x <= x1 && z >= z0 && z <= z1 && y >= 4 && y <= 8;
+          setBlock(state.world, x, y, z, inside ? Block.Air : Block.Stone);
+        }
+      }
+    }
+  }
+
+  it('gives the torch key 6, light 14, and the rules of the other blocks', () => {
+    expect(HOTBAR[5]).toBe(Block.Torch);
+    expect(LIGHT_RULES.emission!(Block.Torch)).toBe(14);
+    expect(LIGHT_RULES.opacity!(Block.Torch)).toBe(0);
+    expect(LIGHT_RULES.opacity!(Block.Leaves)).toBe(1);
+    expect(LIGHT_RULES.opacity!(Block.Air)).toBe(0);
+    for (const id of Object.values(Block).filter(id => id !== Block.Air && id !== Block.Torch && id !== Block.Leaves))
+      expect(LIGHT_RULES.opacity!(id)).toBe(15);
+    for (const id of Object.values(Block).filter(id => id !== Block.Torch))
+      expect(LIGHT_RULES.emission!(id)).toBe(0);
+    expect(Object.keys(BLOCK_OPACITY).map(Number).sort()).toEqual([Block.Air, Block.Leaves, Block.Torch].sort());
+    expect(Object.keys(BLOCK_EMISSION).map(Number)).toEqual([Block.Torch]);
+    expect(LIGHT_RULES.sky).toBe(HEIGHT);
+  });
+
+  it('selects the torch with the slot6 action and places it', () => {
+    const state = makeState();
+    state.input = { isDown: () => false, justPressed: (a: MinecraftAction) => a === 'slot6' } as unknown as InputState<MinecraftAction>;
+    inputSystem.run(state);
+    expect(selectedBlock(state)).toBe(Block.Torch);
+  });
+
+  it('lights a chunk with its data and unlights it when the data unloads', () => {
+    const state = makeState();
+    const { dataStreamer, light } = state.world;
+    expect(dataStreamer.loadedCount).toBeGreaterThan(0);
+    for (const [coord] of dataStreamer.entries())
+      expect(light.isLit(coord.x, 0, coord.z)).toBe(true);
+    dataStreamer.unload(2, 0, 2);
+    expect(light.isLit(2, 0, 2)).toBe(false);
+    expect(light.isLit(3, 0, 3)).toBe(true);
+  });
+
+  it('lights a chunk loaded from its saved copy on the main thread, with the same light as one generated', () => {
+    const state = makeState(WIDE);
+    const { dataStreamer, light } = state.world;
+    setBlock(state.world, CHUNK + 5, 20, CHUNK + 5, Block.Torch);
+    const before = light.getChunk(1, 0, 1)!.data.slice();
+    dataStreamer.unload(1, 0, 1);
+    expect(state.world.savedChunks.has(chunkKey(1, 1))).toBe(true);
+    expect(light.getChunk(1, 0, 1)).toBeUndefined();
+    tick(state, 4);
+    expect(dataStreamer.status(1, 0, 1)).toBe('loaded');
+    expect(light.getChunk(1, 0, 1)!.data).toEqual(before);
+  });
+
+  it('lights a chunk the same with or without the light its job computed', () => {
+    const withOwn = makeState();
+    const without = makeState({ jobs: { coarse: coarseCached, mesh: meshChunk, generate: (cx, cz) => ({ cells: cachedData(cx, cz).cells }) } });
+    for (const [coord] of withOwn.world.dataStreamer.entries())
+      expect(without.world.light.getChunk(coord.x, 0, coord.z)!.data).toEqual(withOwn.world.light.getChunk(coord.x, 0, coord.z)!.data);
+  });
+
+  it('gives every mesh job the padded light of its 3 × 3 neighbourhood, after the spawn settles', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ jobs });
+    expect(expectPaddedLightsExact(state, jobs)).toBeGreaterThan(4);
+  });
+
+  it('keeps the padded light exact after a walk across chunk borders', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ jobs });
+    const pos = state.world.getStore(Position3DDef).get(state.playerId!)!;
+    for (let step = 0; step < 4; step++) {
+      pos.x += CHUNK;
+      pos.z -= CHUNK / 2;
+      settle(state);
+    }
+    expect(expectPaddedLightsExact(state, jobs)).toBeGreaterThan(4);
+  }, 30_000);
+
+  it('starts with an empty light store after a reset', () => {
+    const state = makeState();
+    expect(state.world.light.getChunk(3, 0, 3)).toBeDefined();
+    resetGame(state);
+    expect(state.world.light.getChunk(3, 0, 3)).toBeUndefined();
+    expect(state.world.light.get(48, 10, 48)).toBe(0);
+  });
+
+  it('darkens a closed room underground and lights it with a torch, until the torch is broken', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...WIDE, jobs });
+    const { light } = state.world;
+    digRoom(state, 20, 28, 20, 28);
+    tick(state, 6);
+    expect(light.get(24, 6, 24)).toBe(0);
+    expect(seenAt(jobs, 1, 1, 24, 6, 24)).toBe(0);
+
+    setBlock(state.world, 24, 4, 24, Block.Torch);
+    expect(light.block(24, 4, 24)).toBe(14);
+    expect(light.block(25, 4, 24)).toBe(13);
+    expect(light.block(26, 4, 24)).toBe(12);
+    expect(light.sky(25, 4, 24)).toBe(0);
+    jobs.meshCalls.length = 0;
+    tick(state, 4);
+    expect(jobs.meshCalls).toContain('1,1');
+    expect(seenAt(jobs, 1, 1, 25, 4, 24) & 15).toBe(13);
+    expect(seenAt(jobs, 1, 1, 26, 4, 24) & 15).toBe(12);
+
+    setBlock(state.world, 24, 4, 24, Block.Air);
+    expect(light.get(25, 4, 24)).toBe(0);
+    tick(state, 4);
+    expect(seenAt(jobs, 1, 1, 25, 4, 24)).toBe(0);
+    expect(seenAt(jobs, 1, 1, 24, 4, 24)).toBe(0);
+  }, 30_000);
+
+  it('remeshes the neighbour a torch lights across a border, though its cells did not change', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...WIDE, jobs });
+    digRoom(state, 12, 20, 20, 28);
+    tick(state, 8);
+    const gridVersion = version(state, 0, 1);
+    const lightVersion = state.world.light.getChunk(0, 0, 1)!.version;
+    jobs.meshCalls.length = 0;
+    setBlock(state.world, 17, 4, 24, Block.Torch);
+    expect(version(state, 0, 1)).toBe(gridVersion);
+    expect(state.world.light.getChunk(0, 0, 1)!.version).toBeGreaterThan(lightVersion);
+    tick(state, 4);
+    expect(jobs.meshCalls).toContain('0,1');
+    expect(seenAt(jobs, 0, 1, 15, 4, 24) & 15).toBe(12);
+    expect(seenAt(jobs, 0, 1, 16, 4, 24) & 15).toBe(13);
+  }, 30_000);
+
+  it('darkens the cells below a shaft when it is closed at the top', () => {
+    const jobs = recordingJobs();
+    const state = makeState({ ...WIDE, jobs });
+    const { light } = state.world;
+    digRoom(state, 20, 28, 20, 28);
+    // A shaft walled off from the open terrain beside it, up to the sky.
+    for (let y = 9; y < HEIGHT; y++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++)
+          setBlock(state.world, 24 + dx, y, 24 + dz, dx === 0 && dz === 0 ? Block.Air : Block.Stone);
+      }
+    }
+    expect(light.sky(24, 5, 24)).toBe(15);
+    expect(light.sky(25, 5, 24)).toBe(14);
+    tick(state, 4);
+    expect(seenAt(jobs, 1, 1, 24, 5, 24) >> 4).toBe(15);
+
+    setBlock(state.world, 24, HEIGHT - 1, 24, Block.Stone);
+    expect(light.sky(24, 5, 24)).toBe(0);
+    expect(light.sky(24, HEIGHT - 2, 24)).toBe(0);
+    tick(state, 4);
+    expect(seenAt(jobs, 1, 1, 24, 5, 24)).toBe(0);
+  }, 30_000);
 });
 
 describe('updateView', () => {

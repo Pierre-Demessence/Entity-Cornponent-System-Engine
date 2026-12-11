@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Block, BLOCK_COLOR } from './blocks';
 import { inlineJobs } from './inline-jobs';
-import { MAX_COARSE_LEVEL, meshChunk, meshCoarse, PADDED_SIZE, paddedBox } from './terrain-jobs';
+import { litChunk, MAX_COARSE_LEVEL, meshChunk, meshCoarse, ownLight, PADDED_SIZE, paddedBox } from './terrain-jobs';
 import { CHUNK, chunkKey, HEIGHT } from './voxels';
 import { generateChunk } from './worldgen';
 
@@ -206,10 +206,45 @@ describe('meshCoarse', () => {
 describe('inlineJobs', () => {
   it('generates with the seed it was given and meshes with the shared mesh job', async () => {
     const jobs = inlineJobs(7);
-    expect(jobs.generate(1, 2)).toEqual(generateChunk(1, 2, 7));
-    expect(jobs.generate(1, 2)).not.toEqual(generateChunk(1, 2, 8));
+    expect(jobs.generate(1, 2)).toEqual(litChunk(generateChunk(1, 2, 7)));
+    expect(jobs.generate(1, 2)).not.toEqual(litChunk(generateChunk(1, 2, 8)));
     const cells = padded([[1, 1, 1, Block.Grass]]);
     expect(await jobs.mesh(0, 0, cells)).toEqual(meshChunk(0, 0, cells));
     expect(await jobs.coarse(1, -1, 1, [])).toEqual(meshCoarse(1, -1, 1, [], (cx, cz) => generateChunk(cx, cz, 7)));
+  });
+});
+
+describe('ownLight', () => {
+  it('lights a column alone: open sky above the ground, none under a roof, a torch\'s 14 and its fall-off', () => {
+    const cells = new Uint8Array(CHUNK * HEIGHT * CHUNK);
+    const at = (x: number, y: number, z: number): number => x + CHUNK * (y + HEIGHT * z);
+    for (let z = 0; z < CHUNK; z++) {
+      for (let x = 0; x < CHUNK; x++)
+        cells[at(x, 10, z)] = Block.Stone;
+    }
+    cells[at(4, 5, 4)] = Block.Torch;
+    const light = ownLight(cells);
+    expect(light[at(8, 20, 8)]! >> 4).toBe(15);
+    expect(light[at(8, 5, 8)]! >> 4).toBe(0);
+    expect(light[at(4, 5, 4)]! & 15).toBe(14);
+    expect(light[at(6, 5, 4)]! & 15).toBe(12);
+    expect(light).toHaveLength(cells.length);
+  });
+
+  it('is what litChunk carries with the cells', () => {
+    const cells = generateChunk(0, 0, 7);
+    expect(litChunk(cells)).toEqual({ cells, light: ownLight(cells) });
+  });
+});
+
+describe('meshChunk with light', () => {
+  it('takes the light of the padded box and draws the same faces', () => {
+    const cells = padded([[3, 10, 4, Block.Stone], [3, 11, 4, Block.Torch]]);
+    const light = new Uint8Array(cells.length).fill(0xF0);
+    const plain = meshChunk(0, 0, cells);
+    const lit = meshChunk(0, 0, cells, [], light);
+    expect(lit.positions).toEqual(plain.positions);
+    expect(lit.colors).toEqual(plain.colors);
+    expect(lit.indices).toHaveLength(plain.indices.length);
   });
 });

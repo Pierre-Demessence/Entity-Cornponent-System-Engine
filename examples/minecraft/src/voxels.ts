@@ -1,11 +1,18 @@
-import type { VoxelGrid } from '@pierre/ecs/modules/voxel';
+import type { VoxelGrid, VoxelLightOptions } from '@pierre/ecs/modules/voxel';
 
-import { isSolid } from './blocks';
+import { BLOCK_EMISSION, BLOCK_OPACITY, isSolid } from './blocks';
 
 // World layout: an endless plane of chunks, each CHUNK × HEIGHT × CHUNK blocks and one chunk tall.
 // They live here, not in `game.ts`, so the terrain generator can reach `surfaceY` without a cycle.
 export const CHUNK = 16;
 export const HEIGHT = 48;
+
+/** The block rules of the world's light: the tables of `blocks.ts`, and open sky from the top of the world. */
+export const LIGHT_RULES: VoxelLightOptions = {
+  sky: HEIGHT,
+  emission: id => BLOCK_EMISSION[id] ?? 0,
+  opacity: id => BLOCK_OPACITY[id] ?? 15,
+};
 
 /** The key of a chunk column in the maps keyed by chunk (`VoxelWorld.meshVersions`, the edits). */
 export function chunkKey(cx: number, cz: number): string {

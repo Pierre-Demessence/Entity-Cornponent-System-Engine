@@ -4,7 +4,7 @@ import { VoxelFace } from '@pierre/ecs/modules/voxel';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Block } from './blocks';
-import { PADDED_SIZE } from './terrain-jobs';
+import { ownLight, PADDED_SIZE } from './terrain-jobs';
 import { CHUNK, HEIGHT } from './voxels';
 import { poolSizes, workerJobs } from './worker-jobs';
 
@@ -50,7 +50,8 @@ describe('terrain.worker', () => {
     if (result.type !== 'generate')
       throw new Error('expected a generate response');
     expect(result.cells).toHaveLength(CHUNK * HEIGHT * CHUNK);
-    expect(transfer).toEqual([result.cells.buffer]);
+    expect(result.light).toEqual(ownLight(result.cells));
+    expect(transfer).toEqual([result.cells.buffer, result.light.buffer]);
   });
 
   it('answers a mesh request with the mesh and moves its three distinct buffers', async () => {
@@ -147,8 +148,9 @@ describe('workerJobs', () => {
   it('generates and meshes a column through the pool', async () => {
     stubWorker();
     const jobs = workerJobs(7, 1);
-    const cells = await jobs.generate(0, 0);
+    const { cells, light } = await jobs.generate(0, 0);
     expect(cells).toHaveLength(CHUNK * HEIGHT * CHUNK);
+    expect(light).toEqual(ownLight(cells));
     const mesh = await jobs.mesh(0, 0, paddedWithStone());
     expect(mesh.indices.length).toBeGreaterThan(0);
     jobs.dispose();
@@ -176,7 +178,7 @@ describe('workerJobs', () => {
   });
 
   it('rejects a response of the wrong type', async () => {
-    stubWorker(() => ({ cells: new Uint8Array(0), type: 'generate' }));
+    stubWorker(() => ({ cells: new Uint8Array(0), light: new Uint8Array(0), type: 'generate' }));
     const jobs = workerJobs(7, 1);
     await expect(jobs.mesh(0, 0, paddedWithStone())).rejects.toThrow('unexpected generate response to a mesh job');
     await expect(jobs.coarse(0, 0, 1, [])).rejects.toThrow('unexpected generate response to a coarse job');

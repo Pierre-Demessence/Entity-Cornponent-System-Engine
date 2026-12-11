@@ -22243,9 +22243,11 @@
       "symbols": [
         {
           "name": "computeVoxelLight",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -22710,9 +22712,11 @@
         },
         {
           "name": "VoxelLight",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
+            "consumers": [
+              "minecraft"
+            ],
             "typeOnly": false
           },
           "isValue": true,
@@ -22751,10 +22755,12 @@
         },
         {
           "name": "VoxelLightOptions",
-          "coveredByExample": false,
+          "coveredByExample": true,
           "example": {
-            "consumers": [],
-            "typeOnly": false
+            "consumers": [
+              "minecraft"
+            ],
+            "typeOnly": true
           },
           "isValue": false,
           "kind": "interface",
@@ -23022,9 +23028,9 @@
         "src/modules/voxel/voxel-grid.test.ts"
       ],
       "typeTotal": 19,
-      "typeUsedByExample": 6,
+      "typeUsedByExample": 7,
       "valueTotal": 16,
-      "valueUsedByExample": 10
+      "valueUsedByExample": 12
     },
     {
       "coveredByExample": true,
@@ -24529,8 +24535,8 @@
     {
       "name": "minecraft",
       "entries": 20,
-      "type": 16,
-      "value": 58
+      "type": 17,
+      "value": 60
     },
     {
       "name": "roguelike",
@@ -24797,11 +24803,6 @@
       "total": 17
     },
     {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 6,
-      "total": 16
-    },
-    {
       "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
       "total": 6
@@ -24815,6 +24816,11 @@
       "importPath": "@pierre/ecs/modules/asset-loader",
       "missing": 4,
       "total": 8
+    },
+    {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 4,
+      "total": 16
     },
     {
       "importPath": "@pierre/ecs/modules/animation",
@@ -24938,6 +24944,6 @@
     "typeSymbols": 471,
     "valueSymbols": 483,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 191
+    "valueWithoutExample": 189
   }
 }

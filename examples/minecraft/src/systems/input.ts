@@ -5,12 +5,12 @@ import type { GameState } from '../game';
 import { GroundedDef, Velocity3DDef } from '../components';
 import { AIR_CONTROL, JUMP_IMPULSE, playerLook, SPRINT_SPEED, WALK_SPEED } from '../game';
 
-const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'] as const;
+const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'] as const;
 
 /**
  * First-person walking: WASD sets the horizontal velocity relative to the look
  * yaw (basis at yaw 0: forward = -Z, right = +X), Shift sprints, Space jumps
- * from the ground, and 1–5 pick a hotbar slot. Airborne, velocity is only
+ * from the ground, and 1–6 pick a hotbar slot. Airborne, velocity is only
  * nudged so a jump keeps its momentum.
  */
 export const inputSystem: SchedulableSystem<GameState> = {

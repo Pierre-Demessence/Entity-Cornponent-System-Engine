@@ -31,7 +31,7 @@ export function poolSizes(total: number): { coarse: number; data: number; mesh: 
  * The terrain jobs of chunk columns generated from `seed`, and of their meshes,
  * in Web Workers: one pool each for generating, meshing chunks and coarse nodes
  * ({@link poolSizes} splits `size`). Cells go to a worker and meshes come back as
- * moved buffers, never copies; a coarse job moves its edits' cells too.
+ * moved buffers, never copies; a mesh job moves its light too, and a generate job answers the cells with their own light; a coarse job moves its edits' cells too.
  */
 export function workerJobs(seed: number, size: number = defaultPoolSize()): WorkerJobs {
   const sizes = poolSizes(size);
@@ -58,10 +58,11 @@ export function workerJobs(seed: number, size: number = defaultPoolSize()): Work
       const response = await data.run({ cx, cz, seed, type: 'generate' });
       if (response.type !== 'generate')
         throw new Error(`unexpected ${response.type} response to a generate job`);
-      return response.cells;
+      return { cells: response.cells, light: response.light };
     },
-    mesh: async (cx, cz, padded, sides) => {
-      const response = await mesh.run({ cx, cz, padded, sides: sides ?? [], type: 'mesh' }, { transfer: [padded.buffer as ArrayBuffer] });
+    mesh: async (cx, cz, padded, sides, light) => {
+      const transfer = light ? [padded.buffer as ArrayBuffer, light.buffer as ArrayBuffer] : [padded.buffer as ArrayBuffer];
+      const response = await mesh.run({ cx, cz, light, padded, sides: sides ?? [], type: 'mesh' }, { transfer });
       if (response.type !== 'mesh')
         throw new Error(`unexpected ${response.type} response to a mesh job`);
       return response.mesh;

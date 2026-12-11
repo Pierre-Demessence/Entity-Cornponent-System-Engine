@@ -1,9 +1,9 @@
 import type { VoxelQuads, VoxelRegion, VoxelSource } from '@pierre/ecs/modules/voxel';
 
-import { downsampleVoxels, meshGreedyQuads, meshVisibleFaces, voxelArraySource, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+import { computeVoxelLight, downsampleVoxels, meshGreedyQuads, meshVisibleFaces, voxelArraySource, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
 
 import { BLOCK_COLOR } from './blocks';
-import { CHUNK, chunkKey, HEIGHT } from './voxels';
+import { CHUNK, chunkKey, HEIGHT, LIGHT_RULES } from './voxels';
 
 /** The triangles of one meshed chunk column or coarse node, relative to its minimum corner: place it there. */
 export interface MeshData {
@@ -22,6 +22,13 @@ export interface CoarseEdit {
   cz: number;
 }
 
+/** A generated chunk column: its cells and, when a job computed it, its own light (see {@link ownLight}). */
+export interface ChunkData {
+  cells: Uint8Array;
+  /** `CHUNK` × `HEIGHT` × `CHUNK` packed light bytes, `sky << 4 | block`, in the cells' layout; omitted, the world computes it. */
+  light?: Uint8Array;
+}
+
 /**
  * The jobs the world streams: generating a chunk column's cells, meshing one, and
  * meshing a coarse node of several columns. Any may answer later (a Web Worker),
@@ -36,25 +43,26 @@ export interface TerrainJobs {
    * are in world cells from the node's minimum corner.
    */
   coarse: (x: number, z: number, level: number, edits: readonly CoarseEdit[]) => MeshData | PromiseLike<MeshData>;
-  /** The `CHUNK` × `HEIGHT` × `CHUNK` cells of chunk column (`cx`, `cz`), in the grid's layout. */
-  generate: (cx: number, cz: number) => PromiseLike<Uint8Array> | Uint8Array;
+  /** The `CHUNK` × `HEIGHT` × `CHUNK` cells of chunk column (`cx`, `cz`), in the grid's layout, with their own light. */
+  generate: (cx: number, cz: number) => ChunkData | PromiseLike<ChunkData>;
   /**
    * The mesh of chunk column (`cx`, `cz`) from `padded`, the cells of {@link paddedBox} read from the grid.
    * `openSides` lists the sides whose border cells read as empty, where a coarser node lies beside the column; default none.
+   * `light` is the packed light of the same box; without it the mesh carries none.
    */
-  mesh: (cx: number, cz: number, padded: Uint8Array, openSides?: readonly VoxelFace[]) => MeshData | PromiseLike<MeshData>;
+  mesh: (cx: number, cz: number, padded: Uint8Array, openSides?: readonly VoxelFace[], light?: Uint8Array) => MeshData | PromiseLike<MeshData>;
 }
 
 /** What the main thread asks a terrain worker for; `padded` and the edits' cells are moved to the worker, not copied. */
 export type TerrainRequest
   = | { type: 'coarse'; x: number; z: number; level: number; seed: number; edits: CoarseEdit[] }
     | { type: 'generate'; cx: number; cz: number; seed: number }
-    | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array; sides: readonly VoxelFace[] };
+    | { type: 'mesh'; cx: number; cz: number; padded: Uint8Array; sides: readonly VoxelFace[]; light?: Uint8Array };
 
 /** What a terrain worker answers; the arrays' buffers are moved back, not copied. */
 export type TerrainResponse
   = | { type: 'coarse'; mesh: MeshData }
-    | { type: 'generate'; cells: Uint8Array }
+    | { type: 'generate'; cells: Uint8Array; light: Uint8Array }
     | { type: 'mesh'; mesh: MeshData };
 
 /** Cells a mesh job reads per axis: the column and one cell of its neighbours on each side. */
@@ -63,6 +71,22 @@ export const PADDED_SIZE = { x: CHUNK + 2, y: HEIGHT + 2, z: CHUNK + 2 } as cons
 /** The box of grid cells `mesh` needs for chunk column (`cx`, `cz`): the column plus a one-cell border, which the faces on its edge are judged by. */
 export function paddedBox(cx: number, cz: number): VoxelRegion {
   return { min: { x: cx * CHUNK - 1, y: -1, z: cz * CHUNK - 1 }, size: { ...PADDED_SIZE } };
+}
+
+/** The chunk-sized box `ownLight` reads: the column alone, at the origin, since light does not depend on where a chunk lies. */
+const COLUMN_BOX: VoxelRegion = { min: { x: 0, y: 0, z: 0 }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } };
+
+/**
+ * The light of a chunk column's `cells` taken alone, as `VoxelLight.addChunk`
+ * takes it for `own`: the cells outside the column pass no light.
+ */
+export function ownLight(cells: Uint8Array): Uint8Array {
+  return computeVoxelLight(voxelArraySource(cells, COLUMN_BOX.min, COLUMN_BOX.size), COLUMN_BOX, LIGHT_RULES);
+}
+
+/** The cells with their own light: what a generate job answers. */
+export function litChunk(cells: Uint8Array): ChunkData {
+  return { cells, light: ownLight(cells) };
 }
 
 /** Fixed brightness per face direction: ±X 0.8, +Y 1, −Y 0.5, ±Z 0.65. */
@@ -99,13 +123,17 @@ function shadedMesh(quads: VoxelQuads, scale: number): MeshData {
  * whatever `padded` holds, so the faces along it are drawn: the walls that hide
  * the crack to a coarser node.
  */
-export function meshChunk(cx: number, cz: number, padded: Uint8Array, openSides: readonly VoxelFace[] = []): MeshData {
+export function meshChunk(cx: number, cz: number, padded: Uint8Array, openSides: readonly VoxelFace[] = [], light?: Uint8Array): MeshData {
   const { min } = paddedBox(cx, cz);
-  const source: VoxelSource = {
-    get: (x, y, z) => padded[(x - min.x) + PADDED_SIZE.x * ((y - min.y) + PADDED_SIZE.y * (z - min.z))] ?? 0,
-    readRegion: () => padded,
-  };
-  const quads = meshVisibleFaces(source, { min: { x: cx * CHUNK, y: 0, z: cz * CHUNK }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } }, { emptySides: openSides });
+  const paddedSource = (values: Uint8Array): VoxelSource => ({
+    get: (x, y, z) => values[(x - min.x) + PADDED_SIZE.x * ((y - min.y) + PADDED_SIZE.y * (z - min.z))] ?? 0,
+    readRegion: () => values,
+  });
+  const quads = meshVisibleFaces(
+    paddedSource(padded),
+    { min: { x: cx * CHUNK, y: 0, z: cz * CHUNK }, size: { x: CHUNK, y: HEIGHT, z: CHUNK } },
+    { emptySides: openSides, ...(light ? { light: paddedSource(light) } : {}) },
+  );
   return shadedMesh(quads, 1);
 }
 

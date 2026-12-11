@@ -142,12 +142,16 @@ export function makeMeshStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
         return isThenable(coarse) ? coarse.then(mesh => ({ mesh, version: 0 })) : { mesh: coarse, version: 0 };
       }
       const version = world.grid.getChunk(cx, 0, cz)?.version ?? 0;
+      const lightVersion = world.light.getChunk(cx, 0, cz)?.version ?? 0;
       const sides = openSideMask(world, cx, cz);
-      world.meshVersions.set(chunkKey(cx, cz), { cx, cz, sides, version });
+      world.meshVersions.set(chunkKey(cx, cz), { cx, cz, lightVersion, sides, version });
       const box = paddedBox(cx, cz);
-      const padded = new Uint8Array(box.size.x * box.size.y * box.size.z);
+      const cells = box.size.x * box.size.y * box.size.z;
+      const padded = new Uint8Array(cells);
       world.grid.readRegion(box.min, box.size, padded);
-      const result = jobs.mesh(cx, cz, padded, facesOf(sides));
+      const light = new Uint8Array(cells);
+      world.light.readRegion(box.min, box.size, light);
+      const result = jobs.mesh(cx, cz, padded, facesOf(sides), light);
       return isThenable(result) ? result.then(mesh => ({ mesh, version })) : { mesh: result, version };
     },
     onError: (coord, error, level) => {
@@ -192,15 +196,16 @@ function hasNineData(world: VoxelWorld, cx: number, cz: number): boolean {
 
 /**
  * Asks for a new mesh of every level-0 chunk the layout wants at level 0 whose
- * grid version is no longer the one its running or applied mesh was built from,
- * which is how an edit of a block in it or beside it reaches the mesh, and of
+ * grid or light version is no longer the one its running or applied mesh was built
+ * from, which is how an edit of a block in it or beside it, or a change of light
+ * in or beside it, reaches the mesh, and of
  * every one whose sides towards coarser nodes are no longer the ones it was
  * meshed with. A chunk whose job is running gets one more run after it; one
  * meshed keeps its mesh until the new one is applied, which waits for the data
  * around it to be loaded.
  */
 export function reloadStaleMeshes(world: VoxelWorld): void {
-  for (const [key, { cx, cz, sides, version }] of world.meshVersions) {
+  for (const [key, { cx, cz, lightVersion, sides, version }] of world.meshVersions) {
     if (world.meshStreamer.status(cx, 0, cz) === 'unloaded') {
       world.meshVersions.delete(key);
       continue;
@@ -208,7 +213,10 @@ export function reloadStaleMeshes(world: VoxelWorld): void {
     // A chunk the layout no longer wants at level 0 is about to be replaced: a new mesh would only delay the nodes that replace it.
     if (world.meshStreamer.levelOf(cx, 0, cz) !== 0)
       continue;
-    if ((world.grid.getChunk(cx, 0, cz)?.version ?? 0) !== version || openSideMask(world, cx, cz) !== sides)
+    if ((world.grid.getChunk(cx, 0, cz)?.version ?? 0) !== version
+      || (world.light.getChunk(cx, 0, cz)?.version ?? 0) !== lightVersion
+      || openSideMask(world, cx, cz) !== sides) {
       world.meshStreamer.reload(cx, 0, cz);
+    }
   }
 }
