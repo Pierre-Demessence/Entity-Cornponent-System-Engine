@@ -4,7 +4,7 @@ import type { VoxelRegion, VoxelSource } from './mesher';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { computeVoxelLight, VOXEL_LIGHT_MAX } from './light';
+import { computeVoxelLight, VOXEL_LIGHT_MAX, VoxelLight } from './light';
 import { VoxelGrid } from './voxel-grid';
 
 const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
@@ -367,6 +367,512 @@ describe('computeVoxelLight: random grids equal a brute-force relaxation', () =>
       const expected = bruteForce(ids, region, sky, opacity, emission);
       const actual = computeVoxelLight(source, region, { emission, opacity, sky });
       expect(actual, `seed ${seed}`).toEqual(expected);
+    }
+  });
+});
+
+/** Block rules of the store tests: 1 stone, 2 leaves, 3 and 4 filters, 5 torch, 6 dim lamp, 7 lit stone. */
+const UNLIT = 60000;
+const STONE = 1;
+const TORCH = 5;
+const LAMP = 6;
+const LIT_STONE = 7;
+const ruleOpacity = (id: number): number => [0, 15, 1, 2, 3, 0, 0, 15][id] ?? (id === UNLIT ? 15 : 1);
+const ruleEmission = (id: number): number => [0, 0, 0, 0, 0, 14, 7, 15][id] ?? 0;
+
+const cellKey = (cx: number, cy: number, cz: number): string => `${cx},${cy},${cz}`;
+
+/** Every lit cell of the store equals `computeVoxelLight` over the box of all lit chunks, with unlit ones solid. */
+function expectMatchesReference(light: VoxelLight, grid: VoxelGrid, lit: ReadonlySet<string>, sky: number | undefined, label: string): void {
+  const cs = grid.chunkSize;
+  const chunks = [...lit].map(key => key.split(',').map(Number) as [number, number, number]);
+  for (const [cx, cy, cz] of chunks)
+    expect(light.isLit(cx, cy, cz), `${label}: lit ${cx},${cy},${cz}`).toBe(true);
+  if (chunks.length === 0)
+    return;
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const chunk of chunks) {
+    for (let a = 0; a < 3; a++) {
+      lo[a] = Math.min(lo[a]!, chunk[a]!);
+      hi[a] = Math.max(hi[a]!, chunk[a]!);
+    }
+  }
+  const min = v3(lo[0]! * cs.x, lo[1]! * cs.y, lo[2]! * cs.z);
+  const size = v3((hi[0]! - lo[0]! + 1) * cs.x, (hi[1]! - lo[1]! + 1) * cs.y, (hi[2]! - lo[2]! + 1) * cs.z);
+  const source: VoxelSource = {
+    get: (x, y, z) => (lit.has(cellKey(Math.floor(x / cs.x), Math.floor(y / cs.y), Math.floor(z / cs.z))) ? grid.get(x, y, z) : UNLIT),
+  };
+  const expected = computeVoxelLight(source, { min, size }, { emission: ruleEmission, opacity: ruleOpacity, sky });
+  for (const [cx, cy, cz] of chunks) {
+    const data = light.getChunk(cx, cy, cz)!.data;
+    for (let lz = 0; lz < cs.z; lz++) {
+      for (let ly = 0; ly < cs.y; ly++) {
+        for (let lx = 0; lx < cs.x; lx++) {
+          const x = cx * cs.x + lx;
+          const y = cy * cs.y + ly;
+          const z = cz * cs.z + lz;
+          const want = expected[(x - min.x) + size.x * ((y - min.y) + size.y * (z - min.z))]!;
+          const got = data[lx + cs.x * (ly + cs.y * lz)]!;
+          if (got !== want)
+            throw new Error(`${label}: cell (${x}, ${y}, ${z}) of chunk (${cx}, ${cy}, ${cz}) is sky ${got >> 4} block ${got & 15}, expected sky ${want >> 4} block ${want & 15}`);
+        }
+      }
+    }
+  }
+}
+
+function newStore(sky?: number, chunkSize = v3(4, 4, 4)): { grid: VoxelGrid; light: VoxelLight } {
+  const grid = new VoxelGrid({ chunkSize, idType: 'uint16' });
+  return { grid, light: new VoxelLight(grid, { emission: ruleEmission, opacity: ruleOpacity, ...(sky === undefined ? {} : { sky }) }) };
+}
+
+describe('voxelLight: lighting chunks', () => {
+  it('lights a lone chunk like computeVoxelLight over its box', () => {
+    const { grid, light } = newStore(8);
+    grid.fill(v3(0, 0, 0), v3(4, 1, 4), STONE);
+    grid.set(1, 1, 1, TORCH);
+    grid.set(2, 3, 2, STONE);
+    light.addChunk(0, 0, 0);
+    const expected = computeVoxelLight(grid, { min: v3(0, 0, 0), size: v3(4, 4, 4) }, { emission: ruleEmission, opacity: ruleOpacity, sky: 8 });
+    expect(light.getChunk(0, 0, 0)!.data).toEqual(expected);
+    expect(light.block(1, 1, 1)).toBe(14);
+    expect(light.block(2, 1, 1)).toBe(13);
+  });
+
+  it('gives the same result with a precomputed own light, and throws for one of the wrong length', () => {
+    const { grid, light } = newStore(8);
+    const other = newStore(8);
+    for (const target of [grid, other.grid]) {
+      target.fill(v3(0, 0, 0), v3(8, 1, 4), STONE);
+      target.set(3, 1, 1, TORCH);
+    }
+    const own = computeVoxelLight(grid, { min: v3(0, 0, 0), size: v3(4, 4, 4) }, { emission: ruleEmission, opacity: ruleOpacity, sky: 8 });
+    const own1 = computeVoxelLight(grid, { min: v3(4, 0, 0), size: v3(4, 4, 4) }, { emission: ruleEmission, opacity: ruleOpacity, sky: 8 });
+    light.addChunk(0, 0, 0, own);
+    light.addChunk(1, 0, 0, own1);
+    other.light.addChunk(0, 0, 0);
+    other.light.addChunk(1, 0, 0);
+    expect(light.getChunk(0, 0, 0)!.data).toEqual(other.light.getChunk(0, 0, 0)!.data);
+    expect(light.getChunk(1, 0, 0)!.data).toEqual(other.light.getChunk(1, 0, 0)!.data);
+    expect(() => light.addChunk(0, 1, 0, new Uint8Array(63))).toThrow(RangeError);
+    expect(light.isLit(0, 1, 0)).toBe(false);
+  });
+
+  it('lights a chunk missing from the grid as all air', () => {
+    const { light } = newStore(8);
+    light.addChunk(0, 1, 0);
+    light.addChunk(0, 0, 0);
+    expect([...light.getChunk(0, 0, 0)!.data].every(v => v === 0xF0)).toBe(true);
+    expect([...light.getChunk(0, 1, 0)!.data].every(v => v === 0xF0)).toBe(true);
+  });
+
+  it('carries light across a chunk border whichever side is lit first', () => {
+    for (const first of [0, 1]) {
+      const { grid, light } = newStore();
+      grid.set(3, 1, 1, TORCH);
+      if (first === 0) {
+        light.addChunk(0, 0, 0);
+        expect(light.block(4, 1, 1)).toBe(0);
+        light.addChunk(1, 0, 0);
+      }
+      else {
+        light.addChunk(1, 0, 0);
+        light.addChunk(0, 0, 0);
+      }
+      expect(light.block(4, 1, 1)).toBe(13);
+      expect(light.block(7, 1, 1)).toBe(10);
+      expect(light.block(7, 1, 1)).toBe(light.getChunk(1, 0, 0)!.data[3 + 4 * (1 + 4 * 1)]! & 15);
+    }
+  });
+
+  it('takes back what a removed chunk lent its neighbours', () => {
+    const { grid, light } = newStore();
+    grid.set(3, 1, 1, TORCH);
+    light.addChunk(0, 0, 0);
+    light.addChunk(1, 0, 0);
+    light.addChunk(2, 0, 0);
+    expect(light.block(9, 1, 1)).toBe(8);
+    expect(light.removeChunk(0, 0, 0)).toBe(true);
+    expect(light.removeChunk(0, 0, 0)).toBe(false);
+    expect(light.block(4, 1, 1)).toBe(0);
+    expect(light.block(9, 1, 1)).toBe(0);
+    expect(light.isLit(0, 0, 0)).toBe(false);
+    expect(light.getChunk(0, 0, 0)).toBeUndefined();
+  });
+
+  it('relights a lit chunk from the grid, and ignores updates in unlit chunks', () => {
+    const { grid, light } = newStore();
+    light.addChunk(0, 0, 0);
+    grid.set(1, 1, 1, TORCH);
+    expect(light.block(1, 1, 1)).toBe(0);
+    light.addChunk(0, 0, 0);
+    expect(light.block(1, 1, 1)).toBe(14);
+    grid.set(9, 1, 1, TORCH);
+    light.updateCell(9, 1, 1);
+    light.updateRegion(v3(8, 0, 0), v3(4, 4, 4));
+    expect(light.get(9, 1, 1)).toBe(0);
+    expect(light.isLit(2, 0, 0)).toBe(false);
+  });
+
+  it('throws a RangeError for chunk coordinates out of range, and for a bad sky or region', () => {
+    const { grid, light } = newStore();
+    expect(() => light.addChunk(70000, 0, 0)).toThrow(RangeError);
+    expect(() => light.addChunk(0.5, 0, 0)).toThrow(RangeError);
+    expect(light.removeChunk(70000, 0, 0)).toBe(false);
+    expect(() => new VoxelLight(grid, { sky: 2.5 })).toThrow(RangeError);
+    expect(() => light.updateRegion(v3(0, 0, 0), v3(-1, 1, 1))).toThrow(RangeError);
+  });
+
+  it('asks each rule once per distinct id for its whole life', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint16' });
+    const opacity = vi.fn(ruleOpacity);
+    const emission = vi.fn(ruleEmission);
+    const light = new VoxelLight(grid, { emission, opacity, sky: 8 });
+    grid.set(1, 1, 1, TORCH);
+    grid.set(2, 1, 1, STONE);
+    light.addChunk(0, 0, 0);
+    light.addChunk(1, 0, 0);
+    grid.set(3, 1, 1, TORCH);
+    light.updateCell(3, 1, 1, 0);
+    light.removeChunk(1, 0, 0);
+    expect(opacity.mock.calls.map(c => c[0]).sort()).toEqual([0, STONE, TORCH]);
+    expect(emission.mock.calls.map(c => c[0]).sort()).toEqual([0, STONE, TORCH]);
+  });
+
+  it('throws a RangeError for a rule that answers outside 0 to 15', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint16' });
+    const light = new VoxelLight(grid, { emission: () => 16 });
+    grid.set(1, 1, 1, 1);
+    expect(() => light.addChunk(0, 0, 0)).toThrow(RangeError);
+    const again = new VoxelLight(grid, { opacity: () => 1.5 });
+    expect(() => again.addChunk(0, 0, 0)).toThrow(RangeError);
+  });
+
+  it('leaves the light as it was when an update meets a rule that answers badly for a new id', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint16' });
+    const light = new VoxelLight(grid, { opacity: ruleOpacity, emission: id => (id === 9 ? 99 : ruleEmission(id)) });
+    grid.set(1, 1, 1, TORCH);
+    light.addChunk(0, 0, 0);
+    const before = [...light.getChunk(0, 0, 0)!.data];
+    grid.set(1, 1, 1, 9);
+    expect(() => light.updateCell(1, 1, 1)).toThrow(RangeError);
+    expect([...light.getChunk(0, 0, 0)!.data]).toEqual(before);
+    expect(() => light.updateRegion(v3(0, 0, 0), v3(2, 2, 2))).toThrow(RangeError);
+    expect([...light.getChunk(0, 0, 0)!.data]).toEqual(before);
+  });
+
+  it('clears every chunk and keeps counting versions', () => {
+    const { light } = newStore();
+    light.addChunk(0, 0, 0);
+    const before = light.getChunk(0, 0, 0)!.version;
+    light.clear();
+    expect(light.isLit(0, 0, 0)).toBe(false);
+    light.addChunk(0, 0, 0);
+    expect(light.getChunk(0, 0, 0)!.version).toBeGreaterThan(before);
+  });
+});
+
+describe('voxelLight: edits', () => {
+  it('lights a placed torch and darkens its surroundings when it is broken', () => {
+    const { grid, light } = newStore();
+    light.addChunk(0, 0, 0);
+    grid.set(2, 2, 2, TORCH);
+    light.updateCell(2, 2, 2, 0);
+    expect(light.block(2, 2, 2)).toBe(14);
+    expect(light.block(0, 2, 2)).toBe(12);
+    grid.set(2, 2, 2, 0);
+    light.updateCell(2, 2, 2, TORCH);
+    expect([...light.getChunk(0, 0, 0)!.data].every(v => v === 0)).toBe(true);
+  });
+
+  it('keeps the light an emitter beside a removal wave still gives', () => {
+    const { grid, light } = newStore();
+    light.addChunk(0, 0, 0);
+    grid.set(0, 1, 1, TORCH);
+    light.updateCell(0, 1, 1);
+    grid.set(3, 1, 1, TORCH);
+    light.updateCell(3, 1, 1);
+    grid.set(0, 1, 1, 0);
+    light.updateCell(0, 1, 1, TORCH);
+    expect(light.block(3, 1, 1)).toBe(14);
+    expect(light.block(0, 1, 1)).toBe(11);
+  });
+
+  it('darkens the cells below a roof that closes a shaft, and brightens them when it opens', () => {
+    const { grid, light } = newStore(8);
+    for (const cy of [0, 1])
+      light.addChunk(0, cy, 0);
+    expect(light.sky(1, 0, 1)).toBe(15);
+    grid.set(1, 6, 1, STONE);
+    light.updateCell(1, 6, 1, 0);
+    expect(light.sky(1, 6, 1)).toBe(0);
+    expect(light.sky(1, 5, 1)).toBe(14);
+    expect(light.sky(1, 0, 1)).toBe(14);
+    grid.set(1, 6, 1, 0);
+    light.updateCell(1, 6, 1, STONE);
+    expect(light.sky(1, 5, 1)).toBe(15);
+    expect(light.sky(1, 0, 1)).toBe(15);
+  });
+
+  it('stops the undimmed fall at leaves and goes on dimmed', () => {
+    const { grid, light } = newStore(8);
+    for (const cy of [0, 1])
+      light.addChunk(0, cy, 0);
+    grid.set(1, 5, 1, 2);
+    light.updateCell(1, 5, 1, 0);
+    expect(light.sky(1, 5, 1)).toBe(14);
+    expect(light.sky(1, 4, 1)).toBe(14);
+  });
+
+  it('ignores a cell at or above sky', () => {
+    const { grid, light } = newStore(8);
+    light.addChunk(0, 1, 0);
+    grid.set(1, 8, 1, STONE);
+    light.updateCell(1, 8, 1, 0);
+    const version = light.getChunk(0, 1, 0)!.version;
+    light.updateCell(1, 9, 1);
+    expect(light.getChunk(0, 1, 0)!.version).toBe(version);
+    expect(light.sky(1, 8, 1)).toBe(15);
+  });
+
+  it('trusts previousId: the sky is not worked out again when opacity is the same, nor block light when emission is too', () => {
+    const { grid, light } = newStore(8);
+    for (const cy of [0, 1])
+      light.addChunk(0, cy, 0);
+    grid.set(1, 6, 1, LIT_STONE);
+    // Claims the cell was a stone: same opacity, but the emission differs.
+    light.updateCell(1, 6, 1, STONE);
+    expect(light.block(1, 6, 1)).toBe(15);
+    expect(light.sky(1, 5, 1)).toBe(15);
+    const before = light.block(2, 2, 2);
+    grid.set(2, 2, 2, TORCH);
+    light.updateCell(2, 2, 2, TORCH);
+    expect(light.block(2, 2, 2)).toBe(before);
+  });
+
+  it('updates a region at once, partly outside the lit chunks', () => {
+    const { grid, light } = newStore(8);
+    light.addChunk(0, 0, 0);
+    light.addChunk(0, 1, 0);
+    grid.fill(v3(0, 5, 0), v3(6, 1, 6), STONE);
+    light.updateRegion(v3(0, 5, 0), v3(6, 1, 6));
+    expect(light.sky(1, 5, 1)).toBe(0);
+    expect(light.sky(1, 4, 1)).toBe(0);
+    expect(light.sky(3, 4, 3)).toBe(0);
+    expect(light.sky(3, 6, 3)).toBe(15);
+  });
+});
+
+describe('voxelLight: reading', () => {
+  it('reads unlit cells as 0 and the open sky as 240', () => {
+    const { grid, light } = newStore(8);
+    grid.set(1, 1, 1, TORCH);
+    expect(light.get(1, 1, 1)).toBe(0);
+    expect(light.get(1, 8, 1)).toBe(0xF0);
+    expect(light.get(1, 100, 1)).toBe(0xF0);
+    expect(light.sky(1, 100, 1)).toBe(15);
+    expect(light.block(1, 100, 1)).toBe(0);
+    light.addChunk(0, 0, 0);
+    expect(light.get(1, 1, 1)).toBe(0x0E | (light.sky(1, 1, 1) << 4));
+    expect(light.get(1.9, 1.2, 1.5)).toBe(light.get(1, 1, 1));
+    expect(light.get(-5, 1, 1)).toBe(0);
+    expect(light.get(Number.NaN, 1, 1)).toBe(0);
+  });
+
+  it('reads a region like get does cell by cell, across chunks and the sky', () => {
+    const { grid, light } = newStore(6);
+    grid.set(3, 1, 1, TORCH);
+    grid.set(5, 4, 2, STONE);
+    light.addChunk(0, 0, 0);
+    light.addChunk(1, 0, 0);
+    light.addChunk(0, 1, 0);
+    const min = v3(-2, -1, 0);
+    const size = v3(11, 9, 4);
+    const region = light.readRegion(min, size);
+    for (let z = 0; z < size.z; z++) {
+      for (let y = 0; y < size.y; y++) {
+        for (let x = 0; x < size.x; x++)
+          expect(region[x + size.x * (y + size.y * z)]).toBe(light.get(min.x + x, min.y + y, min.z + z));
+      }
+    }
+  });
+
+  it('writes into out when given, and throws for a short out or a bad size', () => {
+    const { light } = newStore(8);
+    light.addChunk(0, 0, 0);
+    const out = new Uint8Array(10).fill(0xAB);
+    expect(light.readRegion(v3(0, 0, 0), v3(2, 2, 2), out)).toBe(out);
+    expect(out[8]).toBe(0xAB);
+    expect(() => light.readRegion(v3(0, 0, 0), v3(2, 2, 2), new Uint8Array(7))).toThrow(RangeError);
+    expect(() => light.readRegion(v3(0, 0, 0), v3(2, -1, 2))).toThrow(RangeError);
+    expect(light.readRegion(v3(0, 0, 0), v3(0, 2, 2))).toHaveLength(0);
+  });
+
+  it('is a source for computeVoxelLight-style readers: get and readRegion agree', () => {
+    const { grid, light } = newStore(8);
+    grid.set(2, 2, 2, TORCH);
+    light.addChunk(0, 0, 0);
+    const source: VoxelSource = light;
+    expect(source.readRegion!(v3(0, 0, 0), v3(4, 4, 4))[2 + 4 * (2 + 4 * 2)]).toBe(source.get(2, 2, 2));
+  });
+});
+
+describe('voxelLight: versions', () => {
+  it('gives each lit chunk a version, never repeated for a chunk added again', () => {
+    const { light } = newStore();
+    light.addChunk(0, 0, 0);
+    light.addChunk(1, 0, 0);
+    const a = light.getChunk(0, 0, 0)!.version;
+    const b = light.getChunk(1, 0, 0)!.version;
+    expect(a).not.toBe(b);
+    light.removeChunk(0, 0, 0);
+    light.addChunk(0, 0, 0);
+    const again = light.getChunk(0, 0, 0)!.version;
+    expect([a, b]).not.toContain(again);
+  });
+
+  it('versions nothing for a pass that changes nothing', () => {
+    const { grid, light } = newStore(8);
+    light.addChunk(0, 0, 0);
+    light.addChunk(1, 0, 0);
+    const versions = [light.getChunk(0, 0, 0)!.version, light.getChunk(1, 0, 0)!.version];
+    grid.set(1, 1, 1, STONE);
+    light.updateCell(1, 1, 1, 0);
+    grid.set(1, 1, 1, 0);
+    light.updateCell(1, 1, 1, STONE);
+    light.updateRegion(v3(0, 0, 0), v3(8, 4, 4));
+    light.updateCell(40, 1, 1);
+    expect([light.getChunk(0, 0, 0)!.version, light.getChunk(1, 0, 0)!.version]).toEqual(versions);
+  });
+
+  it('versions a changed cell\'s chunk and the lit neighbours whose grown box holds it, once', () => {
+    const { grid, light } = newStore(undefined, v3(16, 16, 16));
+    const around = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1]] as const;
+    for (const [cx, cy, cz] of around)
+      light.addChunk(cx, cy, cz);
+    const before = around.map(([cx, cy, cz]) => light.getChunk(cx, cy, cz)!.version);
+    // Light 7 from x = 13 reaches x = 15, the border cell the chunk at x = 16 reads.
+    grid.set(13, 8, 8, LAMP);
+    light.updateCell(13, 8, 8, 0);
+    const after = around.map(([cx, cy, cz]) => light.getChunk(cx, cy, cz)!.version);
+    expect(after[0]).toBeGreaterThan(before[0]!);
+    expect(after[1]).toBeGreaterThan(before[1]!);
+    expect(after[2]).toBe(before[2]);
+    expect(after[3]).toBe(before[3]);
+    expect(after[0]).not.toBe(after[1]);
+  });
+
+  it('versions the lit neighbours of a removed chunk that held light, and only those', () => {
+    const { grid, light } = newStore(undefined, v3(16, 16, 16));
+    grid.set(14, 8, 8, LAMP);
+    for (const cx of [-1, 0, 1, 2])
+      light.addChunk(cx, 0, 0);
+    const before = [-1, 0, 1, 2].map(cx => light.getChunk(cx, 0, 0)!.version);
+    light.removeChunk(0, 0, 0);
+    const after = [-1, 1, 2].map(cx => light.getChunk(cx, 0, 0)!.version);
+    expect(after[0]).toBe(before[0]);
+    expect(after[1]).toBeGreaterThan(before[2]!);
+    expect(after[2]).toBe(before[3]);
+  });
+
+  it('versions the neighbours of an added chunk only where its border light differs from dark', () => {
+    const { light } = newStore(undefined, v3(16, 16, 16));
+    light.addChunk(0, 0, 0);
+    const v = light.getChunk(0, 0, 0)!.version;
+    light.addChunk(1, 0, 0);
+    expect(light.getChunk(0, 0, 0)!.version).toBe(v);
+  });
+
+  it('versions the lit neighbour that sees the border light of an added chunk, though its own cells do not change', () => {
+    const { grid, light } = newStore(undefined, v3(16, 16, 16));
+    const neighbours = [[1, 0, 0], [2, 0, 0], [1, 1, 0]] as const;
+    for (const [cx, cy, cz] of neighbours)
+      light.addChunk(cx, cy, cz);
+    const before = neighbours.map(([cx, cy, cz]) => light.getChunk(cx, cy, cz)!.version);
+    // Light 7 from x = 9 gives 1 at x = 15, the border cell, and nothing in the neighbour.
+    grid.set(9, 8, 8, LAMP);
+    light.addChunk(0, 0, 0);
+    expect(light.block(15, 8, 8)).toBe(1);
+    expect(light.block(16, 8, 8)).toBe(0);
+    const after = neighbours.map(([cx, cy, cz]) => light.getChunk(cx, cy, cz)!.version);
+    expect(after[0]).toBeGreaterThan(before[0]!);
+    expect(after[1]).toBe(before[1]);
+    expect(after[2]).toBe(before[2]);
+  });
+});
+
+describe('voxelLight: random operations equal the reference', () => {
+  it('matches computeVoxelLight over all lit chunks after every operation of seeded random sequences', () => {
+    const chunkSizes = [v3(4, 4, 4), v3(3, 4, 5), v3(2, 3, 2), v3(5, 5, 5), v3(1, 4, 3), v3(8, 4, 8)];
+    for (let seed = 1; seed <= 48; seed++) {
+      const random = rng(seed * 7919);
+      const pick = (n: number): number => Math.floor(random() * n);
+      const cs = chunkSizes[seed % chunkSizes.length]!;
+      const sky = seed % 6 === 0 ? undefined : 1 + pick(3 * cs.y);
+      const yLimit = sky ?? 3 * cs.y;
+      const { grid, light } = newStore(sky, cs);
+      const lit = new Set<string>();
+      const randomId = (): number => (random() < 0.4 ? 0 : 1 + pick(7));
+      const randomY = (): number => (sky !== undefined && random() < 0.3 ? Math.max(0, sky - 1 - pick(2)) : pick(yLimit));
+      const randomCell = (): Vec3 => v3(pick(3 * cs.x) - cs.x, randomY(), pick(3 * cs.z) - cs.z);
+      const rules = { emission: ruleEmission, opacity: ruleOpacity, ...(sky === undefined ? {} : { sky }) };
+
+      for (let step = 0; step < 40; step++) {
+        const r = random();
+        const c = v3(pick(3) - 1, pick(3), pick(3) - 1);
+        const key = cellKey(c.x, c.y, c.z);
+        let what: string;
+        if (r < 0.3) {
+          const density = random();
+          const origin = grid.chunkOrigin(c.x, c.y, c.z);
+          for (let z = 0; z < cs.z; z++) {
+            for (let y = 0; y < cs.y; y++) {
+              for (let x = 0; x < cs.x; x++) {
+                if (origin.y + y < yLimit)
+                  grid.set(origin.x + x, origin.y + y, origin.z + z, random() < density ? randomId() : 0);
+              }
+            }
+          }
+          const own = random() < 0.4 ? computeVoxelLight(grid, { min: origin, size: cs }, rules) : undefined;
+          light.addChunk(c.x, c.y, c.z, own);
+          lit.add(key);
+          what = `addChunk ${key}${own === undefined ? '' : ' with own'}`;
+        }
+        else if (r < 0.42) {
+          const before = random() < 0.3;
+          if (before)
+            grid.deleteChunk(c.x, c.y, c.z);
+          light.removeChunk(c.x, c.y, c.z);
+          if (!before && random() < 0.3)
+            grid.deleteChunk(c.x, c.y, c.z);
+          lit.delete(key);
+          what = `removeChunk ${key}`;
+        }
+        else if (r < 0.82) {
+          const cell = randomCell();
+          const previous = grid.get(cell.x, cell.y, cell.z);
+          grid.set(cell.x, cell.y, cell.z, randomId());
+          const withPrevious = random() < 0.5;
+          light.updateCell(cell.x, cell.y, cell.z, withPrevious ? previous : undefined);
+          what = `updateCell ${cell.x},${cell.y},${cell.z} from ${previous}${withPrevious ? ' known' : ''}`;
+        }
+        else {
+          const min = randomCell();
+          const size = v3(1 + pick(3), 1 + pick(3), 1 + pick(3));
+          for (let z = 0; z < size.z; z++) {
+            for (let y = 0; y < size.y; y++) {
+              for (let x = 0; x < size.x; x++) {
+                if (min.y + y < yLimit)
+                  grid.set(min.x + x, min.y + y, min.z + z, randomId());
+              }
+            }
+          }
+          light.updateRegion(min, size);
+          what = `updateRegion ${min.x},${min.y},${min.z}`;
+        }
+        expectMatchesReference(light, grid, lit, sky, `seed ${seed} step ${step} (${what})`);
+      }
     }
   });
 });

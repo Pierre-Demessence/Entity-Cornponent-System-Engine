@@ -19,7 +19,7 @@ is Ben Arnold's (Seed of Andromeda, "Fast Flood Fill Lighting", site unreachable
 when checked: TLS failure); Voxelize and Canvas describe the same pass.
 godot_voxel documents no per-cell light.
 
-Status: Item 2 is next; Item 1 is done. Block LOD (voxel-lod) has landed, so
+Status: Item 3 is next; Items 1 and 2 are done. Block LOD (voxel-lod) has landed, so
 "Block LOD" below applies.
 
 ## Goal
@@ -206,11 +206,22 @@ flowchart LR
   runnable sample (AC1).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
-- [ ] **Item 2 — the light store.** `VoxelLight` in `light.ts`: chunks, lit set,
+- [x] **Item 2 — the light store.** `VoxelLight` in `light.ts`: chunks, lit set,
   add and remove with border merges, removal and refill, `previousId` skips,
   versions, reads; the seeded random sequence test; README (AC2–AC4).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
+  - Decided during the run: `VoxelLight` asks each rule once per distinct id for
+    its whole life (a cache in the store), and `computeVoxelLight` calls from
+    `addChunk` go through that same cache. Why: the callbacks run per cell in the
+    edit passes and the plan's AC1 already asks once per id. Alternative: ask
+    again on every pass, which lets rules change over time but costs a call per
+    cell. Change it by dropping the `levelRule` wrapping in the constructor.
+  - Decided during the run: `addChunk` on an already lit chunk relights it with
+    `updateRegion` over its box and does not read `own` beyond checking its
+    length. Why: the plan says it relights, and the update pass is already exact.
+    Alternative: drop the chunk and add it again, which versions its neighbours
+    even when nothing changed.
 - [ ] **Item 3 — meshes carry light.** `mesher.ts` `light` and `smoothLight`,
   `VoxelQuads.light`, `geometry.ts` `light` and the diagonal rule, README; AC7 if
   voxel-lod has landed (AC5–AC7).

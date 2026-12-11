@@ -11,6 +11,8 @@ export {
 export {
   computeVoxelLight,
   VOXEL_LIGHT_MAX,
+  VoxelLight,
+  type VoxelLightChunk,
   type VoxelLightOptions,
 } from './light';
 export {

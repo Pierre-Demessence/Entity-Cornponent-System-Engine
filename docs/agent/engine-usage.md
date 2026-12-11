@@ -41,10 +41,10 @@ references it.
 
 ## Headline
 
-- 73 public entries (16 core, 57 modules) · 952 symbols (482 value, 470 type)
+- 73 public entries (16 core, 57 modules) · 954 symbols (483 value, 471 type)
 - 66 entries referenced by at least one example · 7 with none
-- 190 value symbols referenced by no example (5 of them with no external consumer at all)
-- 314 symbols with no external consumer
+- 191 value symbols referenced by no example (5 of them with no external consumer at all)
+- 315 symbols with no external consumer
 
 ## Entries with no example reference
 
@@ -74,9 +74,9 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/tween` — 10 of 14 value exports unreferenced by any example
 - `@pierre/ecs/modules/turn-based` — 8 of 9 value exports unreferenced by any example
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
+- `@pierre/ecs/modules/voxel` — 6 of 16 value exports unreferenced by any example
 - `@pierre/ecs/modules/debug` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
-- `@pierre/ecs/modules/voxel` — 5 of 15 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 3 of 13 value exports unreferenced by any example
@@ -1427,7 +1427,7 @@ value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, cutscen
 
 ### `@pierre/ecs/modules/voxel`
 
-value 10/15 · type 6/18 · examples: minecraft · tests: 8 · other: —
+value 10/16 · type 6/19 · examples: minecraft · tests: 8 · other: —
 
 - **`computeVoxelLight`** _(fn)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`downsampleVoxels`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
@@ -1450,6 +1450,8 @@ value 10/15 · type 6/18 · examples: minecraft · tests: 8 · other: —
 - **`VoxelGrid`** _(class)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/geometry.test.ts, src/modules/voxel/light.test.ts, src/modules/voxel/mesher.test.ts, src/modules/voxel/voxel-grid.test.ts · other: —
 - **`VoxelGridOptions`** _(interface)_ — no external consumer
 - **`VoxelIdType`** _(type)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VoxelLight`** _(class)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
+- **`VoxelLightChunk`** _(interface)_ — no external consumer
 - **`VoxelLightOptions`** _(interface)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`VoxelMesh`** _(interface)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
 - **`VoxelMeshOptions`** _(interface)_ — no external consumer

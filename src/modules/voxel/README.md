@@ -5,7 +5,7 @@ version on every chunk so a renderer knows which ones to rebuild, plus the
 queries a game asks of it: which block a ray points at, how far a box can move
 before it hits one, the faces of a region as quads and as renderer-ready
 arrays, a region shrunk to coarser cells for far views, and the sky and block
-light of a region. It holds plain data
+light of a region, kept up to date for the chunks of a grid. It holds plain data
 and functions and works without a world or any entities; a game decides what
 each id means, which ids are solid and how each looks.
 
@@ -721,6 +721,103 @@ function computeVoxelLight(source: VoxelSource, region: VoxelRegion, options?: V
   answer an integer from `0` to `15`, else a `RangeError`. A `size` that is not
   non-negative integers, a non-finite `min`, a `sky` that is not an integer and a
   `readRegion` that returns too few cells also throw.
+
+### The light store
+
+`VoxelLight` keeps the light of a grid's chunks and brings it up to date as
+blocks change, so a game never recomputes a whole world for one torch.
+
+```ts
+import { VoxelGrid, VoxelLight } from '@pierre/ecs/modules/voxel';
+
+const STONE = 1;
+const TORCH = 2;
+const grid = new VoxelGrid({ chunkSize: { x: 16, y: 16, z: 16 }, idType: 'uint8' });
+const light = new VoxelLight(grid, {
+  emission: id => (id === TORCH ? 14 : 0),
+  opacity: id => (id === 0 || id === TORCH ? 0 : 15),
+  sky: 32,                                    // every cell from y = 32 up is open sky
+});
+
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 32, y: 1, z: 16 }, STONE);
+light.addChunk(0, 0, 0);                      // write a chunk's cells, then light it
+light.addChunk(1, 0, 0);
+
+grid.set(14, 1, 8, TORCH);                    // write the edit, then update the light
+light.updateCell(14, 1, 8, 0);                // 0: the id the cell held before
+console.log(light.block(14, 1, 8), light.block(18, 1, 8));    // 14 at the torch, 10 across the chunk border
+
+const seen = new Map<string, number>();
+for (const [cx, cy, cz] of [[0, 0, 0], [1, 0, 0]] as const) {
+  const chunk = light.getChunk(cx, cy, cz)!;
+  if (seen.get(`${cx},${cy},${cz}`) !== chunk.version)
+    seen.set(`${cx},${cy},${cz}`, chunk.version);                // rebuild this chunk's mesh
+}
+
+light.removeChunk(1, 0, 0);                   // a chunk that unloads
+```
+
+```ts
+class VoxelLight implements VoxelSource {
+  constructor(grid: VoxelGrid, options?: VoxelLightOptions);
+  addChunk(cx: number, cy: number, cz: number, own?: ArrayLike<number>): void;
+  removeChunk(cx: number, cy: number, cz: number): boolean;
+  updateCell(x: number, y: number, z: number, previousId?: number): void;
+  updateRegion(min: Vec3, size: Vec3): void;
+  get(x: number, y: number, z: number): number;
+  sky(x: number, y: number, z: number): number;
+  block(x: number, y: number, z: number): number;
+  readRegion(min: Vec3, size: Vec3, out?: Uint8Array): Uint8Array;
+  isLit(cx: number, cy: number, cz: number): boolean;
+  getChunk(cx: number, cy: number, cz: number): VoxelLightChunk | undefined;
+  clear(): void;
+}
+
+interface VoxelLightChunk {
+  readonly cx: number;
+  readonly cy: number;
+  readonly cz: number;
+  readonly data: Uint8Array;           // the chunk's cells, laid out as VoxelChunk.data
+  readonly version: number;
+}
+```
+
+- **Lit chunks.** `addChunk` lights a chunk from the grid's cells, so write them
+  first; a chunk missing from the grid lights as all air, and one that is already
+  lit is lit again from the grid. Its light merges with the lit chunks around it,
+  across the borders, in either order. `removeChunk` takes a chunk's light away,
+  with what its neighbours had received through it; it needs no cells, so it may
+  come before or after `deleteChunk`.
+- **Unlit chunks pass no light.** The store equals `computeVoxelLight` over all
+  the lit chunks together, with the unlit ones as solid. Light travels at most 14
+  cells, so with chunks at least 16 cells wide a chunk plus a one-cell border
+  holds its final light once the 8 chunks around it are lit; the undimmed sky
+  light also needs the chunks above, up to `sky`. Removing a chunk darkens its
+  neighbours' border cells until it is added again.
+- **Own light.** `own` is the chunk's light computed alone with
+  `computeVoxelLight` over its box, for a game that does that work elsewhere
+  (a worker); it must hold one value per cell, else a `RangeError`, and the
+  result is the same without it.
+- **Edits.** Write the cell in the grid, then call `updateCell`, or
+  `updateRegion` for a written box. `previousId`, the id the cell held before,
+  saves work: sky light is not computed again when the old and new ids have the
+  same opacity, nor block light when their emission is the same too. Cells in
+  chunks that are not lit, and at or above `sky`, are left out.
+- **Reading.** `get` is the packed byte, `sky` and `block` its two channels.
+  A cell in a chunk that is not lit reads `0`, and a cell at or above `sky` reads
+  sky `15`, block `0` whatever the store holds. `readRegion` reads a box the way
+  `VoxelGrid.readRegion` does, so the store is a `VoxelSource` of light. A game
+  scales the sky channel for the time of day when it draws, without relighting.
+- **Versions.** Every lit chunk has a `version` from one counter shared by the
+  store. A pass that changes a light cell (`addChunk`, `removeChunk`, an update)
+  gives new versions, once per pass, to the cell's lit chunk and to each lit
+  chunk whose box, grown by one cell on every side, contains it; a pass that
+  changes nothing gives none, and a chunk added again never repeats a version.
+- **Rules.** The options are those of `computeVoxelLight`. Each rule is asked once
+  for each distinct id for as long as the store lives, so it must answer the same
+  every time. An update asks them for the ids of the edited cells before it
+  changes anything, so a rule that answers outside `0` to `15` throws with the
+  light left as it was. `clear` removes every chunk.
 
 ## Dependencies
 

@@ -22709,6 +22709,46 @@
           }
         },
         {
+          "name": "VoxelLight",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "class",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/light.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VoxelLightChunk",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": true,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "VoxelLightOptions",
           "coveredByExample": false,
           "example": {
@@ -22980,9 +23020,9 @@
         "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
-      "typeTotal": 18,
+      "typeTotal": 19,
       "typeUsedByExample": 6,
-      "valueTotal": 15,
+      "valueTotal": 16,
       "valueUsedByExample": 10
     },
     {
@@ -24756,6 +24796,11 @@
       "total": 17
     },
     {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 6,
+      "total": 16
+    },
+    {
       "importPath": "@pierre/ecs/modules/debug",
       "missing": 5,
       "total": 6
@@ -24764,11 +24809,6 @@
       "importPath": "@pierre/ecs/modules/tmx",
       "missing": 5,
       "total": 6
-    },
-    {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 5,
-      "total": 15
     },
     {
       "importPath": "@pierre/ecs/modules/asset-loader",
@@ -24892,11 +24932,11 @@
     "entriesWithExample": 66,
     "entriesWithoutExample": 7,
     "modules": 57,
-    "noExternalConsumer": 314,
-    "symbols": 952,
-    "typeSymbols": 470,
-    "valueSymbols": 482,
+    "noExternalConsumer": 315,
+    "symbols": 954,
+    "typeSymbols": 471,
+    "valueSymbols": 483,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 190
+    "valueWithoutExample": 191
   }
 }
