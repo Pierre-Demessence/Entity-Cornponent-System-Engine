@@ -2,7 +2,7 @@ import type { VoxelQuads, VoxelRegion, VoxelSource } from '@pierre/ecs/modules/v
 
 import { computeVoxelLight, downsampleVoxels, meshGreedyQuads, meshVisibleFaces, voxelArraySource, VoxelFace, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
 
-import { BLOCK_COLOR } from './blocks';
+import { BLOCK_COLOR, BLOCK_EMISSION } from './blocks';
 import { CHUNK, chunkKey, HEIGHT, LIGHT_RULES } from './voxels';
 
 /** The triangles of one meshed chunk column or coarse node, relative to its minimum corner: place it there. */
@@ -105,19 +105,44 @@ function jitter(x: number, y: number, z: number): number {
   return 0.94 + (h - Math.floor(h)) * 0.12;
 }
 
-/** The quads as triangles, coloured and shaded per face; `scale` is how many world cells one quad cell stands for. */
+/**
+ * The brightness a vertex of light level `level` (`0…1`, the brighter of sky and
+ * block light) shows: a curve close to Minecraft's, where half the light reads as
+ * about a fifth, with a floor of 3 % so no cave is pure black.
+ */
+function lightBrightness(level: number): number {
+  return 0.03 + 0.97 * level / (4 - 3 * level);
+}
+
+/** The quads as triangles, coloured and shaded per face and, when the quads carry light, per vertex; `scale` is how many world cells one quad cell stands for. */
 function shadedMesh(quads: VoxelQuads, scale: number): MeshData {
   const mesh = voxelQuadsToMesh(quads, {
     scale,
     brightness: (_id, face, x, y, z) => FACE_SHADE[face]! * jitter(x, y, z),
     color: id => BLOCK_COLOR[id] ?? 0xFF00FF,
   });
-  return { colors: mesh.colors!, indices: mesh.indices, positions: mesh.positions };
+  const colors = mesh.colors!;
+  const { light } = mesh;
+  if (light) {
+    for (let q = 0; q < quads.count; q++) {
+      // A block that gives off light shows its own colour whatever lies around it.
+      if (BLOCK_EMISSION[quads.id[q]!])
+        continue;
+      for (let k = q * 4; k < q * 4 + 4; k++) {
+        const bright = lightBrightness(Math.max(light[k * 2]!, light[k * 2 + 1]!));
+        for (let c = k * 3; c < k * 3 + 3; c++)
+          colors[c] = colors[c]! * bright;
+      }
+    }
+  }
+  return { colors, indices: mesh.indices, positions: mesh.positions };
 }
 
 /**
  * The mesh job: one quad per visible cell face of chunk column (`cx`, `cz`),
- * coloured and shaded per face. `padded` holds the cells of {@link paddedBox}, so
+ * coloured and shaded per face. With `light` (laid out like `padded`), each vertex
+ * is also dimmed by its light, and blocks that give off light keep their own
+ * colour. `padded` holds the cells of {@link paddedBox}, so
  * a face on the column's edge is hidden by a solid cell of the neighbouring
  * column and drawn against air. A side in `openSides` reads its border as air
  * whatever `padded` holds, so the faces along it are drawn: the walls that hide

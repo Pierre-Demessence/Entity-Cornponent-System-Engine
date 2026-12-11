@@ -1455,6 +1455,110 @@ describe('block light', () => {
     expect(seenAt(jobs, 0, 1, 16, 4, 24) & 15).toBe(13);
   }, 30_000);
 
+  /** The mesh job's colours for chunk column (`cx`, `cz`) as the world reads them now, lit or, with `lit` false, as if it carried no light. */
+  function meshNow(state: GameState, cx: number, cz: number, lit = true): MeshData {
+    const box = paddedBox(cx, cz);
+    const cells = box.size.x * box.size.y * box.size.z;
+    const padded = new Uint8Array(cells);
+    state.world.grid.readRegion(box.min, box.size, padded);
+    const light = lit ? new Uint8Array(cells) : undefined;
+    if (light)
+      state.world.light.readRegion(box.min, box.size, light);
+    return meshChunk(cx, cz, padded, [], light);
+  }
+
+  /** The red channel at each corner of each upward face at `y`, keyed `cellX,cellZ,cornerX,cornerZ` in world cells, of the mesh of chunk column (`cx`, `cz`). */
+  function floorReds(mesh: MeshData, cx: number, cz: number, y: number): Map<string, number> {
+    const reds = new Map<string, number>();
+    for (let q = 0; q < mesh.positions.length / 12; q++) {
+      const corners = [0, 1, 2, 3].map(k => ({
+        red: mesh.colors[(q * 4 + k) * 3]!,
+        x: mesh.positions[(q * 4 + k) * 3]! + cx * CHUNK,
+        y: mesh.positions[(q * 4 + k) * 3 + 1]!,
+        z: mesh.positions[(q * 4 + k) * 3 + 2]! + cz * CHUNK,
+      }));
+      if (corners.some(corner => corner.y !== y))
+        continue;
+      const cellX = Math.min(...corners.map(corner => corner.x));
+      const cellZ = Math.min(...corners.map(corner => corner.z));
+      for (const corner of corners)
+        reds.set(`${cellX},${cellZ},${corner.x},${corner.z}`, corner.red);
+    }
+    return reds;
+  }
+
+  it('shows a closed room dark, and the torch lighting the floor around it with its own faces unlit', () => {
+    const state = makeState(WIDE);
+    digRoom(state, 20, 28, 20, 28);
+    tick(state, 6);
+    const dark = floorReds(meshNow(state, 1, 1), 1, 1, 4);
+    expect(dark.size).toBe(9 * 9 * 4);
+
+    setBlock(state.world, 24, 4, 24, Block.Torch);
+    const withTorch = meshNow(state, 1, 1);
+    const torchReds = floorReds(withTorch, 1, 1, 4);
+    const unlitTorch = meshNow(state, 1, 1, false);
+    setBlock(state.world, 24, 4, 24, Block.Air);
+
+    // Roof removed: the room is open to the sky, so every floor vertex shows its full colour.
+    for (let z = 19; z <= 29; z++) {
+      for (let x = 19; x <= 29; x++) {
+        for (let y = 9; y < HEIGHT; y++)
+          setBlock(state.world, x, y, z, Block.Air);
+      }
+    }
+    const open = floorReds(meshNow(state, 1, 1), 1, 1, 4);
+    expect(open.size).toBe(dark.size);
+    for (const [key, red] of dark)
+      expect(red / open.get(key)!, key).toBeLessThanOrEqual(0.05);
+
+    let near = 0;
+    for (const [key, red] of torchReds) {
+      const [cellX, cellZ] = key.split(',').map(Number) as [number, number];
+      const distance = Math.abs(cellX - 24) + Math.abs(cellZ - 24);
+      if (distance > 2 || distance === 0)
+        continue;
+      near++;
+      expect(red / open.get(key)!, key).toBeGreaterThanOrEqual(0.4);
+    }
+    expect(near).toBe(12 * 4);
+
+    // The torch's faces are the quads whose four corners all lie on its cell.
+    let torchQuads = 0;
+    for (let q = 0; q < withTorch.positions.length / 12; q++) {
+      const inside = [0, 1, 2, 3].every((k) => {
+        const x = withTorch.positions[(q * 4 + k) * 3]! + CHUNK;
+        const y = withTorch.positions[(q * 4 + k) * 3 + 1]!;
+        const z = withTorch.positions[(q * 4 + k) * 3 + 2]! + CHUNK;
+        return x >= 24 && x <= 25 && y >= 4 && y <= 5 && z >= 24 && z <= 25;
+      });
+      if (!inside)
+        continue;
+      torchQuads++;
+      for (let c = q * 12; c < q * 12 + 12; c++)
+        expect(withTorch.colors[c]).toBe(unlitTorch.colors[c]);
+    }
+    expect(torchQuads).toBe(5);
+  }, 60_000);
+
+  it('never brightens a vertex with light, keeps the full colour under open sky and dims some of the ground', () => {
+    const state = makeState(WIDE);
+    const mesh = meshNow(state, 1, 1);
+    const unlit = meshNow(state, 1, 1, false);
+    expect(mesh.colors.length).toBe(unlit.colors.length);
+    let bright = 0;
+    let dim = 0;
+    for (let i = 0; i < mesh.colors.length; i++) {
+      expect(mesh.colors[i]!).toBeLessThanOrEqual(unlit.colors[i]! + 1e-6);
+      if (mesh.colors[i] === unlit.colors[i])
+        bright++;
+      else
+        dim++;
+    }
+    expect(bright).toBeGreaterThan(0);
+    expect(dim).toBeGreaterThan(0);
+  });
+
   it('darkens the cells below a shaft when it is closed at the top', () => {
     const jobs = recordingJobs();
     const state = makeState({ ...WIDE, jobs });

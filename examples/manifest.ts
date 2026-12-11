@@ -336,7 +336,7 @@ export const EXAMPLES = [
     controls: 'Click to capture · WASD move · Shift sprint · Space jump · LMB break · RMB place · 1–6 block · R new world',
     group: 'challenge',
     modules: ['camera-3d', 'chunk-streaming', 'collision-3d', 'cooldown', 'input', 'kinematics-3d', 'noise', 'render-scene-graph', 'render-three', 'tick', 'transform-3d', 'voxel', 'math', 'viewport', 'worker-pool'],
-    summary: 'Endless seeded voxel sandbox — chunks generated and meshed in Web Workers as you walk, with noise-carved terrain, caves and trees, land out to 1,024 blocks drawn in coarser blocks with distance, chunk entities remeshed on edit, frustum culling, swept voxel collision, and ray-picked block breaking and placing.',
+    summary: 'Endless seeded voxel sandbox — chunks generated and meshed in Web Workers as you walk, with noise-carved terrain, caves and trees, sky and torch light flooded across chunk borders and baked into the vertex colours, land out to 1,024 blocks drawn in coarser blocks with distance, chunk entities remeshed on edit, frustum culling, swept voxel collision, and ray-picked block breaking and placing.',
     title: 'Minecraft',
   },
   {

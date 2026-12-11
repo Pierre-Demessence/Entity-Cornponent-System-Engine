@@ -19,7 +19,7 @@ is Ben Arnold's (Seed of Andromeda, "Fast Flood Fill Lighting", site unreachable
 when checked: TLS failure); Voxelize and Canvas describe the same pass.
 godot_voxel documents no per-cell light.
 
-Status: Item 5 is next; Items 1 to 4 are done. Block LOD (voxel-lod) has landed, so
+Status: Item 6 is next; Items 1 to 5 are done. Block LOD (voxel-lod) has landed, so
 "Block LOD" below applies.
 
 ## Goal
@@ -253,11 +253,18 @@ flowchart LR
     streamer unloads its chunks, so those unloads find it empty. Why: avoids a
     removal pass per chunk on a reset that clears everything. Alternative: clear it
     after. Change it in `game.ts` `resetGame`.
-- [ ] **Item 5 — the look.** Bake in the mesh job, `game.test.ts` colour checks,
+- [x] **Item 5 — the look.** Bake in the mesh job, `game.test.ts` colour checks,
   headless screenshots (AC11).
   - Visible after: caves are dark, trees cast faint shade, torches light the area
     around them.
   - Needs you: nothing.
+  - Decided during the run: AC11's "floor cells within 2 blocks" of the torch is
+    read as cells at most 2 steps away along the axes (Manhattan, 12 cells), not
+    the 5 × 5 square. Why: the square's corners are 4 steps away, at light 10,
+    where the plan's own curve gives about 30 %, so the 40 % bound holds only for
+    the nearer cells; "at 2 blocks, light 12" says the same. Alternative: lower
+    the bound to 25 % for the square. Change it in the `near` loop of the closed-room
+    test in `game.test.ts`.
 - [ ] **Item 6 — cost.** AC12 measurements; the main-thread fallback if they fail.
   Since Item 4 the mesh job passes light to the mesher, so greedy merging splits
   faces under a light gradient and chunks get more quads before Item 5 bakes any
