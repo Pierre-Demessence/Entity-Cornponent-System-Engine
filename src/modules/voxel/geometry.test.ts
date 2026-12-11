@@ -366,3 +366,46 @@ describe('voxelQuadsToMesh scale', () => {
       expect(() => voxelQuadsToMesh(quads, { scale: bad })).toThrow(RangeError);
   });
 });
+
+describe('voxelQuadsToMesh light', () => {
+  /** A one-cell quad with light given as `[sky, block]` per vertex, in sixteenths. */
+  function lit(ao: number[], vertices: [number, number][]): VoxelQuads {
+    return { ...handBuilt(VoxelFace.PosY, ao), light: Uint8Array.from(vertices.flat()) };
+  }
+
+  const FIRST_DIAGONAL = [0, 1, 2, 0, 2, 3];
+  const SECOND_DIAGONAL = [0, 1, 3, 1, 2, 3];
+
+  it('returns the light per vertex as levels over 15, only when the quads carry it', () => {
+    const quads = lit([0, 0, 0, 0], [[240, 0], [120, 16], [0, 240], [60, 32]]);
+    const mesh = voxelQuadsToMesh(quads);
+    expect(mesh.light).toBeInstanceOf(Float32Array);
+    expect([...mesh.light!]).toEqual([1, 0, 0.5, 16 / 240, 0, 1, 0.25, 32 / 240].map(Math.fround));
+    expect(voxelQuadsToMesh(handBuilt(VoxelFace.PosY, [0, 0, 0, 0])).light).toBeUndefined();
+    const meshed = meshVisibleFaces(new VoxelGrid(), { min: v3(0, 0, 0), size: v3(1, 1, 1) }, { light: { get: () => 0xF0 } });
+    expect(voxelQuadsToMesh(meshed).light?.length).toBe(0);
+  });
+
+  it('follows the diagonal with the lower sum of the brighter channel when the occlusion ties', () => {
+    const bright02 = lit([0, 0, 0, 0], [[240, 0], [0, 32], [0, 240], [16, 0]]);
+    expect([...voxelQuadsToMesh(bright02).indices]).toEqual(SECOND_DIAGONAL);
+    const bright13 = lit([0, 0, 0, 0], [[0, 0], [240, 0], [16, 0], [0, 240]]);
+    expect([...voxelQuadsToMesh(bright13).indices]).toEqual(FIRST_DIAGONAL);
+    // Each vertex counts its brighter channel, not the sum of the two.
+    const channels = lit([0, 0, 0, 0], [[100, 100], [0, 120], [0, 0], [0, 0]]);
+    expect([...voxelQuadsToMesh(channels).indices]).toEqual(FIRST_DIAGONAL);
+  });
+
+  it('keeps the first diagonal when the light ties too, and with no light at all', () => {
+    expect([...voxelQuadsToMesh(lit([1, 1, 1, 1], [[64, 0], [0, 64], [64, 0], [0, 64]])).indices]).toEqual(FIRST_DIAGONAL);
+    expect([...voxelQuadsToMesh(handBuilt(VoxelFace.PosY, [0, 0, 0, 0])).indices]).toEqual(FIRST_DIAGONAL);
+  });
+
+  it('lets a difference in occlusion decide before the light does', () => {
+    // The second diagonal is the more occluded; light alone would put the seam on the first, where it is dimmer.
+    const quads = lit([0, 1, 0, 1], [[0, 0], [240, 0], [0, 0], [240, 0]]);
+    expect([...voxelQuadsToMesh(quads).indices]).toEqual(SECOND_DIAGONAL);
+    const flipped = lit([1, 0, 1, 0], [[240, 0], [0, 0], [240, 0], [0, 0]]);
+    expect([...voxelQuadsToMesh(flipped).indices]).toEqual(FIRST_DIAGONAL);
+  });
+});

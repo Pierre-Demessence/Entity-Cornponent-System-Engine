@@ -357,6 +357,8 @@ interface VoxelRegion { min: Vec3; size: Vec3 }                // [min, min + si
 interface VoxelMeshOptions {
   ambientOcclusion?: boolean;                                  // default false
   emptySides?: readonly VoxelFace[];                           // sides whose border reads as empty; default none
+  light?: VoxelSource;                                         // packed light bytes, `sky << 4 | block`; default none
+  smoothLight?: boolean;                                       // default true
   visibility?: (id: number) => VoxelVisibility;
 }
 
@@ -374,6 +376,8 @@ cells one by one.
   never merges across ids.
 - `emptySides` reads the border beyond the listed sides as empty (see
   [Seams between levels](#seams-between-levels)).
+- `light` and `smoothLight` record the light of each quad vertex (see
+  [Light on quads](#light-on-quads)).
 - Both throw a `RangeError` for a `size` that is not non-negative integers, an
   `emptySides` entry that is not a `VoxelFace` or a `visibility` that answers
   something else than the three words. A fractional `min` is floored.
@@ -398,6 +402,7 @@ interface VoxelQuads {
   count: number;
   face: Uint8Array;            // a VoxelFace per quad
   id: Uint32Array;             // the cell id each quad shows
+  light?: Uint8Array;          // 8 per quad: sky then block per vertex, 0..240; with `light`
   min: Vec3;                   // the region's minimum corner, in world cells
   origin: Int32Array;          // 3 per quad: x, y, z, region-local
   size: Int32Array;            // 2 per quad: width along u, height along v
@@ -416,8 +421,45 @@ coordinate for a negative one. `size` is its extent along `u` then `v`.
 
 The four vertices run counter-clockwise seen from outside, starting at `origin`:
 for a positive face `origin`, `+u`, `+u+v`, `+v`; for a negative face `origin`,
-`+v`, `+u+v`, `+u`. `ao` follows the same order. The arrays hold exactly `count`
-entries per quad.
+`+v`, `+u+v`, `+u`. `ao` and `light` follow the same order. The arrays hold
+exactly `count` entries per quad.
+
+### Light on quads
+
+```ts
+import { meshGreedyQuads, VoxelGrid, VoxelLight, voxelQuadsToMesh } from '@pierre/ecs/modules/voxel';
+
+const grid = new VoxelGrid({ chunkSize: { x: 16, y: 16, z: 16 }, idType: 'uint8' });
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 16, y: 1, z: 16 }, 1);          // a floor
+grid.set(5, 1, 5, 2);                                                 // a torch on it
+const light = new VoxelLight(grid, { emission: id => (id === 2 ? 14 : 0), sky: 16 });
+light.addChunk(0, 0, 0);
+
+const quads = meshGreedyQuads(grid, { min: { x: 0, y: 0, z: 0 }, size: { x: 16, y: 4, z: 16 } }, { light });
+const mesh = voxelQuadsToMesh(quads);
+console.log(quads.light?.length, mesh.light?.length);                  // 8 bytes per quad, 2 floats per vertex
+```
+
+Pass `light`, a source of packed light bytes (`sky << 4 | block`, as a
+`VoxelLight` or a `computeVoxelLight` array read through `voxelArraySource`
+holds them), and every quad carries `light`: per vertex a sky byte then a block
+byte, in sixteenths of a level, so `0` is dark and `240` is level 15. The light
+is read over the region and the same one-cell border as the ids.
+
+- **Smooth** (default). A vertex takes the average of the light of four cells on
+  the layer the face looks into: the face's front cell, its two side cells and
+  the corner cell, rounded to the sixteenth, `round(16 × sum / n)`. Cells the
+  `visibility` makes opaque are skipped, and so is the corner when both side
+  cells are opaque, so a wall or a torch block never darkens the vertices beside
+  it; the cells next to it hold its light minus one.
+- **`smoothLight: false`.** All four vertices take the light of the front cell.
+- **Greedy merging.** `meshGreedyQuads` merges only cells whose four vertices
+  share one value per channel, with neighbours that share the same values, as it
+  does for ambient occlusion. A face under a light gradient stays single cells.
+- **`emptySides`.** The average skips the cells the source's own ids make opaque,
+  not the open side's reading as empty, so an open side does not darken the
+  vertices along it.
+- Without `light`, quads have no `light`.
 
 ## Geometry
 
@@ -442,6 +484,7 @@ interface VoxelMesh {
   colors?: Float32Array;       // 3 per vertex, 0..1; with `color`
   indices: Uint32Array;        // 6 per quad
   normals: Float32Array;       // 3 per vertex
+  light?: Float32Array;        // 2 per vertex: sky, block, each 0..1; with quads that carry light
   occlusion?: Float32Array;    // 1 per vertex: a brightness multiplier; with ambient occlusion
   positions: Float32Array;     // 3 per vertex, region-local cells
   uvs: Float32Array;           // 2 per vertex
@@ -484,9 +527,14 @@ function voxelQuadsToMesh(quads: VoxelQuads, options?: VoxelGeometryOptions): Vo
 - **Occlusion.** Present only when the quads carry ambient occlusion: per vertex,
   `aoLevels[count]`, a multiplier to darken the vertex colour or to feed a
   shader. `aoLevels` needs at least four entries.
+- **Light.** Present only when the quads carry light: per vertex, the sky level
+  then the block level, each over 15, to scale (sky by the time of day) and
+  combine in a shader or into the vertex colours.
 - **The diagonal** between the two triangles flips from `0–2` to `1–3` when
   `ao[0] + ao[2] < ao[1] + ao[3]`, so the seam follows the darker corners and the
-  shading stays even.
+  shading stays even. When those sums tie and the quads carry light, it flips
+  when the sum of `max(sky, block)` over vertices 1 and 3 is lower than over
+  vertices 0 and 2.
 
 ### Driving three.js
 

@@ -19,7 +19,7 @@ is Ben Arnold's (Seed of Andromeda, "Fast Flood Fill Lighting", site unreachable
 when checked: TLS failure); Voxelize and Canvas describe the same pass.
 godot_voxel documents no per-cell light.
 
-Status: Item 3 is next; Items 1 and 2 are done. Block LOD (voxel-lod) has landed, so
+Status: Item 4 is next; Items 1, 2 and 3 are done. Block LOD (voxel-lod) has landed, so
 "Block LOD" below applies.
 
 ## Goal
@@ -222,11 +222,15 @@ flowchart LR
     length. Why: the plan says it relights, and the update pass is already exact.
     Alternative: drop the chunk and add it again, which versions its neighbours
     even when nothing changed.
-- [ ] **Item 3 — meshes carry light.** `mesher.ts` `light` and `smoothLight`,
+- [x] **Item 3 — meshes carry light.** `mesher.ts` `light` and `smoothLight`,
   `VoxelQuads.light`, `geometry.ts` `light` and the diagonal rule, README; AC7 if
   voxel-lod has landed (AC5–AC7).
   - Visible after: nothing: engine API only.
   - Needs you: nothing.
+  - Decided during the run: the smooth light average skips the front cell when it
+    is opaque (only possible with `emptySides`) and gives 0 when every cell is
+    skipped. Why: an open side must not darken its vertices (AC7). Alternative:
+    always count the front cell. Change it in `Scan.vertexLight` in `mesher.ts`.
 - [ ] **Item 4 — minecraft light data.** Rules and Torch in `blocks.ts`, `slot6`
   in `main.ts` and the input system, a `VoxelLight` in the world, own light in the
   generate job, data load and unload, `setBlock`, reset, padded light in the mesh

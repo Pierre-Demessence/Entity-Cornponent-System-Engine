@@ -6,6 +6,11 @@ export interface VoxelMesh {
   colors?: Float32Array;
   /** Three per triangle, indices into the vertices; six per quad. */
   indices: Uint32Array;
+  /**
+   * Per vertex, two: sky light, then block light, each the level over 15 (`0…1`).
+   * Present only when the quads carry light.
+   */
+  light?: Float32Array;
   /** Per vertex, three: the unit normal of its face. */
   normals: Float32Array;
   /**
@@ -52,6 +57,17 @@ export interface VoxelGeometryOptions {
 
 const DEFAULT_AO_LEVELS: readonly number[] = [1, 0.8, 0.6, 0.45];
 
+/** A light level of 15 in the sixteenths `VoxelQuads.light` stores. */
+const LIGHT_ONE = 240;
+
+/** The brighter channel of vertices `first` and `first + 2` of the quad at vertex index `a`, added up. */
+function brightSum(light: Uint8Array, a: number, first: number): number {
+  let sum = 0;
+  for (let k = first; k < 4; k += 2)
+    sum += Math.max(light[(a + k) * 2]!, light[(a + k) * 2 + 1]!);
+  return sum;
+}
+
 /** Each vertex's offset along `u` and `v`, as 0 or 1: positive faces, then negative faces. */
 const CORNERS: readonly (readonly [number, number])[][] = [
   [[0, 0], [1, 0], [1, 1], [0, 1]],
@@ -64,7 +80,8 @@ const CORNERS: readonly (readonly [number, number])[][] = [
  * {@link VoxelQuads}) and two triangles: `0, 1, 2` and `0, 2, 3`, or `0, 1, 3`
  * and `1, 2, 3` when the occlusion of vertices 0 and 2 adds up to less than that
  * of vertices 1 and 3, so the seam between the triangles follows the darker
- * diagonal.
+ * diagonal. When the occlusion ties and the quads carry light, the seam follows
+ * the diagonal whose vertices' brighter channels add up to less.
  *
  * Positions are relative to the region's minimum corner: place the mesh at the
  * region's `min` times `scale`. Only the `color` and `brightness` callbacks see
@@ -89,6 +106,8 @@ export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOption
   const brightness = options.brightness;
   const colors = color === undefined ? undefined : new Float32Array(n * 12);
   const occlusion = quads.ambientOcclusion ? new Float32Array(n * 4) : undefined;
+  const quadLight = quads.light;
+  const light = quadLight === undefined ? undefined : new Float32Array(n * 8);
   const { x: mx, y: my, z: mz } = quads.min;
   const origin = [0, 0, 0];
   for (let q = 0; q < n; q++) {
@@ -119,6 +138,10 @@ export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOption
       uvs[(a + k) * 2 + 1] = cv * h * cellScale;
       if (occlusion !== undefined)
         occlusion[a + k] = levels[quads.ao[a + k]!]!;
+      if (light !== undefined) {
+        light[(a + k) * 2] = quadLight![(a + k) * 2]! / LIGHT_ONE;
+        light[(a + k) * 2 + 1] = quadLight![(a + k) * 2 + 1]! / LIGHT_ONE;
+      }
     }
     if (colors !== undefined) {
       const cx = (mx + origin[0]! - (axis === 0 && positive ? 1 : 0)) * cellScale;
@@ -137,7 +160,10 @@ export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOption
       }
     }
     const i = q * 6;
-    if (quads.ao[a]! + quads.ao[a + 2]! < quads.ao[a + 1]! + quads.ao[a + 3]!) {
+    const diagonal02 = quads.ao[a]! + quads.ao[a + 2]!;
+    const diagonal13 = quads.ao[a + 1]! + quads.ao[a + 3]!;
+    // Equal occlusion: the seam follows the diagonal with less light, so the brighter pair is not stretched across it.
+    if (diagonal02 < diagonal13 || (diagonal02 === diagonal13 && quadLight !== undefined && brightSum(quadLight, a, 1) < brightSum(quadLight, a, 0))) {
       indices[i] = a;
       indices[i + 1] = a + 1;
       indices[i + 2] = a + 3;
@@ -159,5 +185,7 @@ export function voxelQuadsToMesh(quads: VoxelQuads, options: VoxelGeometryOption
     mesh.colors = colors;
   if (occlusion !== undefined)
     mesh.occlusion = occlusion;
+  if (light !== undefined)
+    mesh.light = light;
   return mesh;
 }

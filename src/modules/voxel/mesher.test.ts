@@ -3,6 +3,7 @@ import type { VoxelQuads, VoxelSource, VoxelVisibility } from './mesher';
 
 import { describe, expect, it } from 'vitest';
 
+import { VoxelLight } from './light';
 import { meshGreedyQuads, meshVisibleFaces, VOXEL_FACE_NORMALS, VoxelFace } from './mesher';
 import { VoxelGrid } from './voxel-grid';
 
@@ -635,5 +636,280 @@ describe('emptySides', () => {
       expect(() => meshVisibleFaces(grid, region, { emptySides: [bad as VoxelFace] })).toThrow(RangeError);
       expect(() => meshGreedyQuads(grid, region, { emptySides: [bad as VoxelFace] })).toThrow(RangeError);
     }
+  });
+});
+
+/** The light of the four vertices of a face of one cell, from the vertex positions out: sky then block per vertex, in sixteenths. */
+function bruteLight(
+  get: (x: number, y: number, z: number) => number,
+  light: (x: number, y: number, z: number) => number,
+  vis: (id: number) => VoxelVisibility,
+  cell: Vec3,
+  f: number,
+  smooth: boolean,
+): number[] {
+  const axis = f >> 1;
+  const positive = (f & 1) === 0;
+  const u = (axis + 1) % 3;
+  const v = (axis + 2) % 3;
+  const corners = positive
+    ? [[0, 0], [1, 0], [1, 1], [0, 1]]
+    : [[0, 0], [0, 1], [1, 1], [1, 0]];
+  const base = [cell.x, cell.y, cell.z];
+  const at = (du: number, dv: number): [number, number, number] => {
+    const c = [...base];
+    c[axis]! += positive ? 1 : -1;
+    c[u]! += du;
+    c[v]! += dv;
+    return [c[0]!, c[1]!, c[2]!];
+  };
+  const opaque = (du: number, dv: number): boolean => vis(get(...at(du, dv))) === 'opaque';
+  const out: number[] = [];
+  for (const [cu, cv] of corners as [number, number][]) {
+    const du = cu === 1 ? 1 : -1;
+    const dv = cv === 1 ? 1 : -1;
+    const taken: [number, number][] = [];
+    if (!smooth) {
+      taken.push([0, 0]);
+    }
+    else {
+      if (!opaque(0, 0))
+        taken.push([0, 0]);
+      if (!opaque(du, 0))
+        taken.push([du, 0]);
+      if (!opaque(0, dv))
+        taken.push([0, dv]);
+      if (!(opaque(du, 0) && opaque(0, dv)) && !opaque(du, dv))
+        taken.push([du, dv]);
+    }
+    let sky = 0;
+    let block = 0;
+    for (const [a, b] of taken) {
+      const value = light(...at(a, b));
+      sky += value >> 4;
+      block += value & 15;
+    }
+    out.push(taken.length === 0 ? 0 : Math.round(16 * sky / taken.length), taken.length === 0 ? 0 : Math.round(16 * block / taken.length));
+  }
+  return out;
+}
+
+interface UnitFace { cell: Vec3; f: number; light: number[]; merged: boolean }
+
+/** Every unit face a quad set covers, with the light its quad gives it; `merged` when the quad holds more than one cell. */
+function unitFaces(quads: VoxelQuads): UnitFace[] {
+  const out: UnitFace[] = [];
+  for (let q = 0; q < quads.count; q++) {
+    const f = quads.face[q]!;
+    const axis = f >> 1;
+    const u = (axis + 1) % 3;
+    const v = (axis + 2) % 3;
+    const w = quads.size[q * 2]!;
+    const h = quads.size[q * 2 + 1]!;
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const c = [quads.min.x, quads.min.y, quads.min.z];
+        c[axis]! += quads.origin[q * 3 + axis]! - ((f & 1) === 0 ? 1 : 0);
+        c[u]! += quads.origin[q * 3 + u]! + i;
+        c[v]! += quads.origin[q * 3 + v]! + j;
+        out.push({
+          cell: v3(c[0]!, c[1]!, c[2]!),
+          f,
+          light: [...quads.light!.slice(q * 8, q * 8 + 8)],
+          merged: w * h > 1,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function hashed(seed: number) {
+  return (x: number, y: number, z: number): number =>
+    (Math.imul(x * 73856093 ^ y * 19349663 ^ z * 83492791 ^ seed, 0x9E3779B1) >>> 13) & 255;
+}
+
+/** A light source from a function of the cell, with a `readRegion` that reads it box-wise. */
+function lightSource(light: (x: number, y: number, z: number) => number): VoxelSource {
+  return {
+    get: light,
+    readRegion: (min, size) => {
+      const out = new Uint8Array(size.x * size.y * size.z);
+      let i = 0;
+      for (let z = 0; z < size.z; z++) {
+        for (let y = 0; y < size.y; y++) {
+          for (let x = 0; x < size.x; x++)
+            out[i++] = light(min.x + x, min.y + y, min.z + z);
+        }
+      }
+      return out;
+    },
+  };
+}
+
+describe('light', () => {
+  const region = { min: v3(2, -1, 3), size: v3(5, 5, 5) };
+
+  function randomGrid(seed: number): VoxelGrid {
+    const next = rng(seed);
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    for (let z = 1; z < 9; z++) {
+      for (let y = -2; y < 5; y++) {
+        for (let x = 1; x < 9; x++) {
+          const r = next();
+          if (r < 0.45)
+            grid.set(x, y, z, r < 0.15 ? 1 : r < 0.3 ? 9 : 2);
+        }
+      }
+    }
+    return grid;
+  }
+
+  it('records no light without the option', () => {
+    for (const mesh of [meshVisibleFaces, meshGreedyQuads])
+      expect('light' in mesh(randomGrid(1), region, { visibility })).toBe(false);
+  });
+
+  it('gives each quad eight bytes: sky then block per vertex, in sixteenths of the averaged levels', () => {
+    for (const mesh of [meshVisibleFaces, meshGreedyQuads]) {
+      for (const smooth of [true, false]) {
+        for (const ambientOcclusion of [false, true]) {
+          for (let seed = 1; seed <= 4; seed++) {
+            const grid = randomGrid(seed);
+            // Plateaus of light and noise in turn, so that greedy quads form and the other cells differ.
+            const noise = hashed(seed);
+            const light = (x: number, y: number, z: number): number => (seed % 2 === 0 ? noise(x, y, z) : (x >= 4 ? 0xC3 : 0xF0) - (y >= 2 ? 0x22 : 0));
+            const quads = mesh(grid, region, { ambientOcclusion, light: lightSource(light), smoothLight: smooth, visibility });
+            expect(quads.light).toBeInstanceOf(Uint8Array);
+            expect(quads.light!.length).toBe(quads.count * 8);
+            const faces = unitFaces(quads);
+            expect(faces.length).toBeGreaterThan(0);
+            for (const { cell, f, light: got, merged } of faces) {
+              const expected = bruteLight((x, y, z) => grid.get(x, y, z), light, visibility, cell, f, smooth);
+              expect(got, `${f}@${cell.x},${cell.y},${cell.z}`).toEqual(expected);
+              if (merged)
+                expect(got).toEqual([got[0], got[1], got[0], got[1], got[0], got[1], got[0], got[1]]);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('merges only cells that agree, and gives each unit face the light it has alone', () => {
+    // Open ground with a few blocks on it: wide faces to merge, and some occlusion and shade steps to stop them.
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(0, -2, 0), v3(10, 3, 10), 1);
+    for (const [x, y, z] of [[3, 1, 4], [5, 1, 5], [6, 1, 3]] as const)
+      grid.set(x, y, z, 1);
+    const light = lightSource((x, y) => (x >= 4 ? 0xC3 : 0xF0) - (y >= 2 ? 0x22 : 0));
+    const options = { ambientOcclusion: true, light, smoothLight: false, visibility };
+    const merged = meshGreedyQuads(grid, region, options);
+    const alone = meshVisibleFaces(grid, region, options);
+    const keyed = (quads: VoxelQuads): Map<string, string> => new Map(unitFaces(quads).map(
+      ({ cell, f, light: l }) => [`${f}:${cell.x},${cell.y},${cell.z}`, l.join()],
+    ));
+    expect(keyed(merged)).toEqual(keyed(alone));
+    expect(merged.count).toBeLessThan(alone.count);
+  });
+
+  it('skips opaque cells in the average, so a wall does not darken the floor beside it', () => {
+    const grid = gridOf([[0, 0, 0, 1], [1, 0, 0, 1], [1, 1, 0, 1]]);
+    const lit = (x: number, y: number, z: number): number => (grid.get(x, y, z) === 0 ? 0xF0 : 0);
+    const quads = meshVisibleFaces(grid, { min: v3(0, 0, 0), size: v3(1, 1, 1) }, { light: lightSource(lit) });
+    const top = unitFaces(quads).find(face => face.f === VoxelFace.PosY)!;
+    expect(top.light).toEqual([240, 0, 240, 0, 240, 0, 240, 0]);
+  });
+
+  it('takes the front cell on every vertex with smoothLight off', () => {
+    const grid = gridOf([[0, 0, 0, 1]]);
+    const lit = (x: number, y: number, z: number): number => (y === 1 && x === 0 && z === 0 ? 0x5A : 0xFF);
+    const quads = meshVisibleFaces(grid, { min: v3(0, 0, 0), size: v3(1, 1, 1) }, { light: lightSource(lit), smoothLight: false });
+    const top = unitFaces(quads).find(face => face.f === VoxelFace.PosY)!;
+    expect(top.light).toEqual([80, 160, 80, 160, 80, 160, 80, 160]);
+  });
+
+  it('rounds the average to sixteenths', () => {
+    const grid = gridOf([[0, 0, 0, 1]]);
+    // Three cells of sky 15 and one of sky 14 average 14.75: 236 sixteenths.
+    const lit = (x: number, y: number, z: number): number => (y === 1 && x === 1 && z === 1 ? 0xE0 : 0xF0);
+    const quads = meshVisibleFaces(grid, { min: v3(0, 0, 0), size: v3(1, 1, 1) }, { light: lightSource(lit) });
+    const top = unitFaces(quads).find(face => face.f === VoxelFace.PosY)!;
+    expect(top.light.filter((_, i) => i % 2 === 0)).toEqual([240, 240, 236, 240]);
+  });
+
+  it('merges a face only across cells whose vertices share one value', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(0, 0, 0), v3(4, 1, 4), 1);
+    const flat = { min: v3(0, 0, 0), size: v3(4, 1, 4) };
+    const top = (quads: VoxelQuads): number => faceCount(quads, VoxelFace.PosY);
+    expect(top(meshGreedyQuads(grid, flat, { light: lightSource(() => 0xA7) }))).toBe(1);
+    // A gradient along x: smoothed vertices differ inside every cell, so nothing merges.
+    const ramp = lightSource((x, y) => (y === 1 ? Math.min(Math.max(x, 0), 3) * 16 : 0));
+    expect(top(meshGreedyQuads(grid, flat, { light: ramp }))).toBe(16);
+    // The front cell alone: every cell is flat, and the four of a column share a value.
+    expect(top(meshGreedyQuads(grid, flat, { light: ramp, smoothLight: false }))).toBe(4);
+  });
+
+  it('does not merge cells of equal occlusion but different light, or equal light but different occlusion', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(0, 0, 0), v3(4, 1, 1), 1);
+    const flat = { min: v3(0, 0, 0), size: v3(4, 1, 1) };
+    const split = lightSource((x, y) => (y === 1 && x >= 2 ? 0x44 : 0xF0));
+    const quads = meshGreedyQuads(grid, flat, { ambientOcclusion: true, light: split, smoothLight: false });
+    expect(faceCount(quads, VoxelFace.PosY)).toBe(2);
+    grid.set(4, 1, 0, 1);
+    const shaded = meshGreedyQuads(grid, flat, { ambientOcclusion: true, light: lightSource(() => 0xF0), smoothLight: false });
+    expect(faceCount(shaded, VoxelFace.PosY)).toBe(2);
+  });
+
+  it('reads the same light through readRegion and through get', () => {
+    const grid = randomGrid(4);
+    const light = hashed(4);
+    const byBox = meshGreedyQuads(grid, region, { light: lightSource(light), visibility });
+    const byCell = meshGreedyQuads(grid, region, { light: { get: light }, visibility });
+    expect(byCell).toEqual(byBox);
+  });
+
+  it('gives an empty region an empty light array and throws for a short light box', () => {
+    const empty = meshGreedyQuads(new VoxelGrid(), { min: v3(0, 0, 0), size: v3(0, 3, 3) }, { light: { get: () => 0 } });
+    expect(empty.light).toEqual(new Uint8Array(0));
+    const grid = gridOf([[0, 0, 0, 1]]);
+    const short = { get: () => 0, readRegion: () => new Uint8Array(3) };
+    expect(() => meshVisibleFaces(grid, region, { light: short })).toThrow(RangeError);
+  });
+
+  it('takes the opacity of an open side from the source ids, so it does not darken the vertices along it', () => {
+    // A floor of four cells, with solid stone in the slab beyond +x that emptySides reads as open.
+    const grid = new VoxelGrid({ chunkSize: v3(4, 4, 4), idType: 'uint8' });
+    grid.fill(v3(0, 0, 0), v3(4, 1, 1), 1);
+    grid.fill(v3(4, 0, -1), v3(1, 3, 3), 1);
+    const lit = (x: number, y: number, z: number): number => (grid.get(x, y, z) === 0 ? 0xF0 : 0);
+    const flat = { min: v3(0, 0, 0), size: v3(4, 1, 1) };
+    const closed = unitFaces(meshVisibleFaces(grid, flat, { light: lightSource(lit) }));
+    const open = unitFaces(meshVisibleFaces(grid, flat, { emptySides: [VoxelFace.PosX], light: lightSource(lit) }));
+    const find = (faces: UnitFace[], f: number): UnitFace => faces.find(face => face.f === f && face.cell.x === 3)!;
+    expect(find(open, VoxelFace.PosY).light).toEqual([240, 0, 240, 0, 240, 0, 240, 0]);
+    expect(find(open, VoxelFace.PosY).light).toEqual(find(closed, VoxelFace.PosY).light);
+    // The wall toward the open side averages around a cell the source holds solid: that cell is skipped, the air beside it is not.
+    const solidOrEmpty = (id: number): VoxelVisibility => (id === 0 ? 'empty' : 'opaque');
+    expect(find(open, VoxelFace.PosX).light)
+      .toEqual(bruteLight((x, y, z) => grid.get(x, y, z), lit, solidOrEmpty, v3(3, 0, 0), VoxelFace.PosX, true));
+  });
+
+  it('reads a VoxelLight store as the light source', () => {
+    const grid = new VoxelGrid({ chunkSize: v3(8, 8, 8), idType: 'uint8' });
+    grid.fill(v3(0, 0, 0), v3(8, 1, 8), 1);
+    grid.set(3, 1, 3, 2);
+    const store = new VoxelLight(grid, {
+      sky: 8,
+      emission: id => (id === 2 ? 14 : 0),
+      opacity: id => (id === 0 || id === 2 ? 0 : 15),
+    });
+    store.addChunk(0, 0, 0);
+    const quads = meshVisibleFaces(grid, { min: v3(0, 0, 0), size: v3(8, 2, 8) }, { light: store });
+    const beside = unitFaces(quads).find(face => face.f === VoxelFace.PosY && face.cell.x === 4 && face.cell.z === 3)!;
+    expect(beside.light[0]).toBe(240);
+    expect(beside.light[1]).toBeGreaterThan(0);
   });
 });

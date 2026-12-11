@@ -1450,7 +1450,7 @@ value 10/16 · type 6/19 · examples: minecraft · tests: 8 · other: —
 - **`VoxelGrid`** _(class)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/geometry.test.ts, src/modules/voxel/light.test.ts, src/modules/voxel/mesher.test.ts, src/modules/voxel/voxel-grid.test.ts · other: —
 - **`VoxelGridOptions`** _(interface)_ — no external consumer
 - **`VoxelIdType`** _(type)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
-- **`VoxelLight`** _(class)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
+- **`VoxelLight`** _(class)_ — examples: — · tests: src/modules/voxel/light.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelLightChunk`** _(interface)_ — no external consumer
 - **`VoxelLightOptions`** _(interface)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`VoxelMesh`** _(interface)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts · other: —

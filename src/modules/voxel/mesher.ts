@@ -65,6 +65,20 @@ export interface VoxelMeshOptions {
    */
   emptySides?: readonly VoxelFace[];
   /**
+   * Light to record per quad vertex: a source of packed light bytes, `sky << 4 |
+   * block`, such as a `VoxelLight`, or an array `computeVoxelLight` filled read
+   * through `voxelArraySource`. It is read over the region and a one-cell border
+   * like the ids. Without it the quads carry no `light`.
+   */
+  light?: VoxelSource;
+  /**
+   * Whether a vertex's light averages the cells around it (default `true`): the
+   * face's front cell, its two side cells and the corner cell on the layer the face
+   * looks into, skipping the opaque ones. With `false` all four vertices of a face
+   * take the front cell's light. Used only with `light`.
+   */
+  smoothLight?: boolean;
+  /**
    * How an id looks (default: `0` is empty, any other id opaque). Called once per
    * distinct id in the region and its border, not once per cell.
    */
@@ -73,7 +87,7 @@ export interface VoxelMeshOptions {
 
 /**
  * Flat, typed-array quads: quad `q` is `face[q]`, `id[q]`, `origin[3q…3q+2]`,
- * `size[2q…2q+1]` and `ao[4q…4q+3]`. The arrays hold exactly `count` entries per
+ * `size[2q…2q+1]`, `ao[4q…4q+3]` and, when present, `light[8q…8q+7]`. The arrays hold exactly `count` entries per
  * quad, and only the first `count` quads of a longer, hand-built set are read.
  *
  * A quad lies on one face plane of the cell. For a face along axis `a` (x, y, z =
@@ -102,6 +116,12 @@ export interface VoxelQuads {
   count: number;
   /** The {@link VoxelFace} of each quad. */
   face: Uint8Array;
+  /**
+   * Per vertex, two bytes: sky light, then block light, in sixteenths of a level
+   * (`0…240`; a level is `value / 16`), eight per quad in vertex order. Present
+   * only when the quads were meshed with `light`.
+   */
+  light?: Uint8Array;
   /** The region's minimum corner in world cells: add it to a region-local `origin` for world cells. */
   min: Vec3;
   /** Region-local origin per quad, three per quad: x, y, z. */
@@ -120,11 +140,13 @@ class QuadBuffer {
   capacity: number;
   count = 0;
   face: Uint8Array;
+  light: Uint8Array | undefined;
   origin: Int32Array;
   size: Int32Array;
 
-  constructor(capacity: number) {
+  constructor(capacity: number, withLight: boolean) {
     this.capacity = capacity;
+    this.light = withLight ? new Uint8Array(capacity * 8) : undefined;
     this.face = new Uint8Array(capacity);
     this.id = new Uint32Array(capacity);
     this.origin = new Int32Array(capacity * 3);
@@ -134,7 +156,7 @@ class QuadBuffer {
 
   finish(min: Vec3, ambientOcclusion: boolean): VoxelQuads {
     const n = this.count;
-    return {
+    const quads: VoxelQuads = {
       id: this.id.slice(0, n),
       ambientOcclusion,
       ao: this.ao.slice(0, n * 4),
@@ -144,6 +166,9 @@ class QuadBuffer {
       origin: this.origin.slice(0, n * 3),
       size: this.size.slice(0, n * 2),
     };
+    if (this.light !== undefined)
+      quads.light = this.light.slice(0, n * 8);
+    return quads;
   }
 
   private grow(): void {
@@ -158,6 +183,11 @@ class QuadBuffer {
     size.set(this.size);
     const ao = new Uint8Array(capacity * 4);
     ao.set(this.ao);
+    if (this.light !== undefined) {
+      const light = new Uint8Array(capacity * 8);
+      light.set(this.light);
+      this.light = light;
+    }
     this.capacity = capacity;
     this.face = face;
     this.id = id;
@@ -166,8 +196,8 @@ class QuadBuffer {
     this.ao = ao;
   }
 
-  /** `ao` is four 2-bit values packed low to high, one per vertex. */
-  push(face: number, id: number, ox: number, oy: number, oz: number, w: number, h: number, ao: number): void {
+  /** `ao` is four 2-bit values packed low to high, one per vertex; `light` is the quad's eight light bytes, when it carries light. */
+  push(face: number, id: number, ox: number, oy: number, oz: number, w: number, h: number, ao: number, light?: Uint8Array): void {
     if (this.count === this.capacity)
       this.grow();
     const q = this.count++;
@@ -184,6 +214,8 @@ class QuadBuffer {
     this.ao[a + 1] = (ao >> 2) & 3;
     this.ao[a + 2] = (ao >> 4) & 3;
     this.ao[a + 3] = (ao >> 6) & 3;
+    if (this.light !== undefined && light !== undefined)
+      this.light.set(light, q * 8);
   }
 }
 
@@ -222,7 +254,34 @@ function emptySidesMask(sides: readonly VoxelFace[] | undefined): number {
 
 const defaultVisibility = (id: number): VoxelVisibility => (id === 0 ? 'empty' : 'opaque');
 
-/** The cells of the region plus a one-cell border, as ids and as 0 empty / 1 translucent / 2 opaque. */
+/** The region plus a one-cell border, read from a source: `w × h × d` is the region, x fastest. */
+function readBox(source: VoxelSource, min: Vec3, w: number, h: number, d: number): ArrayLike<number> {
+  const pw = w + 2;
+  const ph = h + 2;
+  const pd = d + 2;
+  const total = pw * ph * pd;
+  if (source.readRegion !== undefined) {
+    const cells = source.readRegion({ x: min.x - 1, y: min.y - 1, z: min.z - 1 }, { x: pw, y: ph, z: pd });
+    if (cells.length < total)
+      throw new RangeError(`voxel mesher: readRegion returned ${cells.length} cells, the region needs ${total}`);
+    return cells;
+  }
+  const filled = new Uint32Array(total);
+  let i = 0;
+  for (let z = 0; z < pd; z++) {
+    for (let y = 0; y < ph; y++) {
+      for (let x = 0; x < pw; x++)
+        filled[i++] = source.get(min.x + x - 1, min.y + y - 1, min.z + z - 1);
+    }
+  }
+  return filled;
+}
+
+/**
+ * The cells of the region plus a one-cell border, as ids and as 0 empty / 1
+ * translucent / 2 opaque. `sourceVis` is the same reading before `emptySides`
+ * cleared its slabs (the very array `vis` when nothing was cleared).
+ */
 function readPadded(
   source: VoxelSource,
   min: Vec3,
@@ -231,28 +290,12 @@ function readPadded(
   d: number,
   visibility: (id: number) => VoxelVisibility,
   emptyMask: number,
-): { ids: ArrayLike<number>; vis: Uint8Array } {
+): { ids: ArrayLike<number>; sourceVis: Uint8Array; vis: Uint8Array } {
   const pw = w + 2;
   const ph = h + 2;
   const pd = d + 2;
   const total = pw * ph * pd;
-  let ids: ArrayLike<number>;
-  if (source.readRegion !== undefined) {
-    ids = source.readRegion({ x: min.x - 1, y: min.y - 1, z: min.z - 1 }, { x: pw, y: ph, z: pd });
-    if (ids.length < total)
-      throw new RangeError(`voxel mesher: readRegion returned ${ids.length} cells, the region needs ${total}`);
-  }
-  else {
-    const filled = new Uint32Array(total);
-    let i = 0;
-    for (let z = 0; z < pd; z++) {
-      for (let y = 0; y < ph; y++) {
-        for (let x = 0; x < pw; x++)
-          filled[i++] = source.get(min.x + x - 1, min.y + y - 1, min.z + z - 1);
-      }
-    }
-    ids = filled;
-  }
+  const ids = readBox(source, min, w, h, d);
   const vis = new Uint8Array(total);
   // One lookup per distinct id: the table holds visibility + 1, `0` meaning "not asked yet".
   const table = new Uint8Array(UNKNOWN_CACHE);
@@ -277,9 +320,10 @@ function readPadded(
       vis[i] = known;
     }
   }
+  const sourceVis = emptyMask === 0 ? vis : vis.slice();
   if (emptyMask !== 0)
     clearSides(vis, pw, ph, pd, emptyMask);
-  return { ids, vis };
+  return { ids, sourceVis, vis };
 }
 
 /** Marks the padded slab beyond each side of `mask` (a bit per {@link VoxelFace}) empty. */
@@ -308,13 +352,20 @@ class Scan {
   private readonly ambientOcclusion: boolean;
   /** Padded index of the region's first cell. */
   private readonly base: number;
-  private readonly buffer = new QuadBuffer(1024);
+  private readonly buffer: QuadBuffer;
   private readonly dims: readonly [number, number, number];
   /** Padded index step per face, in {@link VoxelFace} order. */
   private readonly faceStep: readonly number[];
   private readonly ids: ArrayLike<number>;
+  /** The padded light bytes, when the mesh carries light. */
+  private readonly light: ArrayLike<number> | undefined;
+  /** One quad's eight light bytes, written by `lightOf`. */
+  private readonly lightScratch = new Uint8Array(8);
   private readonly min: Vec3;
   private readonly scratch = new Int32Array(3);
+  private readonly smoothLight: boolean;
+  /** Visibility as the source's ids make it, which `emptySides` does not override: what light averaging skips. */
+  private readonly sourceVis: Uint8Array;
   private readonly stride: readonly [number, number, number];
   private readonly vis: Uint8Array;
 
@@ -323,12 +374,17 @@ class Scan {
     this.min = min;
     this.dims = [w, h, d];
     this.ambientOcclusion = options.ambientOcclusion === true;
+    this.smoothLight = options.smoothLight !== false;
     const emptyMask = emptySidesMask(options.emptySides);
-    const { ids, vis } = w * h * d === 0
-      ? { ids: [] as number[], vis: new Uint8Array(0) }
+    const empty = w * h * d === 0;
+    const { ids, sourceVis, vis } = empty
+      ? { ids: [] as number[], sourceVis: new Uint8Array(0), vis: new Uint8Array(0) }
       : readPadded(source, min, w, h, d, options.visibility ?? defaultVisibility, emptyMask);
     this.ids = ids;
     this.vis = vis;
+    this.sourceVis = sourceVis;
+    this.light = options.light === undefined ? undefined : (empty ? [] : readBox(options.light, min, w, h, d));
+    this.buffer = new QuadBuffer(1024, options.light !== undefined);
     const sy = w + 2;
     const sz = sy * (h + 2);
     this.stride = [1, sy, sz];
@@ -369,9 +425,12 @@ class Scan {
     const [w, h, d] = this.dims;
     const { base, buffer, ids, scratch, stride, vis } = this;
     const ao = this.ambientOcclusion;
+    const lit = this.light !== undefined;
+    const lightScratch = this.lightScratch;
     const maxPlane = Math.max(w * h, h * d, d * w);
     const maskId = new Uint32Array(maxPlane);
-    const maskAo = new Int8Array(maxPlane);
+    // Per mergeable cell: its flat occlusion count (2 bits), sky (8 bits), block (8 bits); NONE for the rest.
+    const maskKey = new Int32Array(maxPlane);
     for (let f = 0; f < 6; f++) {
       const axis = f >> 1;
       const ua = (axis + 1) % 3;
@@ -388,44 +447,45 @@ class Scan {
         for (let j = 0; j < nv; j++) {
           for (let i = 0; i < nu; i++, k++) {
             const p = slice + i * su + j * sv;
-            maskAo[k] = NONE;
+            maskKey[k] = NONE;
             if (vis[p] === 0 || !this.drawn(p, f))
               continue;
-            if (!ao) {
+            if (!ao && !lit) {
               maskId[k] = ids[p]!;
-              maskAo[k] = 0;
+              maskKey[k] = 0;
               continue;
             }
-            const packed = this.aoOf(p, f);
-            const flat = packed & 3;
-            if (packed === flat * 0x55) {
+            const packed = ao ? this.aoOf(p, f) : 0;
+            const flatAo = packed & 3;
+            const flatLight = !lit || this.lightOf(p, f);
+            if (packed === flatAo * 0x55 && flatLight) {
               maskId[k] = ids[p]!;
-              maskAo[k] = flat;
+              maskKey[k] = flatAo | (lit ? (lightScratch[0]! << 2) | (lightScratch[1]! << 10) : 0);
             }
             else {
               scratch[axis] = s + lift;
               scratch[ua] = i;
               scratch[va] = j;
-              buffer.push(f, ids[p]!, scratch[0]!, scratch[1]!, scratch[2]!, 1, 1, packed);
+              buffer.push(f, ids[p]!, scratch[0]!, scratch[1]!, scratch[2]!, 1, 1, packed, lit ? lightScratch : undefined);
             }
           }
         }
         for (let j = 0; j < nv; j++) {
           for (let i = 0; i < nu; i++) {
             const at = i + nu * j;
-            const flat = maskAo[at]!;
-            if (flat === NONE)
+            const key = maskKey[at]!;
+            if (key === NONE)
               continue;
             const id = maskId[at]!;
             let width = 1;
-            while (i + width < nu && maskAo[at + width] === flat && maskId[at + width] === id)
+            while (i + width < nu && maskKey[at + width] === key && maskId[at + width] === id)
               width++;
             let height = 1;
             while (j + height < nv) {
               const row = at + nu * height;
               let same = true;
               for (let c = 0; c < width; c++) {
-                if (maskAo[row + c] !== flat || maskId[row + c] !== id) {
+                if (maskKey[row + c] !== key || maskId[row + c] !== id) {
                   same = false;
                   break;
                 }
@@ -437,12 +497,20 @@ class Scan {
             for (let r = 0; r < height; r++) {
               const row = at + nu * r;
               for (let c = 0; c < width; c++)
-                maskAo[row + c] = NONE;
+                maskKey[row + c] = NONE;
             }
             scratch[axis] = s + lift;
             scratch[ua] = i;
             scratch[va] = j;
-            buffer.push(f, id, scratch[0]!, scratch[1]!, scratch[2]!, width, height, flat * 0x55);
+            if (lit) {
+              const sky = (key >> 2) & 255;
+              const block = key >> 10;
+              for (let k = 0; k < 8; k += 2) {
+                lightScratch[k] = sky;
+                lightScratch[k + 1] = block;
+              }
+            }
+            buffer.push(f, id, scratch[0]!, scratch[1]!, scratch[2]!, width, height, (key & 3) * 0x55, lit ? lightScratch : undefined);
           }
         }
       }
@@ -450,11 +518,80 @@ class Scan {
     return buffer.finish(this.min, ao);
   }
 
+  /**
+   * Fills `lightScratch` with the light of the face `f` of the cell at padded index
+   * `p`: per vertex, in vertex order, sky then block in sixteenths of a level.
+   * Returns whether all four vertices share one value per channel.
+   */
+  private lightOf(p: number, f: number): boolean {
+    const out = this.lightScratch;
+    const light = this.light!;
+    const o = p + this.faceStep[f]!;
+    if (!this.smoothLight) {
+      const v = light[o]!;
+      for (let k = 0; k < 8; k += 2) {
+        out[k] = (v >> 4) * 16;
+        out[k + 1] = (v & 15) * 16;
+      }
+      return true;
+    }
+    const axis = f >> 1;
+    const su = this.stride[(axis + 1) % 3]!;
+    const sv = this.stride[(axis + 2) % 3]!;
+    this.vertexLight(o, -su, -sv, 0);
+    if ((f & 1) === 0) {
+      this.vertexLight(o, su, -sv, 2);
+      this.vertexLight(o, su, sv, 4);
+      this.vertexLight(o, -su, sv, 6);
+    }
+    else {
+      this.vertexLight(o, -su, sv, 2);
+      this.vertexLight(o, su, sv, 4);
+      this.vertexLight(o, su, -sv, 6);
+    }
+    return out[0] === out[2] && out[0] === out[4] && out[0] === out[6]
+      && out[1] === out[3] && out[1] === out[5] && out[1] === out[7];
+  }
+
+  /** The averaged light of the vertex between the front cell `o` and its neighbours `o + a`, `o + b` and `o + a + b`. */
+  private vertexLight(o: number, a: number, b: number, slot: number): void {
+    const light = this.light!;
+    const opaque = this.sourceVis;
+    const sideA = opaque[o + a] === 2;
+    const sideB = opaque[o + b] === 2;
+    let sky = 0;
+    let block = 0;
+    let n = 0;
+    if (opaque[o] !== 2) {
+      sky += light[o]! >> 4;
+      block += light[o]! & 15;
+      n++;
+    }
+    if (!sideA) {
+      sky += light[o + a]! >> 4;
+      block += light[o + a]! & 15;
+      n++;
+    }
+    if (!sideB) {
+      sky += light[o + b]! >> 4;
+      block += light[o + b]! & 15;
+      n++;
+    }
+    if (!(sideA && sideB) && opaque[o + a + b] !== 2) {
+      sky += light[o + a + b]! >> 4;
+      block += light[o + a + b]! & 15;
+      n++;
+    }
+    this.lightScratch[slot] = n === 0 ? 0 : Math.round(16 * sky / n);
+    this.lightScratch[slot + 1] = n === 0 ? 0 : Math.round(16 * block / n);
+  }
+
   /** One quad per drawn face. */
   visibleFaces(): VoxelQuads {
     const [w, h, d] = this.dims;
     const { buffer, ids, vis } = this;
     const ao = this.ambientOcclusion;
+    const lit = this.light !== undefined;
     const sy = this.stride[1];
     const sz = this.stride[2];
     for (let z = 0; z < d; z++) {
@@ -466,6 +603,8 @@ class Scan {
           for (let f = 0; f < 6; f++) {
             if (!this.drawn(p, f))
               continue;
+            if (lit)
+              this.lightOf(p, f);
             buffer.push(
               f,
               ids[p]!,
@@ -475,6 +614,7 @@ class Scan {
               1,
               1,
               ao ? this.aoOf(p, f) : 0,
+              lit ? this.lightScratch : undefined,
             );
           }
         }
@@ -490,7 +630,8 @@ class Scan {
  * the same faces as {@link meshVisibleFaces} (equal area per direction) and never
  * merges across ids. With `ambientOcclusion`, only cells whose four vertices share
  * one occlusion count merge, and only with cells of the same count; the others
- * stay single-cell quads so the shading does not smear. The region and the same
+ * stay single-cell quads so the shading does not smear; with `light` the same
+ * holds for each channel's four vertex values. The region and the same
  * one-cell border are read as in {@link meshVisibleFaces}.
  *
  * @throws RangeError for a `region.size` that is not non-negative integers, a
@@ -516,11 +657,12 @@ export function meshGreedyQuads(source: VoxelSource, region: VoxelRegion, option
  * region; their coordinates are region-local (see {@link VoxelQuads}).
  *
  * With `emptySides`, the border beyond each listed side reads as empty instead.
+ * With `light`, each quad also records its light per vertex (see {@link VoxelQuads}).
  *
  * @throws RangeError for a `region.size` that is not non-negative integers, a
  * non-finite `region.min`, an `emptySides` entry that is not a {@link VoxelFace},
- * or a `visibility` that returns something else than `'empty'`, `'translucent'`
- * or `'opaque'`.
+ * a `visibility` that returns something else than `'empty'`, `'translucent'`
+ * or `'opaque'`, or a `readRegion` that returns too few cells.
  */
 export function meshVisibleFaces(source: VoxelSource, region: VoxelRegion, options: VoxelMeshOptions = {}): VoxelQuads {
   return new Scan(source, region, options).visibleFaces();
