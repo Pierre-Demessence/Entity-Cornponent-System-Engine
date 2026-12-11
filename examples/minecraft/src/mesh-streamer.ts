@@ -113,7 +113,7 @@ function editsOf(world: VoxelWorld, x: number, z: number, level: number): Coarse
 
 /**
  * The streamer of the world's meshes. Near the player a node is one chunk column
- * meshed once the data of the column and its eight neighbours is loaded; farther
+ * meshed once the data and light of the column and its eight neighbours are loaded; farther
  * out a node covers `2^level` columns per side, built from generated terrain
  * with the player's edits laid over it, and drawn with blocks `2^level` wide.
  * Each shown node has one chunk entity for the renderer, whose `mesh` counter
@@ -134,7 +134,7 @@ export function makeMeshStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
       max: { x: VOXEL_MAX_CHUNK_COORD, y: 0, z: VOXEL_MAX_CHUNK_COORD },
       min: { x: -VOXEL_MAX_CHUNK_COORD, y: 0, z: -VOXEL_MAX_CHUNK_COORD },
     },
-    ready: (coord, level) => level > 0 || hasNineData(world, coord.x, coord.z),
+    ready: (coord, level) => level > 0 || hasNineLoaded(world, coord.x, coord.z),
     load: (coord, level) => {
       const { x: cx, z: cz } = coord;
       if (level > 0) {
@@ -183,11 +183,11 @@ export function makeMeshStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
   });
 }
 
-/** Whether the data of column (`cx`, `cz`) and of the eight around it is loaded: what a level-0 mesh job reads. */
-function hasNineData(world: VoxelWorld, cx: number, cz: number): boolean {
+/** Whether the data and the light of column (`cx`, `cz`) and of the eight around it are loaded: what a level-0 mesh job reads, the light final once the eight around are lit. */
+function hasNineLoaded(world: VoxelWorld, cx: number, cz: number): boolean {
   for (let dz = -1; dz <= 1; dz++) {
     for (let dx = -1; dx <= 1; dx++) {
-      if (world.dataStreamer.status(cx + dx, 0, cz + dz) !== 'loaded')
+      if (world.dataStreamer.status(cx + dx, 0, cz + dz) !== 'loaded' || !world.light.isLit(cx + dx, 0, cz + dz))
         return false;
     }
   }

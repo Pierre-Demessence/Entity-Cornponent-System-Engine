@@ -29,9 +29,11 @@ export interface StreamOptions {
 /**
  * The streamer of the world's data: it generates the chunk columns around the
  * player through `jobs`, writes them into the grid when they are applied, and
- * deletes them when it unloads them. A chunk is lit once its cells are written
- * (with the light a job computed with them, when it did) and unlit when it unloads. A mesh that read them stays drawn: its
- * re-mesh waits until the data around it is loaded again (`ready`, mesh-streamer.ts).
+ * deletes them when it unloads them. A chunk is queued to be lit once its cells
+ * are written (with the light a job computed with them, when it did) and to be
+ * unlit when it unloads; `world.lightQueue` does that a few chunks per tick. A
+ * mesh that read them stays drawn: its re-mesh waits until the data and light
+ * around it are loaded again (`ready`, mesh-streamer.ts).
  * A chunk the player edited is copied out before it goes and comes back from the
  * copy instead of the job.
  * A chunk is "loaded" exactly while the streamer says so: the grid alone cannot
@@ -57,7 +59,7 @@ export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
     },
     onLoad: (coord, { cells, light }) => {
       world.grid.writeRegion({ x: coord.x * CHUNK, y: 0, z: coord.z * CHUNK }, { x: CHUNK, y: HEIGHT, z: CHUNK }, cells);
-      world.light.addChunk(coord.x, 0, coord.z, light);
+      world.lightQueue.add(coord.x, coord.z, light);
     },
     onUnload: (coord) => {
       // Only a chunk the player edited is kept; any other regenerates the same.
@@ -67,7 +69,7 @@ export function makeDataStreamer(world: VoxelWorld, jobs: TerrainJobs, options: 
         world.savedChunks.set(chunkKey(coord.x, coord.z), cells);
       }
       world.grid.deleteChunk(coord.x, 0, coord.z);
-      world.light.removeChunk(coord.x, 0, coord.z);
+      world.lightQueue.remove(coord.x, coord.z);
     },
   });
 }

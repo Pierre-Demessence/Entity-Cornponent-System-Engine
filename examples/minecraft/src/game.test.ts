@@ -12,6 +12,7 @@ import { Block, BLOCK_EMISSION, BLOCK_OPACITY, HOTBAR } from './blocks';
 import { CameraTag, ChunkDef, ChunkTag, CooldownDef, GroundedDef, PlayerTag, Position3DDef, ready, ShapeAabb3DDef, Velocity3DDef } from './components';
 import { updateView } from './frame';
 import { JUMP_IMPULSE, makeWorld, playerLook, REACH, resetGame, respawn, selectedBlock, setBlock, spawnHold, WALK_SPEED, WORLD_SEED } from './game';
+import { LIGHT_BURST } from './light-queue';
 import { facesOf, nodesPerLevel } from './mesh-streamer';
 import { inputSystem, interactSystem, movementSystem, streamingSystem } from './systems';
 import { litChunk, meshChunk, meshCoarse, paddedBox } from './terrain-jobs';
@@ -104,7 +105,7 @@ function makeFreshState(options: WorldOptions = {}): GameState {
     selected: 0,
     spawning: true,
     target: null,
-    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedData, mesh: meshChunk }, ...SMALL, ...options }),
+    world: makeWorld({ jobs: { coarse: coarseCached, generate: cachedData, mesh: meshChunk }, lightPerTick: Infinity, lightTickMs: Infinity, ...SMALL, ...options }),
   } as unknown as GameState;
   resetGame(state);
   return state;
@@ -124,7 +125,7 @@ function settle(state: GameState): void {
   // A swap of nodes can wait a tick or two for the rest of its group, so one tick without a change is not the end.
   while (steady < 3) {
     const now = dataStreamer.loadedCount + meshStreamer.loadedCount;
-    steady = now === loaded && dataStreamer.pendingCount + meshStreamer.pendingCount === 0 ? steady + 1 : 0;
+    steady = now === loaded && dataStreamer.pendingCount + meshStreamer.pendingCount + state.world.lightQueue.size === 0 ? steady + 1 : 0;
     loaded = now;
     tick(state);
   }
@@ -1361,6 +1362,7 @@ describe('block light', () => {
     for (const [coord] of dataStreamer.entries())
       expect(light.isLit(coord.x, 0, coord.z)).toBe(true);
     dataStreamer.unload(2, 0, 2);
+    state.world.lightQueue.run(Infinity);
     expect(light.isLit(2, 0, 2)).toBe(false);
     expect(light.isLit(3, 0, 3)).toBe(true);
   });
@@ -1372,6 +1374,7 @@ describe('block light', () => {
     const before = light.getChunk(1, 0, 1)!.data.slice();
     dataStreamer.unload(1, 0, 1);
     expect(state.world.savedChunks.has(chunkKey(1, 1))).toBe(true);
+    state.world.lightQueue.run(Infinity);
     expect(light.getChunk(1, 0, 1)).toBeUndefined();
     tick(state, 4);
     expect(dataStreamer.status(1, 0, 1)).toBe('loaded');
@@ -1402,6 +1405,100 @@ describe('block light', () => {
     }
     expect(expectPaddedLightsExact(state, jobs)).toBeGreaterThan(4);
   }, 30_000);
+
+  describe('on a budget of one chunk per tick', () => {
+    /** How many loaded chunk columns are lit. */
+    function litCount(state: GameState): number {
+      let lit = 0;
+      for (const [coord] of state.world.dataStreamer.entries()) {
+        if (state.world.light.isLit(coord.x, 0, coord.z))
+          lit++;
+      }
+      return lit;
+    }
+
+    it('lights at most one chunk per tick, and meshes a chunk only once it and its eight neighbours are lit', () => {
+      const jobs = recordingJobs();
+      const unlitAtMesh: string[] = [];
+      let state: GameState | undefined;
+      const mesh: TerrainJobs['mesh'] = (cx, cz, padded, openSides, light) => {
+        for (let dz = -1; dz <= 1; dz++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!state!.world.light.isLit(cx + dx, 0, cz + dz))
+              unlitAtMesh.push(chunkKey(cx, cz));
+          }
+        }
+        return jobs.mesh(cx, cz, padded, openSides, light);
+      };
+      // Fewer chunks than the backlog that makes the world catch up.
+      state = makeFreshState({ data: { loadRadius: 48, unloadRadius: 48 }, jobs: { ...jobs, mesh }, lightPerTick: 1 });
+      let before = 0;
+      let queued = 0;
+      for (let i = 0; i < 400; i++) {
+        tick(state);
+        queued = Math.max(queued, state.world.lightQueue.size);
+        const now = litCount(state);
+        expect(now - before).toBeLessThanOrEqual(1);
+        before = now;
+      }
+      expect(queued).toBeGreaterThan(1);
+      settle(state);
+      expect(state.world.lightQueue.size).toBe(0);
+      expect(litCount(state)).toBe(state.world.dataStreamer.loadedCount);
+      expect(jobs.meshCalls.length).toBeGreaterThan(4);
+      expect(unlitAtMesh).toEqual([]);
+      expect(expectPaddedLightsExact(state, jobs)).toBeGreaterThan(4);
+    }, 30_000);
+
+    it('lights up to the burst per tick while a long backlog waits, and settles', () => {
+      const state = makeFreshState({ data: { loadRadius: 128, unloadRadius: 128 }, lightPerTick: 1 });
+      let before = 0;
+      let most = 0;
+      for (let i = 0; i < 400; i++) {
+        tick(state);
+        const now = litCount(state);
+        most = Math.max(most, now - before);
+        before = now;
+      }
+      expect(most).toBe(LIGHT_BURST);
+      settle(state);
+      expect(state.world.lightQueue.size).toBe(0);
+      expect(litCount(state)).toBe(state.world.dataStreamer.loadedCount);
+    }, 30_000);
+
+    it('lights a chunk edited while it waits from its edited cells', () => {
+      const jobs = recordingJobs();
+      const state = makeFreshState({ jobs, lightPerTick: 1 });
+      let waiting: { x: number; z: number } | undefined;
+      for (let i = 0; i < 60 && !waiting; i++) {
+        tick(state);
+        waiting = [...state.world.dataStreamer.entries()].map(([coord]) => coord).find(coord => !state.world.light.isLit(coord.x, 0, coord.z));
+      }
+      expect(waiting).toBeDefined();
+      const x = waiting!.x * CHUNK + 8;
+      const z = waiting!.z * CHUNK + 8;
+      setBlock(state.world, x, HEIGHT - 2, z, Block.Torch);
+      expect(state.world.light.isLit(waiting!.x, 0, waiting!.z)).toBe(false);
+      settle(state);
+      expect(state.world.light.block(x, HEIGHT - 2, z)).toBe(14);
+      expect(state.world.light.block(x + 1, HEIGHT - 2, z)).toBe(13);
+      expect(expectPaddedLightsExact(state, jobs)).toBeGreaterThan(4);
+    }, 30_000);
+
+    it('drops the light a chunk waits for when its data unloads first', () => {
+      const state = makeFreshState({ lightPerTick: 1 });
+      let waiting: { x: number; z: number } | undefined;
+      for (let i = 0; i < 60 && !waiting; i++) {
+        tick(state);
+        waiting = [...state.world.dataStreamer.entries()].map(([coord]) => coord).find(coord => !state.world.light.isLit(coord.x, 0, coord.z));
+      }
+      expect(waiting).toBeDefined();
+      const queued = state.world.lightQueue.size;
+      state.world.dataStreamer.unload(waiting!.x, 0, waiting!.z);
+      expect(state.world.lightQueue.size).toBe(queued - 1);
+      expect(state.world.light.isLit(waiting!.x, 0, waiting!.z)).toBe(false);
+    });
+  });
 
   it('starts with an empty light store after a reset', () => {
     const state = makeState();

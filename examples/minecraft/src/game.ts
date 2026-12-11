@@ -31,10 +31,17 @@ import {
 } from './components';
 import { makeDataStreamer } from './data-streamer';
 import { inlineJobs } from './inline-jobs';
+import { LightQueue } from './light-queue';
 import { makeMeshStreamer, MESH_LOD_RADII } from './mesh-streamer';
 import { CHUNK, chunkKey, chunkOf, HEIGHT, inMap, LIGHT_RULES, surfaceY } from './voxels';
 
 export const WORLD_SEED = 1337;
+
+/** Chunk columns the light store lights or unlights per streaming tick: one costs about a millisecond, and a sprint loads a chunk every few ticks. */
+export const LIGHT_PER_TICK = 1;
+
+/** The length a streaming tick stays under, in milliseconds: a light job starts only when it fits (see `LightQueue.run`). */
+export const LIGHT_TICK_MS = 4;
 
 // Physics (1 world unit = 1 block ≈ 1 m).
 export const GRAVITY = 30;
@@ -73,6 +80,10 @@ export interface WorldOptions {
   data?: StreamOptions;
   /** Default: `inlineJobs(WORLD_SEED)`, on the calling thread. */
   jobs?: TerrainJobs;
+  /** Chunk columns lit or unlit per tick. Default {@link LIGHT_PER_TICK}. */
+  lightPerTick?: number;
+  /** The length, in milliseconds, a streaming tick keeps its light jobs within. Default {@link LIGHT_TICK_MS}. */
+  lightTickMs?: number;
   mesh?: MeshStreamOptions;
 }
 
@@ -92,8 +103,14 @@ export class VoxelWorld extends EcsWorld {
   readonly grid = new VoxelGrid({ chunkSize: { x: CHUNK, y: HEIGHT, z: CHUNK }, idType: 'uint8' });
   /** Whether the chunk column `(cx, cz)` has its data loaded: what collision and picking read, and the only way to tell, since a column of air creates no grid chunk. */
   readonly hasData = (cx: number, cz: number): boolean => this.dataStreamer.status(cx, 0, cz) === 'loaded';
-  /** The light of the loaded chunk columns: added with their data, removed when it unloads, and kept up to date by `setBlock`. */
+  /** The light of the loaded chunk columns: added after their data, removed after it unloads (both through `lightQueue`), and kept up to date by `setBlock`. */
   readonly light = new VoxelLight(this.grid, LIGHT_RULES);
+  /** How many chunk columns `lightQueue` runs per streaming tick. */
+  readonly lightPerTick: number;
+  /** The chunk columns whose light is added or removed on the coming ticks, `lightPerTick` at a time. */
+  readonly lightQueue = new LightQueue(this.light);
+  /** The length, in milliseconds, a streaming tick keeps its light jobs within. */
+  readonly lightTickMs: number;
   readonly meshStreamer: ChunkStreamer<MeshEntry>;
 
   /** The coarsest level of the mesh streamer's nodes: its `lodRadii` count. */
@@ -124,6 +141,8 @@ export class VoxelWorld extends EcsWorld {
     this.registerTag(CameraTag);
     this.registerTag(ChunkTag);
     const jobs = options.jobs ?? inlineJobs(WORLD_SEED);
+    this.lightPerTick = options.lightPerTick ?? LIGHT_PER_TICK;
+    this.lightTickMs = options.lightTickMs ?? LIGHT_TICK_MS;
     this.meshTopLevel = (options.mesh?.lodRadii ?? MESH_LOD_RADII).length;
     this.dataStreamer = makeDataStreamer(this, jobs, options.data);
     this.meshStreamer = makeMeshStreamer(this, jobs, options.mesh);
@@ -242,6 +261,8 @@ export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id:
     return;
   const previous = world.grid.get(x, y, z);
   world.grid.set(x, y, z, id);
+  // A chunk still waiting for its light is lit from its cells, which this edit changed.
+  world.lightQueue.invalidate(chunkOf(x), chunkOf(z));
   world.light.updateCell(x, y, z, previous);
   world.editedChunks.add(chunkKey(chunkOf(x), chunkOf(z)));
 }
@@ -250,7 +271,8 @@ export function setBlock(world: VoxelWorld, x: number, y: number, z: number, id:
 export function resetGame(state: GameState): void {
   const world = state.world;
   world.meshStreamer.clear();
-  // Before the data streamer unloads its chunks, so each of them leaves an already empty light store.
+  // Before the data streamer unloads its chunks, so each of them finds the light store and its queue already empty.
+  world.lightQueue.clear();
   world.light.clear();
   world.dataStreamer.clear();
   // After the clear, which saves the edited chunks it unloads.

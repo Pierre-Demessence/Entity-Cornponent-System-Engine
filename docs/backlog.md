@@ -363,6 +363,14 @@ are unranked.
   `WorkerThreadPool.add_task` takes `high_priority`; the web analogue is an
   `AbortSignal`). Gate: a consumer queueing more jobs than workers with mixed
   urgency.
+- **`modules/voxel` — resumable `VoxelLight` passes** — **Deferred**:
+  `addChunk` of a 16 × 48 × 16 chunk costs 1.8 ms (median, up to 2.6 ms) and
+  `removeChunk` 0.7 ms (up to 2.8 ms with a refill) in `examples/minecraft`,
+  which therefore starts one job a tick, and only when it fits in the tick's 4 ms;
+  a pass cannot stop part way, so a job that runs longer than expected still
+  pushes a tick past 4 ms (0.05 to 0.2 % of the ticks in a sprint). A budget in
+  cells or milliseconds, resumed on the next call, would bound every tick. Gate:
+  a play test that stutters while streaming, or a consumer with taller chunks.
 
 ## Website
 
