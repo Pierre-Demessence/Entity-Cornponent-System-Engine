@@ -19,11 +19,8 @@ is Ben Arnold's (Seed of Andromeda, "Fast Flood Fill Lighting", site unreachable
 when checked: TLS failure); Voxelize and Canvas describe the same pass.
 godot_voxel documents no per-cell light.
 
-Status: plan awaiting approval. Implementation starts once
-`docs/plans/world-streaming.md` is finished (deleted); Item 1 then re-reads
-`src/modules/chunk-streaming/README.md` and the minecraft sources and adapts the
-names below to what shipped. Block LOD (voxel-lod) has landed, so "Block LOD"
-below applies.
+Status: Item 2 is next; Item 1 is done. Block LOD (voxel-lod) has landed, so
+"Block LOD" below applies.
 
 ## Goal
 
@@ -203,7 +200,7 @@ flowchart LR
 
 ## Checklist
 
-- [ ] **Item 1 — light rules and flood fill.** `src/modules/voxel/light.ts`
+- [x] **Item 1 — light rules and flood fill.** `src/modules/voxel/light.ts`
   (`VoxelLightOptions`, `VOXEL_LIGHT_MAX`, `computeVoxelLight`), a brute-force
   reference in the test file, index export, README "Light" section with a
   runnable sample (AC1).

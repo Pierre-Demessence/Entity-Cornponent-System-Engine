@@ -11188,6 +11188,7 @@
               "src/modules/physics-rapier-3d/rapier-physics.test.ts",
               "src/modules/tween/tween.test.ts",
               "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/light.test.ts",
               "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/sweep.test.ts",
@@ -11649,6 +11650,7 @@
         "src/modules/timeline/tween-track.test.ts",
         "src/modules/tween/tween.test.ts",
         "src/modules/voxel/downsample.test.ts",
+        "src/modules/voxel/light.test.ts",
         "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
@@ -22240,6 +22242,27 @@
       "other": [],
       "symbols": [
         {
+          "name": "computeVoxelLight",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "fn",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/light.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
           "name": "downsampleVoxels",
           "coveredByExample": true,
           "example": {
@@ -22419,6 +22442,27 @@
             "consumers": [
               "src/modules/voxel/geometry.test.ts",
               "src/modules/voxel/mesher.test.ts"
+            ],
+            "typeOnly": false
+          }
+        },
+        {
+          "name": "VOXEL_LIGHT_MAX",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": true,
+          "kind": "const",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/light.test.ts"
             ],
             "typeOnly": false
           }
@@ -22617,6 +22661,7 @@
             "consumers": [
               "src/modules/voxel/downsample.test.ts",
               "src/modules/voxel/geometry.test.ts",
+              "src/modules/voxel/light.test.ts",
               "src/modules/voxel/mesher.test.ts",
               "src/modules/voxel/voxel-grid.test.ts"
             ],
@@ -22659,6 +22704,27 @@
           "test": {
             "consumers": [
               "src/modules/voxel/voxel-grid.test.ts"
+            ],
+            "typeOnly": true
+          }
+        },
+        {
+          "name": "VoxelLightOptions",
+          "coveredByExample": false,
+          "example": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "isValue": false,
+          "kind": "interface",
+          "noExternalConsumer": false,
+          "other": {
+            "consumers": [],
+            "typeOnly": false
+          },
+          "test": {
+            "consumers": [
+              "src/modules/voxel/light.test.ts"
             ],
             "typeOnly": true
           }
@@ -22811,6 +22877,7 @@
           },
           "test": {
             "consumers": [
+              "src/modules/voxel/light.test.ts",
               "src/modules/voxel/lod-seams.test.ts"
             ],
             "typeOnly": true
@@ -22835,6 +22902,7 @@
           "test": {
             "consumers": [
               "src/modules/voxel/downsample.test.ts",
+              "src/modules/voxel/light.test.ts",
               "src/modules/voxel/lod-seams.test.ts",
               "src/modules/voxel/mesher.test.ts"
             ],
@@ -22905,15 +22973,16 @@
       "tests": [
         "src/modules/voxel/downsample.test.ts",
         "src/modules/voxel/geometry.test.ts",
+        "src/modules/voxel/light.test.ts",
         "src/modules/voxel/lod-seams.test.ts",
         "src/modules/voxel/mesher.test.ts",
         "src/modules/voxel/sweep.test.ts",
         "src/modules/voxel/traversal.test.ts",
         "src/modules/voxel/voxel-grid.test.ts"
       ],
-      "typeTotal": 17,
+      "typeTotal": 18,
       "typeUsedByExample": 6,
-      "valueTotal": 13,
+      "valueTotal": 15,
       "valueUsedByExample": 10
     },
     {
@@ -24697,6 +24766,11 @@
       "total": 6
     },
     {
+      "importPath": "@pierre/ecs/modules/voxel",
+      "missing": 5,
+      "total": 15
+    },
+    {
       "importPath": "@pierre/ecs/modules/asset-loader",
       "missing": 4,
       "total": 8
@@ -24745,11 +24819,6 @@
       "importPath": "@pierre/ecs/modules/timeline",
       "missing": 3,
       "total": 14
-    },
-    {
-      "importPath": "@pierre/ecs/modules/voxel",
-      "missing": 3,
-      "total": 13
     },
     {
       "importPath": "@pierre/ecs/modules/particles",
@@ -24824,10 +24893,10 @@
     "entriesWithoutExample": 7,
     "modules": 57,
     "noExternalConsumer": 314,
-    "symbols": 949,
-    "typeSymbols": 469,
-    "valueSymbols": 480,
+    "symbols": 952,
+    "typeSymbols": 470,
+    "valueSymbols": 482,
     "valueWithNoConsumer": 5,
-    "valueWithoutExample": 188
+    "valueWithoutExample": 190
   }
 }

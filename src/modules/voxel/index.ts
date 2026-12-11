@@ -9,6 +9,11 @@ export {
   voxelQuadsToMesh,
 } from './geometry';
 export {
+  computeVoxelLight,
+  VOXEL_LIGHT_MAX,
+  type VoxelLightOptions,
+} from './light';
+export {
   meshGreedyQuads,
   meshVisibleFaces,
   VOXEL_FACE_NORMALS,

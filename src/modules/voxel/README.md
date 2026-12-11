@@ -4,7 +4,8 @@ A block world: a sparse 3D grid of integer cell ids kept in chunks, with a
 version on every chunk so a renderer knows which ones to rebuild, plus the
 queries a game asks of it: which block a ray points at, how far a box can move
 before it hits one, the faces of a region as quads and as renderer-ready
-arrays, and a region shrunk to coarser cells for far views. It holds plain data
+arrays, a region shrunk to coarser cells for far views, and the sky and block
+light of a region. It holds plain data
 and functions and works without a world or any entities; a game decides what
 each id means, which ids are solid and how each looks.
 
@@ -650,6 +651,76 @@ border reads empty on every side.
   stands for, `2 ** level` for a downsampled region: positions and UVs grow by it,
   and `color` and `brightness` receive blocks. Place the mesh at the region's `min`
   times `scale`.
+
+## Light
+
+```ts
+import { computeVoxelLight, VoxelGrid } from '@pierre/ecs/modules/voxel';
+
+const STONE = 1;
+const TORCH = 2;
+const grid = new VoxelGrid({ idType: 'uint8' });
+grid.fill({ x: 0, y: 0, z: 0 }, { x: 8, y: 1, z: 8 }, STONE);    // a floor
+grid.fill({ x: 0, y: 4, z: 0 }, { x: 8, y: 1, z: 8 }, STONE);    // a roof
+grid.set(3, 1, 3, TORCH);
+
+const region = { min: { x: 0, y: 0, z: 0 }, size: { x: 8, y: 6, z: 8 } };
+const light = computeVoxelLight(grid, region, {
+  emission: id => (id === TORCH ? 14 : 0),
+  opacity: id => (id === 0 || id === TORCH ? 0 : 15),
+  sky: 6,                                                        // every cell from y = 6 up is open sky
+});
+
+const at = (x: number, y: number, z: number): number => light[x + 8 * (y + 6 * z)]!;
+console.log(at(3, 1, 3) & 15, at(5, 1, 3) & 15);                 // block light: 14 at the torch, 12 two cells away
+console.log(at(3, 5, 3) >> 4, at(3, 2, 3) >> 4);                 // sky light: 15 above the roof, 0 under it
+```
+
+`computeVoxelLight` works out the light of a region of cells: per cell one byte,
+`sky << 4 | block`, each channel from `0` (dark) to `15` (full). The two channels
+are kept apart so a game can scale the sky one for the time of day without
+computing the light again.
+
+```ts
+interface VoxelLightOptions {
+  emission?: (id: number) => number;   // block light a cell gives off, 0..15; default 0
+  opacity?: (id: number) => number;    // how much a cell dims the light entering it, 0..15
+  sky?: number;                        // the world y from which every cell is open sky
+}
+
+const VOXEL_LIGHT_MAX: 15;
+function computeVoxelLight(source: VoxelSource, region: VoxelRegion, options?: VoxelLightOptions, out?: Uint8Array): Uint8Array;
+```
+
+- **Layout.** The result is laid out like `readRegion` (x fastest, then y, then
+  z). Pass `out` to reuse an array: its first `size.x * size.y * size.z` bytes are
+  overwritten, and a shorter one throws a `RangeError`.
+- **Block light.** A cell's block light is the larger of its `emission` and
+  each face neighbour's block light minus `max(1, opacity)` of the cell: a torch
+  of 14 lights the cells within 13 steps, around corners, and a cell of opacity
+  `15` takes in nothing but still shines its own emission.
+- **Sky light.** The same rule over the neighbours' sky light, with one
+  exception: sky light `15` enters a cell of opacity `0` from above undimmed, so
+  open air under the sky is fully lit all the way down. A cell of opacity `1`
+  (leaves, water) costs sky light the same one step as any move, but stops that
+  undimmed fall. Light moving sideways under a roof loses one per cell.
+- **The sky.** Cells at `y >= sky` are open sky (sky `15`, block `0`) whatever the
+  source holds there, so keep every block below `sky`. Without `sky` there is no
+  sky light.
+- **Opacity.** The default is `0` for id `0` and `15` for any other id. One value
+  per id describes both what a block does to sky and to block light. Coming
+  from Minecraft Java, `1` is leaves and water: it costs block light nothing
+  extra and only ends the undimmed fall.
+- **The region is the world.** Cells outside it pass no light, as if solid, so a
+  region lit alone is darker along its edges than the same cells lit inside a
+  bigger one. Light travels at most 14 cells from its source, except the sky's
+  undimmed fall, which goes as deep as the air does: pad a region by 14 cells
+  sideways, and reach it up to `sky`, for its inner cells to read as they would
+  in the whole world.
+- **Rules.** `opacity` and `emission` are asked once for each distinct id and must
+  answer an integer from `0` to `15`, else a `RangeError`. A `size` that is not
+  non-negative integers, a non-finite `min`, a `sky` that is not an integer and a
+  `readRegion` that returns too few cells also throw.
 
 ## Dependencies
 

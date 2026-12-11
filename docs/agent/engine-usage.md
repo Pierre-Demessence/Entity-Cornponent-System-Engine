@@ -41,9 +41,9 @@ references it.
 
 ## Headline
 
-- 73 public entries (16 core, 57 modules) · 949 symbols (480 value, 469 type)
+- 73 public entries (16 core, 57 modules) · 952 symbols (482 value, 470 type)
 - 66 entries referenced by at least one example · 7 with none
-- 188 value symbols referenced by no example (5 of them with no external consumer at all)
+- 190 value symbols referenced by no example (5 of them with no external consumer at all)
 - 314 symbols with no external consumer
 
 ## Entries with no example reference
@@ -76,6 +76,7 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/pile` — 7 of 17 value exports unreferenced by any example
 - `@pierre/ecs/modules/debug` — 5 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/tmx` — 5 of 6 value exports unreferenced by any example
+- `@pierre/ecs/modules/voxel` — 5 of 15 value exports unreferenced by any example
 - `@pierre/ecs/modules/asset-loader` — 4 of 8 value exports unreferenced by any example
 - `@pierre/ecs/modules/animation` — 3 of 12 value exports unreferenced by any example
 - `@pierre/ecs/modules/camera` — 3 of 13 value exports unreferenced by any example
@@ -86,7 +87,6 @@ the shortlist for the next game in
 - `@pierre/ecs/modules/physics-rapier` — 3 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/texture-atlas` — 3 of 5 value exports unreferenced by any example
 - `@pierre/ecs/modules/timeline` — 3 of 14 value exports unreferenced by any example
-- `@pierre/ecs/modules/voxel` — 3 of 13 value exports unreferenced by any example
 - `@pierre/ecs/modules/particles` — 2 of 6 value exports unreferenced by any example
 - `@pierre/ecs/modules/physics-rapier-3d` — 2 of 7 value exports unreferenced by any example
 - `@pierre/ecs/modules/save` — 2 of 7 value exports unreferenced by any example
@@ -784,7 +784,7 @@ value 3/3 · type 1/3 · examples: asteroids, doom, frogger, game-of-life, jetpa
 
 ### `@pierre/ecs/modules/math`
 
-value 32/53 · type 2/4 · examples: breakout, critters, cutscene, doom, frogger, game-of-life, indy-500, jetpack +18 more · tests: 30 · other: camera, camera-3d, chunk-streaming, collision, collision-3d, debug, drag-drop, kinematics-3d +7 more
+value 32/53 · type 2/4 · examples: breakout, critters, cutscene, doom, frogger, game-of-life, indy-500, jetpack +18 more · tests: 31 · other: camera, camera-3d, chunk-streaming, collision, collision-3d, debug, drag-drop, kinematics-3d +7 more
 
 - **`approximately`** _(fn)_ — examples: lunar-lander · tests: src/modules/math/math.test.ts · other: —
 - **`clamp`** _(fn)_ — examples: breakout, frogger, game-of-life, indy-500, jetpack, local-pong, lunar-lander, portal +4 more · tests: src/modules/math/math.test.ts · other: camera, camera-3d, collision, collision-3d
@@ -824,7 +824,7 @@ value 32/53 · type 2/4 · examples: breakout, critters, cutscene, doom, frogger
 - **`vec2MoveToward`** _(fn)_ — examples: pacman · tests: src/modules/math/vec2.test.ts · other: —
 - **`vec2Normalize`** _(fn)_ — examples: — · tests: src/modules/math/vec2.test.ts · other: steering
 - **`vec2ScaleToLength`** _(fn)_ — examples: breakout, rpg, spacewar, stealth-guard, top-down-shooter · tests: src/modules/math/vec2.test.ts · other: steering
-- **`Vec3`** _(interface)_ — examples: doom, minecraft, physics-sandbox-3d, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/chunk-streaming/chunk-streamer-lod.test.ts, src/modules/chunk-streaming/chunk-streamer.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts +10 more · other: camera-3d, chunk-streaming, collision-3d, debug, kinematics-3d, physics-rapier-3d, transform-3d, tween +1 more
+- **`Vec3`** _(interface)_ — examples: doom, minecraft, physics-sandbox-3d, portal, starfighter · tests: src/modules/camera-3d/frustum.test.ts, src/modules/camera-3d/project.test.ts, src/modules/camera-3d/rigs.test.ts, src/modules/chunk-streaming/chunk-streamer-lod.test.ts, src/modules/chunk-streaming/chunk-streamer.test.ts, src/modules/collision-3d/narrowphase3.test.ts, src/modules/collision-3d/obb3.test.ts, src/modules/math/mat4.test.ts +11 more · other: camera-3d, chunk-streaming, collision-3d, debug, kinematics-3d, physics-rapier-3d, transform-3d, tween +1 more
 - **`vec3Add`** _(fn)_ — examples: physics-sandbox-3d · tests: src/modules/math/vec3.test.ts · other: camera-3d
 - **`vec3AddScaled`** _(fn)_ — examples: — · tests: src/modules/math/vec3.test.ts · other: —
 - **`vec3ClampLength`** _(fn)_ — examples: starfighter · tests: src/modules/math/vec3.test.ts · other: —
@@ -1427,8 +1427,9 @@ value 1/1 · type 1/4 · examples: asteroids, boids, breakout, critters, cutscen
 
 ### `@pierre/ecs/modules/voxel`
 
-value 10/13 · type 6/17 · examples: minecraft · tests: 7 · other: —
+value 10/15 · type 6/18 · examples: minecraft · tests: 8 · other: —
 
+- **`computeVoxelLight`** _(fn)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`downsampleVoxels`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
 - **`meshGreedyQuads`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`meshVisibleFaces`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
@@ -1437,6 +1438,7 @@ value 10/13 · type 6/17 · examples: minecraft · tests: 7 · other: —
 - **`sweepVoxelBox`** _(fn)_ — examples: — · tests: src/modules/voxel/sweep.test.ts · other: —
 - **`traverseVoxels`** _(fn)_ — examples: — · tests: src/modules/voxel/traversal.test.ts · other: —
 - **`VOXEL_FACE_NORMALS`** _(const)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts · other: —
+- **`VOXEL_LIGHT_MAX`** _(const)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`VOXEL_MAX_CHUNK_COORD`** _(const)_ — examples: minecraft · tests: src/modules/voxel/voxel-grid.test.ts · other: —
 - **`voxelArraySource`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
 - **`voxelCellBox`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/sweep.test.ts, src/modules/voxel/traversal.test.ts · other: —
@@ -1445,17 +1447,18 @@ value 10/13 · type 6/17 · examples: minecraft · tests: 7 · other: —
 - **`VoxelDownsampleOptions`** _(interface)_ — no external consumer
 - **`VoxelFace`** _(type)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelGeometryOptions`** _(interface)_ — no external consumer
-- **`VoxelGrid`** _(class)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/geometry.test.ts, src/modules/voxel/mesher.test.ts, src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VoxelGrid`** _(class)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/geometry.test.ts, src/modules/voxel/light.test.ts, src/modules/voxel/mesher.test.ts, src/modules/voxel/voxel-grid.test.ts · other: —
 - **`VoxelGridOptions`** _(interface)_ — no external consumer
 - **`VoxelIdType`** _(type)_ — examples: — · tests: src/modules/voxel/voxel-grid.test.ts · other: —
+- **`VoxelLightOptions`** _(interface)_ — examples: — · tests: src/modules/voxel/light.test.ts · other: —
 - **`VoxelMesh`** _(interface)_ — examples: — · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
 - **`VoxelMeshOptions`** _(interface)_ — no external consumer
 - **`VoxelMoveResult`** _(interface)_ — no external consumer
 - **`VoxelQuads`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`voxelQuadsToMesh`** _(fn)_ — examples: minecraft · tests: src/modules/voxel/geometry.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
 - **`VoxelRayHit`** _(interface)_ — examples: minecraft · tests: — · other: —
-- **`VoxelRegion`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/lod-seams.test.ts · other: —
-- **`VoxelSource`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
+- **`VoxelRegion`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/light.test.ts, src/modules/voxel/lod-seams.test.ts · other: —
+- **`VoxelSource`** _(interface)_ — examples: minecraft · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/light.test.ts, src/modules/voxel/lod-seams.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelSweepResult`** _(interface)_ — no external consumer
 - **`VoxelVisibility`** _(type)_ — examples: — · tests: src/modules/voxel/downsample.test.ts, src/modules/voxel/mesher.test.ts · other: —
 - **`VoxelVisitor`** _(type)_ — no external consumer
